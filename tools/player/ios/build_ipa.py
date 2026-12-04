@@ -17,7 +17,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLAYER = os.path.dirname(HERE)
-REPO = os.path.dirname(PLAYER)
+REPO = os.path.dirname(os.path.dirname(PLAYER))
 sys.path.insert(0, PLAYER)
 import build as player_build  # noqa: E402
 
