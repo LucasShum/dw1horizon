@@ -26,6 +26,15 @@ The program carries no game data. It plays the disc that the patcher builds from
   installs the game with one of them, or plays the disc image in an emulator).
 - **Linux:** `Horizon-Play-Linux-x86_64.tar.gz` (`player.yml`), built on Ubuntu 22.04. Run
   `./horizon-play DISC.cue` once. With no argument it opens the last disc it played.
+- **iPhone and iPad (in progress, untested on a device):** `tools/player/ios`, built on a Mac by `ios.yml` into an
+  unsigned template, `Horizon-Play-iOS.ipa`; `tools/patcher/ipa.py` puts the disc inside it
+  (`Digimon World Horizon.bin/.cue` in the app, found as on macOS). iOS runs only apps signed for the device, so the
+  player signs it with AltStore, SideStore or Sideloadly (a free Apple ID: refresh every 7 days; the bundle id
+  `com.dw1horizon.play` keeps the saves). The core is the same SwanStation with the cached interpreter
+  (`swanstation-ios.patch`, and `CPUExecutionMode=CachedInterpreter` set by the host): iOS lets no program run code it
+  wrote, so there is no recompiler; the 250 % CPU setting has to be measured on a device. The card lives in the app's
+  Documents folder, shown by the Files app (`UIFileSharingEnabled`): EXPORT has it written there, IMPORT takes an
+  `import.mcd` put there. No in-place update: the notice only names the new release.
 - **Android:** after a build, the desktop patcher's **Android app (.apk)** button writes `<disc>.apk` next to the disc
   (`desktop.make`, `tools/patcher/apk.py`; the template is the release asset `Horizon-Play.apk`, downloaded on demand). It is Horizon Play for Android (`tools/player/android`, arm64,
   Android 7+; on the home screen "Digimon World Horizon", as the Mac app and the Windows shortcuts) with the built disc
