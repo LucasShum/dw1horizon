@@ -37,3 +37,17 @@ on a device yet**. The first job is to get it building on the Mac and running on
 - **Patcher**: no button yet in the desktop patcher (`desktop.make`, `tools/patcher/gui.py`); the template is not
   published with a release (`desktop.yml` has the Android pattern to copy: download the template on demand).
 - **Docs**: the "iPhone and iPad" bullet in `docs/player.md` says "in progress"; update it as it becomes true.
+
+## Next phases (decided 2026-12-04, in this order)
+1. **Get 0.0.12 running on a device** (the steps above). The disc may stay out of the IPA: copy
+   `Digimon World Horizon.cue/.bin` into the app's Documents folder (Files app); the host plays it from there.
+2. **Disc updates over the air.** iOS runs only code signed for the device, so the host and the core cannot be replaced
+   by the network (a new IPA, rarely). The game content is data: reuse `update.c` (manifest `horizon-update.txt`, zstd
+   `--patch-from` chain, SHA checks) with an iOS download layer (`NSURLSession` in a small `.m`; there is no `curl`),
+   writing the new disc into Documents. No "replace the program" step: when a release needs a new host the notice says
+   to install the new IPA.
+3. **A WebView layer for what changes often** (menu, settings, updater, online lobby and matchmaking, news, texts): HTML
+   and JS in a `WKWebView` over the SDL view, downloaded as a content pack with hashes checked like the patches, and a
+   `WKScriptMessageHandler` bridge to the native side (save, battle start, apply patch). The frame loop, the touch pad
+   and the online per-frame sync stay native. Not the whole emulator in WebAssembly: no JIT, and 700 MB does not fit
+   Safari's memory. Do it only after phase 1 shows the emulator plays well on the device.
