@@ -2164,6 +2164,12 @@ int main(int argc, char **argv) {
     static char beside[1300]; snprintf(beside, sizeof beside, "%s%s.cue", here, SETUP_NAME);
     SDL_RWops *b = SDL_RWFromFile(beside, "rb");
     if (b) { SDL_RWclose(b); disc = beside; SDL_Log("disc beside the program: %s", beside); }
+#ifdef HORIZON_IOS
+    /* no disc inside the app: the one the player copied into the app's folder with the Files app (or Finder, or
+     * AirDrop to this app): "Digimon World Horizon.cue" and ".bin" side by side */
+    static char shared[1400]; snprintf(shared, sizeof shared, "%s/%s.cue", save_dir, SETUP_NAME);
+    if (!disc) { SDL_RWops *b2 = SDL_RWFromFile(shared, "rb"); if (b2) { SDL_RWclose(b2); disc = shared; SDL_Log("disc in the app's folder: %s", shared); } }
+#endif
     SDL_RWops *f = disc ? NULL : SDL_RWFromFile(last_file, "rb");
     if (f) {
       size_t n = SDL_RWread(f, last_disc, 1, sizeof last_disc - 1); SDL_RWclose(f); last_disc[n] = 0;
