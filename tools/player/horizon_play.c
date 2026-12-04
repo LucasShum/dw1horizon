@@ -9,6 +9,15 @@
  * loads is GPL-3 and ships as its own library next to this program.
  */
 #include <SDL.h>
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#define HORIZON_IOS 1   /* iPhone and iPad (docs/player.md, "iPhone and iPad") */
+#endif
+#endif
+#if defined(__ANDROID__) || defined(HORIZON_IOS)
+#define HORIZON_PHONE 1   /* a touch screen, full screen and landscape, a phone's GPU */
+#endif
 #ifdef HORIZON_GLES
 #include <SDL_opengles2.h>
 #ifndef GL_READ_FRAMEBUFFER
@@ -1062,6 +1071,15 @@ static void card_action(int action) {
 #ifdef __ANDROID__
   android_pick(action == MENU_EXPORT, card_path, import_path);
   card_waiting = action;
+#elif defined(HORIZON_IOS)
+  /* no file picker or drag and drop here: the card is a file in the app's Documents folder, which the Files app
+   * shows. EXPORT has written it there. IMPORT takes an import.mcd the player put in that folder */
+  if (action == MENU_EXPORT) { menu_result(1); return; }
+  FILE *f = open_utf8(import_path, "rb");
+  if (!f) { menu_result(0); return; }
+  fclose(f);
+  card_import(import_path);
+  remove(import_path);
 #else
   (void)import_path;
   if (action == MENU_EXPORT) {   /* the save folder, opened in the file manager: the card is the .mcd file there */
@@ -1222,6 +1240,8 @@ static bool updated_unloaded;       /* the update unloaded the game already */
 static char update_test_dir[1024];   /* --update-test DIR: the manifest and patches come from a folder; nothing is installed */
 #if defined(_WIN32)
 #define UPDATE_PLATFORM "windows"
+#elif defined(HORIZON_IOS)
+#define UPDATE_PLATFORM "ios"
 #elif defined(__APPLE__)
 #define UPDATE_PLATFORM "macos"
 #else
@@ -2094,6 +2114,8 @@ int main(int argc, char **argv) {
   char core_default[1200];
 #if defined(_WIN32)
   snprintf(core_default, sizeof core_default, "%sswanstation_libretro.dll", here);
+#elif defined(HORIZON_IOS)
+  snprintf(core_default, sizeof core_default, "%sFrameworks/swanstation_libretro.dylib", here);   /* (a signed app keeps its libraries there) */
 #elif defined(__APPLE__)
   snprintf(core_default, sizeof core_default, "%sswanstation_libretro.dylib", here);
 #elif defined(__ANDROID__)
@@ -2105,6 +2127,10 @@ int main(int argc, char **argv) {
   if (sys) snprintf(system_dir, sizeof system_dir, "%s", sys);
   else snprintf(system_dir, sizeof system_dir, "%ssystem", here);
   if (saves) snprintf(save_dir, sizeof save_dir, "%s", saves);
+#ifdef HORIZON_IOS
+  /* the app's Documents folder: the Files app shows it (UIFileSharingEnabled), so the memory card can be copied out and in */
+  else if (getenv("HOME")) snprintf(save_dir, sizeof save_dir, "%s/Documents", getenv("HOME"));
+#endif
   else { char *p = SDL_GetPrefPath("Horizon", "Horizon"); snprintf(save_dir, sizeof save_dir, "%s", p ? p : here); SDL_free(p); }
   size_t sl = strlen(save_dir); if (sl && (save_dir[sl - 1] == '/' || save_dir[sl - 1] == '\\')) save_dir[sl - 1] = 0;
   { char lp[1300]; snprintf(lp, sizeof lp, "%s/horizon-play.log", save_dir); log_file = open_utf8(lp, "w"); }
@@ -2171,7 +2197,7 @@ int main(int argc, char **argv) {
   { /* the wide picture: the menu's shape (AUTO: this screen's, or the window asked for), unless options.txt or --set
      * gives the core's options themselves */
     int sw = dm.w, sh = dm.h;
-#ifndef __ANDROID__
+#ifndef HORIZON_PHONE
     if (force_w > 0 && force_h > 0) { sw = force_w; sh = force_h; }
 #endif
     wide_width = wide_width_for(settings_wide, sw, sh);
@@ -2188,7 +2214,7 @@ int main(int argc, char **argv) {
   }
   int win_h = disp_h * 3 / 4, win_w = wide_width ? win_h * wide_width / 240 : win_h * 4 / 3;
   Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
-#ifdef __ANDROID__
+#ifdef HORIZON_PHONE
   flags = SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_ALLOW_HIGHDPI;   /* the whole screen, landscape */
   win_w = dm.w > dm.h ? dm.w : dm.h; win_h = dm.w > dm.h ? dm.h : dm.w;
 #else
@@ -2208,7 +2234,7 @@ int main(int argc, char **argv) {
     } }
 
   /* fixed settings: the reason this program exists */
-#ifdef __ANDROID__
+#ifdef HORIZON_PHONE
   /* phone and handheld GPUs: 4x is too much for some while the game loads (a handheld tested drops to 41 fps there,
    * 3x keeps 59), so a sharper picture is only the menu's choice */
   const int max_scale = 3;
@@ -2234,6 +2260,10 @@ int main(int argc, char **argv) {
     {"swanstation_GPU_Renderer", "OpenGL"}, {"swanstation_GPU_TrueColor", "false"},
     {"swanstation_MemoryCards_Card1Type", "Libretro"}, {"swanstation_MemoryCards_Card2Type", "None"},
     {"swanstation_Display_AspectRatio", "4:3"},
+#ifdef HORIZON_IOS
+    /* iOS lets a program run no code it wrote itself (no JIT): the core's cached interpreter, with no fast memory */
+    {"swanstation_CPU_ExecutionMode", "CachedInterpreter"}, {"swanstation_CPU_FastmemMode", "Disabled"},
+#endif
     /* the CD at its fastest, 20x reads and instant seeks: the shortest loads (the core keeps music and movie sound at 1x) */
     {"swanstation_CDROM_ReadSpeedup", "10"}, {"swanstation_CDROM_SeekSpeedup", "0"},
   };
@@ -2251,7 +2281,7 @@ int main(int argc, char **argv) {
     if (!overridden) set_option(fixed[i][0], fixed[i][1]);
   }
   {
-#ifdef __ANDROID__
+#ifdef HORIZON_PHONE
     static const int scales[] = {1, 2, 3, 4};
 #else
     static const int scales[] = {1, 2, 3, 4, 6, 8};
@@ -2349,7 +2379,7 @@ int main(int argc, char **argv) {
    * shows from the start on Android when no controller is connected; anywhere else a tap or a click shows it */
   touch_shown = force_touch || controls_mode == MODE_TOUCH;
   if (force_edit) overlay_edit_start();
-#ifdef __ANDROID__
+#ifdef HORIZON_PHONE
   if (controls_mode == MODE_UNSET && SDL_NumJoysticks() == 0) touch_shown = true;
 #endif
 

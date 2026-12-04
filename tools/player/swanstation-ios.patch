@@ -1,0 +1,13 @@
+diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
+index 460ea0f..7f443f4 100644
+--- a/src/core/CMakeLists.txt
++++ b/src/core/CMakeLists.txt
+@@ -145,7 +145,7 @@ elseif(${CPU_ARCH} STREQUAL "aarch32")
+   )
+   target_link_libraries(core PUBLIC vixl)
+   message("Building AArch32 recompiler")
+-elseif(${CPU_ARCH} STREQUAL "aarch64")
++elseif(${CPU_ARCH} STREQUAL "aarch64" AND NOT IOS)   # (iOS lets no program run code it wrote: the cached interpreter)
+   target_compile_definitions(core PUBLIC "WITH_RECOMPILER=1" "WITH_MMAP_FASTMEM=1")
+   target_sources(core PRIVATE ${RECOMPILER_SRCS}
+     cpu_recompiler_code_generator_aarch64.cpp
