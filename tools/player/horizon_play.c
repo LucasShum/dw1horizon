@@ -314,6 +314,7 @@ static void host_log(void *data, int category, SDL_LogPriority priority, const c
  * the renderbuffer bound at the swap (SDL's README-ios) */
 static GLuint screen_fbo;
 #ifdef HORIZON_IOS
+static Uint64 shown_sum; static int shown_n;   /* the time present() took: drawing the screen and the swap */
 static GLuint screen_rbo;
 static void screen_find(void) {
   SDL_SysWMinfo wm; SDL_VERSION(&wm.version);
@@ -515,6 +516,9 @@ static void online_preview_draw(int ww, int wh);
 static bool booting;   /* the black start, run as fast as the machine goes: its sound and its pictures are dropped */
 
 static void present(bool last) {
+#ifdef HORIZON_IOS
+  Uint64 began = SDL_GetPerformanceCounter();
+#endif
   int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh);
   /* the core leaves its own state behind: scissor and masks clip a clear and a blit */
   gl.Disable(GL_SCISSOR_TEST);
@@ -545,6 +549,9 @@ static void present(bool last) {
   gl.BindRenderbuffer(GL_RENDERBUFFER, screen_rbo);
 #endif
   SDL_GL_SwapWindow(window);
+#ifdef HORIZON_IOS
+  shown_sum += SDL_GetPerformanceCounter() - began; shown_n++;
+#endif
 }
 
 static void save_screenshot(const char *path) {
@@ -1831,9 +1838,10 @@ static void speed_note(Uint64 spent) {
   if (++n < 600) return;
   Uint32 now = SDL_GetTicks(); double ms = 1000.0 / SDL_GetPerformanceFrequency();
   const char *cpu = get_option("swanstation_CPU_Overclock");
-  SDL_Log("speed: %.1f fps, core %.1f ms a frame (worst %.1f), CPU %s%%, scale %s", n * 1000.0 / (now - since ? now - since : 1),
-          sum * ms / n, worst * ms, cpu ? cpu : "?", scale_text);
-  sum = worst = 0; n = 0; since = now;
+  SDL_Log("speed: %.1f fps, core %.1f ms a frame (worst %.1f), screen %.1f ms a draw (%d), CPU %s%%, scale %s",
+          n * 1000.0 / (now - since ? now - since : 1), sum * ms / n, worst * ms,
+          shown_n ? shown_sum * ms / shown_n : 0.0, shown_n, cpu ? cpu : "?", scale_text);
+  sum = worst = shown_sum = 0; n = shown_n = 0; since = now;
 }
 #endif
 
