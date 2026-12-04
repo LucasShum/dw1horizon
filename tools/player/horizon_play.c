@@ -18,6 +18,9 @@
 #if defined(__ANDROID__) || defined(HORIZON_IOS)
 #define HORIZON_PHONE 1   /* a touch screen, full screen and landscape, a phone's GPU */
 #endif
+#ifdef HORIZON_IOS
+#include <SDL_syswm.h>
+#endif
 #ifdef HORIZON_GLES
 #include <SDL_opengles2.h>
 #ifndef GL_READ_FRAMEBUFFER
@@ -307,6 +310,19 @@ static void host_log(void *data, int category, SDL_LogPriority priority, const c
   if (sdl_default_log) sdl_default_log(sdl_default_log_data, category, priority, msg);
 }
 
+/* the window's picture: framebuffer 0 everywhere but on iOS, where SDL draws into a framebuffer of its own and shows
+ * the renderbuffer bound at the swap (SDL's README-ios) */
+static GLuint screen_fbo;
+#ifdef HORIZON_IOS
+static GLuint screen_rbo;
+static void screen_find(void) {
+  SDL_SysWMinfo wm; SDL_VERSION(&wm.version);
+  if (!SDL_GetWindowWMInfo(window, &wm)) { SDL_Log("screen: no window info: %s", SDL_GetError()); return; }
+  screen_fbo = wm.info.uikit.framebuffer; screen_rbo = wm.info.uikit.colorbuffer;
+  SDL_Log("screen: framebuffer %u, renderbuffer %u", screen_fbo, screen_rbo);
+}
+#endif
+
 static uintptr_t get_current_framebuffer(void) { return fbo; }
 static retro_proc_address_t get_proc_address(const char *sym) { return (retro_proc_address_t)SDL_GL_GetProcAddress(sym); }
 
@@ -325,7 +341,7 @@ static void make_fbo(unsigned w, unsigned h) {
   gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, fbo_depth);
   gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_RENDERBUFFER, fbo_depth);
   gl.ClearColor(0, 0, 0, 1); gl.Clear(GL_COLOR_BUFFER_BIT);
-  gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_FRAMEBUFFER, screen_fbo);
 }
 
 /* A disc inside another file (Android: assets/horizon.bin stored in the APK, docs/player.md). The core reads files
@@ -455,7 +471,7 @@ static void video_refresh(const void *data, unsigned w, unsigned h, size_t pitch
     gl.TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, sw_w, sw_h, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
     gl.GenFramebuffers(1, &sw_fbo); gl.BindFramebuffer(GL_FRAMEBUFFER, sw_fbo);
     gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, sw_tex, 0);
-    gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, screen_fbo);
   }
   /* convert to RGBA8 rows (GLES has no BGRA upload) */
   static uint8_t *rgba; static size_t rgba_size;
@@ -490,7 +506,7 @@ static bool picture_lit(void) {
     gl.ReadPixels(0, (GLint)(frame_h * k / 8), (GLsizei)w, 1, GL_RGBA, GL_UNSIGNED_BYTE, row);
     for (unsigned i = 0; i < w * 4; i++) if ((i & 3) != 3 && row[i] > 24) { lit = true; break; }
   }
-  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
   return lit;
 }
 
@@ -503,7 +519,7 @@ static void present(bool last) {
   /* the core leaves its own state behind: scissor and masks clip a clear and a blit */
   gl.Disable(GL_SCISSOR_TEST);
   gl.ColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-  gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, screen_fbo);
   gl.Viewport(0, 0, ww, wh);
   gl.ClearColor(0, 0, 0, 1); gl.Clear(GL_COLOR_BUFFER_BIT);
   if (have_frame && frame_w && frame_h && !booting) {   /* (the BIOS's own start, its cube, is never shown) */
@@ -516,7 +532,7 @@ static void present(bool last) {
       gl.BlitFramebuffer(0, 0, frame_w, frame_h, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else   /* top-left origin: flip */
       gl.BlitFramebuffer(0, 0, frame_w, frame_h, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-    gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
     static int checked;
     if (!checked++) { GLenum e = gl.GetError(); if (e) SDL_Log("first frame: GL error 0x%x", e); }
   }
@@ -524,13 +540,17 @@ static void present(bool last) {
   online_preview_draw(ww, wh);
   if (last && screenshot_path) save_screenshot(screenshot_path);
   if (qs_shot[0]) { save_screenshot(qs_shot); qs_shot[0] = 0; }
+#ifdef HORIZON_IOS
+  gl.BindFramebuffer(GL_FRAMEBUFFER, screen_fbo);
+  gl.BindRenderbuffer(GL_RENDERBUFFER, screen_rbo);
+#endif
   SDL_GL_SwapWindow(window);
 }
 
 static void save_screenshot(const char *path) {
   int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh);
   uint8_t *px = malloc((size_t)ww * wh * 4);
-  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
   gl.ReadPixels(0, 0, ww, wh, GL_RGBA, GL_UNSIGNED_BYTE, px);
   FILE *f = fopen(path, "wb");   /* (tests only) */
   if (f) {
@@ -552,7 +572,7 @@ static bool grab_picture(uint8_t **rgb_out, int *w_out, int *h_out) {
   gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
   gl.PixelStorei(GL_PACK_ALIGNMENT, 4);
   gl.ReadPixels(0, 0, (GLsizei)fw, (GLsizei)fh, GL_RGBA, GL_UNSIGNED_BYTE, px);
-  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
   bool flip = frame_is_hw && hw.bottom_left_origin;
   float aspect = av.geometry.aspect_ratio > 0 ? av.geometry.aspect_ratio : (float)fw / fh;
   unsigned ow = (unsigned)(fh * aspect + 0.5f);
@@ -1462,7 +1482,7 @@ static bool qs_capture(uint8_t *rgb, int *tw, int *th) {
   gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
   gl.PixelStorei(GL_PACK_ALIGNMENT, 4);
   gl.ReadPixels(0, 0, (GLsizei)fw, (GLsizei)fh, GL_RGBA, GL_UNSIGNED_BYTE, px);
-  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
   bool flip = frame_is_hw && hw.bottom_left_origin;   /* (GL's rows start at the bottom) */
   float aspect = av.geometry.aspect_ratio > 0 ? av.geometry.aspect_ratio : (float)fw / fh;
   int w = QS_THUMB_MAX_W, h = (int)(w / aspect + 0.5f);
@@ -1801,8 +1821,29 @@ static void online_preview_draw(int ww, int wh) {
   overlay_thumb(7, cx, cy, bw, bh, 1, 1);
 }
 
+#ifdef HORIZON_IOS
+/* the speed, in the log every 600 frames: the interpreter's cost on this device (a frame has 16.7 ms), to choose the
+ * CPU option (options.txt in Documents overrides it with no new build) */
+static void speed_note(Uint64 spent) {
+  static Uint64 sum, worst; static Uint32 since; static int n;
+  sum += spent; if (spent > worst) worst = spent;
+  if (!since) since = SDL_GetTicks();
+  if (++n < 600) return;
+  Uint32 now = SDL_GetTicks(); double ms = 1000.0 / SDL_GetPerformanceFrequency();
+  const char *cpu = get_option("swanstation_CPU_Overclock");
+  SDL_Log("speed: %.1f fps, core %.1f ms a frame (worst %.1f), CPU %s%%, scale %s", n * 1000.0 / (now - since ? now - since : 1),
+          sum * ms / n, worst * ms, cpu ? cpu : "?", scale_text);
+  sum = worst = 0; n = 0; since = now;
+}
+#endif
+
 static void core_step(void) {
+#ifdef HORIZON_IOS
+  Uint64 began = SDL_GetPerformanceCounter();
+  qs_apply_hold(); core.run(); core_frames++; speed_note(SDL_GetPerformanceCounter() - began); qs_roll_tick();
+#else
   qs_apply_hold(); core.run(); core_frames++; qs_roll_tick();
+#endif
   if (sh_running()) {
     size_t rn; uint8_t *r = qs_ram_ptr(&rn);
     sh_tick(r, rn, menu_open || qs_roll_pending || booting || online_in_fight());
@@ -2230,7 +2271,10 @@ int main(int argc, char **argv) {
   window = SDL_CreateWindow("Digimon World: Horizon", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, win_w, win_h, flags);
   if (!window) { fail(tr(MB_TITLE), SDL_GetError()); return 1; }
   glctx = SDL_GL_CreateContext(window);
-  if (!glctx || !load_gl()) { fail(tr(MB_TITLE), tr(MB_NO_GL)); return 1; }
+  if (!glctx || !load_gl()) { SDL_Log("no OpenGL context: %s", SDL_GetError()); fail(tr(MB_TITLE), tr(MB_NO_GL)); return 1; }
+#ifdef HORIZON_IOS
+  screen_find();
+#endif
   if (!overlay_init()) SDL_Log("no touch pad: its drawing could not be set up");
   SDL_GL_SetSwapInterval(1);
   { typedef const GLubyte *(APIENTRY *p_GetString)(GLenum); p_GetString gs = (p_GetString)SDL_GL_GetProcAddress("glGetString");
@@ -2368,11 +2412,12 @@ int main(int argc, char **argv) {
     if (sh_start(stream_port, kf, online_log)) SDL_Log("stream: the effects panel could not start");
   }
 
-  SDL_AudioSpec want = {0}, got;
+  SDL_AudioSpec want = {0}, got = {0};
   want.freq = av.timing.sample_rate > 0 ? (int)av.timing.sample_rate : 44100;
   want.format = AUDIO_S16SYS; want.channels = 2; want.samples = 1024;
   audio_dev = SDL_OpenAudioDevice(NULL, 0, &want, &got, 0);
   if (audio_dev) SDL_PauseAudioDevice(audio_dev, 0);
+  else SDL_Log("sound: no device: %s", SDL_GetError());
 
   controls_open_all();
   if (run_frames < 0 && !press_script) new_version_check();   /* (not in tests: no network) */
