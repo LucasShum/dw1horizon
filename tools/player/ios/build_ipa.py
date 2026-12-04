@@ -72,7 +72,10 @@ def main():
         repo = ''
 
     host = os.path.join(work, 'host')
-    ios_cmake(PLAYER, host, a.jobs, f'-DHORIZON_VERSION={ver.lstrip("v")}', f'-DHORIZON_REPOSITORY={repo}')
+    import re
+    bundle = re.match(r'\d+(?:\.\d+){0,2}', ver.lstrip('v'))   # iOS wants digits and dots only (no -dev.1+hash)
+    ios_cmake(PLAYER, host, a.jobs, f'-DHORIZON_VERSION={ver.lstrip("v")}', f'-DHORIZON_REPOSITORY={repo}',
+              f'-DHORIZON_BUNDLE_VERSION={bundle.group(0) if bundle else "0.0.0"}')
     app_src = find_dir(host, 'horizon-play.app')
 
     sw = checkout_core(work)

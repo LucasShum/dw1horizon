@@ -97,6 +97,7 @@ if(HORIZON_GLES)
   target_compile_definitions(horizon-play PRIVATE HORIZON_GLES)
 endif()
 set(HORIZON_VERSION "0.0.0" CACHE STRING "The version shown in the menu (tools/version.py)")
+set(HORIZON_BUNDLE_VERSION "0.0.0" CACHE STRING "The version in Info.plist (iOS: digits and dots only)")
 if(HORIZON_VERSION)
   target_compile_definitions(horizon-play PRIVATE "HORIZON_VERSION=\"${HORIZON_VERSION}\"")
 endif()
@@ -123,5 +124,5 @@ endif()
 set_target_properties(horizon-play PROPERTIES
   MACOSX_BUNDLE_BUNDLE_NAME "Horizon Play"
   MACOSX_BUNDLE_GUI_IDENTIFIER "com.dw1horizon.play"
-  MACOSX_BUNDLE_SHORT_VERSION_STRING "${HORIZON_VERSION}"
-  MACOSX_BUNDLE_BUNDLE_VERSION "${HORIZON_VERSION}")
+  MACOSX_BUNDLE_SHORT_VERSION_STRING "${HORIZON_BUNDLE_VERSION}"
+  MACOSX_BUNDLE_BUNDLE_VERSION "${HORIZON_BUNDLE_VERSION}")
