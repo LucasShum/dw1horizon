@@ -27,6 +27,7 @@
   "voice": 69,
   "battle_music": "normal-battle",
   "boosted_technique": "Sea Crush",
+  "trait": "Sharp Eye",
   "wild": {"hp": 4500, "mp": 4600, "off": 560, "def": 280, "speed": 230, "brain": 100, "bits": 2800},
   "partner": {
     "voice": 5,

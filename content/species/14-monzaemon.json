@@ -14,6 +14,7 @@
   "voice": 14,
   "battle_music": "normal-battle",
   "boosted_technique": "Megaton Punch",
+  "trait": "Thick Hide",
   "partner": {
     "voice": 15,
     "hunger_hours": [2, 6, 11, 16, 21],

@@ -26,6 +26,7 @@
   "voice": 37,
   "battle_music": "normal-battle",
   "boosted_technique": "Giant Cleave",
+  "trait": "Thick Hide",
   "wild": {"hp": 5200, "mp": 4500, "off": 320, "def": 310, "speed": 220, "brain": 100, "bits": 2900},
   "partner": {
     "voice": 10,

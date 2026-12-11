@@ -26,6 +26,7 @@
   "voice": 64,
   "battle_music": "normal-battle-2",
   "boosted_technique": "Spit Fire",
+  "trait": "Light Eater",
   "wild": {"hp": 1000, "mp": 2100, "off": 360, "def": 180, "speed": 100, "brain": 50, "bits": 300},
   "partner": {
     "voice": 4,

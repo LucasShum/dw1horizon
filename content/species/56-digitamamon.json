@@ -14,6 +14,7 @@
   "voice": 50,
   "battle_music": "normal-battle",
   "boosted_technique": "Confused Storm",
+  "trait": "Thick Hide",
   "partner": {
     "voice": 1,
     "hunger_hours": [0, 3, 6, 9, 12, 15, 18, 21],

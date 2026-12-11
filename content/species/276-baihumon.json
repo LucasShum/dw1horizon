@@ -27,6 +27,7 @@
   "voice": 172,
   "battle_music": "normal-battle",
   "boosted_technique": "Pulse Laser",
+  "trait": "Afflicter",
   "condition_bubble": [0, -95, 37, 3],
   "effect_origins": [[4, 70, 0, 20, 3, 0, 23, -117], [4, 120, 0, 20, 3, 0, 60, -190]],
   "wild": {"hp": 4326, "mp": 4214, "off": 581, "def": 476, "speed": 406, "brain": 420, "bits": 2100},

@@ -25,6 +25,7 @@
   "voice": 145,
   "battle_music": "normal-battle",
   "boosted_technique": "Hurricane",
+  "trait": "Frugal",
   "condition_bubble": [33, -146, -56, 5],
   "effect_origins": [[4, 90, 0, 0, 5, 30, -55, -88], [8, 330, 0, 0, 8, 178, 269, -2],
                      [1, 0, 0, 0, 1, 0, -118, -109]],

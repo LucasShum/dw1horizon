@@ -24,6 +24,7 @@
   "voice": 127,
   "battle_music": "normal-battle",
   "boosted_technique": "Big Poop Toss",
+  "trait": "Marksman",
   "condition_bubble": [59, -67, -69, 14],
   "effect_origins": [[5, 100, 30, 0, 14, 36, 75, -107], [5, 120, -50, 0, 14, 43, 36, -156],
                      [5, 120, -100, 0, 14, 48, 5, -179], [5, 65, -30, 0, 14, 45, 22, -113],

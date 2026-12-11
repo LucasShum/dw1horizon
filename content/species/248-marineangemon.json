@@ -27,6 +27,7 @@
   "voice": 144,
   "battle_music": "normal-battle",
   "boosted_technique": "Heaven's Ring",
+  "trait": "Sweeper",
   "condition_bubble": [0, -107, 51, 1],
   "effect_origins": [[10, 40, -60, 0, 14, -53, -1, -33], [4, 50, -120, 0, 2, 0, -70, -88],
                      [5, 0, 0, 0, 2, 0, -28, 18], [10, 130, 25, 0, 14, 17, -2, -114],

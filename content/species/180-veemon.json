@@ -24,6 +24,7 @@
   "voice": 71,
   "battle_music": "normal-battle",
   "boosted_technique": "Sonic Jab",
+  "trait": "Tireless",
   "condition_bubble": [3, -81, 7, 3],
   "effect_origins": [[3, 110, -140, 0, 3, 1, -30, -152], [3, 50, -40, 0, 3, 1, -23, -51],
                      [3, "any", 0, 0, 3, 1, -23, -51]],

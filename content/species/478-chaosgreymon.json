@@ -26,6 +26,7 @@
   "voice": 260,
   "battle_music": "normal-battle",
   "boosted_technique": "Inifinity Burn",
+  "trait": "Sweeper",
   "condition_bubble": [0, -120, 0, 4],
   "effect_origins": [[4, 260, 30, 0, 4, 0, -40, -90], [9, 0, 75, 50, 12, 0, 0, 0], [9, 192, 32, 0, 12, 0, 0, 0],
                      [1, 0, 0, 0, 1, 0, 0, 0], [13, 15, 16, 18, 2, 0, -70, -100],

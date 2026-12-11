@@ -25,6 +25,7 @@
   "voice": 154,
   "battle_music": "normal-battle",
   "boosted_technique": "Buster Dive",
+  "trait": "Sharp Eye",
   "condition_bubble": [-13, 18, 125, 4],
   "effect_origins": [[4, 0, 80, -100, 4, 93, 20, 6], [4, 0, 80, -280, 4, 263, 18, 119],
                      [9, 0, 80, -30, 9, 98, 5, -13], [4, 0, 80, -200, 4, 188, 18, 68]],

@@ -23,6 +23,7 @@
   "voice": 51,
   "battle_music": "normal-battle",
   "boosted_technique": "Ice Needle",
+  "trait": "Light Eater",
   "wild": {"hp": 400, "mp": 400, "off": 40, "def": 40, "speed": 40, "brain": 40, "bits": 100},
   "partner": {
     "voice": 1,

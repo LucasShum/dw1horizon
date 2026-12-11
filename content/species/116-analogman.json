@@ -20,6 +20,7 @@
   "voice": 36,
   "battle_music": "normal-battle",
   "boosted_technique": "Delete Program",
+  "trait": "Frugal",
   "wild": {"hp": 300, "mp": 300, "off": 50, "def": 50, "speed": 50, "brain": 50, "bits": 100},
   "off_chart": true,
   "partner": {

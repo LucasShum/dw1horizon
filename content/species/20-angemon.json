@@ -24,6 +24,7 @@
   "voice": 18,
   "battle_music": "normal-battle",
   "boosted_technique": "Shining Arrow",
+  "trait": "Pure",
   "partner": {
     "voice": 11,
     "hunger_hours": [7, 12, 17],

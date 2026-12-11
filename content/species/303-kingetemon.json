@@ -27,6 +27,7 @@
   "voice": 197,
   "battle_music": "normal-battle",
   "boosted_technique": "Megalo Spark",
+  "trait": "Sharp Eye",
   "condition_bubble": [0, -93, 3, 18],
   "effect_origins": [[7, 0, 0, 0, 12, -59, -23, 74], [10, 0, 0, 0, 16, -59, 69, 13], [18, 0, 0, 0, 6, 0, 0, 0],
                      [0, -83, 0, 120, 13, 0, 0, 0], [0, -42, 0, -100, 13, 0, 0, 0]],

@@ -26,6 +26,7 @@
   "voice": 76,
   "battle_music": "normal-battle",
   "boosted_technique": "Giga Freeze",
+  "trait": "Steady",
   "condition_bubble": [0, -75, -20, 4],
   "effect_origins": [[4, 0, 0, 0, 4, 0, -23, -79]],
   "wild": {"hp": 1000, "mp": 2000, "off": 200, "def": 100, "speed": 100, "brain": 100, "bits": 100},

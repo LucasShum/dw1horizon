@@ -27,6 +27,7 @@
   "voice": 30,
   "battle_music": "normal-battle",
   "boosted_technique": "Whirling Edge",
+  "trait": "Sweeper",
   "wild": {"hp": 2300, "mp": 3800, "off": 520, "def": 270, "speed": 170, "brain": 200, "bits": 600},
   "partner": {
     "voice": 3,

@@ -24,6 +24,7 @@
   "voice": 85,
   "battle_music": "normal-battle",
   "boosted_technique": "Sand Blast",
+  "trait": "Cheerful",
   "condition_bubble": [0, -17, -33, 3],
   "effect_origins": [[4, 0, 80, -100, 3, 0, 36, -31], [4, 0, 80, -280, 3, 0, 47, -97],
                      [9, 0, 80, -30, 7, -14, 76, 24], [4, 0, 80, -200, 3, 0, 42, -68]],

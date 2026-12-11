@@ -20,6 +20,7 @@
   "voice": 30,
   "battle_music": "normal-battle",
   "boosted_technique": "Buster Dive",
+  "trait": "Guts",
   "partner": {
     "voice": 3,
     "hunger_hours": [1, 5, 9, 13, 17, 21],

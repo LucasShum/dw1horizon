@@ -18,6 +18,7 @@
   "voice": 13,
   "battle_music": "normal-battle",
   "boosted_technique": "Megaton Punch",
+  "trait": "Nimble",
   "partner": {
     "voice": 0,
     "hunger_hours": [2, 6, 11, 16, 21],

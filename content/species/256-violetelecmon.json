@@ -24,6 +24,7 @@
   "voice": 152,
   "battle_music": "normal-battle",
   "boosted_technique": "Static Elect",
+  "trait": "Tireless",
   "condition_bubble": [0, -85, -123, 3],
   "wild": {"hp": 540, "mp": 590, "off": 140, "def": 85, "speed": 125, "brain": 75, "bits": 200},
   "partner": {

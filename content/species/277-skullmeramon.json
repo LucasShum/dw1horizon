@@ -26,6 +26,7 @@
   "voice": 173,
   "battle_music": "normal-battle",
   "boosted_technique": "Meltdown",
+  "trait": "Afflicter",
   "condition_bubble": [0, -111, 4, 3],
   "effect_origins": [[7, 0, 0, 0, 7, 0, 0, 0], [10, 0, 0, 0, 10, 0, 0, 0], [18, 0, 0, 0, 16, 8, 54, -10]],
   "wild": {"hp": 2990, "mp": 3000, "off": 400, "def": 350, "speed": 310, "brain": 310, "bits": 1500},

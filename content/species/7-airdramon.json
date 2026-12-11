@@ -17,6 +17,7 @@
   "voice": 7,
   "battle_music": "normal-battle",
   "boosted_technique": "Megalo Spark",
+  "trait": "Afflicter",
   "partner": {
     "voice": 4,
     "hunger_hours": [5, 11, 17, 23],

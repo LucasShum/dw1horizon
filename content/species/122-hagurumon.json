@@ -26,6 +26,7 @@
   "voice": 75,
   "battle_music": "normal-battle",
   "boosted_technique": "Reverse Prog",
+  "trait": "Tireless",
   "condition_bubble": [0, -62, 10, 1],
   "effect_origins": [[10, 270, 0, 0, 3, -22, 292, 30], [2, 0, 0, 0, 1, 0, 3, 10], [1, 0, 0, 0, 1, 0, 0, 0],
                      [6, 45, 0, 0, 2, 7, 69, -30]],

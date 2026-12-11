@@ -25,6 +25,7 @@
   "voice": 117,
   "battle_music": "normal-battle",
   "boosted_technique": "Tidal Wave",
+  "trait": "Guts",
   "condition_bubble": [0, -98, -69, 20],
   "effect_origins": [[1, 0, 0, 0, 1, 0, 0, 0], [3, 100, -25, 0, 20, 0, 86, -105]],
   "wild": {"hp": 4158, "mp": 4172, "off": 553, "def": 476, "speed": 413, "brain": 420, "bits": 2100},

@@ -24,6 +24,7 @@
   "voice": 237,
   "battle_music": "normal-battle",
   "boosted_technique": "Tidal Wave",
+  "trait": "First Strike",
   "condition_bubble": [0, -91, 9, 1],
   "effect_origins": [[10, 270, 0, 0, 7, -33, 24, 280], [2, 0, 0, 0, 1, 0, -31, 10], [1, 0, 0, 0, 1, 0, -30, 1],
                      [6, 45, 0, 0, 11, 9, 35, 19]],

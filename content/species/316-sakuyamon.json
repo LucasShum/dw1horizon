@@ -27,6 +27,7 @@
   "voice": 210,
   "battle_music": "normal-battle",
   "boosted_technique": "Thunder Justice",
+  "trait": "Frugal",
   "condition_bubble": [0, -109, -5, 14],
   "effect_origins": [[7, 0, 0, 0, 13, 0, 0, 0], [10, 0, 0, 0, 21, 0, 0, 0], [18, 0, 0, 0, 6, 0, 0, 0]],
   "wild": {"hp": 4326, "mp": 4214, "off": 581, "def": 476, "speed": 406, "brain": 420, "bits": 2100},

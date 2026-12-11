@@ -23,6 +23,7 @@
   "voice": 139,
   "battle_music": "normal-battle",
   "boosted_technique": "Magma Bomb",
+  "trait": "Marksman",
   "condition_bubble": [-15, -127, -24, 1],
   "effect_origins": [[3, 100, -45, 0, 1, -41, -16, -79], [4, 0, 0, 0, 1, -27, -44, -51]],
   "wild": {"hp": 1470, "mp": 1500, "off": 245, "def": 200, "speed": 195, "brain": 180, "bits": 600},

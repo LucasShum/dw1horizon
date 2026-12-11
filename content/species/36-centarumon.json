@@ -20,6 +20,7 @@
   "voice": 32,
   "battle_music": "normal-battle",
   "boosted_technique": "Cross Cutter",
+  "trait": "Brawler",
   "partner": {
     "voice": 9,
     "hunger_hours": [2, 6, 11, 16, 21],

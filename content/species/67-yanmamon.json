@@ -35,6 +35,7 @@
   "voice": 57,
   "battle_music": "normal-battle-2",
   "boosted_technique": "Electric Cloud",
+  "trait": "Nimble",
   "wild": {"hp": 1450, "mp": 1480, "off": 250, "def": 195, "speed": 190, "brain": 175, "bits": 600},
   "partner": {
     "voice": 5,

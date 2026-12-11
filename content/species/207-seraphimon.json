@@ -28,6 +28,7 @@
   "voice": 104,
   "battle_music": "normal-battle",
   "boosted_technique": "Judgment Ray",
+  "trait": "Thick Hide",
   "condition_bubble": [0, -68, 1, 2],
   "effect_origins": [[7, 60, 0, 0, 6, 10, 88, 12], [3, 85, -55, 0, 2, -1, 149, -13],
                      [10, 50, -210, 0, 10, 43, 107, -297], [3, 80, -20, 0, 2, -1, 111, -48],

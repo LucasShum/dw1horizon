@@ -26,6 +26,7 @@
   "voice": 132,
   "battle_music": "normal-battle",
   "boosted_technique": "Shadow Claw",
+  "trait": "Night Owl",
   "condition_bubble": [0, -79, 7, 1],
   "effect_origins": [[3, 110, -140, 0, 1, 0, -36, -165]],
   "wild": {"hp": 680, "mp": 570, "off": 110, "def": 105, "speed": 100, "brain": 80, "bits": 200},

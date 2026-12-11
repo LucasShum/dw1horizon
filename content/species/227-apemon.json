@@ -24,6 +24,7 @@
   "voice": 123,
   "battle_music": "normal-battle",
   "boosted_technique": "Megaton Punch",
+  "trait": "Brawler",
   "condition_bubble": [10, -190, 60, 1],
   "effect_origins": [[3, 100, -45, 0, 1, -10, -143, -71], [4, 0, 0, 0, 2, 0, 0, 0]],
   "wild": {"hp": 1790, "mp": 1480, "off": 225, "def": 225, "speed": 180, "brain": 180, "bits": 600},

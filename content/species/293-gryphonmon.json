@@ -28,6 +28,7 @@
   "voice": 189,
   "battle_music": "normal-battle",
   "boosted_technique": "Thunder Justice",
+  "trait": "Marksman",
   "condition_bubble": [-6, -84, -177, 7],
   "effect_origins": [[5, 0, 10, -100, 7, -3, 61, -91], [2, 0, 0, 0, 6, 0, 0, 0],
                      [5, 0, -143, -108, 7, -6, -84, -177]],

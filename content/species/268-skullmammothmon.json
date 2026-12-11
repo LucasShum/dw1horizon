@@ -26,6 +26,7 @@
   "voice": 164,
   "battle_music": "normal-battle",
   "boosted_technique": "Landslide",
+  "trait": "Sweeper",
   "condition_bubble": [8, -100, -7, 19],
   "effect_origins": [[4, 70, 0, 20, 19, -8, 70, -96], [4, 120, 0, 20, 19, -15, 133, -146]],
   "wild": {"hp": 4326, "mp": 4214, "off": 581, "def": 476, "speed": 406, "brain": 420, "bits": 2100},

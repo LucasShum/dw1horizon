@@ -32,6 +32,7 @@
   "voice": 53,
   "battle_music": "normal-battle",
   "boosted_technique": "Hurricane",
+  "trait": "Pure",
   "partner": {
     "voice": 4,
     "hunger_hours": [2, 6, 11, 16, 21],

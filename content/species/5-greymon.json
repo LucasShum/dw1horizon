@@ -14,6 +14,7 @@
   "voice": 5,
   "battle_music": "normal-battle",
   "boosted_technique": "Red Inferno",
+  "trait": "Guts",
   "partner": {
     "voice": 2,
     "hunger_hours": [2, 6, 11, 16, 21],

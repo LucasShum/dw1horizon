@@ -50,6 +50,7 @@
   "voice": 22,
   "battle_music": "normal-battle",
   "boosted_technique": "Hydro Cannon",
+  "trait": "Marksman",
   "partner": {
     "voice": 5,
     "hunger_hours": [2, 6, 10, 14, 18, 21],

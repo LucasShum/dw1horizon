@@ -23,6 +23,7 @@
   "texture": {"file": "build/imported-models/480.TIM", "entry": 0},
   "voice": 262,
   "battle_music": "normal-battle",
+  "trait": "Frugal",
   "condition_bubble": [0, -126, 3, 3],
   "effect_origins": [[2, 150, -200, 0, 3, 0, -43, -80], [3, 300, -50, 50, 21, 117, 150, -239],
                      [1, -260, -40, 0, 20, 0, 0, 0], [3, 70, -70, 0, 3, 0, -43, -80]],

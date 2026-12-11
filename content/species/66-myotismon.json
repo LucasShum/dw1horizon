@@ -26,6 +26,7 @@
   "voice": 56,
   "battle_music": "normal-battle",
   "boosted_technique": "Death Grip",
+  "trait": "Nimble",
   "partner": {
     "voice": 3,
     "hunger_hours": [4, 9, 14, 18, 23],

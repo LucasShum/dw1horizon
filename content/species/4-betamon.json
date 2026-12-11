@@ -23,6 +23,7 @@
   "voice": 4,
   "battle_music": "normal-battle",
   "boosted_technique": "Bubble Shot",
+  "trait": "Hardy",
   "partner": {
     "voice": 1,
     "hunger_hours": [0, 5, 9, 14, 19],

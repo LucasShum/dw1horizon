@@ -27,6 +27,7 @@
   "voice": 216,
   "battle_music": "normal-battle",
   "boosted_technique": "Giant Cleave",
+  "trait": "First Strike",
   "condition_bubble": [0, -77, 6, 22],
   "effect_origins": [[5, 100, 30, 0, 26, 0, 39, -96], [5, 120, -50, 0, 26, 0, -38, -124],
                      [5, 120, -100, 0, 26, 0, -88, -129], [5, 65, -30, 0, 26, 0, -24, -68],

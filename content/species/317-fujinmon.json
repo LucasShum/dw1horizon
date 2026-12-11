@@ -25,6 +25,7 @@
   "voice": 211,
   "battle_music": "normal-battle",
   "boosted_technique": "Spinning Shot",
+  "trait": "Frugal",
   "condition_bubble": [0, -139, 20, 2],
   "effect_origins": [[7, "any", 0, 0, 5, -182, 17, -257], [10, "any", 0, 0, 8, 42, -23, 82],
                      [1, "any", 0, 0, 21, 0, 0, 0], [6, "any", 0, 0, 5, -65, -4, -232]],

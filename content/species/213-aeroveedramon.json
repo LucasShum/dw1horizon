@@ -27,6 +27,7 @@
   "voice": 110,
   "battle_music": "normal-battle",
   "boosted_technique": "Hurricane",
+  "trait": "First Strike",
   "condition_bubble": [20, 34, 0, 4],
   "effect_origins": [[4, 260, 30, 0, 4, 191, -86, 0], [9, 0, 75, 50, 7, 96, 61, -20],
                      [9, 192, 32, 0, 7, 237, -7, -67], [1, 0, 0, 0, 1, 0, -15, -3],

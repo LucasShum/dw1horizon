@@ -17,6 +17,7 @@
   "voice": 44,
   "battle_music": "normal-battle",
   "boosted_technique": "Hurricane",
+  "trait": "Sweeper",
   "partner": {
     "voice": 4,
     "hunger_hours": [3, 8, 13, 18, 23],

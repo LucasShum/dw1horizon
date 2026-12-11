@@ -20,6 +20,7 @@
   "voice": 38,
   "battle_music": "normal-battle",
   "boosted_technique": "Megalo Spark",
+  "trait": "Nimble",
   "partner": {
     "voice": 12,
     "hunger_hours": [2, 6, 10, 14, 18, 22],
