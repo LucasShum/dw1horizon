@@ -1,7 +1,7 @@
 # Traits: a passive per species, inherited along the line
 
-Status: proposal, second version after a review against the game's data. Nothing is built; the numbers are first
-values to tune in play.
+Status: built as described in [docs/mods/traits.md](../mods/traits.md), which also lists where the build differs
+(VS, online, Quick Learner). The numbers are first values to tune in play.
 
 ## The idea
 
