@@ -1,0 +1,279 @@
+id,species,level,trait,family
+3,Agumon,rookie,Guts,battle
+185,Armadillomon,rookie,Thick Hide,battle
+353,Bearmon,rookie,Brawler,battle
+4,Betamon,rookie,Hardy,raising
+45,Biyomon,rookie,Quick Learner,raising
+235,Candlemon,rookie,Frugal,battle
+284,Crabmon,rookie,Steady,battle
+236,DemiDevimon,rookie,Night Owl,raising
+74,Dokunemon,rookie,Pure,battle
+18,Elecmon,rookie,First Strike,battle
+273,Floramon,rookie,Tidy,raising
+17,Gabumon,rookie,Thick Hide,battle
+285,Gazimon,rookie,Afflicter,battle
+239,Gizamon,rookie,Sharp Eye,battle
+80,Goblimon,rookie,Scavenger,world
+217,Gomamon,rookie,Cheerful,raising
+68,Gotsumon,rookie,Steady,battle
+433,Guilmon,rookie,Brawler,battle
+122,Hagurumon,rookie,Tireless,raising
+184,Hawkmon,rookie,Marksman,battle
+247,Kokuwamon,rookie,Frugal,battle
+351,Kotemon,rookie,Quick Learner,raising
+32,Kunemon,rookie,Afflicter,battle
+352,Monmon,rookie,Marksman,battle
+93,Muchomon,rookie,Tireless,raising
+263,Mushroomon,rookie,Afflicter,battle
+109,Otamamon,rookie,Tidy,raising
+46,Palmon,rookie,Light Eater,raising
+31,Patamon,rookie,Cheerful,raising
+57,Penguinmon,rookie,Light Eater,raising
+82,Psychemon,rookie,Showstopper,battle
+233,RedOtamamon,rookie,Hardy,raising
+354,Renamon,rookie,Nimble,battle
+221,Salamon,rookie,Pure,battle
+71,SnowAgumon,rookie,Hardy,raising
+251,Solarmon,rookie,Light Eater,raising
+283,Syakomon,rookie,Thick Hide,battle
+287,Tapirmon,rookie,Night Owl,raising
+111,Tentomon,rookie,Quick Learner,raising
+84,ToyAgumon,rookie,Cheerful,raising
+96,Tsukaimon,rookie,Nimble,battle
+180,Veemon,rookie,Tireless,raising
+331,Vemmon,rookie,Scavenger,world
+256,VioletElecmon,rookie,Sharp Eye,battle
+183,Wormmon,rookie,Guts,battle
+7,Airdramon,champion,Sweeper,battle
+20,Angemon,champion,Pure,battle
+189,Ankylomon,champion,Thick Hide,battle
+227,Apemon,champion,Brawler,battle
+188,Aquilamon,champion,First Strike,battle
+37,Bakemon,champion,Night Owl,raising
+228,Baronmon,champion,Showstopper,battle
+21,Birdramon,champion,Sweeper,battle
+222,BlackGatomon,champion,Night Owl,raising
+232,BomberNanimon,champion,Sweeper,battle
+36,Centarumon,champion,Marksman,battle
+290,Clockmon,champion,Frugal,battle
+49,Coelamon,champion,Hardy,raising
+281,Cyclonemon,champion,Brawler,battle
+265,DarkTyrannomon,champion,Guts,battle
+292,Deltamon,champion,Sweeper,battle
+216,Devidramon,champion,Sharp Eye,battle
+6,Devimon,champion,Night Owl,raising
+193,Digmon,champion,Brawler,battle
+308,Dinohyumon,champion,Sharp Eye,battle
+298,Dokugumon,champion,Afflicter,battle
+238,Dolphmon,champion,Quick Learner,raising
+38,Drimogemon,champion,Scavenger,world
+305,Ebidramon,champion,Thick Hide,battle
+194,ExVeemon,champion,Brawler,battle
+195,Flamedramon,champion,Guts,battle
+69,Flarerizamon,champion,Marksman,battle
+262,Flymon,champion,Afflicter,battle
+23,Frigimon,champion,Cheerful,raising
+89,Fugamon,champion,Sweeper,battle
+327,Gargoylemon,champion,Steady,battle
+22,Garurumon,champion,Nimble,battle
+234,Gatomon,champion,Sharp Eye,battle
+110,Gekomon,champion,Cheerful,raising
+87,Geremon,champion,Afflicter,battle
+240,Gesomon,champion,Afflicter,battle
+108,Golemon,champion,Steady,battle
+5,Greymon,champion,Guts,battle
+296,Grizzlymon,champion,Brawler,battle
+320,Growlmon,champion,Marksman,battle
+92,Guardromon,champion,Thick Hide,battle
+105,Gururumon,champion,First Strike,battle
+196,Halsemon,champion,Sweeper,battle
+299,Hookmon,champion,Scavenger,world
+72,Hyogamon,champion,Steady,battle
+100,IceDevimon,champion,Afflicter,battle
+94,Icemon,champion,Steady,battle
+218,Ikkakumon,champion,Marksman,battle
+19,Kabuterimon,champion,Thick Hide,battle
+282,Kiwimon,champion,Tireless,raising
+50,Kokatorimon,champion,Afflicter,battle
+431,Kurisarimon,champion,Quick Learner,raising
+51,Kuwagamon,champion,Brawler,battle
+409,Kyubimon,champion,Frugal,battle
+48,Leomon,champion,Guts,battle
+201,Lighdramon,champion,First Strike,battle
+323,Lynxmon,champion,Nimble,battle
+324,Maildramon,champion,Thick Hide,battle
+9,Meramon,champion,Guts,battle
+330,Minotarumon,champion,Brawler,battle
+52,Mojyamon,champion,Scavenger,world
+47,Monochromon,champion,Thick Hide,battle
+91,MoriShellmon,champion,Steady,battle
+325,Musyamon,champion,Sharp Eye,battle
+53,Nanimon,champion,Guts,battle
+198,Nefertimon,champion,Pure,battle
+58,Ninjamon,champion,Nimble,battle
+11,Numemon,champion,Hardy,raising
+278,Octomon,champion,Marksman,battle
+34,Ogremon,champion,Brawler,battle
+200,Pegasusmon,champion,Sweeper,battle
+85,Piddomon,champion,Pure,battle
+249,Quetzalmon,champion,Frugal,battle
+264,Raremon,champion,Pure,battle
+332,Roachmon,champion,Scavenger,world
+106,Saberdramon,champion,Sharp Eye,battle
+10,Seadramon,champion,Marksman,battle
+250,Shadramon,champion,First Strike,battle
+231,ShellNumemon,champion,Thick Hide,battle
+35,Shellmon,champion,Hardy,raising
+225,Shurimon,champion,Marksman,battle
+328,Snimon,champion,Sharp Eye,battle
+242,Sorcermon,champion,Frugal,battle
+107,Soulmon,champion,Afflicter,battle
+243,Starmon,champion,Showstopper,battle
+187,Stingmon,champion,Sharp Eye,battle
+202,Submarimon,champion,Tireless,raising
+39,Sukamon,champion,Scavenger,world
+76,Tankmon,champion,Marksman,battle
+252,Thundermon,champion,Afflicter,battle
+208,Togemon,champion,Brawler,battle
+261,Tortomon,champion,Steady,battle
+253,Tuskmon,champion,Brawler,battle
+254,Tylomon,champion,First Strike,battle
+8,Tyrannomon,champion,Quick Learner,raising
+33,Unimon,champion,Tireless,raising
+203,Veedramon,champion,Guts,battle
+25,Vegiemon,champion,Light Eater,raising
+295,Vilemon,champion,Afflicter,battle
+241,Wizardmon,champion,Frugal,battle
+272,Woodmon,champion,Steady,battle
+67,Yanmamon,champion,Nimble,battle
+213,AeroVeedramon,ultimate,Showstopper,battle
+40,Andromon,ultimate,Tireless,raising
+190,Angewomon,ultimate,Marksman,battle
+309,Antylamon,ultimate,Brawler,battle
+311,Arukenimon,ultimate,Afflicter,battle
+310,Assaultmon,ultimate,Marksman,battle
+432,Bastemon,ultimate,Nimble,battle
+274,Blossomon,ultimate,Sweeper,battle
+104,BlueMeramon,ultimate,Frugal,battle
+126,Brachiomon,ultimate,Thick Hide,battle
+313,Bulbmon,ultimate,Steady,battle
+121,Cherrymon,ultimate,Afflicter,battle
+294,Datamon,ultimate,Quick Learner,raising
+286,Deramon,ultimate,Showstopper,battle
+56,Digitamamon,ultimate,Thick Hide,battle
+304,Divermon,ultimate,Marksman,battle
+291,Dragomon,ultimate,Sweeper,battle
+42,Etemon,ultimate,Showstopper,battle
+266,ExTyrannomon,ultimate,Steady,battle
+269,Garbagemon,ultimate,Scavenger,world
+460,Garudamon,ultimate,Sweeper,battle
+64,Gigadramon,ultimate,Marksman,battle
+41,Giromon,ultimate,Sharp Eye,battle
+306,GrapLeomon,ultimate,Brawler,battle
+63,IceLeomon,ultimate,Steady,battle
+246,Infermon,ultimate,First Strike,battle
+182,Kimeramon,ultimate,Sweeper,battle
+120,KingSukamon,ultimate,Cheerful,raising
+321,Knightmon,ultimate,Thick Hide,battle
+322,Kyukimon,ultimate,First Strike,battle
+223,LadyDevimon,ultimate,Afflicter,battle
+209,Lillymon,ultimate,Cheerful,raising
+206,MagnaAngemon,ultimate,Pure,battle
+197,Magnamon,ultimate,Thick Hide,battle
+13,Mamemon,ultimate,Nimble,battle
+267,Mammothmon,ultimate,Steady,battle
+279,MarineDevimon,ultimate,Afflicter,battle
+124,MasterTyrannomon,ultimate,Quick Learner,raising
+205,MegaKabuterimon,ultimate,Thick Hide,battle
+61,MegaSeadramon,ultimate,Marksman,battle
+54,Megadramon,ultimate,Sweeper,battle
+224,MetalGreymon,ultimate,Marksman,battle
+27,MetalMamemon,ultimate,Marksman,battle
+260,MetalTyrannomon,ultimate,Tireless,raising
+113,Meteormon,ultimate,First Strike,battle
+14,Monzaemon,ultimate,Cheerful,raising
+334,Mummymon,ultimate,Afflicter,battle
+66,Myotismon,ultimate,Night Owl,raising
+259,Okuwamon,ultimate,Brawler,battle
+199,Paildramon,ultimate,Marksman,battle
+229,Phantomon,ultimate,Sharp Eye,battle
+55,Piximon,ultimate,Quick Learner,raising
+280,Pumpkinmon,ultimate,Cheerful,raising
+275,Scorpiomon,ultimate,Afflicter,battle
+214,Shakkoumon,ultimate,Steady,battle
+119,ShogunGekomon,ultimate,Sweeper,battle
+226,Silphymon,ultimate,Nimble,battle
+26,SkullGreymon,ultimate,Guts,battle
+277,SkullMeramon,ultimate,Brawler,battle
+314,SkullSatamon,ultimate,First Strike,battle
+244,SuperStarmon,ultimate,Showstopper,battle
+315,Taomon,ultimate,Frugal,battle
+90,Tekkamon,ultimate,Thick Hide,battle
+123,Tinmon,ultimate,Hardy,raising
+257,Triceramon,ultimate,Brawler,battle
+28,Vademon,ultimate,Frugal,battle
+88,Vermilimon,ultimate,Hardy,raising
+12,VirusGreymon,ultimate,Guts,battle
+326,WarGrowlmon,ultimate,Sweeper,battle
+70,WaruMonzaemon,ultimate,Afflicter,battle
+112,WaruSeadramon,ultimate,Sharp Eye,battle
+62,WereGarurumon,ultimate,Brawler,battle
+24,Whamon,ultimate,Tireless,raising
+219,Zudomon,ultimate,Brawler,battle
+116,Analogman,mega,Quick Learner,raising
+400,Apocalymon,mega,Sweeper,battle
+407,Armageddemon,mega,Sweeper,battle
+276,Baihumon,mega,Steady,battle
+403,Beelzemon,mega,Sharp Eye,battle
+307,BlackKingNumemon,mega,Scavenger,world
+404,BlackWarGreymon,mega,Guts,battle
+288,Boltmon,mega,Brawler,battle
+405,Cannondramon,mega,Marksman,battle
+478,ChaosGreymon,mega,Guts,battle
+480,ChaosPiedmon,mega,Afflicter,battle
+479,ChaosSeadramon,mega,Thick Hide,battle
+289,Chaosdramon,mega,Thick Hide,battle
+312,Creepymon,mega,Sweeper,battle
+237,Diaboromon,mega,Marksman,battle
+317,Fujinmon,mega,First Strike,battle
+318,Gallantmon,mega,Thick Hide,battle
+329,Ghoulmon,mega,Sharp Eye,battle
+210,GranKuwagamon,mega,Brawler,battle
+293,Gryphonmon,mega,Sweeper,battle
+60,HerculesKabuterimon,mega,Brawler,battle
+302,HiAndromon,mega,Tireless,raising
+192,Imperialdramon,mega,Marksman,battle
+117,Jijimon,mega,Quick Learner,raising
+303,KingEtemon,mega,Showstopper,battle
+115,Machinedramon,mega,Sweeper,battle
+215,Magnadramon,mega,Pure,battle
+406,MaloMyotismon,mega,Afflicter,battle
+248,MarineAngemon,mega,Cheerful,raising
+297,Marsmon,mega,Brawler,battle
+335,MegaGargomon,mega,Sweeper,battle
+65,MetalEtemon,mega,Thick Hide,battle
+191,MetalGarurumon,mega,Marksman,battle
+211,MetalSeadramon,mega,Marksman,battle
+402,NeoCrimson,mega,First Strike,battle
+461,Omnimon,mega,Showstopper,battle
+319,Pharaohmon,mega,Afflicter,battle
+59,Phoenixmon,mega,Pure,battle
+245,Piedmon,mega,Sharp Eye,battle
+271,Plesiomon,mega,Tireless,raising
+270,PrinceMamemon,mega,Showstopper,battle
+401,Pukumon,mega,Afflicter,battle
+181,Puppetmon,mega,Brawler,battle
+336,Raidenmon,mega,Sweeper,battle
+333,Raijinmon,mega,Brawler,battle
+230,Rosemon,mega,Showstopper,battle
+258,SaberLeomon,mega,First Strike,battle
+316,Sakuyamon,mega,Frugal,battle
+207,Seraphimon,mega,Pure,battle
+268,SkullMammothmon,mega,Steady,battle
+300,SlashAngemon,mega,Sharp Eye,battle
+408,Suijinmon,mega,Marksman,battle
+255,Valkyrimon,mega,Nimble,battle
+212,VenomMyotismon,mega,Guts,battle
+220,Vikemon,mega,Thick Hide,battle
+373,WarGreymon,mega,Guts,battle
+430,Zanbamon,mega,Sharp Eye,battle
