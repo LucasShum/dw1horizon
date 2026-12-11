@@ -1,4 +1,4 @@
-From c590fd3d8f33ee5f7a1fb1c5b36f52a692933702 Mon Sep 17 00:00:00 2001
+From 1df4b5fdcfe8e433867bfcdcdb4d7a8ba411db9d Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 17:34:47 +0000
 Subject: [PATCH] Traits: a passive per species, inherited along the line
@@ -28,7 +28,7 @@ Subject: [PATCH] Traits: a passive per species, inherited along the line
  create mode 100644 include/dw/traits.h
 
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
-index b29add5..9132fe5 100644
+index b29add5a..9132fe57 100644
 --- a/config/us/overlay.ld
 +++ b/config/us/overlay.ld
 @@ -1120,6 +1120,9 @@ SECTIONS
@@ -42,7 +42,7 @@ index b29add5..9132fe5 100644
              . = ALIGN(., 4);
  
 diff --git a/include/dw/combat.h b/include/dw/combat.h
-index f6f062d..4289002 100644
+index f6f062db..4289002c 100644
 --- a/include/dw/combat.h
 +++ b/include/dw/combat.h
 @@ -131,12 +131,13 @@ typedef struct {
@@ -62,7 +62,7 @@ index f6f062d..4289002 100644
  	}
  	*dmg = *dmg * 3 / 2;
 diff --git a/include/dw/params.h b/include/dw/params.h
-index 0a0cf5b..bb22a93 100644
+index 0a0cf5b4..bb22a93d 100644
 --- a/include/dw/params.h
 +++ b/include/dw/params.h
 @@ -17,7 +17,9 @@ typedef struct {
@@ -77,7 +77,7 @@ index 0a0cf5b..bb22a93 100644
  	int16_t height;
  	uint8_t type;
 diff --git a/include/dw/tech_rules.h b/include/dw/tech_rules.h
-index 25726c9..da5316c 100644
+index 25726c90..da5316cd 100644
 --- a/include/dw/tech_rules.h
 +++ b/include/dw/tech_rules.h
 @@ -26,6 +26,7 @@ typedef struct {
@@ -98,7 +98,7 @@ index 25726c9..da5316c 100644
  #endif
 diff --git a/include/dw/traits.h b/include/dw/traits.h
 new file mode 100644
-index 0000000..5da7ff1
+index 00000000..5da7ff1f
 --- /dev/null
 +++ b/include/dw/traits.h
 @@ -0,0 +1,88 @@
@@ -191,7 +191,7 @@ index 0000000..5da7ff1
 +
 +#endif
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index d7013b0..76c752a 100644
+index d7013b0b..76c752ae 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -17,6 +17,7 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -309,7 +309,7 @@ index d7013b0..76c752a 100644
  				BTL_resetFighterAction(fighter);
  			}
 diff --git a/src/evl/evl.c b/src/evl/evl.c
-index 72c2027..997b748 100644
+index 72c2027b..997b748b 100644
 --- a/src/evl/evl.c
 +++ b/src/evl/evl.c
 @@ -1,3 +1,4 @@
@@ -326,7 +326,7 @@ index 72c2027..997b748 100644
  	}
  	modPartnerLinePush(oldType);
 diff --git a/src/main/battle_ui.c b/src/main/battle_ui.c
-index d5df054..dd8494f 100644
+index d5df0547..dd8494fa 100644
 --- a/src/main/battle_ui.c
 +++ b/src/main/battle_ui.c
 @@ -1,3 +1,4 @@
@@ -353,7 +353,7 @@ index d5df054..dd8494f 100644
  		}
  	}
 diff --git a/src/main/game_menu.c b/src/main/game_menu.c
-index 56f772b..27a7cc5 100644
+index 56f772b0..27a7cc5c 100644
 --- a/src/main/game_menu.c
 +++ b/src/main/game_menu.c
 @@ -30,6 +30,8 @@
@@ -545,7 +545,7 @@ index 56f772b..27a7cc5 100644
  
  int32_t isUIBoxAvailable(int32_t id)
 diff --git a/src/main/item.c b/src/main/item.c
-index c98a458..2bad7f5 100644
+index c98a4585..2bad7f5a 100644
 --- a/src/main/item.c
 +++ b/src/main/item.c
 @@ -1,3 +1,4 @@
@@ -570,7 +570,7 @@ index c98a458..2bad7f5 100644
  		PARTNER_PARA.condition |= CONDITION_SICK;
  		PARTNER_PARA.timesBeingSick++;
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index 7287d03..d822b27 100644
+index 7287d03c..d822b270 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
 @@ -1,5 +1,6 @@
@@ -589,7 +589,7 @@ index 7287d03..d822b27 100644
  }
  
 diff --git a/src/main/mod_qol.c b/src/main/mod_qol.c
-index 120c991..cda3f3b 100644
+index 120c9914..cda3f3b2 100644
 --- a/src/main/mod_qol.c
 +++ b/src/main/mod_qol.c
 @@ -9,6 +9,7 @@
@@ -640,7 +640,7 @@ index 120c991..cda3f3b 100644
  
  /* digimon routines 13 (start 0) and 14 (start 1). 13: p254 = 0 the machine does not remember an earlier form, 1 none
 diff --git a/src/main/mod_species.c b/src/main/mod_species.c
-index 40fe8dc..19c022a 100644
+index 40fe8dc2..19c022a4 100644
 --- a/src/main/mod_species.c
 +++ b/src/main/mod_species.c
 @@ -2,6 +2,7 @@
@@ -660,7 +660,7 @@ index 40fe8dc..19c022a 100644
  		value = mv->power;
  		if (boosted) value += value / 8 + 30;
 diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
-index f4bc039..8284638 100644
+index f4bc0395..8284638b 100644
 --- a/src/main/partner_impl.c
 +++ b/src/main/partner_impl.c
 @@ -1,3 +1,4 @@
@@ -763,7 +763,7 @@ index f4bc039..8284638 100644
  		if (roll < chance) {
  			PARTNER_PARA.condition |= 0x40;
 diff --git a/src/std/std_main.c b/src/std/std_main.c
-index 469667a..41d43a3 100644
+index 469667a3..41d43a3a 100644
 --- a/src/std/std_main.c
 +++ b/src/std/std_main.c
 @@ -23,6 +23,7 @@ static int32_t STD_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -856,7 +856,7 @@ index 469667a..41d43a3 100644
  				fighter->flags &= ~FIGHTER_FLAG_TRANSFORMING;
  				break;
 diff --git a/src/trn/trn_reward.c b/src/trn/trn_reward.c
-index e6477d8..7b82818 100644
+index e6477d8f..7b828185 100644
 --- a/src/trn/trn_reward.c
 +++ b/src/trn/trn_reward.c
 @@ -1,3 +1,4 @@
@@ -873,7 +873,7 @@ index e6477d8..7b82818 100644
  	PARTNER_PARA.energyLevel -= energyLoss;
  	PARTNER_PARA.happiness -= happyLoss;
 diff --git a/src/trn2/trn2_hud.c b/src/trn2/trn2_hud.c
-index d3e524f..34bc53f 100644
+index d3e524f1..34bc53f2 100644
 --- a/src/trn2/trn2_hud.c
 +++ b/src/trn2/trn2_hud.c
 @@ -1,3 +1,4 @@
@@ -890,7 +890,7 @@ index d3e524f..34bc53f 100644
  	PARTNER_PARA.energyLevel -= energyLoss;
  	PARTNER_PARA.happiness -= happyLoss;
 diff --git a/src/vs/vs_combat.c b/src/vs/vs_combat.c
-index 7cdf0f6..dad4ffd 100644
+index 7cdf0f67..dad4ffd4 100644
 --- a/src/vs/vs_combat.c
 +++ b/src/vs/vs_combat.c
 @@ -30,6 +30,7 @@
@@ -910,7 +910,7 @@ index 7cdf0f6..dad4ffd 100644
  		fighter->buffPrioTimer = BMD(stats->base.brain, PRIO_DIV) + BM(PRIO_BASE);
  		fighter->finisherGoal = BM(FIN_GOAL) - stats->base.speed;
 diff --git a/src/vs/vs_main.c b/src/vs/vs_main.c
-index 367d9da..c66f9fc 100644
+index 367d9daf..c66f9fc1 100644
 --- a/src/vs/vs_main.c
 +++ b/src/vs/vs_main.c
 @@ -10,6 +10,7 @@
@@ -1036,7 +1036,7 @@ index 367d9da..c66f9fc 100644
  		}
  		VS_sortScoresAscending(values, keys, groups, 3);
 diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
-index 448fab1..eb2f611 100644
+index 448fab18..eb2f611b 100644
 --- a/text/main/game_menu.yaml
 +++ b/text/main/game_menu.yaml
 @@ -499,3 +499,129 @@ CHART_TEXT:
