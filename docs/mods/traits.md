@@ -26,7 +26,7 @@ in [the proposal](../proposals/traits.md); this page says what is built and wher
 | 6 | Tidy | the toilet need comes about 30 % slower |
 | 7 | Cheerful | the care events that lower happiness lower it by half |
 | 8 | Guts | +30 % damage below a quarter of its HP |
-| 9 | First Strike | +75 % damage until its first technique of the battle hits |
+| 9 | First Strike | +75 % damage until its first technique of the battle hits (every target of that hit gets it; Counter and finishers neither get nor spend it) |
 | 10 | Sharp Eye | critical hits 20 % of the time (10 %) |
 | 11 | Afflicter | the stun, confusion and flatten chances of its techniques x1.25; poison is not touched |
 | 12 | Brawler | melee techniques +20 % |
@@ -35,7 +35,7 @@ in [the proposal](../proposals/traits.md); this page says what is built and wher
 | 15 | Thick Hide | takes 10 % less damage |
 | 16 | Steady | stun and flatten last half as long |
 | 17 | Pure | cannot be poisoned or confused |
-| 18 | Frugal | techniques cost 20 % less MP |
+| 18 | Frugal | the partner's techniques cost 20 % less MP |
 | 19 | Nimble | the enemy's accuracy against it is 10 points lower |
 
 The damage rises add up (Guts and Brawler together are +50 %, not +56 %) and apply before the damage floor and cap.

@@ -4,7 +4,10 @@
 Supply a matching disc and executable. The partner is the card's, with the species asked for; its line is poked and
 modTraitsRefresh called, so the tab shows what a partner raised along that line would.
 
-  traits_tab.py --disc DISC.cue --exe EXE --out DIR [--partner 5 --line 3]
+  traits_tab.py --disc DISC.cue --exe EXE --out DIR [--partner 5 --line 3] [--language 6] [--only-traits]
+
+--language is the game's MOD_LANG number (0 en, 1 es, 2 pt-br, 3 fr, 4 de, 5 it, 6 ja, 7 ca, 8 zh-hans, 9 id,
+10 zh-hant), written to the card's option byte so the game boots in it. --only-traits skips the Status and Tech shots.
 """
 import argparse
 import glob
@@ -47,6 +50,18 @@ def await_tab(e, tab):
     raise AssertionError(f'tab {tab} did not become interactive')
 
 
+def go_tab(e, key, tab):
+    """Press `key` until the tab is the one asked (a press during the tab's load is lost, a loaded Mega's takes longer)."""
+    for _ in range(4):
+        e.press(key, 6)
+        try:
+            await_tab(e, tab)
+            return
+        except AssertionError:
+            pass
+    raise AssertionError(f'tab {tab} did not become interactive')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--disc', required=True)
@@ -55,6 +70,9 @@ def main():
     parser.add_argument('--partner', type=int, default=5)
     parser.add_argument('--line', type=int, nargs='*', default=[3])
     parser.add_argument('--tag', default='')
+    parser.add_argument('--language', type=int, default=0)
+    parser.add_argument('--font', choices=('new', 'classic'), default='new', help='OPTIONS FONT (option byte 4; Chinese always NEW)')
+    parser.add_argument('--only-traits', action='store_true')
     parser.add_argument('--port', type=int, default=42991)
     args = parser.parse_args()
     out = args.out.resolve()
@@ -66,9 +84,32 @@ def main():
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         os.environ['DISPLAY'] = ':297'
     e = emulator(str(Path(args.disc).resolve()), str(Path(args.exe).resolve()), args.port, out)
+    if args.language in (8, 10):   # Chinese needs the 8 MB machine (the 2 MB game refuses it and boots English)
+        e.env['EMU_ARGS'] += ' -8mb'
     try:
         card = field_card(ROOT / 'tools/dev/saves/corpus/20261027-d2796814.mcd', out / 'fixture.mcd',
                           partner_type=args.partner)
+        if True:   # the fixture card's options: language (byte 7) and font (byte 4: 1 NEW, 2 CLASSIC)
+            from tools.dev import memory_card as mcd
+            c = mcd.Card(card)
+            data = c.read('BASLUS-01032DMR0')
+            size = 0x2000 if len(data) >= 0x6000 else 0x1000
+            for k in range(2):   # the options record (tag 9) of both extension copies, byte 7 is the language
+                offset = 0x2000 + k * size
+                head = data[offset:offset + size]
+                records = []
+                for rec, value in mcd.parse_records(head):
+                    if rec == 9:
+                        value = bytearray(value)
+                        value[7] = args.language
+                        value[4] = 1 if args.font == 'new' else 2
+                        value = bytes(value)
+                    records.append((rec, value))
+                c.write('BASLUS-01032DMR0', offset, mcd.build_extension(head, records, size))
+            header = bytearray(data[0x54:0x60])
+            header[7] = args.language
+            header[4] = 1 if args.font == 'new' else 2
+            c.write('BASLUS-01032DMR0', 0x54, header)
         e.start(str(card))
         assert e.continue_game() == 0
         e.gs('set', 'gametime_running=0', 'partner.para.condition=0', 'partner.para.tiredness=0')
@@ -79,6 +120,8 @@ def main():
         call(e, 'modTraitsRefresh')
         e.run('resume')
         e.wait(.5)
+        assert e.peek('MOD_LANG', 'i') == args.language, f"MOD_LANG {e.peek('MOD_LANG', 'i')}"
+        print('MOD_FONT', e.peek('MOD_FONT', 'b'), '(0 NEW, 2 CLASSIC)')
         mask = e.peek('MOD_TRAITS', 'I')
         want = expected(args.partner, args.line)
         assert mask == want, f'MOD_TRAITS {mask:#x}, expected {want:#x}'
@@ -92,21 +135,20 @@ def main():
         e.run('resume')
         await_status(e)
         e.wait(1)
-        e.run('shot', str(out / f'{tag}-status.png'))
-        e.press('RIGHT', 6)
-        await_tab(e, 1)
+        if not args.only_traits:
+            e.run('shot', str(out / f'{tag}-status.png'))
+        go_tab(e, 'RIGHT', 1)
         e.wait(1)
-        e.run('shot', str(out / f'{tag}-tech.png'))
-        e.press('RIGHT', 6)
-        await_tab(e, 2)
+        if not args.only_traits:
+            e.run('shot', str(out / f'{tag}-tech.png'))
+        go_tab(e, 'RIGHT', 2)
         e.wait(1)
         e.run('shot', str(out / f'{tag}-traits.png'))
-        e.press('LEFT', 6)
-        await_tab(e, 1)
-        e.press('LEFT', 6)
-        await_tab(e, 0)
-        e.wait(1)
-        e.run('shot', str(out / f'{tag}-status-again.png'))
+        if not args.only_traits:
+            go_tab(e, 'LEFT', 1)
+            go_tab(e, 'LEFT', 0)
+            e.wait(1)
+            e.run('shot', str(out / f'{tag}-status-again.png'))
         print(f'{tag}: MOD_TRAITS {mask:#x}')
     finally:
         e.stop()
