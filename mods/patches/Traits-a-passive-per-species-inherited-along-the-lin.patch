@@ -1,4 +1,4 @@
-From 1df4b5fdcfe8e433867bfcdcdb4d7a8ba411db9d Mon Sep 17 00:00:00 2001
+From b8b650ee8adbfc3437cdad2067915701ecee4a27 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 17:34:47 +0000
 Subject: [PATCH] Traits: a passive per species, inherited along the line
@@ -8,23 +8,24 @@ Subject: [PATCH] Traits: a passive per species, inherited along the line
  include/dw/combat.h      |   5 +-
  include/dw/params.h      |   4 +-
  include/dw/tech_rules.h  |   3 +-
- include/dw/traits.h      |  88 +++++++++++++++++++++++++++
- src/btl/battle_main.c    |  28 ++++++++-
+ include/dw/traits.h      |  88 ++++++++++
+ src/btl/battle_main.c    |  28 ++-
  src/evl/evl.c            |   2 +
  src/main/battle_ui.c     |   5 +-
- src/main/game_menu.c     | 125 ++++++++++++++++++++++++++++++++++++--
+ src/main/game_menu.c     | 125 +++++++++++++-
  src/main/item.c          |   3 +
+ src/main/main.c          | 360 +++++++++++++++++++--------------------
  src/main/main_menu.c     |   2 +
- src/main/mod_qol.c       |  26 +++++++-
+ src/main/mod_qol.c       |  26 ++-
  src/main/mod_species.c   |   2 +
- src/main/partner_impl.c  |  42 +++++++++++--
- src/std/std_main.c       |  24 +++++++-
+ src/main/partner_impl.c  |  42 ++++-
+ src/std/std_main.c       |  24 ++-
  src/trn/trn_reward.c     |   2 +
  src/trn2/trn2_hud.c      |   2 +
  src/vs/vs_combat.c       |   2 +
- src/vs/vs_main.c         |  29 +++++++--
- text/main/game_menu.yaml | 126 +++++++++++++++++++++++++++++++++++++++
- 20 files changed, 496 insertions(+), 27 deletions(-)
+ src/vs/vs_main.c         |  29 +++-
+ text/main/game_menu.yaml | 126 ++++++++++++++
+ 21 files changed, 676 insertions(+), 207 deletions(-)
  create mode 100644 include/dw/traits.h
 
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
@@ -569,6 +570,1630 @@ index c98a4585..2bad7f5a 100644
  	if ((r < chance) && (!isSick)) {
  		PARTNER_PARA.condition |= CONDITION_SICK;
  		PARTNER_PARA.timesBeingSick++;
+diff --git a/src/main/main.c b/src/main/main.c
+index 944ba1d6..cbf1e114 100644
+--- a/src/main/main.c
++++ b/src/main/main.c
+@@ -268,7 +268,7 @@ TRIAL_END_TEXT
+ DigimonPara DIGIMON_DATA[180] = {
+ 	{
+ 		DIGIMON_PARA_NAME(TAMER)
+-		0x00000011,
++		0x0011, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x012c,
+ 		0x00,
+@@ -284,7 +284,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(BOTAMON)
+-		0x00000003,
++		0x0003, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x005f,
+ 		0x0078,
+ 		0x01,
+@@ -300,7 +300,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(KOROMON)
+-		0x00000007,
++		0x0007, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x0096,
+ 		0x01,
+@@ -316,7 +316,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(AGUMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0078,
+ 		0x00fa,
+ 		0x02,
+@@ -332,7 +332,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(BETAMON)
+-		0x00000018,
++		0x0018, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x00a0,
+ 		0x03,
+@@ -348,7 +348,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(GREYMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00e6,
+ 		0x0190,
+ 		0x02,
+@@ -364,7 +364,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(DEVIMON)
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x0190,
+ 		0x03,
+@@ -380,7 +380,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(AIRDRAMON)
+-		0x00000014,
++		0x0014, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x0190,
+ 		0x02,
+@@ -396,7 +396,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(TYRANNOMON)
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00e6,
+ 		0x0190,
+ 		0x01,
+@@ -412,7 +412,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MERAMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0190,
+ 		0x01,
+@@ -428,7 +428,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(SEADRAMON)
+-		0x00000011,
++		0x0011, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00c8,
+ 		0x0154,
+ 		0x01,
+@@ -444,7 +444,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NUMEMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x010e,
+ 		0x03,
+@@ -460,7 +460,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(METALGREYMON)
+-		0x0000001e,
++		0x001e, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0118,
+ 		0x01ae,
+ 		0x03,
+@@ -476,7 +476,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MAMEMON)
+-		0x00000013,
++		0x0013, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00c8,
+ 		0x01,
+@@ -492,7 +492,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MONZAEMON)
+-		0x0000000e,
++		0x000e, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x014a,
+ 		0x02,
+@@ -508,7 +508,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(PUNIMON)
+-		0x00000003,
++		0x0003, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x005f,
+ 		0x0078,
+ 		0x01,
+@@ -524,7 +524,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(TSUNOMON)
+-		0x00000003,
++		0x0003, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00dc,
+ 		0x01,
+@@ -540,7 +540,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(GABUMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x0104,
+ 		0x01,
+@@ -556,7 +556,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(ELECMON)
+-		0x00000019,
++		0x0019, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00be,
+ 		0x00e6,
+ 		0x01,
+@@ -572,7 +572,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(KABUTERIMON)
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00f0,
+ 		0x01ae,
+ 		0x02,
+@@ -588,7 +588,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(ANGEMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0190,
+ 		0x02,
+@@ -604,7 +604,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(BIRDRAMON)
+-		0x00000018,
++		0x0018, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00e6,
+ 		0x01c2,
+ 		0x02,
+@@ -620,7 +620,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(GARURUMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00dc,
+ 		0x0122,
+ 		0x02,
+@@ -636,7 +636,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(FRIGIMON)
+-		0x00000013,
++		0x0013, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x017c,
+ 		0x02,
+@@ -652,7 +652,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(WHAMON)
+-		0x0000000c,
++		0x000c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00c8,
+ 		0x0190,
+ 		0x02,
+@@ -668,7 +668,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(VEGIEMON)
+-		0x00000014,
++		0x0014, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x010e,
+ 		0x03,
+@@ -684,7 +684,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(SKULLGREYMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0104,
+ 		0x01e0,
+ 		0x03,
+@@ -700,7 +700,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(METALMAMEMON)
+-		0x00000013,
++		0x0013, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00c8,
+ 		0x01,
+@@ -716,7 +716,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(VADEMON)
+-		0x00000010,
++		0x0010, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x006e,
+ 		0x0190,
+ 		0x03,
+@@ -732,7 +732,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(POYOMON)
+-		0x00000003,
++		0x0003, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x005f,
+ 		0x012c,
+ 		0x01,
+@@ -748,7 +748,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(TOKOMON)
+-		0x0000000b,
++		0x000b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00a0,
+ 		0x01,
+@@ -764,7 +764,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(PATAMON)
+-		0x00000017,
++		0x0017, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x00b4,
+ 		0x01,
+@@ -780,7 +780,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(KUNEMON)
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0078,
+ 		0x00d2,
+ 		0x03,
+@@ -796,7 +796,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(UNIMON)
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x0190,
+ 		0x02,
+@@ -812,7 +812,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(OGREMON)
+-		0x00000012,
++		0x0012, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x0186,
+ 		0x03,
+@@ -828,7 +828,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(SHELLMON)
+-		0x0000000f,
++		0x000f, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x012c,
+ 		0x0190,
+ 		0x01,
+@@ -844,7 +844,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(CENTARUMON)
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a5,
+ 		0x01ae,
+ 		0x01,
+@@ -860,7 +860,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(BAKEMON)
+-		0x0000000a,
++		0x000a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0172,
+ 		0x03,
+@@ -876,7 +876,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(DRIMOGEMON)
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00c8,
+ 		0x0168,
+ 		0x01,
+@@ -892,7 +892,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(SUKAMON)
+-		0x00000015,
++		0x0015, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00af,
+ 		0x0122,
+ 		0x03,
+@@ -908,7 +908,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(ANDROMON)
+-		0x00000015,
++		0x0015, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0190,
+ 		0x02,
+@@ -924,7 +924,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(GIROMON)
+-		0x0000000b,
++		0x000b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x012c,
+ 		0x02,
+@@ -940,7 +940,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(ETEMON)
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x0109,
+ 		0x03,
+@@ -956,7 +956,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(YURAMON)
+-		0x00000009,
++		0x0009, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x005a,
+ 		0x00e6,
+ 		0x01,
+@@ -972,7 +972,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(TANEMON)
+-		0x0000000a,
++		0x000a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00e6,
+ 		0x01,
+@@ -988,7 +988,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(BIYOMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00eb,
+ 		0x02,
+@@ -1004,7 +1004,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(PALMON)
+-		0x0000001f,
++		0x001f, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x0104,
+ 		0x02,
+@@ -1020,7 +1020,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MONOCHROMON)
+-		0x00000018,
++		0x0018, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0104,
+ 		0x014a,
+ 		0x01,
+@@ -1036,7 +1036,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(LEOMON)
+-		0x00000017,
++		0x0017, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x0190,
+ 		0x02,
+@@ -1052,7 +1052,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(COELAMON)
+-		0x00000014,
++		0x0014, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x019a,
+ 		0x01,
+@@ -1068,7 +1068,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(KOKATORIMON)
+-		0x00000015,
++		0x0015, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00be,
+ 		0x0140,
+ 		0x02,
+@@ -1084,7 +1084,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(KUWAGAMON)
+-		0x0000001e,
++		0x001e, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00f0,
+ 		0x019f,
+ 		0x03,
+@@ -1100,7 +1100,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MOJYAMON)
+-		0x00000012,
++		0x0012, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00aa,
+ 		0x012c,
+ 		0x02,
+@@ -1116,7 +1116,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NANIMON)
+-		0x00000014,
++		0x0014, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0078,
+ 		0x00f0,
+ 		0x03,
+@@ -1132,7 +1132,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MEGADRAMON)
+-		0x0000001d,
++		0x001d, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00dc,
+ 		0x01f4,
+ 		0x03,
+@@ -1148,7 +1148,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(PIXIMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x006e,
+ 		0x014a,
+ 		0x01,
+@@ -1164,7 +1164,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(DIGITAMAMON)
+-		0x0000000c,
++		0x000c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00fa,
+ 		0x01,
+@@ -1180,7 +1180,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(PENGUINMON)
+-		0x00000019,
++		0x0019, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0078,
+ 		0x00fa,
+ 		0x01,
+@@ -1196,7 +1196,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NINJAMON)
+-		0x00000013,
++		0x0013, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00c8,
+ 		0x01,
+@@ -1212,7 +1212,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(PHOENIXMON)
+-		0x0000001f,
++		0x001f, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00fa,
+ 		0x01c2,
+ 		0x02,
+@@ -1228,7 +1228,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(HERCULESKABUTERIMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00fa,
+ 		0x01b8,
+ 		0x01,
+@@ -1244,7 +1244,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MEGASEADRAMON)
+-		0x0000000f,
++		0x000f, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00c8,
+ 		0x0154,
+ 		0x01,
+@@ -1260,7 +1260,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(WEREGARURUMON)
+-		0x00000000,
++		0x0000, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0000,
+ 		0x0000,
+ 		0x02,
+@@ -1276,7 +1276,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(PANJYAMON)
+-		0x00000017,
++		0x0017, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x0190,
+ 		0x01,
+@@ -1292,7 +1292,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(GIGADRAMON)
+-		0x0000001d,
++		0x001d, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00dc,
+ 		0x01f4,
+ 		0x01,
+@@ -1308,7 +1308,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(METALETEMON)
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x0109,
+ 		0x02,
+@@ -1334,7 +1334,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 		 * like Devimon's, so it can learn its own Giga Freeze and
+ 		 * Aurora Freeze (was Air and Battle only).
+ 		 */
+-		0x00000019,
++		0x0019, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x01ae,
+ 		0x03,
+@@ -1350,7 +1350,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(YANMAMON)
+-		0x0000001e,
++		0x001e, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x0168,
+ 		0x03,
+@@ -1366,7 +1366,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(GOTSUMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x006e,
+ 		0x0118,
+ 		0x01,
+@@ -1382,7 +1382,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(FLAREIZAMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x0118,
+ 		0x01,
+@@ -1407,7 +1407,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 		 * (mods/experimental/partners-npc-b) has Monzaemon's
+ 		 * animations of them, retargeted.
+ 		 */
+-		0x0000000c,
++		0x000c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x019a,
+ 		0x03,
+@@ -1423,7 +1423,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(SNOWAGUMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x008c,
+ 		0x00fa,
+ 		0x02,
+@@ -1439,7 +1439,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(HYOGAMON)
+-		0x00000012,
++		0x0012, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x0186,
+ 		0x03,
+@@ -1455,7 +1455,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(PLATINUMSUKAMON)
+-		0x00000015,
++		0x0015, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00af,
+ 		0x0122,
+ 		0x02,
+@@ -1471,7 +1471,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(DOKUNEMON)
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0078,
+ 		0x00d2,
+ 		0x03,
+@@ -1487,7 +1487,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(SHIMAUNIMON)
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x0190,
+ 		0x01,
+@@ -1503,7 +1503,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(TANKMON)
+-		0x00000011,
++		0x0011, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00c8,
+ 		0x01c2,
+ 		0x01,
+@@ -1519,7 +1519,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(REDVEGIMON)
+-		0x00000014,
++		0x0014, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x010e,
+ 		0x03,
+@@ -1535,7 +1535,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(JMOJYAMON)
+-		0x00000012,
++		0x0012, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00aa,
+ 		0x012c,
+ 		0x02,
+@@ -1551,7 +1551,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NISEDRIMOGEMON)
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00c8,
+ 		0x0168,
+ 		0x02,
+@@ -1567,7 +1567,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(GOBURIMON)
+-		0x00000017,
++		0x0017, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x007d,
+ 		0x0118,
+ 		0x03,
+@@ -1583,7 +1583,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MUDFRIGIMON)
+-		0x00000013,
++		0x0013, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x017c,
+ 		0x02,
+@@ -1599,7 +1599,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(PSYCHEMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x0104,
+ 		0x02,
+@@ -1615,7 +1615,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MODOKIBETAMON)
+-		0x00000018,
++		0x0018, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x00a0,
+ 		0x02,
+@@ -1631,7 +1631,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(TOYAGUMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x008c,
+ 		0x00fa,
+ 		0x01,
+@@ -1647,7 +1647,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(PIDDOMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0190,
+ 		0x02,
+@@ -1663,7 +1663,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(ARURAUMON)
+-		0x0000001f,
++		0x001f, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x0104,
+ 		0x03,
+@@ -1679,7 +1679,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(GEREMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x010e,
+ 		0x03,
+@@ -1695,7 +1695,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(VERMILIMON)
+-		0x00000018,
++		0x0018, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0104,
+ 		0x014a,
+ 		0x02,
+@@ -1711,7 +1711,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(FUGAMON)
+-		0x00000012,
++		0x0012, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x0186,
+ 		0x03,
+@@ -1727,7 +1727,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(TEKKAMON)
+-		0x0000000b,
++		0x000b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x012c,
+ 		0x03,
+@@ -1743,7 +1743,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MORISHELLMON)
+-		0x0000000f,
++		0x000f, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x012c,
+ 		0x0190,
+ 		0x01,
+@@ -1759,7 +1759,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(GUARDROMON)
+-		0x00000013,
++		0x0013, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0140,
+ 		0x02,
+@@ -1775,7 +1775,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MUCHOMON)
+-		0x00000019,
++		0x0019, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0078,
+ 		0x00fa,
+ 		0x01,
+@@ -1802,7 +1802,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 		 * Statue, Winter Blast, Muscle Charge (SnowAgumon's) and the
+ 		 * finisher (Frigimon's). Size unchanged.
+ 		 */
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0069,
+ 		0x0136,
+ 		0x02,
+@@ -1818,7 +1818,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(AKATORIMON)
+-		0x00000015,
++		0x0015, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00be,
+ 		0x0140,
+ 		0x01,
+@@ -1834,7 +1834,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(TSUKAIMON)
+-		0x00000017,
++		0x0017, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x00b4,
+ 		0x03,
+@@ -1850,7 +1850,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(SHARMAMON)
+-		0x00000017,
++		0x0017, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x007d,
+ 		0x0118,
+ 		0x03,
+@@ -1866,7 +1866,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(CLEARAGUMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x008c,
+ 		0x00fa,
+ 		0x01,
+@@ -1882,7 +1882,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(WEEDMON)
+-		0x00000014,
++		0x0014, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x010e,
+ 		0x03,
+@@ -1898,7 +1898,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(ICEDEVIMON)
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x0190,
+ 		0x03,
+@@ -1914,7 +1914,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(DARKRIZAMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x0118,
+ 		0x03,
+@@ -1930,7 +1930,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(SANDYANMAMON)
+-		0x0000001e,
++		0x001e, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x0168,
+ 		0x03,
+@@ -1946,7 +1946,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(SNOWGOBURIMON)
+-		0x00000017,
++		0x0017, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x007d,
+ 		0x0118,
+ 		0x03,
+@@ -1962,7 +1962,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(BLUEMERAMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0190,
+ 		0x02,
+@@ -1978,7 +1978,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(GURURUMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00dc,
+ 		0x0122,
+ 		0x03,
+@@ -1998,7 +1998,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(SABERDRAMON)
+-		0x00000018,
++		0x0018, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00e6,
+ 		0x01c2,
+ 		0x03,
+@@ -2018,7 +2018,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(SOULMON)
+-		0x0000000a,
++		0x000a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0172,
+ 		0x03,
+@@ -2038,7 +2038,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(ROCKMON)
+-		0x00000013,
++		0x0013, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x017c,
+ 		0x03,
+@@ -2054,7 +2054,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(OTAMAMON)
+-		0x0000000f,
++		0x000f, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0091,
+ 		0x00be,
+ 		0x01,
+@@ -2070,7 +2070,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(GEKOMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0069,
+ 		0x0140,
+ 		0x01,
+@@ -2086,7 +2086,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(TENTOMON)
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x00dc,
+ 		0x01,
+@@ -2107,7 +2107,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(WARUSEADRAMON)
+-		0x0000000f,
++		0x000f, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00c8,
+ 		0x0186,
+ 		0x03,
+@@ -2134,7 +2134,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 		 * Laser, Red Inferno, Prominence Beam and Fireball
+ 		 * (Meramon's). Size unchanged.
+ 		 */
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x0190,
+ 		0x01,
+@@ -2150,7 +2150,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(UNKNOWN)
+-		0x00000000,
++		0x0000, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0000,
+ 		0x0000,
+ 		0x03,
+@@ -2166,7 +2166,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MACHINEDRAMON)
+-		0x00000020,
++		0x0020, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0190,
+ 		0x0258,
+ 		0x00,
+@@ -2191,7 +2191,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 		 * and the finisher Spiral Sword (0x66, animation 0x35), all
+ 		 * on Andromon's animations (ANLP.MMD). Size unchanged.
+ 		 */
+-		0x00000012,
++		0x0012, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x015e,
+ 		0x00,
+@@ -2215,7 +2215,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 		 * finisher Pummel Whack (0x51, animation 0x34): his staff
+ 		 * does what Ogremon's club does (JIJP.MMD). Size unchanged.
+ 		 */
+-		0x00000011,
++		0x0011, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0078,
+ 		0x00fa,
+ 		0x02,
+@@ -2231,7 +2231,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(MARKET_MANAGER)
+-		0x00000010,
++		0x0010, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0078,
+ 		0x00fa,
+ 		0x01,
+@@ -2257,7 +2257,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 		 * mods/experimental/partners-npc-b/shogungekomon), so the
+ 		 * radius and height go from 400/800 to 220/440.
+ 		 */
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00dc,
+ 		0x01b8,
+ 		0x01,
+@@ -2282,7 +2282,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 		 * mods/experimental/partners-npc-a), so radius and height go
+ 		 * from 450/800 to 279/496.
+ 		 */
+-		0x00000015,
++		0x0015, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0117,
+ 		0x01f0,
+ 		0x03,
+@@ -2307,7 +2307,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 		 * (JURE.MMD rebuilt by mods/experimental/cherrymon), so the
+ 		 * radius and height go from 400/1000 to 220/550.
+ 		 */
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00dc,
+ 		0x0226,
+ 		0x02,
+@@ -2323,7 +2323,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(HAGURUMON)
+-		0x00000005,
++		0x0005, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0078,
+ 		0x0140,
+ 		0x02,
+@@ -2339,7 +2339,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(TINMON)
+-		0x00000007,
++		0x0007, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00aa,
+ 		0x0190,
+ 		0x02,
+@@ -2362,7 +2362,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 		 * plays Tyrannomon's animations, technique i = animation
+ 		 * 0x2E + i, finisher 0x3A Blaze Blast). Size unchanged.
+ 		 */
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x017c,
+ 		0x024e,
+ 		0x01,
+@@ -2378,7 +2378,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_GOBIROMON)
+-		0x00000017,
++		0x0017, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x007d,
+ 		0x0118,
+ 		0x03,
+@@ -2394,7 +2394,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(BRACHIOMON)
+-		0x00000015,
++		0x0015, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0190,
+ 		0x04b0,
+ 		0x01,
+@@ -2410,7 +2410,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(DEMIMERAMON)
+-		0x00000003,
++		0x0003, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00e6,
+ 		0x01,
+@@ -2426,7 +2426,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_BETAMON)
+-		0x00000018,
++		0x0018, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x00a0,
+ 		0x03,
+@@ -2442,7 +2442,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_GREYMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00e6,
+ 		0x0190,
+ 		0x02,
+@@ -2458,7 +2458,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_DEVIMON)
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x0190,
+ 		0x03,
+@@ -2474,7 +2474,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_AIRDRAMON)
+-		0x00000014,
++		0x0014, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x0190,
+ 		0x02,
+@@ -2490,7 +2490,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_TYRANNOMON)
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00e6,
+ 		0x0190,
+ 		0x01,
+@@ -2506,7 +2506,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_MERAMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0190,
+ 		0x01,
+@@ -2522,7 +2522,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_SEADRAMON)
+-		0x00000011,
++		0x0011, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00c8,
+ 		0x0154,
+ 		0x01,
+@@ -2538,7 +2538,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_NUMEMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x010e,
+ 		0x03,
+@@ -2554,7 +2554,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_METALGREYMON)
+-		0x0000001e,
++		0x001e, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0118,
+ 		0x01ae,
+ 		0x03,
+@@ -2570,7 +2570,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_MAMEMON)
+-		0x00000013,
++		0x0013, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00c8,
+ 		0x01,
+@@ -2586,7 +2586,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_MONZAEMON)
+-		0x0000000e,
++		0x000e, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x014a,
+ 		0x02,
+@@ -2602,7 +2602,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_GABUMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x0104,
+ 		0x01,
+@@ -2618,7 +2618,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_ELECMON)
+-		0x00000019,
++		0x0019, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00be,
+ 		0x00e6,
+ 		0x01,
+@@ -2634,7 +2634,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_KABUTERIMON)
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00f0,
+ 		0x01ae,
+ 		0x02,
+@@ -2650,7 +2650,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_ANGEMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0190,
+ 		0x02,
+@@ -2666,7 +2666,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_BIRDRAMON)
+-		0x00000018,
++		0x0018, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00e6,
+ 		0x01c2,
+ 		0x02,
+@@ -2682,7 +2682,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_GARURUMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00dc,
+ 		0x0122,
+ 		0x02,
+@@ -2698,7 +2698,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_FRIGIMON)
+-		0x00000013,
++		0x0013, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x017c,
+ 		0x02,
+@@ -2714,7 +2714,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_WHAMON)
+-		0x0000000c,
++		0x000c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0190,
+ 		0x0226,
+ 		0x02,
+@@ -2730,7 +2730,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_VEGIMON)
+-		0x00000014,
++		0x0014, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x010e,
+ 		0x01,
+@@ -2746,7 +2746,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_SKULLGREYMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0104,
+ 		0x01e0,
+ 		0x03,
+@@ -2766,7 +2766,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_METALMAMEMON)
+-		0x00000013,
++		0x0013, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00c8,
+ 		0x01,
+@@ -2782,7 +2782,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_VADEMON)
+-		0x00000010,
++		0x0010, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x006e,
+ 		0x0190,
+ 		0x03,
+@@ -2798,7 +2798,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_PATAMON)
+-		0x00000017,
++		0x0017, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x00b4,
+ 		0x01,
+@@ -2814,7 +2814,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_KUNEMON)
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0078,
+ 		0x00d2,
+ 		0x03,
+@@ -2830,7 +2830,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_UNIMON)
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x0190,
+ 		0x02,
+@@ -2846,7 +2846,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_OGREMON)
+-		0x00000012,
++		0x0012, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00b4,
+ 		0x0186,
+ 		0x03,
+@@ -2862,7 +2862,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_SHELLMON)
+-		0x0000000f,
++		0x000f, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x012c,
+ 		0x0190,
+ 		0x01,
+@@ -2878,7 +2878,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_CENTARUMON)
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a5,
+ 		0x01ae,
+ 		0x01,
+@@ -2894,7 +2894,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_BAKEMON)
+-		0x0000000a,
++		0x000a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0172,
+ 		0x03,
+@@ -2910,7 +2910,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_DRIMOGEMON)
+-		0x0000001c,
++		0x001c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00d7,
+ 		0x0168,
+ 		0x01,
+@@ -2926,7 +2926,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_SUKAMON)
+-		0x00000015,
++		0x0015, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00af,
+ 		0x0122,
+ 		0x03,
+@@ -2942,7 +2942,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_ANDROMON)
+-		0x00000015,
++		0x0015, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x0190,
+ 		0x02,
+@@ -2958,7 +2958,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_GIROMON)
+-		0x0000000b,
++		0x000b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x012c,
+ 		0x02,
+@@ -2974,7 +2974,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_ETEMON)
+-		0x0000001b,
++		0x001b, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0082,
+ 		0x0109,
+ 		0x03,
+@@ -2990,7 +2990,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_BIYOMON)
+-		0x00000016,
++		0x0016, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00eb,
+ 		0x02,
+@@ -3006,7 +3006,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_PALMON)
+-		0x0000001f,
++		0x001f, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x0104,
+ 		0x01,
+@@ -3022,7 +3022,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_MONOCHROMON)
+-		0x00000018,
++		0x0018, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0104,
+ 		0x014a,
+ 		0x01,
+@@ -3038,7 +3038,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_LEOMON)
+-		0x00000017,
++		0x0017, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00a0,
+ 		0x0190,
+ 		0x02,
+@@ -3054,7 +3054,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_COELAMON)
+-		0x00000014,
++		0x0014, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0096,
+ 		0x019a,
+ 		0x01,
+@@ -3070,7 +3070,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_KOKATORIMON)
+-		0x00000015,
++		0x0015, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00be,
+ 		0x0140,
+ 		0x01,
+@@ -3086,7 +3086,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_KUWAGAMON)
+-		0x0000001e,
++		0x001e, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00f0,
+ 		0x019f,
+ 		0x03,
+@@ -3102,7 +3102,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_MOJYAMON)
+-		0x00000012,
++		0x0012, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00aa,
+ 		0x012c,
+ 		0x01,
+@@ -3118,7 +3118,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_NANIMON)
+-		0x00000014,
++		0x0014, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0078,
+ 		0x00f0,
+ 		0x03,
+@@ -3134,7 +3134,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_MEGADRAMON)
+-		0x0000001d,
++		0x001d, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00dc,
+ 		0x01f4,
+ 		0x03,
+@@ -3150,7 +3150,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_PIXIMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x006e,
+ 		0x014a,
+ 		0x02,
+@@ -3166,7 +3166,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_DIGITAMAMON)
+-		0x0000000c,
++		0x000c, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00fa,
+ 		0x01,
+@@ -3182,7 +3182,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_NINJAMON)
+-		0x00000013,
++		0x0013, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00c8,
+ 		0x01,
+@@ -3198,7 +3198,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_PENGUINMON)
+-		0x00000019,
++		0x0019, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0064,
+ 		0x00fa,
+ 		0x01,
+@@ -3214,7 +3214,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC_MYOTISMON)
+-		0x00000019,
++		0x0019, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00fa,
+ 		0x0258,
+ 		0x03,
+@@ -3230,7 +3230,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC2_GREYMON)
+-		0x0000001a,
++		0x001a, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x00e6,
+ 		0x0190,
+ 		0x03,
+@@ -3246,7 +3246,7 @@ DigimonPara DIGIMON_DATA[180] = {
+ 	},
+ 	{
+ 		DIGIMON_PARA_NAME(NPC2_METALGREYMON)
+-		0x0000001e,
++		0x001e, 0, 0, /* MOD (traits): the trait comes from content/species */
+ 		0x0118,
+ 		0x01ae,
+ 		0x03,
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
 index 7287d03c..d822b270 100644
 --- a/src/main/main_menu.c
