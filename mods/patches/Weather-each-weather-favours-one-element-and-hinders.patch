@@ -1,0 +1,57 @@
+From 3d7d0ac16b19840d9b78b88d7aa4c375808d898c Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 12 Dec 2026 10:43:21 +0000
+Subject: [PATCH] Weather: each weather favours one element and hinders another
+ in field battles
+
+BTL_calculateDamage passes the damage through BTL_weatherDamage: with weather on the screen, a
+technique of the favoured element does 20 % more and one of the hindered element 20 % less, for
+the partner and for the enemy alike (rain: water over fire; storm: air over mech; blizzard: ice
+over fire; mist: dark over light; sandstorm: earth over air). Tournament and versus fights are
+other code and never have weather; an online fight skips it.
+---
+ src/btl/battle_main.c | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index d7013b0b..ba59bc92 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -3763,6 +3763,26 @@ void BTL_retargetAfterHit(DigimonEntity *digimon, FighterData *fighter, AttackOb
+ 	}
+ }
+ 
++/* MOD (weather): the element each weather favours and the one it hinders (rain, storm, blizzard, mist, sandstorm;
++ * the elements as content.py ELEMENTS), and by how much. Not in an online fight: both sides must compute the same. */
++#define BTL_WEATHER_PERCENT 20
++static const uint8_t BTL_WEATHER_ELEMENTS[5][2] = {
++	{9, 0},  /* rain: water, fire */
++	{2, 5},  /* storm: air, mech */
++	{4, 0},  /* blizzard: ice, fire */
++	{7, 8},  /* mist: dark, light */
++	{11, 2}, /* sandstorm: earth, air */
++};
++
++/* the damage of a technique of that element in the weather the screen has */
++static int32_t BTL_weatherDamage(int32_t dmg, uint8_t element)
++{
++	if (MOD_WEATHER == 0 || MOD_WEATHER > 5 || BTL_OL.active) return dmg;
++	if (element == BTL_WEATHER_ELEMENTS[MOD_WEATHER - 1][0]) return dmg + dmg * BTL_WEATHER_PERCENT / 100;
++	if (element == BTL_WEATHER_ELEMENTS[MOD_WEATHER - 1][1]) return dmg - dmg * BTL_WEATHER_PERCENT / 100;
++	return dmg;
++}
++
+ int32_t BTL_calculateDamage(DigimonEntity *attacker, DigimonEntity *defender, int16_t move)
+ {
+ 	int32_t diff;
+@@ -3815,6 +3835,7 @@ int32_t BTL_calculateDamage(DigimonEntity *attacker, DigimonEntity *defender, in
+ 		}
+ 		dmg = dmg * (randomLimit(BMS(RAND_SPAN)) + BM(RAND_MIN)) / 100;
+ 	}
++	dmg = BTL_weatherDamage(dmg, modSpeciesMove(attacker->entity.type, move)->special); /* MOD (weather) */
+ 	dmg = MOD_DIFF_DAMAGE(attacker, defender, ENTITY_TABLE[1], dmg); /* MOD (difficulty): EASY, x2 dealt, /2 taken */
+ 	if ((Entity *)attacker == ENTITY_TABLE[1]) dmg = modHardScale(dmg, MOD_BT_HARD_DEALT, DAMAGE_CAP);
+ 	if (dmg <= BM(DMG_MIN) - 1) {
+-- 
+2.55.0
+

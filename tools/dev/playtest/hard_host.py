@@ -74,6 +74,7 @@ struct {struct {int16_t finisherChargeup[2];} player;} combat;
 #define COMBAT_DATA_PTR (&combat)
 #define DIGI_PARA(id) para[id]
 int32_t MOD_OPT_DIFFICULTY;
+static int32_t BTL_weatherDamage(int32_t dmg,uint8_t element){(void)element;return dmg;} /* clear weather */
 int rr;
 int32_t BTL_HARD_ZERO_DAMAGE, STD_HARD_ZERO_DAMAGE, BTL_FLOOR_PCT, STD_FLOOR_PCT;
 #define MOD_BOOST_POWER(e,mv) (tech.power)
