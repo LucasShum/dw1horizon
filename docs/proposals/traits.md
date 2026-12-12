@@ -34,7 +34,7 @@ Raising traits (Rookies):
 | Tireless | training tires it an eighth less |
 | Hardy | falls sick or injured half as often |
 | Night Owl | goes to sleep 2 hours later |
-| Quick Learner | +15 points to learn a technique |
+| Quick Learner | +10 points to learn a technique |
 | Tidy | the toilet need comes 30 % slower |
 | Cheerful | happiness falls half as fast |
 

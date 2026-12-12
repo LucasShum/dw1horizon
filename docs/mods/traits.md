@@ -22,7 +22,7 @@ in [the proposal](../proposals/traits.md); this page says what is built and wher
 | 2 | Tireless | training tires it an eighth less (8 points become 7) |
 | 3 | Hardy | half the chance to fall sick (the daily roll and spoiled food) or to be injured after a battle |
 | 4 | Night Owl | goes to sleep 2 hours later (it wakes at the same hour) |
-| 5 | Quick Learner | +15 points to the roll that learns a technique in battle, on the techniques it has a chance to learn at all |
+| 5 | Quick Learner | +10 points to the roll that learns a technique in battle, on the techniques it has a chance to learn at all |
 | 6 | Tidy | the toilet need comes about 30 % slower |
 | 7 | Cheerful | the care events that lower happiness lower it by half |
 | 8 | Guts | +30 % damage below a quarter of its HP |
