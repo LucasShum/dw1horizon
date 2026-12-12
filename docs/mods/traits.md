@@ -44,7 +44,7 @@ Finishers and Counter are never changed by a trait.
 ## Where a trait does not work
 
 - **VS battles**: each fighter has only the trait of the form it was registered as. A registered Digimon's record has
-  no room for its line. VS has no critical hits, so Sharp Eye does nothing there.
+  no room for its line. VS has no critical hits, so Sharp Eye is +5 % damage there.
 - **Online battles**: none. The referee builds the fighters from the match data and does not know their lines.
 - **Technique learning in training** has no roll (it goes by stat thresholds), so Quick Learner is a battle trait in
   effect, although it is given to Rookies.

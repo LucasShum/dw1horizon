@@ -1,4 +1,4 @@
-From 55cd8a9cb76941bb6f9ed65ec74a7309883c7335 Mon Sep 17 00:00:00 2001
+From 6e6921d09496619289f695d943a8ad2a1d770224 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 17:34:47 +0000
 Subject: [PATCH] Traits: a passive per species, inherited along the line
@@ -99,7 +99,7 @@ index 25726c90..fe09d78a 100644
  #endif
 diff --git a/include/dw/traits.h b/include/dw/traits.h
 new file mode 100644
-index 00000000..e3d6df91
+index 00000000..aa41526e
 --- /dev/null
 +++ b/include/dw/traits.h
 @@ -0,0 +1,92 @@
@@ -119,24 +119,24 @@ index 00000000..e3d6df91
 +	TRAIT_NONE,
 +	/* raising */
 +	TRAIT_LIGHT_EATER,   /* a meal fills 30 % more */
-+	TRAIT_TIRELESS,      /* training tires a quarter less */
++	TRAIT_TIRELESS,      /* training tires an eighth less */
 +	TRAIT_HARDY,         /* half the chance of getting sick or injured */
-+	TRAIT_NIGHT_OWL,     /* gets sleepy an hour later */
-+	TRAIT_QUICK_LEARNER, /* 15 points more to learn a technique */
++	TRAIT_NIGHT_OWL,     /* gets sleepy two hours later */
++	TRAIT_QUICK_LEARNER, /* 15 points more to learn a technique it can learn */
 +	TRAIT_TIDY,          /* the toilet timer is 30 % longer */
 +	TRAIT_CHEERFUL,      /* happiness losses are halved */
 +	/* battle */
 +	TRAIT_GUTS,          /* 30 % more damage under a quarter of its HP */
-+	TRAIT_FIRST_STRIKE,  /* the first technique of a battle that hits does 75 % more */
-+	TRAIT_SHARP_EYE,     /* critical hits at 20 % */
++	TRAIT_FIRST_STRIKE,  /* the first technique of a battle that hits does 50 % more */
++	TRAIT_SHARP_EYE,     /* critical hits at 25 %; in versus 5 % more damage */
 +	TRAIT_AFFLICTER,     /* stun, confusion and flatten chances x1.25 (not poison) */
-+	TRAIT_BRAWLER,       /* range 1 techniques 20 % more */
++	TRAIT_BRAWLER,       /* range 1 techniques 30 % more */
 +	TRAIT_MARKSMAN,      /* range 2 techniques 12 % more */
 +	TRAIT_SWEEPER,       /* range 3 techniques 12 % more */
-+	TRAIT_THICK_HIDE,    /* takes 10 % less */
++	TRAIT_THICK_HIDE,    /* takes 10 % less, after the damage floor */
 +	TRAIT_STEADY,        /* stun and flatten last half as long */
 +	TRAIT_PURE,          /* cannot be poisoned or confused */
-+	TRAIT_FRUGAL,        /* techniques cost 20 % less MP */
++	TRAIT_FRUGAL,        /* techniques cost 30 % less MP */
 +	TRAIT_NIMBLE,        /* techniques aimed at it have 10 points less accuracy */
 +	TRAIT_COUNT
 +};
@@ -157,7 +157,7 @@ index 00000000..e3d6df91
 +
 +/* the damage of a technique that is not a finisher nor Counter, before the floors and caps. range: Move.range;
 + * lowHp: the attacker is under a quarter of its HP; first: no technique of the attacker has hit yet in this battle.
-+ * The rises add up (Guts + First Strike = +105 %) */
++ * The rises add up (Guts + First Strike = +80 %) */
 +static inline int32_t modTraitDamage(uint32_t atk, int32_t dmg, int32_t range, int32_t lowHp, int32_t first)
 +{
 +	int32_t pct = 100;
