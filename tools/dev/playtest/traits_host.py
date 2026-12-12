@@ -78,6 +78,7 @@ Move *modSpeciesMove(int32_t type, int32_t move) { (void)type; (void)move; retur
 int32_t modBoost(int32_t type, int32_t move, int32_t cost) { (void)type; (void)move; (void)cost; return G_MOVE.power; }
 static int32_t BTL_HARD_ZERO_DAMAGE, BTL_FLOOR_PCT, STD_HARD_ZERO_DAMAGE, STD_FLOOR_PCT;
 static int32_t STD_DISABLE_HITTING, VS_DISABLE_HITTING;
+static int32_t BTL_weatherDamage(int32_t dmg, uint8_t element) { (void)element; return dmg; } /* MOD (weather): no weather here */
 TechRules BTL_TECH_RULES, STD_TECH_RULES, VS_TECH_RULES;
 extern int16_t MOD_BATTLE[MOD_BT_SIZE];
 '''
@@ -233,10 +234,10 @@ static void header_arithmetic(void)
 	CHECK(modTraitCritPercent(BIT(10), MOD_CRIT_PERCENT) == 25 && modTraitCritPercent(0, MOD_CRIT_PERCENT) == MOD_CRIT_PERCENT, "Sharp Eye");
 	CHECK(MOD_CRIT_PERCENT == 10, "base crit is 10 per cent");
 	for (f = 0; f < 200; f++) {
-		CHECK(modTraitCost(BIT(18), f) == f - f * 3 / 10 && modTraitCost(0, f) == f && modTraitCost(~BIT(18), f) == f, "Frugal %d", f);
+		CHECK(modTraitCost(BIT(18), f) == f - (f * 3 + 5) / 10 && modTraitCost(0, f) == f && modTraitCost(~BIT(18), f) == f, "Frugal %d", f);
 		CHECK(modTraitCost(BIT(18), f) <= f && (f == 0 || modTraitCost(BIT(18), f) >= 1), "Frugal never free %d", f);
 	}
-	CHECK(modTraitCost(BIT(18), 5) == 4 && modTraitCost(BIT(18), 10) == 7 && modTraitCost(BIT(18), 1) == 1, "Frugal 5->4 10->7 1->1");
+	CHECK(modTraitCost(BIT(18), 5) == 3 && modTraitCost(BIT(18), 10) == 7 && modTraitCost(BIT(18), 3) == 2 && modTraitCost(BIT(18), 1) == 1, "Frugal 5->3 10->7 3->2 1->1");
 	/* modRollCrit: Sharp Eye 25 % counted over rr 0..99, a finisher never crits, a crit is x1.5 */
 	{
 		int n10 = 0, n20 = 0, nfin = 0, n;
@@ -550,6 +551,7 @@ def source_checks(tree):
              body.index('%s_STATUS_CASTER_TRAITS = %s_TRAITS(attacker)' % (tag, tag)) < body.index('%s_applyMoveStatus(' % tag),
              f'{tag}_tickAttackHits: the status code gets the attacker\'s mask before it runs')
         need(crit > calc, f'{tag}_tickAttackHits: the crit percent comes from the attacker\'s mask')
+        need(body.count('keepStruck') == 2, f'{tag}_tickAttackHits: the block chip is calculated with First Strike marked spent and restored')
         if tag == 'BTL':
             handled = body.index('handled = 0;')
             need(struck < handled, 'BTL_tickAttackHits: the block/chip path (after "handled = 0") does not set struck')
@@ -560,6 +562,7 @@ def source_checks(tree):
     need('VS_TECH_RULES.struck |= (Entity *)attacker == ENTITY_TABLE[1] ? 0x10 : 0x20' in body and
          body.index('VS_TECH_RULES.struck |= (Entity') > hit, 'VS_resolveAttack: struck bit per fighter set after the hit damage')
     need(body.index('VS_TECH_RULES.struck |= (Entity') < body.index('handled = 0;'), 'VS_resolveAttack: the chip path does not set struck')
+    need(body.count('keepStruck') == 2, 'VS_resolveAttack: the block chip is calculated with First Strike marked spent and restored')
     need('VS_STATUS_CASTER_TRAITS = VS_traits((DigimonEntity *)attacker)' in body, 'VS_resolveAttack: caster mask is the attacker\'s own species')
     need('MOD_TRAITS = 0;' in (tree / 'src/vs/vs_combat.c').read_text(), 'VS__combatInit zeroes MOD_TRAITS')
     # every modBoostCost in vs goes through modTraitCost(VS_traits(...))
