@@ -304,7 +304,7 @@ RESERVED = {
     'Level', 'Outcome', 'say', 'ask', 'choose', 'page', 'fight', 'won', 'lost', 'fled', 'recruitable', 'join_city', 'recruit', 'unrecruit', 'send_to_city', 'walk_away', 'walk',
     'run', 'arrived', 'face', 'turn', 'play', 'leave', 'wait', 'sound', 'music', 'camera', 'warp', 'hide_hud', 'fade_to_white',
     'fade_from_white', 'spawn_item', 'objects', 'load', 'spawn', 'shop', 'call', 'raw', 'dws', 'give', 'take', 'learn', 'has',
-    'bits', 'recruited', 'clock', 'partner', 'tamer', 'narrator', 'random', 'pick_item',
+    'bits', 'recruited', 'clock', 'weather', 'partner', 'tamer', 'narrator', 'random', 'pick_item',
     'take_picked', 'Picked', 'screen', 'new_screen', 'take_over', 'script', 'hook', 'sections', 'flag', 'counter', 'advance', 'Quest', 'trigger', 'pstat',
     'stat', 'condition', 'knows', 'has_card', 'entity', 'text', 'anim', 'engine', 'glances', 'Species', 'Item', 'Tech', 'Screen',
     'Routine', 'Card', 'auto', 'Enum', 'chance', 'use_script', 'jump_to_script', 'spawn_chest', 'DigimonRoutine', 'everyone', 'npc', 'section', 'shared', 'self', 'all', 'any', 'print', 'type',

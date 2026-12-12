@@ -180,7 +180,9 @@ an `IF`'s clauses left to right: `flowcmp` compares one node per clause.)
   which every engine runs. It tests saved state and **the clock**, as the game's own shopkeepers do: an NPC there only at
   night is `house.npc(Species.Bakemon, at=(-450, -650), behaves_like=tokomon, when=clock.hour >= 20 or clock.hour < 5)`
   (the setup reads the clock when the screen loads: leaving and coming back at 22:00 finds him there). A saved counter
-  against a number is presence too (`when=challenger == CH_AGUMON`). Items, stats and random draws are not (`check` says
+  against a number is presence too (`when=challenger == CH_AGUMON`), and so is **the weather** of the screen as it
+  loads: `when=weather.rain` (or `storm`, `blizzard`, `mist`, `sandstorm`, `clear`; `not weather.rain` and `or` between
+  them work, see [weather](weather.md)). Items, stats and random draws are not (`check` says
   so); to send an NPC away by one of them, `npc.leave()` in an `on_enter`. `alone=` (the same tests) keeps the screen's
   ordinary wild Digimon away while it holds: a resident challenger waits with `alone=challenger == CH_AGUMON`, so the
   meeting is one against one; the story's own encounters on the screen stay. `screen(a, b).npc(...)` puts it in the same slot of each screen (one script's screens: the

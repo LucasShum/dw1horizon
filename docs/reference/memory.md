@@ -316,6 +316,10 @@ original executable, 0x6800 for ours; `--maphead-max` overrides). `tools/build-f
 the tree it builds, passes it to the story build (keys that do not fit stay in English and are listed) and checks the
 final file. The original's `MAPHEAD.SCN` is 24 686 bytes; a full Spanish one is about 25.7 KB.
 
+The story's own MAPHEAD is close to full (tens of bytes free in the longest language). The compiler writes a `JUMP_TO` whose
+label only ends the section as `END_SECTION` (`end_jumps`, 2 bytes less each, about 120 bytes); a new NPC with a presence
+condition costs about 18 bytes there.
+
 ### EVL shard scratch (patches 0062, 0079)
 
 When a partner evolves away, the EVL overlay breaks its mesh into shards, written bone after bone into one scratch

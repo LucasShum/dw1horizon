@@ -1,0 +1,92 @@
+From 9b1b618778aaaefd3d8dc583cec185e6ec85fa00 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 12 Dec 2026 10:41:39 +0000
+Subject: [PATCH] Weather: the screen's weather in an unsaved pstat for its
+ setup
+
+The setup of a screen places its Digimon with pstat tests. loadMap writes the weather of the
+screen it is loading (0 clear) into pstat 127 right before it runs that setup, so a mod can
+give a screen a Digimon that is there only in the rain, in a storm, and so on. modWeatherAt
+is modWeatherOf for a given screen: the current screen is not set yet at that point.
+---
+ include/dw/map.h     |  1 +
+ include/dw/pstat.h   |  1 +
+ src/main/map.c       |  3 +++
+ src/main/overworld.c | 11 ++++++++---
+ 4 files changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/include/dw/map.h b/include/dw/map.h
+index b7617fd9..6551bcbb 100644
+--- a/include/dw/map.h
++++ b/include/dw/map.h
+@@ -85,6 +85,7 @@ void calcMapObjectOrder(LocalMapObjectInstance *instances);
+ #define MOD_WEATHER_SAND	5
+ extern uint8_t MOD_WEATHER;	/* the weather drawn now, 0 = clear */
+ int32_t modWeatherOf(void);	/* the weather the calendar gives the current screen */
++int32_t modWeatherAt(int32_t screen);	/* and a given one */
+ 
+ void renderMapOverlays(LocalMapObjectInstance *instances, int16_t screenX, int16_t screenY);
+ void tickMapOverlays(LocalMapObjectInstance *instances, int16_t screenX, int16_t screenY);
+diff --git a/include/dw/pstat.h b/include/dw/pstat.h
+index 8c9edb52..196458af 100644
+--- a/include/dw/pstat.h
++++ b/include/dw/pstat.h
+@@ -272,5 +272,6 @@
+    where the death and rebirth scenes play), 0 after any other load; checkShopMap writes it on every map load (not saved).
+    A story's enter code on those screens tests it, so that it waits for a real homecoming */
+ #define PSTAT_DEATH_MAP_ENTRY		PSTAT_124
++#define PSTAT_WEATHER			PSTAT_127 /* MOD (weather): the screen's weather when it was loaded (MOD_WEATHER_*, 0 clear); not saved */
+ 
+ #endif
+diff --git a/src/main/map.c b/src/main/map.c
+index 29c25348..fbaa7ea7 100644
+--- a/src/main/map.c
++++ b/src/main/map.c
+@@ -20,6 +20,7 @@
+ #include <dw/model.h>
+ #include <dw/params.h>
+ #include <dw/partner.h>
++#include <dw/pstat.h>
+ #include <dw/script.h>
+ #include <dw/screen.h>
+ #include <dw/species.h>
+@@ -4231,6 +4232,8 @@ void loadMap(int16_t mapId)
+ 	}
+ 
+ 	setupOffset = *offsets++;
++	/* MOD (weather): what the setup tests to place the Digimon that come out with a weather */
++	writePStat(PSTAT_WEATHER, modWeatherAt(mapId));
+ 	result = loadMapSetup((int32_t *)(GENERAL_BUFFER_PTR + setupOffset));
+ 	clearMapObjects(MAP_TILE_DATA.objects);
+ 
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index fb080fa9..60711e49 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -641,15 +641,20 @@ static int16_t modWeatherScreen = -1;
+ /* the weather the calendar gives the current screen */
+ int32_t modWeatherOf(void)
+ {
+-	MapEntry *entry = getScreenEntry(CURRENT_SCREEN);
++	return modWeatherAt(CURRENT_SCREEN);
++}
++
++int32_t modWeatherAt(int32_t screen)
++{
++	MapEntry *entry = getScreenEntry(screen);
+ 	uint32_t climate;
+ 	uint32_t draw;
+ 
+ 	if (!MOD_OPT_WEATHER || (entry->flags & 0x40)) { /* switched off in OPTIONS; no day and night: indoors */
+ 		return 0;
+ 	}
+-	if (isNewScreen(CURRENT_SCREEN)) {
+-		climate = (getScreenFlags(CURRENT_SCREEN) >> SCREEN_FLAG_CLIMATE_SHIFT) & 15;
++	if (isNewScreen(screen)) {
++		climate = (getScreenFlags(screen) >> SCREEN_FLAG_CLIMATE_SHIFT) & 15;
+ 	} else {
+ 		climate = (uint8_t)entry->loadingName;
+ 		climate = climate < 70 ? (MOD_AREA_CLIMATE[climate >> 1] >> ((climate & 1) * 4)) & 15 : 0;
+-- 
+2.55.0
+

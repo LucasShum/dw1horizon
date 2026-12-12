@@ -1,7 +1,8 @@
 # Weather
 
 Outdoor screens can have light rain, a storm (rain, a darker picture and lightning), a blizzard, mist or a
-sandstorm. It is drawn over the map and, for now, changes nothing else.
+sandstorm. It is drawn over the map, and brings out a few wild Digimon that are seen in no
+other way.
 
 OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([options](options.md)).
 
@@ -38,6 +39,24 @@ python3 tools/weather.py forecast jungle --day 3 --days 5
 python3 tools/weather.py find blizzard cold        # the next date with it: set the clock there to test
 python3 tools/weather.py check                     # its tables against the patch's
 ```
+
+## Digimon of a weather
+
+A screen's setup can place a Digimon only in one weather: the story language's `when=weather.rain` on a new NPC
+(`storm`, `blizzard`, `mist`, `sandstorm`, `clear`; [story language](story-language.md)). The executable writes the
+weather of the screen being loaded into the unsaved pstat 127, which the setup tests, so the Digimon is there when the
+player arrives in that weather and stays until the screen is left; with WEATHER off in OPTIONS it never comes.
+
+The story has five, one per weather, each a wild Digimon a little stronger than its screen's own
+(`story/mods/what-the-island-forgot/arcs/weather/`):
+
+| Weather | Screen | Digimon |
+|---|---|---|
+| rain | Tropical Jungle (11) | Gekomon |
+| storm | Mt. Panorama Plains (19) | Thundermon |
+| sandstorm | Great Canyon Top Area (37) | Golemon |
+| blizzard | Freezeland (89) | Sorcermon |
+| mist | Mt. Panorama Spore Area (21) | Soulmon |
 
 ## How it is drawn
 

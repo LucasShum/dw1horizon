@@ -287,6 +287,12 @@ class _Clock:
     `day` is the day of the 30-day year (0-29). A wait: `last_day.set(clock.day)`, later `if clock.day - last_day >= 3:`."""
     year: _ClockReading; day: _ClockReading; hour: _ClockReading; minute: _ClockReading
 clock: _Clock
+class _Weather:
+    """The weather of the screen when it was loaded (docs/mods/weather.md): `when=weather.rain` puts a new NPC there only
+    with rain (its presence, as with the clock; `weather.mist or weather.storm`, `weather.rain and clock.hour >= 20`,
+    `not weather.clear`). Indoors, and with WEATHER off in OPTIONS, it is always `weather.clear`."""
+    clear: ClockTest; rain: ClockTest; storm: ClockTest; blizzard: ClockTest; mist: ClockTest; sandstorm: ClockTest
+weather: _Weather
 class _Random:
     def chance(self, percent: int) -> Test: """True `percent` times in 100 (in an `if`, never in `when=`)."""
     def roll(self, n: int) -> Reading:
@@ -1035,6 +1041,7 @@ class Item(IntEnum):
     BoardFragment1 = 128
     BoardFragment2 = 129
     BoardFragment3 = 130
+    ChaoticClaw = 131
 
 class Tech(IntEnum):
     """Techniques (docs/data/techs.csv)."""
@@ -1760,6 +1767,7 @@ class DigimonRoutine(IntEnum):
     brains_lesson = 17
     remodel = 18
     new_digimon_check = 19
+    data_dissolve = 20
 
 class anim:
     """Animation slots the engine gives a meaning to (story/core/scene.dws); other slots are numbers: `play(29)`."""
@@ -1792,6 +1800,7 @@ class _engine:
     death_map_entry: Var    # var 124: 1 while Jijimon's house was loaded by the partner's death or lost life (C, not saved)
     rite_keepsake: Var    # var 125: 1 from the rite of return to the rebirth after it: the baby keeps the happy farewell (unsaved)
     new_game_plus: Var    # var 126: 1 makes routine save_machine start a New Game Plus instead of opening the menu (unsaved)
+    weather: Var    # var 127: the weather of the screen when it was loaded: 0 clear, 1 rain, 2 storm, 3 blizzard, 4 mist, 5 sandstorm (C, not saved)
     rewind_left: Var    # var 253: after digimon routine rewind_check: rewinds this egg has left (C, up to 255)
     music_mode: Var    # var 245
     object: Var    # var 247: CALL_ROUTINE argument: map object / script entity

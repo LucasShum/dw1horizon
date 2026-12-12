@@ -204,7 +204,8 @@ Pstats with a role: 1 prosperity, 2-4 tournament registration, 16-19 area counte
 24-27 shop states, 28-31 daily counters, 32-36 per-NPC dialogue counters (all saved); unsaved: 100-113 random, loop and date
 scratch, 124 `engine.death_map_entry` (1 while Jijimon's house, 218 or 205, was loaded by the partner's death or a lost
 life: `checkShopMap` writes it on every map load; the story compiler tests it before the enter handlers mods add to
-those two screens, so a homecoming line does not play over the death scene), 243-255 the command registers. The rumour hunter handlers use unsaved
+those two screens, so a homecoming line does not play over the death scene), 127 `engine.weather` (the weather of the
+screen being loaded, 0 clear to 5 sandstorm: `loadMap` writes it before the setup runs, a new NPC's `when=weather.rain` tests it), 243-255 the command registers. The rumour hunter handlers use unsaved
 p120 as a loaded-night-model witness on screens 2 and 70 only, resetting it on every eligible
 arrival. Neither base script nor engine code uses p120. This prevents a first-sighting
 line after a day arrival that never loaded the night hunter. Before its first

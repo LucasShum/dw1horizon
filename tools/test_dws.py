@@ -58,7 +58,7 @@ GOLDEN = {   # sha256 of what each example compiled to with the retired quest co
     },
     'forest-garurumon': {
         'DG': '55aed903bfec06f31f269dd60dfd4c8bb345425c4e4a955588bc2420e7ab32f3',
-        'MAPHEAD': 'dcf8c29b3b839911cb6ef68042ab958099aff5b3fc30b4dd666f88102c9a5896',
+        'MAPHEAD': '6d45a7957c791419b3cad25e9d0e3d71e2f7d66f3cefa2ce355f2413c80d1579',
         'MAP/MAP1/MAYO01.MAP': 'e71fbed0f3af8eac59183a274f02dbc2334276b46e8bd34040f08c3693afa673',
     },
     'jijimon-errand': {     # DG pinned after the change that made a 32-character row now wraps (backend.MAX_UNITS: it ran on into the next row)
@@ -66,16 +66,16 @@ GOLDEN = {   # sha256 of what each example compiled to with the retired quest co
     },
     'jungle-newcomer': {
         'DG': 'e9b93ff819483db1727d2c37c0000e2cc17356038b2b598bda917bc2394f6821',
-        'MAPHEAD': '6288c380c9bb7ef9fd233c30d2f445fde690b6443812c7fbc1482fea2737cb46',
+        'MAPHEAD': 'c6d72c74fceae701a6bf598587fa3e3977713a07820314533c3832e10bdf507a',
         'MAP/MAP1/TROP02.MAP': '2c86fa92e05ae3cd0d2d41d77ffa4c4cf66de4e69a59ebc9794af62a04ac5e7b',
     },
     'new-house-story': {
         'DG': '65a21396fd948c0688c21cc23fb2eb06d93101222080fd22206376de2f05d79b',
-        'MAPHEAD': 'c0714991826691245d4574fadd21865384df3712762fa951dd8d856f2e91e2d8',
+        'MAPHEAD': 'c0dc6d88d133bcf56a6ab5e4ab8cc9c4efbd2bd17eafe8ba37ec5d0c806352f7',
     },
     'species-180': {
         'DG': '83b78b2ca7720b75b3fd26509bf3d4a77e2e2c1db969c5b951a5a4b4c8630787',
-        'MAPHEAD': 'e9edad1de2d4fea3d84dae97a971a6ddc51d97146aa1ac4875da2aa9b0bb0d05',
+        'MAPHEAD': '299180633783a7c867f23f2aeb28f5f3914acb10678556b9c84fc7e76dd87875',
         'MAP/MAP1/MAYO03.MAP': '1f316347dbdfa29407ead0f8fe44c7c15ee885a033872790b88ece66b3f64793',
     },
     'tokomon-sparring': {
@@ -2766,6 +2766,31 @@ class PythonMods(unittest.TestCase):
         self.assertIn('an NPC\'s when= cannot test `has(Item.Meat)`: who stands on the screen is decided by its setup, whose rule tests '
                       'flags, saved counters and the clock only', e)
         self.assertIn('to send the NPC away by one, `npc.leave()` in an on_enter', e)
+
+    def test_weather_presence(self):
+        """A new NPC's presence may test the weather the screen was loaded with: the setup compares the unsaved pstat the
+        executable writes at every map load (engine.weather, 127)."""
+        for when, rule, test in (('weather.mist or weather.storm', 'pstat(127) == 4 or pstat(127) == 2', 'IF p127 == 4, or p127 == 2, else'),
+                                 ('weather.rain and clock.hour >= 20', 'pstat(127) == 1 and clock.hour >= 20', 'IF p127 == 1, and p107 >= 20, else'),
+                                 ('not weather.clear', 'pstat(127) != 0', 'IF p127 != 0, else')):
+            root, (p,) = self.mod({'a.py': self.HOUSE + f'g = house.npc(Species.Bakemon, at=(-450, -650), behaves_like=tokomon, when={when})\n'
+                                                       '@g.on_talk\ndef t():\n    say("Boo.")\n'})
+            self.assertEqual(errors_of_py(p), '')
+            self.assertIn(f'npc species(37) slot 4 when {rule};', self.lowered(p))
+            prog = B.compile_sources([p]); rep, run = B.assemble(prog, os.path.join(tempfile.mkdtemp(dir=TMP), 'DG.SCN'))
+            mh = open(os.path.join(run, 'scn', 'maphead', 'maphead.scn.txt'), encoding='utf-8').read()
+            self.assertIn(f'    {test} dws_presence_218_4\n    LOAD_DIGIMON 37', mh)
+        root, (p,) = self.mod({'a.py': self.HOUSE + 'g = house.npc(Species.Bakemon, at=(-450, -650), behaves_like=tokomon, when=weather.hail)\n'})
+        self.assertIn('weather.clear, weather.rain, weather.storm, weather.blizzard, weather.mist, weather.sandstorm', errors_of_py(p))
+
+    def test_maphead_end_jumps(self):
+        """A jump to a label that only ends the section is written as END_SECTION (2 bytes less in the resident MAPHEAD); a jump to
+        code, or to a label defined twice, stays."""
+        mh = ('sec1:\n    IF p107 >= 7, else L1\n    LOAD_DIGIMON 3\n    JUMP_TO L2                  ; 0x10\n\nL1:\n    LOAD_DIGIMON 4\n'
+              '    JUMP_TO L3\n\nL2:                                    ; 0x20\nL4:\n    END_SECTION\n\nL3:\n    SET_BGM 2\n    END_SECTION\n')
+        out, n = B.BE.end_jumps(mh)
+        self.assertEqual(n, 1)
+        self.assertIn('    LOAD_DIGIMON 3\n    END_SECTION\n', out); self.assertIn('    JUMP_TO L3\n', out)
 
     def test_sixth_review_escapes(self):
         """dws-python-intuitiveness-6.md 8: {item Item.X} is the item's name as the game shows it; an escape the game does not

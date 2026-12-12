@@ -14,6 +14,9 @@ from .. import backend as BE
 from . import naming as N
 
 ROOT = BE.ROOT
+# weather.rain ...: the weather of the screen when it was loaded (engine.weather, MOD_WEATHER_* in dw/map.h)
+WEATHER_PSTAT = 127                    # story/core/engine.dws `weather`, PSTAT_WEATHER in dw/pstat.h
+WEATHERS = {'clear': 0, 'rain': 1, 'storm': 2, 'blizzard': 3, 'mist': 4, 'sandstorm': 5}
 CORE = [os.path.join(ROOT, 'story', 'core', f) for f in ('engine.dws', 'scene.dws', 'recruit.dws')]
 
 
@@ -993,6 +996,9 @@ class Module:
                     x = f'clock.{c.group(1)} {c.group(2)} {c.group(3)}'
                     if neg: x = f'clock.{c.group(1)} {NEG_CMP[c.group(2)]} {c.group(3)}'
                     return x
+                c = re.fullmatch(r'engine\.weather (==|!=) (\d+)', s)
+                if c:                                  # the weather: an unsaved pstat C writes before the setup runs
+                    return f'pstat({WEATHER_PSTAT}) {NEG_CMP[c.group(1)] if neg else c.group(1)} {c.group(2)}'
                 c = re.fullmatch(r'(\w+) (==|!=|<=|>=|<|>) (\d+)', s)
                 if c:                                  # a saved counter (a pstat on the original engine): the setup's IF compares it
                     return f'var({c.group(1)}) {NEG_CMP[c.group(2)] if neg else c.group(2)} {c.group(3)}'
@@ -1247,6 +1253,9 @@ class Body:
                 return self.negate(t)
             except ValueError:
                 raise self.err(c, '`not` of an `in` test inside a group cannot be written as one IF', 'test the members one by one: x != a and x != b')
+        if isinstance(c, ast.Attribute) and isinstance(c.value, ast.Name) and c.value.id == 'weather':
+            if c.attr not in WEATHERS: raise self.err(c, 'weather.' + ', weather.'.join(WEATHERS))
+            return ('lit', f'engine.weather == {WEATHERS[c.attr]}')       # (C writes it when the screen loads: checkShopMap)
         st = self.stage_compare(c)
         if st is not None: return st
         q = self.quest_cond(c)

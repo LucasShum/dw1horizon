@@ -820,6 +820,26 @@ def place_digimon(comp, mh, report):
     return mh
 
 
+def end_jumps(mh):
+    """A `JUMP_TO L` whose label only ends the section becomes `END_SECTION`: the same thing in 2 bytes instead of 4 (MAPHEAD is
+    resident and nearly full; the day/night halves of the screen setups end this way). Returns the text and how many it changed."""
+    lines = mh.split('\n'); code = lambda l: l.split(';')[0].strip()
+    labels = {}
+    for i, l in enumerate(lines):
+        m = re.match(r'^([A-Za-z_]\w*):', l)
+        if m: labels.setdefault(m.group(1), []).append(i)
+    n = 0
+    for i, l in enumerate(lines):
+        m = re.match(r'^(\s+)JUMP_TO\s+(\w+)\s*(;.*)?$', l)
+        if not m or len(labels.get(m.group(2), [])) != 1: continue
+        j = labels[m.group(2)][0]; nxt = code(lines[j].split(':', 1)[1])
+        while not nxt and j + 1 < len(lines):
+            j += 1; c = code(lines[j])
+            if not re.match(r'^[A-Za-z_]\w*:$', c): nxt = c
+        if nxt == 'END_SECTION': lines[i] = m.group(1) + 'END_SECTION'; n += 1
+    return '\n'.join(lines), n
+
+
 def build_maphead(comp, workdir, report):
     if not comp.new_scripts and not comp.placements and comp.city is None:
         return None
@@ -836,6 +856,7 @@ def build_maphead(comp, workdir, report):
         last = [m for m in re.finditer(r'^\.section\s.*$', mh, re.M)][-1]
         mh = mh[:last.end()] + '\n' + sec + mh[last.end():] + '\n'.join(body) + '\n'
         report.append(f'city table: MAPHEAD section {city.SECTION}, {len(blob)} bytes')
+    mh, _ = end_jumps(mh)
     open(mh_path, 'w', encoding='utf-8').write(mh)
     out = os.path.join(os.path.dirname(workdir), 'MAPHEAD.SCN')
     r = bytecode.asm(mh_path, out, maphead_max=0xFFFF, pack_ascii=PACK_ASCII)

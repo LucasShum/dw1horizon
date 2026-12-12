@@ -287,6 +287,12 @@ class _Clock:
     `day` is the day of the 30-day year (0-29). A wait: `last_day.set(clock.day)`, later `if clock.day - last_day >= 3:`."""
     year: _ClockReading; day: _ClockReading; hour: _ClockReading; minute: _ClockReading
 clock: _Clock
+class _Weather:
+    """The weather of the screen when it was loaded (docs/mods/weather.md): `when=weather.rain` puts a new NPC there only
+    with rain (its presence, as with the clock; `weather.mist or weather.storm`, `weather.rain and clock.hour >= 20`,
+    `not weather.clear`). Indoors, and with WEATHER off in OPTIONS, it is always `weather.clear`."""
+    clear: ClockTest; rain: ClockTest; storm: ClockTest; blizzard: ClockTest; mist: ClockTest; sandstorm: ClockTest
+weather: _Weather
 class _Random:
     def chance(self, percent: int) -> Test: """True `percent` times in 100 (in an `if`, never in `when=`)."""
     def roll(self, n: int) -> Reading:
