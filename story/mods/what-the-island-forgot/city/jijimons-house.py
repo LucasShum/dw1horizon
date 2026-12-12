@@ -97,7 +97,8 @@ def neocrimson_is_gone():
     jijimon.say("Ho ho! You made it home, my child. The whole city felt that evil go out, like a bad dream.")
     tamer.say("He called himself NeoCrimson. He wanted to destroy the whole Net world.")
     jijimon.say("Mm, mm... A petty grudge, nothing more.",
-                "When the light faded, this was all that was left up there. In the wrong hands it only knew how to break things.",
+                "When the light faded, this was all that was left up there.",
+                "In the wrong hands it only knew how to break things.",
                 "Take it. A partner raised with care can bear its strength and not lose their heart.")
     give(Item.ChaoticClaw)
     if engine.item_did_not_fit:
