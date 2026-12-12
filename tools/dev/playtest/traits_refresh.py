@@ -84,6 +84,22 @@ def main():
           refresh(GR, [AG], 'modPartnerLinePush', [AG]), want(GR, [AG, GR]))
     check('EVOLUTION Greymon -> BlueMeramon: modPartnerLinePush(Greymon)',
           refresh(BM, [GR, AG], 'modPartnerLinePush', [GR]), want(BM, [GR, AG, BM]))
+    # Sukamon: turning into him and his way back are not written; a Sukamon that evolves into something else is
+    SK, ET = 39, 42
+
+    def count_top():
+        r = e.ram()[L & 0x1fffff:]
+        return r[0], struct.unpack('<h', r[4:6])[0]
+
+    for label, ptype, old, expect_line in (
+            ('INTO SUKAMON: Greymon -> Sukamon, line [Greymon, Agumon] kept', SK, GR, [GR, AG]),
+            ('WAY BACK: Sukamon -> Greymon, line [Greymon, Agumon] kept', GR, SK, [GR, AG]),
+            ('SUKAMON EVOLVES: Sukamon -> Etemon, Etemon written on top', ET, SK, [ET, GR, AG])):
+        check(label, refresh(ptype, [GR, AG], 'modPartnerLinePush', [old]), want(ptype, expect_line))
+        got = count_top()
+        good = got == (len(expect_line), expect_line[0])
+        ok &= good
+        print(f'   {"OK " if good else "BAD"} line count, top species {got}, expected {(len(expect_line), expect_line[0])}')
     # put the emulator back as it was
     refresh(orig, [orig])
     print('RESULT', 'all as expected' if ok else 'MISMATCH (see BAD lines)')
