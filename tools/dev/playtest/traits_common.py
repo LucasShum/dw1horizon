@@ -106,15 +106,17 @@ def _fields():
 FIELD = _fields()
 
 
-def batch(e, name, items, timeout=600):
+def batch(e, name, items, timeout=600, pre='', extra=None, hook='gameLoop'):
     """Call game function `name` once per item inside one breakpoint session (about 0.05 s a call instead of 0.7 s).
 
     item: dict(args=[ints], pokes=[(address, bytes)] written just before the call, rand=X (randomLimit returns
     min(X, limit - 1) during the call, None: the real one), reads=[(address, n)] read just after it).
-    Returns [dict(v0=int, reads=[bytes])]. The emulator is paused at the end, as call() leaves it; resumed here.
+    pre: Lua run once before the first call (extra breakpoints, counters); extra: a Lua expression whose value
+    (tostring) is appended to every result as item['extra'].
+    `hook`: a function the running loop calls with no arguments (VS_tickFrame inside a VS battle). Returns [dict(v0=int, reads=[bytes])]. The emulator is paused at the end, as call() leaves it; resumed here.
     """
     import time
-    gl, fn, rl = e.A('gameLoop'), e.A(name), e.A('randomLimit')
+    gl, fn, rl = e.A(hook), e.A(name), e.A('randomLimit')
     lua_items = []
     for it in items:
         args = it.get('args', [])
@@ -125,6 +127,7 @@ def batch(e, name, items, timeout=600):
         lua_items.append('{a={%s},p={%s},r={%s},x=%s}' % (regs, pokes, reads, rand))
     lua = f'''
       if CB then pcall(function() if CB.bp then CB.bp:remove() end end); pcall(function() if CB.rbp then CB.rbp:remove() end end) end
+      {pre}
       CB={{items={{{','.join(lua_items)}}},i=0,res={{}},done=false,x=false}}
       local function hex(s) local t={{}} for i=1,#s,2 do t[#t+1]=tonumber(s:sub(i,i+1),16) end return t end
       CB.rbp=PCSX.addBreakpoint({rl},'Exec',4,'cb-rand',function()
@@ -138,7 +141,7 @@ def batch(e, name, items, timeout=600):
         if CB.i>0 then
           local it=CB.items[CB.i]; local rd={{}}
           for _,q in ipairs(it.r) do local s={{}} for k=0,q[2]-1 do s[#s+1]=string.format('%02x',m[q[1]+k]) end rd[#rd+1]=table.concat(s) end
-          CB.res[#CB.res+1]=tostring(r.GPR.n.v0)..':'..table.concat(rd,',')
+          CB.res[#CB.res+1]=tostring(r.GPR.n.v0)..':'..table.concat(rd,',')..'#'..tostring({extra or 'nil'})
         end
         CB.i=CB.i+1
         if CB.i>#CB.items then
@@ -164,7 +167,9 @@ def batch(e, name, items, timeout=600):
     out = []
     for row in e.run('lua', 'return table.concat(CB.res,"|")').strip().split('|'):
         v0, _, reads = row.partition(':')
-        out.append(dict(v0=int(v0) & 0xffffffff, reads=[bytes.fromhex(x) for x in reads.split(',')] if reads else []))
+        reads, _, ex = reads.partition('#')
+        out.append(dict(v0=int(v0) & 0xffffffff, reads=[bytes.fromhex(x) for x in reads.split(',')] if reads else [],
+                        extra=ex))
     e.run('resume')
     assert len(out) == len(items), (len(out), len(items))
     return out
