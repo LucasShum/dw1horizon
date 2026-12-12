@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import content
 
 # docs/mods/weather.md "In battle": weather id -> (favoured, hindered)
-EXPECT = {1: ('water', 'fire'), 2: ('air', 'mech'), 3: ('ice', 'fire'), 4: ('dark', 'light'), 5: ('earth', 'air')}
+EXPECT = {1: (('water',), ('fire',)), 2: (('air',), ('mech',)), 3: (('ice',), ('nature',)), 4: (('dark', 'light'), ()), 5: (('earth',), ('air',))}
 
 
 def main():
@@ -31,8 +31,8 @@ def main():
     for line in out.splitlines():
         online, w, e, dmg = map(int, line.split()); want = 1000
         if not online and w in EXPECT:
-            up, down = (content.ELEMENTS.index(x) for x in EXPECT[w])
-            want = 1200 if e == up else 800 if e == down else 1000
+            up, down = ([content.ELEMENTS.index(x) for x in side] for side in EXPECT[w])
+            want = 1200 if e in up else 800 if e in down else 1000
         assert dmg == want, f'online {online} weather {w} element {content.ELEMENTS[e]}: {dmg}, expected {want}'
         n += 1
     print(f'weather_battle_host: {n} cases OK')
