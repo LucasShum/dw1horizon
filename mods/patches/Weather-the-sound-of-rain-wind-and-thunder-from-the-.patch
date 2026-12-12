@@ -1,0 +1,131 @@
+From 90995a65d9845396134585eacb9fd38c70d9de74 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 12 Dec 2026 21:28:42 +0000
+Subject: [PATCH] Weather: the sound of rain, wind and thunder from the
+ always-loaded effects bank
+
+A noise loop of the SL bank (effect 29), pitched per weather, plays on one effect voice while the weather lasts and follows its fade; thunder (effect 17) follows the lightning flash. It starts again after anything that stops the effects (a battle, a menu); with nothing keyed off on a screen without weather.
+---
+ src/main/overworld.c | 65 ++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 65 insertions(+)
+
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index 60711e49..5987fbfd 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -16,6 +16,8 @@
+ #include <dw/version.h>
+ #include <dw/screen.h>
+ #include <dw/sound_async.h>
++#include <libsnd.h>
++#include <libspu.h>
+ 
+ typedef struct {
+ 	VECTOR waypoints[8];
+@@ -456,6 +458,7 @@ typedef struct {
+ static ModOverlayDraw MOD_OVERLAY_DRAW[188];
+ 
+ static void tickWeather(void);
++static void weatherSoundOff(void);
+ static void renderWeather(void);
+ 
+ static void advanceMapOverlayFrame(LocalMapObjectInstance *instances,
+@@ -481,6 +484,7 @@ void tickMapOverlays(LocalMapObjectInstance *instances, int16_t screenX,
+ 	int16_t startFrame;
+ 
+ 	if (!MAP_LAYER_ENABLED) {
++		weatherSoundOff(); /* MOD (weather) */
+ 		return;
+ 	}
+ 
+@@ -638,6 +642,57 @@ static uint8_t modWeatherLevel;   /* how much of it: 0-16 (it comes and goes ove
+ static uint16_t modWeatherTick;
+ static int16_t modWeatherScreen = -1;
+ 
++/* Weather sound (SL bank, always loaded): the noise loop of effect 29 (program 1, tone 13), pitched by the key note, plays
++ * on one effect voice for as long as the weather lasts and follows its level; thunder is effect 17 (tone 1) a moment after
++ * a flash. The note is a pitch (the sample's root is 118: 73 is a low rush, 24 higher a hiss); 0 is silence. */
++extern uint32_t getNextFreeChannel(int32_t arg);
++
++static const uint8_t MOD_WEATHER_NOTE[5] = { 94, 92, 76, 0, 73 };   /* rain, storm, blizzard, mist, sandstorm */
++static const uint8_t MOD_WEATHER_VOL[5] = { 14, 20, 18, 0, 18 };    /* the loudest the loop gets, of 127 */
++static int8_t modWeatherVoice = -1;
++static uint8_t modWeatherVoiceVol;
++
++static void weatherSoundOff(void)
++{
++	if (modWeatherVoice >= 0) {
++		if (SpuGetKeyStatus(1 << modWeatherVoice) == SPU_ON) {
++			SsUtAutoVol(modWeatherVoice, modWeatherVoiceVol, 0, 6);
++			SsUtKeyOffV(modWeatherVoice);
++		}
++		modWeatherVoice = -1;
++	}
++}
++
++/* once a tick, with the weather's level and the tick of its lightning (-1 when there is none) */
++static void tickWeatherSound(int32_t level, int32_t bolt)
++{
++	int32_t vol, note;
++
++	note = MOD_WEATHER ? MOD_WEATHER_NOTE[MOD_WEATHER - 1] : 0;
++	if (level == 0 || note == 0) {
++		weatherSoundOff();
++		return;
++	}
++	vol = MOD_WEATHER_VOL[MOD_WEATHER - 1] * level >> 4;
++	if (modWeatherVoice >= 0 && SpuGetKeyStatus(1 << modWeatherVoice) != SPU_ON) {
++		modWeatherVoice = -1; /* a battle, a menu or another effect took the voice: start again below */
++	}
++	if (modWeatherVoice < 0) {
++		if ((modWeatherTick & 15) == 0) {
++			modWeatherVoice = getNextFreeChannel(0);
++			modWeatherVoiceVol = vol;
++			SsUtKeyOnV(modWeatherVoice, 1, 1, 13, note, 0, vol, vol);
++		}
++	} else if (vol != modWeatherVoiceVol) {
++		SsUtAutoVol(modWeatherVoice, modWeatherVoiceVol, vol, 6);
++		modWeatherVoiceVol = vol;
++	}
++	if (bolt == 30) { /* the thunder comes after the flash */
++		vol = getNextFreeChannel(0);
++		SsUtKeyOnV(vol, 1, 1, 1, 50, 0, 40, 40);
++	}
++}
++
+ /* the weather the calendar gives the current screen */
+ int32_t modWeatherOf(void)
+ {
+@@ -673,12 +728,14 @@ int32_t modWeatherAt(int32_t screen)
+ static void tickWeather(void)
+ {
+ 	int32_t now = modWeatherOf();
++	int32_t bolt, n;
+ 
+ 	modWeatherTick = (modWeatherTick + 1) & 0xfff;
+ 	if (modWeatherScreen != CURRENT_SCREEN) { /* arriving: the weather is already there */
+ 		modWeatherScreen = CURRENT_SCREEN;
+ 		MOD_WEATHER = now;
+ 		modWeatherLevel = now ? 16 : 0;
++		tickWeatherSound(modWeatherLevel, -1);
+ 		return;
+ 	}
+ 	if (now == MOD_WEATHER) {
+@@ -690,6 +747,14 @@ static void tickWeather(void)
+ 	} else if ((modWeatherTick & 7) == 0) {
+ 		modWeatherLevel--;
+ 	}
++	bolt = -1;
++	if (MOD_WEATHER == MOD_WEATHER_STORM && modWeatherLevel == 16) { /* the lightning of renderWeather: flash at 0 */
++		n = ((modWeatherTick >> 7) * 0x9E3779B1u) >> 24;
++		if (n & 0x80) {
++			bolt = (modWeatherTick & 127) - (n & 63);
++		}
++	}
++	tickWeatherSound(modWeatherLevel, bolt);
+ }
+ 
+ static void weatherBlend(GsOT_TAG *ot, int32_t mode)
+-- 
+2.55.0
+
