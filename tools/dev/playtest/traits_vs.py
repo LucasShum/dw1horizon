@@ -127,7 +127,7 @@ def main():
                 if rg not in (1, 2, 3):
                     continue
                 _, _, r = ratio(s, m, T[name])
-                want = 1.2 if (name, rg) in (('brawler', 1),) else 1.12 if (name, rg) in (('marksman', 2), ('sweeper', 3)) else 1.0
+                want = 1.3 if (name, rg) in (('brawler', 1),) else 1.12 if (name, rg) in (('marksman', 2), ('sweeper', 3)) else 1.0
                 good = all(x is not None and abs(x - want) < 0.03 for x in r)
                 ok &= good
                 if True:
@@ -157,7 +157,7 @@ def main():
         for struck in (0, 1, 2, 3):
             off, on, r = ratio(s, m, T['first_strike'], struck=struck)
             spent = bool(struck & s)
-            want = 1.0 if spent else 1.75
+            want = 1.0 if spent else 1.5
             good = all(x is not None and abs(x - want) < 0.03 for x in r)
             ok &= good
             print(f'{"OK " if good else "BAD"} fighter {s} struck={struck}: ratios {r} expected {want} (own bit {"set" if spent else "clear"})')

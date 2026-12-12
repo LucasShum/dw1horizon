@@ -151,11 +151,11 @@ static int pct_expected(uint32_t atk, uint32_t def, int range, int low, int firs
 {
 	int p = 100;
 	if (low && (atk & BIT(8))) p += 30;
-	if (first && (atk & BIT(9))) p += 75;
-	if (range == 1 && (atk & BIT(12))) p += 20;
+	if (first && (atk & BIT(9))) p += 50;
+	if (range == 1 && (atk & BIT(12))) p += 30;
 	if (range == 2 && (atk & BIT(13))) p += 12;
 	if (range == 3 && (atk & BIT(14))) p += 12;
-	if (def & BIT(15)) p -= 10;
+	(void)def;
 	return p;
 }
 
@@ -169,24 +169,25 @@ static void header_arithmetic(void)
 	for (b = 0; b < sizeof base / sizeof *base; b++) {
 		int32_t d = base[b];
 		/* each rise on its own and the sums */
-		CHECK(modTraitDamage(BIT(8), 0, d, 1, 1, 0) == d * 130 / 100, "Guts low HP d=%d", d);
-		CHECK(modTraitDamage(BIT(8), 0, d, 1, 0, 0) == d, "Guts not low d=%d", d);
-		CHECK(modTraitDamage(BIT(9), 0, d, 1, 0, 1) == d * 175 / 100, "First Strike d=%d", d);
-		CHECK(modTraitDamage(BIT(9), 0, d, 1, 0, 0) == d, "First Strike spent d=%d", d);
-		CHECK(modTraitDamage(BIT(12), 0, d, 1, 0, 0) == d * 120 / 100, "Brawler melee d=%d", d);
-		CHECK(modTraitDamage(BIT(13), 0, d, 2, 0, 0) == d * 112 / 100, "Marksman ranged d=%d", d);
-		CHECK(modTraitDamage(BIT(14), 0, d, 3, 0, 0) == d * 112 / 100, "Sweeper area d=%d", d);
-		CHECK(modTraitDamage(0, BIT(15), d, 1, 0, 0) == d * 90 / 100, "Thick Hide d=%d", d);
-		CHECK(modTraitDamage(BIT(8) | BIT(12), 0, d, 1, 1, 0) == d * 150 / 100, "Guts+Brawler = +50%% d=%d", d);
-		CHECK(modTraitDamage(BIT(8) | BIT(9), 0, d, 1, 1, 1) == d * 205 / 100, "Guts+First Strike +105%% d=%d", d);
-		CHECK(modTraitDamage(BIT(8) | BIT(12), BIT(15), d, 1, 1, 0) == d * 140 / 100, "Guts+Brawler vs Thick Hide d=%d", d);
+		CHECK(modTraitDamage(BIT(8), d, 1, 1, 0) == d * 130 / 100, "Guts low HP d=%d", d);
+		CHECK(modTraitDamage(BIT(8), d, 1, 0, 0) == d, "Guts not low d=%d", d);
+		CHECK(modTraitDamage(BIT(9), d, 1, 0, 1) == d * 150 / 100, "First Strike d=%d", d);
+		CHECK(modTraitDamage(BIT(9), d, 1, 0, 0) == d, "First Strike spent d=%d", d);
+		CHECK(modTraitDamage(BIT(12), d, 1, 0, 0) == d * 130 / 100, "Brawler melee d=%d", d);
+		CHECK(modTraitDamage(BIT(13), d, 2, 0, 0) == d * 112 / 100, "Marksman ranged d=%d", d);
+		CHECK(modTraitDamage(BIT(14), d, 3, 0, 0) == d * 112 / 100, "Sweeper area d=%d", d);
+		CHECK(modTraitHide(BIT(15), d) == d - d / 10 && modTraitHide(~BIT(15), d) == d, "Thick Hide d=%d", d);
+		CHECK(modTraitVsEye(BIT(10), d) == d + d / 20 && modTraitVsEye(~BIT(10), d) == d, "Sharp Eye in versus d=%d", d);
+		CHECK(modTraitDamage(BIT(8) | BIT(12), d, 1, 1, 0) == d * 160 / 100, "Guts+Brawler = +60%% d=%d", d);
+		CHECK(modTraitDamage(BIT(8) | BIT(9), d, 1, 1, 1) == d * 180 / 100, "Guts+First Strike +80%% d=%d", d);
+		CHECK(modTraitHide(BIT(15), modTraitDamage(BIT(8) | BIT(12), d, 1, 1, 0)) == d * 160 / 100 - d * 160 / 100 / 10, "Guts+Brawler vs Thick Hide d=%d", d);
 	}
-	CHECK(modTraitDamage(BIT(8) | BIT(12), 0, 1000, 1, 1, 0) == 1500, "Guts+Brawler on 1000 is 1500 (not 1560)");
+	CHECK(modTraitDamage(BIT(8) | BIT(12), 1000, 1, 1, 0) == 1600, "Guts+Brawler on 1000 is 1600 (not 1690)");
 	/* the kind traits only on their own Move.range */
 	for (range = 0; range <= 4; range++) {
-		CHECK((modTraitDamage(BIT(12), 0, 1000, range, 0, 0) == 1200) == (range == 1), "Brawler range %d", range);
-		CHECK((modTraitDamage(BIT(13), 0, 1000, range, 0, 0) == 1120) == (range == 2), "Marksman range %d", range);
-		CHECK((modTraitDamage(BIT(14), 0, 1000, range, 0, 0) == 1120) == (range == 3), "Sweeper range %d", range);
+		CHECK((modTraitDamage(BIT(12), 1000, range, 0, 0) == 1300) == (range == 1), "Brawler range %d", range);
+		CHECK((modTraitDamage(BIT(13), 1000, range, 0, 0) == 1120) == (range == 2), "Marksman range %d", range);
+		CHECK((modTraitDamage(BIT(14), 1000, range, 0, 0) == 1120) == (range == 3), "Sweeper range %d", range);
 	}
 	/* every subset of every damage-related trait, against the catalogue */
 	for (g = 0; g < 2; g++) for (f = 0; f < 2; f++) for (br = 0; br < 2; br++) for (ma = 0; ma < 2; ma++)
@@ -194,14 +195,14 @@ static void header_arithmetic(void)
 	for (low = 0; low < 2; low++) for (first = 0; first < 2; first++) {
 		uint32_t atk = (g ? BIT(8) : 0) | (f ? BIT(9) : 0) | (br ? BIT(12) : 0) | (ma ? BIT(13) : 0) | (sw ? BIT(14) : 0);
 		uint32_t def = th ? BIT(15) : 0;
-		int32_t got = modTraitDamage(atk, def, 7777, range, low, first);
+		int32_t got = modTraitDamage(atk, 7777, range, low, first);
 		int32_t want = 7777 * pct_expected(atk, def, range, low, first) / 100;
 		CHECK(got == want, "subset atk=%x def=%x range=%d low=%d first=%d: %d != %d", atk, def, range, low, first, got, want);
 	}
 	/* the other seven battle traits and every raising trait change no damage */
 	{
 		uint32_t other = BIT(10) | BIT(11) | BIT(16) | BIT(17) | BIT(18) | BIT(19) | 0xFEu;
-		CHECK(modTraitDamage(other, other & ~BIT(15), 1234, 1, 1, 1) == 1234, "non-damage traits leave damage alone");
+		CHECK(modTraitDamage(other, 1234, 1, 1, 1) == 1234, "non-damage traits leave damage alone");
 	}
 
 	/* status chance: Pure zeroes poison (1) and confusion (2) only; Afflicter x1.25 on 2, 3, 4 and not on 1 */
@@ -229,14 +230,14 @@ static void header_arithmetic(void)
 		CHECK(modTraitAccuracy(~BIT(19), f) == f && modTraitAccuracy(0, f) == f, "no Nimble %d", f);
 	}
 	/* Sharp Eye: 20 against the base 10; Frugal: cost - cost/5 */
-	CHECK(modTraitCritPercent(BIT(10), MOD_CRIT_PERCENT) == 20 && modTraitCritPercent(0, MOD_CRIT_PERCENT) == MOD_CRIT_PERCENT, "Sharp Eye");
+	CHECK(modTraitCritPercent(BIT(10), MOD_CRIT_PERCENT) == 25 && modTraitCritPercent(0, MOD_CRIT_PERCENT) == MOD_CRIT_PERCENT, "Sharp Eye");
 	CHECK(MOD_CRIT_PERCENT == 10, "base crit is 10 per cent");
 	for (f = 0; f < 200; f++) {
-		CHECK(modTraitCost(BIT(18), f) == f - f / 5 && modTraitCost(0, f) == f && modTraitCost(~BIT(18), f) == f, "Frugal %d", f);
+		CHECK(modTraitCost(BIT(18), f) == f - f * 3 / 10 && modTraitCost(0, f) == f && modTraitCost(~BIT(18), f) == f, "Frugal %d", f);
 		CHECK(modTraitCost(BIT(18), f) <= f && (f == 0 || modTraitCost(BIT(18), f) >= 1), "Frugal never free %d", f);
 	}
-	CHECK(modTraitCost(BIT(18), 5) == 4 && modTraitCost(BIT(18), 10) == 8 && modTraitCost(BIT(18), 1) == 1, "Frugal 5->4 10->8 1->1");
-	/* modRollCrit: Sharp Eye 20 % counted over rr 0..99, a finisher never crits, a crit is x1.5 */
+	CHECK(modTraitCost(BIT(18), 5) == 4 && modTraitCost(BIT(18), 10) == 7 && modTraitCost(BIT(18), 1) == 1, "Frugal 5->4 10->7 1->1");
+	/* modRollCrit: Sharp Eye 25 % counted over rr 0..99, a finisher never crits, a crit is x1.5 */
 	{
 		int n10 = 0, n20 = 0, nfin = 0, n;
 		for (rr = 0; rr < 100; rr++) {
@@ -248,7 +249,7 @@ static void header_arithmetic(void)
 			CHECK(d3 == 1000, "finisher damage untouched by crit");
 		}
 		(void)n;
-		CHECK(n10 == 10 && n20 == 20 && nfin == 0, "crit counts base %d sharp %d finisher %d", n10, n20, nfin);
+		CHECK(n10 == 10 && n20 == 25 && nfin == 0, "crit counts base %d sharp %d finisher %d", n10, n20, nfin);
 		rr = 0;
 	}
 }
@@ -284,6 +285,7 @@ static void damage_engine(const char *name, DmgFn fn, TechRules *rules, int vs)
 				if (vs) PARA[0].trait = t; else MOD_TRAITS = mask;
 				got = dmg_of(fn, &PARTNER, &ENEMY, 8);
 				want = b * pct_expected(mask, 0, range, low, t == 9) / 100;
+				if (vs && t == 10) want = b + b / 20; /* no critical hits in versus: a twentieth more */
 				if (want > DAMAGE_CAP) want = DAMAGE_CAP;
 				CHECK(got == want, "%s: trait %d range %d: partner hits %d, wanted %d (base %d)", name, t, range, got, want, b);
 				/* Guts: exactly at a quarter is not low (strict <) */
@@ -303,7 +305,7 @@ static void damage_engine(const char *name, DmgFn fn, TechRules *rules, int vs)
 					MOD_TRAITS = 0; PARA[0].trait = 0; eb = dmg_of(fn, &ENEMY, &PARTNER, 8);
 					if (vs) PARA[0].trait = t; else MOD_TRAITS = mask;
 					eg = dmg_of(fn, &ENEMY, &PARTNER, 8);
-					CHECK(eg == eb * 90 / 100, "%s: Thick Hide enemy->partner %d vs base %d", name, eg, eb);
+					CHECK(eg == eb - eb / 10, "%s: Thick Hide enemy->partner %d vs base %d", name, eg, eb);
 				}
 			}
 			/* the enemy (same species, in vs: a species without the trait) hits with the traits in force: no change */
@@ -350,7 +352,7 @@ static void damage_engine(const char *name, DmgFn fn, TechRules *rules, int vs)
 		CHECK(dmg_of(fn, &PARTNER, &ENEMY, 8) == first, "%s: not spent without a hit", name);
 		rules->struck |= 1;
 		after = dmg_of(fn, &PARTNER, &ENEMY, 8);
-		CHECK(first * 100 / 175 <= after && after <= first * 100 / 175 + 1 && after < first, "%s: spent after the first hit (%d -> %d)", name, first, after);
+		CHECK(first * 100 / 150 <= after && after <= first * 100 / 150 + 1 && after < first, "%s: spent after the first hit (%d -> %d)", name, first, after);
 		/* only bit 0 is the partner's: an enemy's bit does not spend it */
 		rules->struck = 2; CHECK(dmg_of(fn, &PARTNER, &ENEMY, 8) == first, "%s: struck bit 1 is not the partner's", name);
 		rules->struck = 0;
@@ -375,7 +377,7 @@ static void damage_engine(const char *name, DmgFn fn, TechRules *rules, int vs)
 		MOD_TRAITS = 0xFFFFFFFFu;  /* a stale partner mask must change nothing in VS */
 		x = dmg_of(fn, &PARTNER, &ENEMY, 8); y = dmg_of(fn, &ENEMY, &PARTNER, 8);
 		PARA[0].trait = 0; MOD_TRAITS = 0;
-		CHECK(x == dmg_of(fn, &PARTNER, &ENEMY, 8) * 120 / 100, "VS: Brawler on fighter 1 only");
+		CHECK(x == dmg_of(fn, &PARTNER, &ENEMY, 8) * 130 / 100, "VS: Brawler on fighter 1 only");
 		CHECK(y == dmg_of(fn, &ENEMY, &PARTNER, 8), "VS: the other species has no trait, and a stale MOD_TRAITS does not matter");
 		reset(); PARA[0].trait = 0; PARA[1].trait = 0; MOD_TRAITS = 0xFFFFFFFFu; ENEMY.entity.type = 1;
 		x = dmg_of(fn, &PARTNER, &ENEMY, 8); MOD_TRAITS = 0;

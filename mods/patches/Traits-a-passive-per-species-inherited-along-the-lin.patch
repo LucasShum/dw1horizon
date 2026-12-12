@@ -1,4 +1,4 @@
-From a4fd21c90a6cb83c24c83c4ab40dfaca387b38dd Mon Sep 17 00:00:00 2001
+From 55cd8a9cb76941bb6f9ed65ec74a7309883c7335 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 17:34:47 +0000
 Subject: [PATCH] Traits: a passive per species, inherited along the line
@@ -8,7 +8,7 @@ Subject: [PATCH] Traits: a passive per species, inherited along the line
  include/dw/combat.h      |   5 +-
  include/dw/params.h      |   4 +-
  include/dw/tech_rules.h  |   3 +-
- include/dw/traits.h      |  88 ++++++++++
+ include/dw/traits.h      |  92 ++++++++++
  src/btl/battle_main.c    |  30 +++-
  src/evl/evl.c            |   2 +
  src/main/battle_ui.c     |   5 +-
@@ -16,16 +16,16 @@ Subject: [PATCH] Traits: a passive per species, inherited along the line
  src/main/item.c          |   3 +
  src/main/main.c          | 360 +++++++++++++++++++--------------------
  src/main/main_menu.c     |   1 +
- src/main/mod_qol.c       |  26 ++-
+ src/main/mod_qol.c       |  39 ++++-
  src/main/mod_species.c   |   2 +
  src/main/partner_impl.c  |  43 ++++-
  src/std/std_main.c       |  26 ++-
  src/trn/trn_reward.c     |   2 +
  src/trn2/trn2_hud.c      |   2 +
  src/vs/vs_combat.c       |   2 +
- src/vs/vs_main.c         |  31 +++-
+ src/vs/vs_main.c         |  32 +++-
  text/main/game_menu.yaml | 126 ++++++++++++++
- 21 files changed, 686 insertions(+), 208 deletions(-)
+ 21 files changed, 698 insertions(+), 214 deletions(-)
  create mode 100644 include/dw/traits.h
 
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
@@ -99,10 +99,10 @@ index 25726c90..fe09d78a 100644
  #endif
 diff --git a/include/dw/traits.h b/include/dw/traits.h
 new file mode 100644
-index 00000000..5da7ff1f
+index 00000000..e3d6df91
 --- /dev/null
 +++ b/include/dw/traits.h
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,92 @@
 +#ifndef DW_TRAITS_H
 +#define DW_TRAITS_H
 +
@@ -158,20 +158,24 @@ index 00000000..5da7ff1f
 +/* the damage of a technique that is not a finisher nor Counter, before the floors and caps. range: Move.range;
 + * lowHp: the attacker is under a quarter of its HP; first: no technique of the attacker has hit yet in this battle.
 + * The rises add up (Guts + First Strike = +105 %) */
-+static inline int32_t modTraitDamage(uint32_t atk, uint32_t def, int32_t dmg, int32_t range, int32_t lowHp, int32_t first)
++static inline int32_t modTraitDamage(uint32_t atk, int32_t dmg, int32_t range, int32_t lowHp, int32_t first)
 +{
 +	int32_t pct = 100;
 +
 +	if (atk) {
 +		if (lowHp && (atk & TRAIT_BIT(TRAIT_GUTS))) pct += 30;
-+		if (first && (atk & TRAIT_BIT(TRAIT_FIRST_STRIKE))) pct += 75;
-+		if (range == 1 && (atk & TRAIT_BIT(TRAIT_BRAWLER))) pct += 20;
++		if (first && (atk & TRAIT_BIT(TRAIT_FIRST_STRIKE))) pct += 50;
++		if (range == 1 && (atk & TRAIT_BIT(TRAIT_BRAWLER))) pct += 30;
 +		if (range == 2 && (atk & TRAIT_BIT(TRAIT_MARKSMAN))) pct += 12;
 +		if (range == 3 && (atk & TRAIT_BIT(TRAIT_SWEEPER))) pct += 12;
 +	}
-+	if (def & TRAIT_BIT(TRAIT_THICK_HIDE)) pct -= 10;
 +	return pct == 100 ? dmg : dmg * pct / 100;
 +}
++
++/* Thick Hide: a tenth less damage taken; applied after the damage floor of the hard modes, which would undo it */
++#define modTraitHide(def, dmg) (((def) & TRAIT_BIT(TRAIT_THICK_HIDE)) ? (dmg) - (dmg) / 10 : (dmg))
++/* the versus mode has no critical hits: there a Sharp Eye is a twentieth more damage */
++#define modTraitVsEye(atk, dmg) (((atk) & TRAIT_BIT(TRAIT_SHARP_EYE)) ? (dmg) + (dmg) / 20 : (dmg))
 +
 +/* the chance (0..100) that a technique's status (Move.status: 1 poison, 2 confusion, 3 stun, 4 flatten) lands */
 +static inline int32_t modTraitStatusChance(uint32_t atk, uint32_t def, int32_t status, int32_t chance)
@@ -186,13 +190,13 @@ index 00000000..5da7ff1f
 +/* the accuracy (0..100) of a technique aimed at a fighter with the mask `def` (not a finisher) */
 +#define modTraitAccuracy(def, acc) (((def) & TRAIT_BIT(TRAIT_NIMBLE)) ? ((acc) > 10 ? (acc) - 10 : 0) : (acc))
 +/* the critical hit percent of an attacker with the mask `atk` */
-+#define modTraitCritPercent(atk, percent) (((atk) & TRAIT_BIT(TRAIT_SHARP_EYE)) ? 20 : (percent))
++#define modTraitCritPercent(atk, percent) (((atk) & TRAIT_BIT(TRAIT_SHARP_EYE)) ? 25 : (percent))
 +/* the MP a technique costs a fighter with the mask `mask`; modBoost already takes it off for the partner */
-+#define modTraitCost(mask, cost) (((mask) & TRAIT_BIT(TRAIT_FRUGAL)) ? (cost) - (cost) / 5 : (cost))
++#define modTraitCost(mask, cost) (((mask) & TRAIT_BIT(TRAIT_FRUGAL)) ? (cost) - (cost) * 3 / 10 : (cost))
 +
 +#endif
 diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
-index d7013b0b..3537d2b4 100644
+index d7013b0b..fed3512e 100644
 --- a/src/btl/battle_main.c
 +++ b/src/btl/battle_main.c
 @@ -17,6 +17,7 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -246,22 +250,29 @@ index d7013b0b..3537d2b4 100644
  	return result;
  }
  
-@@ -3796,6 +3805,15 @@ int32_t BTL_calculateDamage(DigimonEntity *attacker, DigimonEntity *defender, in
+@@ -3796,6 +3805,14 @@ int32_t BTL_calculateDamage(DigimonEntity *attacker, DigimonEntity *defender, in
  		diff = off - def;
  		roll = randomLimit(BMS(RAND_SPAN)) + BM(RAND_MIN);
          dmg = BMD((mult[0] + mult[1] + mult[2]) * modBtDefensePower(MOD_BOOST_POWER(attacker, move), off, defender->stats.base.def, move == 0x2d), DMG_DIV) * roll / 100;
 +		/* MOD (traits): only the partner has traits; Counter (0x2d) is never changed */
 +		if (move != 0x2d && (MOD_TRAITS != 0)) {
 +			uint32_t atkMask = BTL_TRAITS(attacker);
-+			uint32_t defMask = BTL_TRAITS(defender);
 +
-+			if (atkMask | defMask) {
-+				dmg = modTraitDamage(atkMask, defMask, dmg, modSpeciesMove(attacker->entity.type, move)->range, attacker->stats.current.currentHP * 4 < attacker->stats.base.hp, !(BTL_TECH_RULES.struck & 1));
++			if (atkMask) {
++				dmg = modTraitDamage(atkMask, dmg, modSpeciesMove(attacker->entity.type, move)->range, attacker->stats.current.currentHP * 4 < attacker->stats.base.hp, !(BTL_TECH_RULES.struck & 1));
 +			}
 +		}
          if ((Entity *)defender == ENTITY_TABLE[1] && (Entity *)attacker != ENTITY_TABLE[1] && (floorPercent = modFloorPercent(attacker->stats.base.hp)) > 0) {
              floorDamage = BMD((mult[0] + mult[1] + mult[2]) * modBtStatPower(modSpeciesMove(attacker->entity.type, move)->power, off), DMG_DIV) * roll / 100;
              if (floorDamage > DAMAGE_CAP) floorDamage = DAMAGE_CAP;
+@@ -3804,6 +3821,7 @@ int32_t BTL_calculateDamage(DigimonEntity *attacker, DigimonEntity *defender, in
+             floorDamage = modHardMinimum(floorDamage, floorPercent);
+             if (dmg < floorDamage) dmg = floorDamage;
+         }
++		if (move != 0x2d) dmg = modTraitHide(BTL_TRAITS(defender), dmg); /* MOD (traits) */
+ 	}
+ 	if ((move >= 0x3a) && (move < 0x71)) {
+ 		if ((Entity *)attacker == ENTITY_TABLE[1]) {
 @@ -3918,6 +3936,8 @@ void BTL_tickAttackHits(void)
  	FighterData *fighter;
  	Entity *entity;
@@ -336,7 +347,7 @@ index 72c2027b..997b748b 100644
  	}
  	modPartnerLinePush(oldType);
 diff --git a/src/main/battle_ui.c b/src/main/battle_ui.c
-index d5df0547..dd8494fa 100644
+index d5df0547..4d3a319c 100644
 --- a/src/main/battle_ui.c
 +++ b/src/main/battle_ui.c
 @@ -1,3 +1,4 @@
@@ -357,8 +368,8 @@ index d5df0547..dd8494fa 100644
  		}
  
 -		if (MOVE_LEARN_CHANCES[MOVE_GRID(moveId)][foundIdx] > randomLimit(100)) {
-+		/* MOD (traits): a Quick Learner has 15 points more */
-+		if (MOVE_LEARN_CHANCES[MOVE_GRID(moveId)][foundIdx] + (MOD_TRAIT(TRAIT_QUICK_LEARNER) ? 15 : 0) > randomLimit(100)) {
++		/* MOD (traits): a Quick Learner has 15 points more on what it can learn at all */
++		if (MOVE_LEARN_CHANCES[MOVE_GRID(moveId)][foundIdx] + (MOD_TRAIT(TRAIT_QUICK_LEARNER) && MOVE_LEARN_CHANCES[MOVE_GRID(moveId)][foundIdx] ? 15 : 0) > randomLimit(100)) {
  			learnableMoves[count++] = moveId;
  		}
  	}
@@ -2227,7 +2238,7 @@ index 7287d03c..2223c595 100644
  #include <string.h>
  
 diff --git a/src/main/mod_qol.c b/src/main/mod_qol.c
-index 120c9914..cda3f3b2 100644
+index 120c9914..5d805e73 100644
 --- a/src/main/mod_qol.c
 +++ b/src/main/mod_qol.c
 @@ -9,6 +9,7 @@
@@ -2238,16 +2249,42 @@ index 120c9914..cda3f3b2 100644
  #include <dw/mod_wide.h>
  #include <stdio.h>
  #include <string.h>
-@@ -419,7 +420,7 @@ void modPartnerLinePush(int32_t oldType)
+@@ -385,10 +386,9 @@ int32_t modTrainStopReason(int32_t t0, int32_t tiredAt)
+  * MOD (partner rewind): the line of the partner. Each form of this egg writes the state it arrived with (species,
+  * base stats, lifetime, age, weight) on top of MOD_PARTNER_LINE; the save machine of Jijimon's houses, in a New Game
+  * Plus run, can rewind the partner: the top entry goes and the one under it is the partner again, exactly as it was
+- * when it arrived, with its techniques kept. The line keeps two forms (the save has room for no more), so a rewind goes
+- * one form back. An egg may rewind as many times as the save has started New Game Plus runs (pstat 20). Sukamon and the
+- * King of Sukamon's way back are not written: the top entry is then not the current form, and the machine says it does
+- * not remember. Only what must be resident is here; the evolution side is in the EVL overlay (evl.c).
++ * when it arrived, with its techniques kept. The line keeps MOD_LINE_MAX forms. An egg may rewind as many times as the
++ * save has started New Game Plus runs (pstat 20). Sukamon and the King of Sukamon's way back are not written: the top
++ * entry is then not the current form, and the machine says it does not remember. Only what must be resident is here; the evolution side is in the EVL overlay (evl.c).
+  */
+ extern int16_t EVOLUTION_TARGET;
+ ModPartnerLine MOD_PARTNER_LINE;
+@@ -411,15 +411,17 @@ static void modPartnerLineFill(ModLineEntry *e)
+ 
+ /* oldType -1: a new egg (a new game or a rebirth), whose line starts with the form it hatched as. Otherwise the end of
+  * EVL_applyEvolution (not a rewind): the form the partner arrived at is written on top of the forms before it; a full
+- * line drops its oldest. Turning into Sukamon is not written, and neither is his way back */
++ * line drops its oldest. Turning into Sukamon is not written, and neither is his way back (the form on
++ * top of the line); a Sukamon that evolves into something else is written */
+ void modPartnerLinePush(int32_t oldType)
+ {
+ 	ModPartnerLine *l = &MOD_PARTNER_LINE;
+ 
  	if (oldType < 0) {
  		l->count = l->used = l->rewound = l->pending = 0;
- 	} else if (PARTNER_ENTITY.digimonEntity.entity.type == DIGIMON_SUKAMON || oldType == DIGIMON_SUKAMON) {
+-	} else if (PARTNER_ENTITY.digimonEntity.entity.type == DIGIMON_SUKAMON || oldType == DIGIMON_SUKAMON) {
 -		return;
++	} else if (PARTNER_ENTITY.digimonEntity.entity.type == DIGIMON_SUKAMON
++	           || (oldType == DIGIMON_SUKAMON && l->count != 0 && l->entry[0].species == PARTNER_ENTITY.digimonEntity.entity.type)) {
 +		goto traits;
  	}
  	if (l->count >= MOD_LINE_MAX) {
  		l->count = MOD_LINE_MAX - 1;
-@@ -427,6 +428,29 @@ void modPartnerLinePush(int32_t oldType)
+@@ -427,6 +429,29 @@ void modPartnerLinePush(int32_t oldType)
  	memmove(&l->entry[1], &l->entry[0], (MOD_LINE_MAX - 1) * sizeof(ModLineEntry));
  	modPartnerLineFill(&l->entry[0]);
  	l->count++;
@@ -2298,7 +2335,7 @@ index 40fe8dc2..62f91d2b 100644
  		value = mv->power;
  		if (boosted) value += value / 8 + 30;
 diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
-index f4bc0395..66670457 100644
+index f4bc0395..5b81318a 100644
 --- a/src/main/partner_impl.c
 +++ b/src/main/partner_impl.c
 @@ -1,3 +1,4 @@
@@ -2318,13 +2355,13 @@ index f4bc0395..66670457 100644
  	PARTNER_PARA.battles = 0;
  }
  
-+/* MOD (traits): the hour the species gets sleepy; a Night Owl an hour later */
++/* MOD (traits): the hour the species gets sleepy; a Night Owl two hours later */
 +static int32_t sleepyHourOf(int32_t type)
 +{
 +	int32_t h = SLEEP_PATTERN[RAISE_ROW(type).sleepCycle].sleepyHour;
 +
-+	if (MOD_TRAIT(TRAIT_NIGHT_OWL) && ++h >= 24) {
-+		h = 0;
++	if (MOD_TRAIT(TRAIT_NIGHT_OWL) && (h += 2) >= 24) {
++		h -= 24;
 +	}
 +	return h;
 +}
@@ -2409,7 +2446,7 @@ index f4bc0395..66670457 100644
  		if (roll < chance) {
  			PARTNER_PARA.condition |= 0x40;
 diff --git a/src/std/std_main.c b/src/std/std_main.c
-index 469667a3..f420614b 100644
+index 469667a3..db043aed 100644
 --- a/src/std/std_main.c
 +++ b/src/std/std_main.c
 @@ -23,6 +23,7 @@ static int32_t STD_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
@@ -2468,22 +2505,29 @@ index 469667a3..f420614b 100644
  	return result;
  }
  
-@@ -5913,6 +5923,15 @@ int32_t STD_calculateDamage(DigimonEntity *attacker, DigimonEntity *defender, in
+@@ -5913,6 +5923,14 @@ int32_t STD_calculateDamage(DigimonEntity *attacker, DigimonEntity *defender, in
  		diff = off - def;
  		roll = randomLimit(BMS(RAND_SPAN)) + BM(RAND_MIN);
          dmg = BMD((mult[0] + mult[1] + mult[2]) * modBtDefensePower(MOD_BOOST_POWER(attacker, move), off, defender->stats.base.def, move == 0x2d), DMG_DIV) * roll / 100;
 +		/* MOD (traits): only the partner has traits; Counter (0x2d) is never changed */
 +		if (move != 0x2d && (MOD_TRAITS != 0)) {
 +			uint32_t atkMask = STD_TRAITS(attacker);
-+			uint32_t defMask = STD_TRAITS(defender);
 +
-+			if (atkMask | defMask) {
-+				dmg = modTraitDamage(atkMask, defMask, dmg, modSpeciesMove(attacker->entity.type, move)->range, attacker->stats.current.currentHP * 4 < attacker->stats.base.hp, !(STD_TECH_RULES.struck & 1));
++			if (atkMask) {
++				dmg = modTraitDamage(atkMask, dmg, modSpeciesMove(attacker->entity.type, move)->range, attacker->stats.current.currentHP * 4 < attacker->stats.base.hp, !(STD_TECH_RULES.struck & 1));
 +			}
 +		}
          if ((Entity *)defender == ENTITY_TABLE[1] && (Entity *)attacker != ENTITY_TABLE[1] && (floorPercent = modFloorPercent(attacker->stats.base.hp)) > 0) {
              floorDamage = BMD((mult[0] + mult[1] + mult[2]) * modBtStatPower(modSpeciesMove(attacker->entity.type, move)->power, off), DMG_DIV) * roll / 100;
              if (floorDamage > DAMAGE_CAP) floorDamage = DAMAGE_CAP;
+@@ -5921,6 +5939,7 @@ int32_t STD_calculateDamage(DigimonEntity *attacker, DigimonEntity *defender, in
+             floorDamage = modHardMinimum(floorDamage, floorPercent);
+             if (dmg < floorDamage) dmg = floorDamage;
+         }
++		if (move != 0x2d) dmg = modTraitHide(STD_TRAITS(defender), dmg); /* MOD (traits) */
+ 	}
+ 	if ((move >= 0x3a) && (move < 0x71)) {
+ 		if ((Entity *)attacker == ENTITY_TABLE[1]) {
 @@ -6012,6 +6031,7 @@ void STD_applyMoveStatus(DigimonEntity *digimon, FighterData *fighter, int32_t m
  	}
  
@@ -2511,7 +2555,7 @@ index 469667a3..f420614b 100644
  				fighter->flags &= ~FIGHTER_FLAG_TRANSFORMING;
  				break;
 diff --git a/src/trn/trn_reward.c b/src/trn/trn_reward.c
-index e6477d8f..7b828185 100644
+index e6477d8f..c6950525 100644
 --- a/src/trn/trn_reward.c
 +++ b/src/trn/trn_reward.c
 @@ -1,3 +1,4 @@
@@ -2523,12 +2567,12 @@ index e6477d8f..7b828185 100644
  {
  	int16_t clockHour;
  
-+	if (MOD_TRAIT(TRAIT_TIRELESS)) tiredGain -= tiredGain / 4; /* MOD (traits) */
++	if (MOD_TRAIT(TRAIT_TIRELESS)) tiredGain -= tiredGain / 8; /* MOD (traits) */
  	PARTNER_PARA.tiredness += tiredGain;
  	PARTNER_PARA.energyLevel -= energyLoss;
  	PARTNER_PARA.happiness -= happyLoss;
 diff --git a/src/trn2/trn2_hud.c b/src/trn2/trn2_hud.c
-index d3e524f1..34bc53f2 100644
+index d3e524f1..543ea6bb 100644
 --- a/src/trn2/trn2_hud.c
 +++ b/src/trn2/trn2_hud.c
 @@ -1,3 +1,4 @@
@@ -2540,7 +2584,7 @@ index d3e524f1..34bc53f2 100644
  {
  	int16_t clockHour;
  
-+	if (MOD_TRAIT(TRAIT_TIRELESS)) tiredGain -= tiredGain / 4; /* MOD (traits) */
++	if (MOD_TRAIT(TRAIT_TIRELESS)) tiredGain -= tiredGain / 8; /* MOD (traits) */
  	PARTNER_PARA.tiredness += tiredGain;
  	PARTNER_PARA.energyLevel -= energyLoss;
  	PARTNER_PARA.happiness -= happyLoss;
@@ -2565,7 +2609,7 @@ index 7cdf0f67..dad4ffd4 100644
  		fighter->buffPrioTimer = BMD(stats->base.brain, PRIO_DIV) + BM(PRIO_BASE);
  		fighter->finisherGoal = BM(FIN_GOAL) - stats->base.speed;
 diff --git a/src/vs/vs_main.c b/src/vs/vs_main.c
-index 367d9daf..67a457be 100644
+index 367d9daf..6f8a1c88 100644
 --- a/src/vs/vs_main.c
 +++ b/src/vs/vs_main.c
 @@ -10,6 +10,7 @@
@@ -2598,18 +2642,19 @@ index 367d9daf..67a457be 100644
  	return result;
  }
  
-@@ -405,6 +414,10 @@ int32_t VS_rollAttackOutcome(DigimonEntity *attacker, DigimonEntity *defender, i
+@@ -405,6 +414,11 @@ int32_t VS_rollAttackOutcome(DigimonEntity *attacker, DigimonEntity *defender, i
  	} else {
  		diff = atk - def;
  		dmg = BMD((eff[2] + (eff[0] + eff[1])) * modBtDefensePower(modBoostPower(attacker->entity.type, move), atk, defender->stats.base.def, move == 0x2d), DMG_DIV) * (randomLimit(BMS(RAND_SPAN)) + BM(RAND_MIN)) / 100;
 +		/* MOD (traits): Counter (0x2d) is never changed; First Strike is spent at the hit (VS_resolveAttack) */
 +		if (move != 0x2d) {
-+			dmg = modTraitDamage(VS_traits(attacker), VS_traits(defender), dmg, modSpeciesMove(attacker->entity.type, move)->range, attacker->stats.current.currentHP * 4 < attacker->stats.base.hp, !(VS_TECH_RULES.struck & ((Entity *)attacker == ENTITY_TABLE[1] ? 1 : 2)));
++			dmg = modTraitDamage(VS_traits(attacker), dmg, modSpeciesMove(attacker->entity.type, move)->range, attacker->stats.current.currentHP * 4 < attacker->stats.base.hp, !(VS_TECH_RULES.struck & ((Entity *)attacker == ENTITY_TABLE[1] ? 1 : 2)));
++			dmg = modTraitHide(VS_traits(defender), modTraitVsEye(VS_traits(attacker), dmg));
 +		}
  	}
  
  	if (dmg <= BM(DMG_MIN) - 1) {
-@@ -486,6 +499,7 @@ void VS_applyMoveStatus(DigimonEntity *digimon, FighterData *fighter, int32_t mo
+@@ -486,6 +500,7 @@ void VS_applyMoveStatus(DigimonEntity *digimon, FighterData *fighter, int32_t mo
  	}
  
  	chance = modSpeciesMove(VS_STATUS_CASTER, move)->statusChance;
@@ -2617,7 +2662,7 @@ index 367d9daf..67a457be 100644
  	if (randomLimit(100) < chance) {
  		switch (modSpeciesMove(VS_STATUS_CASTER, move)->status) {
  		case 1:
-@@ -506,7 +520,7 @@ void VS_applyMoveStatus(DigimonEntity *digimon, FighterData *fighter, int32_t mo
+@@ -506,7 +521,7 @@ void VS_applyMoveStatus(DigimonEntity *digimon, FighterData *fighter, int32_t mo
  		case 3:
  			if (!(fighter->flags & FIGHTER_FLAG_STUNNED)) {
  				fighter->flags |= FIGHTER_FLAG_STUNNED;
@@ -2626,7 +2671,7 @@ index 367d9daf..67a457be 100644
  				VS_addStunStatusVisual(digimon, fighter);
  				VS_resetFighterAction(fighter);
  			}
-@@ -600,6 +614,8 @@ void VS_resolveAttack(void)
+@@ -600,6 +615,8 @@ void VS_resolveAttack(void)
  	Entity *attacker;
  	int32_t handled;
  
@@ -2635,7 +2680,7 @@ index 367d9daf..67a457be 100644
  	fighter = COMBAT_DATA_PTR->fighter;
  	fighters = fighter;
  	sub = &COMBAT_DATA_PTR->player.unk1[0];
-@@ -653,6 +669,7 @@ void VS_resolveAttack(void)
+@@ -653,6 +670,7 @@ void VS_resolveAttack(void)
  			VS_setRandomViewpoint(entity, randomLimit(4));
  skipViewpoint:
  			dmg = VS_rollAttackOutcome((DigimonEntity *)attacker, (DigimonEntity *)entity, tech);
@@ -2643,7 +2688,7 @@ index 367d9daf..67a457be 100644
  			fighter->hpDamageBuffer += dmg;
  			if (fighter->hpDamageBuffer >= 0x2710) {
  				fighter->hpDamageBuffer = 0x270f;
-@@ -663,8 +680,10 @@ skipViewpoint:
+@@ -663,8 +681,10 @@ skipViewpoint:
  			fighter->invulnerableTimer = modSpeciesMove(attacker->type, tech)->iframes;
  			entity->anim.animFlag &= 0xfe;
  			VS_STATUS_CASTER = attacker->type;
@@ -2654,7 +2699,7 @@ index 367d9daf..67a457be 100644
  			continue;
  		}
  		handled = 0;
-@@ -775,7 +794,7 @@ int32_t VS_isMoveUsable(DigimonEntity *digimon, FighterData *fighter, int16_t sl
+@@ -775,7 +795,7 @@ int32_t VS_isMoveUsable(DigimonEntity *digimon, FighterData *fighter, int16_t sl
  		return 0;
  	}
  
@@ -2663,7 +2708,7 @@ index 367d9daf..67a457be 100644
  	if (digimon->stats.base.brain >= 700) {
  		if (digimon->stats.base.brain == 999) {
  			mp -= (int16_t)(mp / 5);
-@@ -979,7 +998,7 @@ void VS_playMoveEffect(DigimonEntity *digimon, DigimonEntity *target, FighterDat
+@@ -979,7 +999,7 @@ void VS_playMoveEffect(DigimonEntity *digimon, DigimonEntity *target, FighterDat
  	}
  
  	if (!((tech >= 0x3a) && (tech < 0x71))) {
@@ -2672,7 +2717,7 @@ index 367d9daf..67a457be 100644
  		brain = digimon->stats.base.brain;
  		if (brain >= 0x2bc) {
  			if (brain == 0x3e7) {
-@@ -1376,7 +1395,7 @@ void VS_applyMoveResult(void)
+@@ -1376,7 +1396,7 @@ void VS_applyMoveResult(void)
  				break;
  			case 0:
  				fighter->flags |= FIGHTER_FLAG_FLATTENED;
@@ -2681,7 +2726,7 @@ index 367d9daf..67a457be 100644
  				stats->current.isHit = 0;
  				fighter->flags &= ~FIGHTER_FLAG_TRANSFORMING;
  				break;
-@@ -1537,7 +1556,7 @@ int16_t VS_getCheapestMove(index, flags)
+@@ -1537,7 +1557,7 @@ int16_t VS_getCheapestMove(index, flags)
  	for (i = 0; i < 3; i++) {
  		if (flags[i] == 1) {
  			tech = entityGetTechFromAnim(&digimon->entity, moves[i]);
@@ -2690,7 +2735,7 @@ index 367d9daf..67a457be 100644
  		} else {
  			score[i] = 1000;
  		}
-@@ -1713,7 +1732,7 @@ void VS_selectPartnerMove(DigimonEntity *digimon, FighterData *fighter, int16_t
+@@ -1713,7 +1733,7 @@ void VS_selectPartnerMove(DigimonEntity *digimon, FighterData *fighter, int16_t
  				values[i] = 10000;
  			} else {
  				tech = entityGetTechFromAnim(&digimon->entity, stats->base.moves[i]);

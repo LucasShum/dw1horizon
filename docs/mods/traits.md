@@ -19,26 +19,26 @@ in [the proposal](../proposals/traits.md); this page says what is built and wher
 | id | Trait | Effect |
 |---|---|---|
 | 1 | Light Eater | food fills 30 % more |
-| 2 | Tireless | training tires it 25 % less |
+| 2 | Tireless | training tires it an eighth less (8 points become 7) |
 | 3 | Hardy | half the chance to fall sick (the daily roll and spoiled food) or to be injured after a battle |
-| 4 | Night Owl | goes to sleep 1 hour later (it wakes at the same hour) |
-| 5 | Quick Learner | +15 points to the roll that learns a technique in battle |
+| 4 | Night Owl | goes to sleep 2 hours later (it wakes at the same hour) |
+| 5 | Quick Learner | +15 points to the roll that learns a technique in battle, on the techniques it has a chance to learn at all |
 | 6 | Tidy | the toilet need comes about 30 % slower |
 | 7 | Cheerful | the care events that lower happiness lower it by half |
 | 8 | Guts | +30 % damage below a quarter of its HP |
-| 9 | First Strike | +75 % damage until its first technique of the battle hits (every target of that hit gets it; Counter and finishers neither get nor spend it) |
-| 10 | Sharp Eye | critical hits 20 % of the time (10 %) |
+| 9 | First Strike | +50 % damage until its first technique of the battle hits (every target of that hit gets it; Counter and finishers neither get nor spend it) |
+| 10 | Sharp Eye | critical hits 25 % of the time (10 %); in the versus mode, which has no critical hits, +5 % damage |
 | 11 | Afflicter | the stun, confusion and flatten chances of its techniques x1.25; poison is not touched |
-| 12 | Brawler | melee techniques +20 % |
+| 12 | Brawler | melee techniques +30 % |
 | 13 | Marksman | ranged techniques +12 % |
 | 14 | Sweeper | area techniques +12 % |
-| 15 | Thick Hide | takes 10 % less damage |
+| 15 | Thick Hide | takes 10 % less damage, taken off after the damage floor of the hard modes |
 | 16 | Steady | stun and flatten last half as long |
 | 17 | Pure | cannot be poisoned or confused |
-| 18 | Frugal | the partner's techniques cost 20 % less MP |
+| 18 | Frugal | the partner's techniques cost 30 % less MP |
 | 19 | Nimble | the enemy's accuracy against it is 10 points lower |
 
-The damage rises add up (Guts and Brawler together are +50 %, not +56 %) and apply before the damage floor and cap.
+The damage rises add up (Guts and Brawler together are +60 %, not +69 %) and apply before the damage floor and cap.
 Finishers and Counter are never changed by a trait.
 
 ## Where a trait does not work

@@ -31,9 +31,9 @@ Raising traits (Rookies):
 | Trait | Effect |
 |---|---|
 | Light Eater | a meal fills 30 % more |
-| Tireless | training tires it 25 % less |
+| Tireless | training tires it an eighth less |
 | Hardy | falls sick or injured half as often |
-| Night Owl | goes to sleep 1 hour later |
+| Night Owl | goes to sleep 2 hours later |
 | Quick Learner | +15 points to learn a technique |
 | Tidy | the toilet need comes 30 % slower |
 | Cheerful | happiness falls half as fast |
@@ -43,16 +43,16 @@ Battle traits (Champion, Ultimate, Mega):
 | Trait | Effect |
 |---|---|
 | Guts | +30 % damage below a quarter of its HP |
-| First Strike | its first technique of a battle +75 % |
-| Sharp Eye | critical hits 20 % of the time (10 %) |
+| First Strike | its first technique of a battle +50 % |
+| Sharp Eye | critical hits 25 % of the time (10 %) |
 | Afflicter | stun, confusion and flatten chances of its techniques x1.25; poison is not touched |
-| Brawler | melee techniques +20 % |
+| Brawler | melee techniques +30 % |
 | Marksman | ranged techniques +12 % |
 | Sweeper | area techniques +12 % |
 | Thick Hide | takes 10 % less damage |
 | Steady | stun and flatten last half as long |
 | Pure | cannot be poisoned or confused |
-| Frugal | techniques cost 20 % less MP |
+| Frugal | techniques cost 30 % less MP |
 | Nimble | enemy accuracy -10 points |
 
 Brawler is larger because melee is the weak kind: its strongest learnable technique has power 390, against 600 ranged

@@ -557,10 +557,16 @@ def lint_traits(species):
                 if n < 2: errs.append(f'{w}: trait = "Afflicter": needs two techniques that stun, confuse or flatten')
         except SystemExit as ex:
             errs.append(str(ex)); continue
+        find = lambda r: species.get(r) if isinstance(r, int) else next((x for x in species.values() if x['name'] == r), None)
         for parent in (s.get('evolution') or {}).get('from', []) or []:
-            ps = species.get(parent) if isinstance(parent, int) else next((x for x in species.values() if x['name'] == parent), None)
+            ps = find(parent)
             if ps is not None and ps is not s and ps.get('trait') == name:
                 errs.append(f'{w}: trait = "{name}": {ps["name"]}, which it evolves from, has the same one')
+        # a form may be listed only on its parent's side (the King of Sukamon)
+        for child in (s.get('evolution') or {}).get('to', []) or []:
+            cs = find(child)
+            if cs is not None and cs is not s and cs.get('trait') == name and t not in ((cs.get('evolution') or {}).get('from') or []):
+                errs.append(f'{cs["name"]}: trait = "{name}": {s["name"]}, which it evolves from, has the same one')
     return errs
 
 

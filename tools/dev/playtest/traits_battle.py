@@ -106,7 +106,7 @@ def main():
     ab('Sweeper, range 3 move', 3, ['sweeper'])
     ab('Sweeper on a range 1 move', 0x30, ['sweeper'])
     ab('Guts + Brawler (additive: +50 %)', 0x30, ['guts', 'brawler'], hp=2000)
-    ab('Guts + First Strike (+105 %)', 0x30, ['guts', 'first_strike'], hp=2000, struck=0)
+    ab('Guts + First Strike (+80 %) ', 0x30, ['guts', 'first_strike'], hp=2000, struck=0)
     ab('Thick Hide, enemy hits partner (def 50)', 0x30, ['thick_hide'], atk=E1, dfn=P, defstat=50)
     ab('Thick Hide, enemy hits enemy', 0x30, ['thick_hide'], atk=E1, dfn=E2)
     print('--- never changed with every trait on')
