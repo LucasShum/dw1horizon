@@ -26,6 +26,7 @@
   "voice": 108,
   "battle_music": "normal-battle",
   "boosted_technique": "Tidal Wave",
+  "trait": "Thick Hide",
   "condition_bubble": [-4, -24, -77, 6],
   "effect_origins": [[1, 0, 0, 0, 1, 0, 0, 0], [3, -126, 0, 283, 6, -17, -56, -304], [3, 50, 0, 90, 6, -1, 70, -76]],
   "effect_origin_fallback": [6, -1, 70, -76],

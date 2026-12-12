@@ -36,6 +36,7 @@
   "voice": 41,
   "battle_music": "normal-battle",
   "boosted_technique": "Stalagmite",
+  "trait": "Thick Hide",
   "wild": {"hp": 2970, "mp": 2980, "off": 395, "def": 340, "speed": 295, "brain": 300, "bits": 1500},
   "partner": {
     "voice": 7,

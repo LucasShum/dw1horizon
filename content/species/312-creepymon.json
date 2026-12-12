@@ -26,6 +26,7 @@
   "voice": 206,
   "battle_music": "normal-battle",
   "boosted_technique": "Black Gate",
+  "trait": "Pure",
   "condition_bubble": [0, -119, -13, 7],
   "effect_origins": [[7, "any", 0, 0, 0, 0, -160, -380], [10, "any", 0, 0, 10, 27, -100, 16],
                      [1, "any", 0, 0, 13, 0, 0, 0], [6, "any", 0, 0, 4, -65, 235, -122]],

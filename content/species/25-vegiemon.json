@@ -13,6 +13,7 @@
   "voice": 23,
   "battle_music": "normal-battle",
   "boosted_technique": "Danger Sting",
+  "trait": "Brawler",
   "partner": {
     "voice": 14,
     "hunger_hours": [3, 7, 11, 14, 18, 23],

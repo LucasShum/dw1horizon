@@ -22,6 +22,7 @@
   "voice": 60,
   "battle_music": "normal-battle-2",
   "boosted_technique": "Confused Storm",
+  "trait": "Afflicter",
   "wild": {"hp": 5200, "mp": 2600, "off": 680, "def": 340, "speed": 380, "brain": 100, "bits": 3500},
   "partner": {
     "voice": 15,

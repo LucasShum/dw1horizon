@@ -18,6 +18,7 @@
   "voice": 17,
   "battle_music": "normal-battle",
   "boosted_technique": "Danger Sting",
+  "trait": "Thick Hide",
   "partner": {
     "voice": 8,
     "hunger_hours": [2, 7, 12, 17, 21],

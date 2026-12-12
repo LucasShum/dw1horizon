@@ -26,6 +26,7 @@
   "voice": 58,
   "battle_music": "normal-battle-2",
   "boosted_technique": "Sand Blast",
+  "trait": "Cheerful",
   "wild": {"hp": 700, "mp": 2300, "off": 300, "def": 220, "speed": 120, "brain": 150, "bits": 400},
   "partner": {
     "voice": 1,

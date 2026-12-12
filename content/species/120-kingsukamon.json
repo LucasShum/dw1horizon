@@ -21,6 +21,7 @@
   "voice": 35,
   "battle_music": "normal-battle",
   "boosted_technique": "Big Poop Toss",
+  "trait": "Thick Hide",
   "wild": {"hp": 2500, "mp": 2500, "off": 250, "def": 250, "speed": 250, "brain": 250, "bits": 250},
   "partner": {
     "voice": 6,

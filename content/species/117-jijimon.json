@@ -21,6 +21,7 @@
   "voice": 30,
   "battle_music": "normal-battle",
   "boosted_technique": "Tremar",
+  "trait": "Frugal",
   "wild": {"hp": 500, "mp": 500, "off": 50, "def": 50, "speed": 50, "brain": 50, "bits": 100},
   "partner": {
     "voice": 3,

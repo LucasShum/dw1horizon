@@ -24,6 +24,7 @@
   "voice": 10,
   "battle_music": "normal-battle",
   "boosted_technique": "Whirlpool",
+  "trait": "Steady",
   "partner": {
     "voice": 5,
     "hunger_hours": [0, 4, 8, 12, 16, 20],

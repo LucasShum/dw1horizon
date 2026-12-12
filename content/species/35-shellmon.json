@@ -24,6 +24,7 @@
   "voice": 31,
   "battle_music": "normal-battle",
   "boosted_technique": "Aqua Jet",
+  "trait": "Steady",
   "partner": {
     "voice": 6,
     "hunger_hours": [0, 4, 8, 12, 16, 20],

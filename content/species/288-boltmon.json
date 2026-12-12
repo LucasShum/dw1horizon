@@ -24,6 +24,7 @@
   "voice": 184,
   "battle_music": "normal-battle",
   "boosted_technique": "Giant Cleave",
+  "trait": "Brawler",
   "condition_bubble": [-41, -73, 48, 16],
   "effect_origins": [[7, 0, 0, 0, 12, 0, 0, 0], [10, 0, 0, 0, 15, 0, 0, 0], [18, 0, 0, 0, 8, -14, 57, -23]],
   "wild": {"hp": 4326, "mp": 4214, "off": 581, "def": 476, "speed": 406, "brain": 420, "bits": 2100},

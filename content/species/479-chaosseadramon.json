@@ -23,6 +23,7 @@
   "voice": 261,
   "battle_music": "normal-battle",
   "boosted_technique": "Tidal Wave",
+  "trait": "Thick Hide",
   "condition_bubble": [-4, -24, -77, 6],
   "effect_origins": [[1, 0, 0, 0, 1, 0, 0, 0], [3, -126, 0, 283, 6, -17, -56, -304], [3, 50, 0, 90, 6, -1, 70, -76]],
   "_effect_origins": "MetalSeadramon's rows (same effects type 61), on the body they now share",

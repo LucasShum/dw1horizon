@@ -23,6 +23,7 @@
   "voice": 182,
   "battle_music": "normal-battle",
   "boosted_technique": "Danger Sting",
+  "trait": "Nimble",
   "condition_bubble": [0, -53, -137, 5],
   "effect_origins": [[4, 260, 30, 0, 5, 0, 72, -205], [9, 0, 75, 50, 6, 49, -22, -95],
                      [9, 192, 32, 0, 6, 33, -1, -202], [1, 0, 0, 0, 2, 0, 0, 0],

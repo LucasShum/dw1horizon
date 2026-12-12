@@ -28,6 +28,7 @@
   "voice": 19,
   "battle_music": "normal-battle",
   "boosted_technique": "Red Inferno",
+  "trait": "Sweeper",
   "wild": {"hp": 800, "mp": 2600, "off": 350, "def": 120, "speed": 200, "brain": 150, "bits": 400},
   "partner": {
     "voice": 4,

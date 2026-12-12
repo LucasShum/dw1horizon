@@ -24,6 +24,7 @@
   "voice": 140,
   "battle_music": "normal-battle",
   "boosted_technique": "Prominence Beam",
+  "trait": "First Strike",
   "condition_bubble": [-29, -96, -38, 1],
   "effect_origins": [[4, 90, 0, 0, 1, -37, -23, -54], [8, 330, 0, 0, 9, 29, -69, -170], [1, 0, 0, 0, 1, 2, 58, 29]],
   "wild": {"hp": 3110, "mp": 3030, "off": 400, "def": 355, "speed": 310, "brain": 305, "bits": 1500},

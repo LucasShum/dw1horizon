@@ -17,6 +17,7 @@
   "voice": 40,
   "battle_music": "normal-battle",
   "boosted_technique": "Poison Claw",
+  "trait": "Light Eater",
   "partner": {
     "voice": 1,
     "hunger_hours": [2, 6, 10, 14, 18, 22],

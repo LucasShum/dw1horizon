@@ -27,6 +27,7 @@
   "voice": 213,
   "battle_music": "normal-battle",
   "boosted_technique": "Bug",
+  "trait": "Pure",
   "condition_bubble": [0, -127, -13, 5],
   "effect_origins": [[7, "any", 0, 0, 15, -15, 268, -56], [10, "any", 0, 0, 4, 86, -67, -11],
                      [1, "any", 0, 0, 16, 0, 0, 0], [6, "any", 0, 0, 10, 115, 252, -82]],

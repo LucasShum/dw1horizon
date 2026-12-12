@@ -26,6 +26,7 @@
   "voice": 242,
   "battle_music": "normal-battle",
   "boosted_technique": "Black Gate",
+  "trait": "Sharp Eye",
   "condition_bubble": [0, -290, 44, 1],
   "effect_origins": [[7, 127, -4, 0, 14, -40, 92, 5], [3, 121, -78, 0, 1, 0, -89, -56],
                      [10, 71, -299, 1, 7, 212, 59, -441], [3, 114, -29, 0, 1, 0, -141, -77],

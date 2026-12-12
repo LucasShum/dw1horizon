@@ -27,6 +27,7 @@
   "voice": 11,
   "battle_music": "normal-battle-2",
   "boosted_technique": "Poop Spd Toss",
+  "trait": "Afflicter",
   "wild": {"hp": 2800, "mp": 4200, "off": 530, "def": 280, "speed": 400, "brain": 50, "bits": 1300},
   "partner": {
     "voice": 6,

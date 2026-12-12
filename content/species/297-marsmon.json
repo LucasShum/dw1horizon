@@ -27,6 +27,7 @@
   "voice": 193,
   "battle_music": "normal-battle",
   "boosted_technique": "Inifinity Burn",
+  "trait": "Sweeper",
   "condition_bubble": [0, -104, 32, 9],
   "effect_origins": [[7, 0, 0, 0, 4, 0, 0, 0], [10, 0, 0, 0, 7, 0, 0, 0], [18, 0, 0, 0, 19, 0, 0, 0]],
   "wild": {"hp": 4326, "mp": 4214, "off": 581, "def": 476, "speed": 406, "brain": 420, "bits": 2100},

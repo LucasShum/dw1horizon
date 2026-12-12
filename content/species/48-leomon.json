@@ -20,6 +20,7 @@
   "voice": 42,
   "battle_music": "normal-battle",
   "boosted_technique": "Dynamite Kick (44)",
+  "trait": "Guts",
   "partner": {
     "voice": 3,
     "hunger_hours": [2, 6, 11, 16, 21],

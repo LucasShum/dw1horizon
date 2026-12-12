@@ -24,6 +24,7 @@
   "voice": 147,
   "battle_music": "normal-battle",
   "boosted_technique": "Metal Sprinter",
+  "trait": "Light Eater",
   "condition_bubble": [-50, -81, 68, 2],
   "effect_origins": [[14, 50, 50, 0, 1, 0, 27, 3], [12, 35, -20, 0, 4, -26, 23, -51],
                      [2, 225, 0, 0, 1, 0, -107, 47]],

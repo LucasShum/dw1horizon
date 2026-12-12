@@ -26,6 +26,7 @@
   "voice": 251,
   "battle_music": "normal-battle",
   "boosted_technique": "Ice Statue",
+  "trait": "Sharp Eye",
   "condition_bubble": [-53, -114, 54, 8],
   "effect_origins": [[5, "any", 0, 0, 13, 2, 202, 0], [4, "any", 0, 0, 13, 2, 202, 0], [1, 0, 0, 0, 14, 0, 0, 0]],
   "effect_origin_fallback": [13, 2, 202, 0],

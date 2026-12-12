@@ -17,6 +17,7 @@
   "voice": 45,
   "battle_music": "normal-battle",
   "boosted_technique": "Wind Cutter",
+  "trait": "Steady",
   "partner": {
     "voice": 8,
     "hunger_hours": [4, 9, 14, 18, 23],

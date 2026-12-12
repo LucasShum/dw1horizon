@@ -26,6 +26,7 @@
   "voice": 92,
   "battle_music": "normal-battle",
   "boosted_technique": "Heat Laser",
+  "trait": "Guts",
   "condition_bubble": [-52, -125, -31, 4],
   "effect_origins": [[5, 100, 30, 0, 4, -20, 13, -156], [5, 120, -50, 0, 4, -28, -60, -189],
                      [5, 120, -100, 0, 4, -34, -108, -198], [5, 65, -30, 0, 4, -31, -50, -133],

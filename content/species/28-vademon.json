@@ -14,6 +14,7 @@
   "voice": 26,
   "battle_music": "normal-battle",
   "boosted_technique": "Reverse Prog",
+  "trait": "Afflicter",
   "partner": {
     "voice": 10,
     "hunger_hours": [4, 9, 14, 18, 23],

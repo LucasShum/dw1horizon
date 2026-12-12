@@ -24,6 +24,7 @@
   "voice": 29,
   "battle_music": "normal-battle",
   "boosted_technique": "Confused Storm",
+  "trait": "First Strike",
   "partner": {
     "voice": 9,
     "hunger_hours": [2, 6, 11, 16, 21],

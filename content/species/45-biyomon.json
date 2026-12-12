@@ -19,6 +19,7 @@
   "voice": 39,
   "battle_music": "normal-battle",
   "boosted_technique": "Electric Cloud",
+  "trait": "Quick Learner",
   "partner": {
     "voice": 1,
     "hunger_hours": [1, 5, 9, 13, 17, 21],

@@ -26,6 +26,7 @@
   "voice": 3,
   "battle_music": "normal-battle-2",
   "boosted_technique": "Ice Needle",
+  "trait": "Hardy",
   "wild": {"hp": 2900, "mp": 2700, "off": 460, "def": 240, "speed": 150, "brain": 150, "bits": 600},
   "partner": {
     "voice": 1,

@@ -19,6 +19,7 @@
   "voice": 27,
   "battle_music": "normal-battle",
   "boosted_technique": "Wind Cutter",
+  "trait": "Cheerful",
   "partner": {
     "voice": 1,
     "hunger_hours": [1, 5, 9, 13, 17, 21],

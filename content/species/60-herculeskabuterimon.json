@@ -24,6 +24,7 @@
   "voice": 54,
   "battle_music": "normal-battle",
   "boosted_technique": "Bug",
+  "trait": "First Strike",
   "partner": {
     "voice": 8,
     "hunger_hours": [2, 7, 12, 17, 21],

@@ -29,6 +29,7 @@
   "voice": 58,
   "battle_music": "normal-battle",
   "boosted_technique": "Magma Bomb",
+  "trait": "First Strike",
   "wild": {"hp": 3400, "mp": 2800, "off": 400, "def": 210, "speed": 220, "brain": 150, "bits": 2800},
   "partner": {
     "voice": 7,

@@ -27,6 +27,7 @@
   "voice": 126,
   "battle_music": "normal-battle",
   "boosted_technique": "Megalo Spark",
+  "trait": "Afflicter",
   "condition_bubble": [3, -119, -11, 2],
   "effect_origins": [[5, 0, 0, 0, 2, 0, 0, 0], [3, 18, -58, 0, 1, -40, -11, -96],
                      [19, 43, -4, -12, 13, 1, 75, -152], [19, 43, -23, -8, 13, -30, 65, -152],

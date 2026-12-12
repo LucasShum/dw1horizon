@@ -30,6 +30,7 @@
   "voice": 74,
   "battle_music": "normal-battle",
   "boosted_technique": "Buster Dive",
+  "trait": "Marksman",
   "condition_bubble": [-1, -64, 9, 3],
   "effect_origins": [[4, 70, 0, 20, 3, 7, 30, -70], [4, 120, 0, 20, 3, 12, 62, -110]],
   "wild": {"hp": 3090, "mp": 3010, "off": 415, "def": 340, "speed": 290, "brain": 300, "bits": 1500},

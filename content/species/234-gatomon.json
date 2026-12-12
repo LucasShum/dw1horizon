@@ -26,6 +26,7 @@
   "voice": 130,
   "battle_music": "normal-battle",
   "boosted_technique": "Shining Arrow",
+  "trait": "Sharp Eye",
   "condition_bubble": [0, -60, -5, 1],
   "effect_origins": [[3, 110, -140, 0, 1, 0, -2, -114]],
   "wild": {"hp": 1750, "mp": 1480, "off": 225, "def": 225, "speed": 180, "brain": 175, "bits": 600},

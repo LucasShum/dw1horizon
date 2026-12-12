@@ -25,6 +25,7 @@
   "voice": 192,
   "battle_music": "normal-battle",
   "boosted_technique": "Tremar",
+  "trait": "Guts",
   "condition_bubble": [0, -152, -11, 2],
   "effect_origins": [[4, 55, -50, 0, 2, -1, 26, -73], [1, 0, 0, 0, 1, 0, 161, -43],
                      [4, 65, 130, 0, 2, 0, -152, -11]],

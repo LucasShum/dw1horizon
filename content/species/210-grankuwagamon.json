@@ -27,6 +27,7 @@
   "voice": 107,
   "battle_music": "normal-battle",
   "boosted_technique": "Spinning Shot",
+  "trait": "Marksman",
   "condition_bubble": [0, -162, -42, 3],
   "effect_origins": [[4, 0, 80, -100, 3, 0, 16, -66], [4, 0, 80, -280, 3, 0, 20, -295],
                      [9, 0, 80, -30, 8, 92, 14, -54], [4, 0, 80, -200, 3, 0, 18, -194]],

@@ -13,6 +13,7 @@
   "voice": 9,
   "battle_music": "normal-battle",
   "boosted_technique": "Magma Bomb",
+  "trait": "Guts",
   "partner": {
     "voice": 11,
     "hunger_hours": [4, 9, 14, 18, 23],

@@ -124,7 +124,7 @@ ANY_OFFSET = -0x8000
 TEX_ALLTIM, TEX_ARCHIVE = 0, 1
 
 # struct layouts (include/dw/params.h, partner.h, evl.h)
-PARA_FIELDS = [('name', '20s'), ('boneCount', 'i'), ('radius', 'h'), ('height', 'h'), ('type', 'B'),
+PARA_FIELDS = [('name', '20s'), ('boneCount', 'h'), ('trait', 'B'), ('paraPad', 'x'), ('radius', 'h'), ('height', 'h'), ('type', 'B'),
                ('level', 'B'), ('special', '3B'), ('dropItem', 'B'), ('dropChance', 'B'),
                ('moves', '16B'), ('padding', 'B')]
 RAISE_FIELDS = [('hungerTimes', '8b'), ('energyCap', 'B'), ('energyThreshold', 'B'), ('energyUsage', 'B'),
@@ -174,7 +174,7 @@ def pack(fields, d):
     for name, f in fields:
         if f == 'x': continue
         n = int(f[:-1]) if f[:-1].isdigit() else 1
-        v = d[name]
+        v = d.get(name, 0) if name == 'trait' else d[name]     # a row built without a trait has none
         if f.endswith('s'):
             b = v.encode('ascii', 'surrogateescape') if isinstance(v, str) else v
             if len(b) >= n: raise SystemExit(f'{name} "{v}" is longer than {n - 1} characters')
@@ -282,6 +282,7 @@ class Originals:
         for t, d in enumerate(doc['species']):
             if d['id'] != t: raise SystemExit(f'{DISC_SPECIES}: species {t} has id {d["id"]}')
             self.rows[t] = {k: v for k, v in d.items() if k not in ('id', 'model')}
+            self.rows[t]['para'].setdefault('trait', 0)      # the disc's species have no trait (its padding)
             name = self.skeleton_name[t]
             self.rec.append(disc_record(t, self.rows[t], d['model'], sk['skeletons'][name] if name else []))
 
@@ -500,6 +501,75 @@ def boosted_technique(s, where=None):
     return tech
 
 
+# Traits (docs/mods/traits.md): DigimonPara.trait is the position here + 1, 0 none. A Rookie has a raising trait, a
+# Champion, Ultimate or Mega a battle one. The order is the engine's (include/dw/traits.h) and the Traits page's.
+RAISING_TRAITS = ['Light Eater', 'Tireless', 'Hardy', 'Night Owl', 'Quick Learner', 'Tidy', 'Cheerful']
+BATTLE_TRAITS = ['Guts', 'First Strike', 'Sharp Eye', 'Afflicter', 'Brawler', 'Marksman', 'Sweeper', 'Thick Hide', 'Steady',
+                 'Pure', 'Frugal', 'Nimble']
+TRAITS = RAISING_TRAITS + BATTLE_TRAITS
+TRAIT_RANGE = {'Brawler': 1, 'Marksman': 2, 'Sweeper': 3}     # the kind (Move.range) of the technique the trait raises
+
+
+def trait_of(s, where=None):
+    """The number of the species' trait (1..19), 0 without one."""
+    name = s.get('trait')
+    if name is None: return 0
+    w = f'{where or s.get("_path", s.get("name"))}.trait'
+    if s.get('level') not in LEVELS: return 0             # the level's own error says so
+    if name not in TRAITS: raise SystemExit(f'{w}: "{name}" is not a trait ({", ".join(TRAITS)})')
+    family = {'rookie': RAISING_TRAITS, 'champion': BATTLE_TRAITS, 'ultimate': BATTLE_TRAITS, 'mega': BATTLE_TRAITS}.get(s['level'])
+    if family is None: raise SystemExit(f'{w}: a {s["level"]} Digimon has no trait')
+    if name not in family:
+        raise SystemExit(f'{w}: {name} is a {"raising" if name in RAISING_TRAITS else "battle"} trait: a Rookie has a raising '
+                         'one, a Champion, Ultimate or Mega a battle one')
+    return TRAITS.index(name) + 1
+
+
+def _technique_rows():
+    out = {}
+    for f in glob.glob(os.path.join(ROOT, 'content', 'techniques', '*.json')):
+        r = json.load(open(f))
+        if isinstance(r, dict) and 'id' in r: out[r['id']] = r
+    return out
+
+
+def lint_traits(species):
+    """Errors of the traits across the roster: a kind trait (Brawler, Marksman, Sweeper) goes with a boosted technique
+    of that kind, Afflicter with two techniques that stun, confuse or flatten at 10 or more, and no Digimon carries the
+    trait of a form it evolves from (the line would hold it twice)."""
+    errs = []
+    techs = None
+    for t, s in sorted(species.items()):
+        name = s.get('trait')
+        if name is None: continue
+        w = os.path.relpath(s['_path'], ROOT) if os.path.isabs(s.get('_path', '')) else s.get('_path', s['name'])
+        try:
+            trait_of(s, w)
+            if name in TRAIT_RANGE or name == 'Afflicter':
+                techs = techs or _technique_rows()
+            if name in TRAIT_RANGE:
+                boost = boosted_technique(s, w)
+                if boost is None or techs.get(boost, {}).get('range') != TRAIT_RANGE[name]:
+                    errs.append(f'{w}: trait = "{name}": its boosted technique is not of that kind')
+            if name == 'Afflicter':
+                n = sum(1 for m in techniques_from_json(s['techniques'], w)
+                        if m != 0xFF and techs.get(m, {}).get('status') in (2, 3, 4) and techs[m].get('statusChance', 0) >= 10)
+                if n < 2: errs.append(f'{w}: trait = "Afflicter": needs two techniques that stun, confuse or flatten')
+        except SystemExit as ex:
+            errs.append(str(ex)); continue
+        find = lambda r: species.get(r) if isinstance(r, int) else next((x for x in species.values() if x['name'] == r), None)
+        for parent in (s.get('evolution') or {}).get('from', []) or []:
+            ps = find(parent)
+            if ps is not None and ps is not s and ps.get('trait') == name:
+                errs.append(f'{w}: trait = "{name}": {ps["name"]}, which it evolves from, has the same one')
+        # a form may be listed only on its parent's side (the King of Sukamon)
+        for child in (s.get('evolution') or {}).get('to', []) or []:
+            cs = find(child)
+            if cs is not None and cs is not s and cs.get('trait') == name and t not in ((cs.get('evolution') or {}).get('from') or []):
+                errs.append(f'{cs["name"]}: trait = "{name}": {s["name"]}, which it evolves from, has the same one')
+    return errs
+
+
 def specialties_to_json(sp):
     return [None if e == 0xFF else enum_name(ELEMENTS, e) for e in sp]
 
@@ -515,7 +585,7 @@ def stats_json(v):
 
 # ------------------------------------------------------------------ the file format: dict <-> JSON
 KEY_ORDER = ['id', 'name', '_source', 'level', 'vanilla', 'vanilla_as', 'off', 'attribute', 'specialties', 'fields', 'techniques', 'finisher', 'drop', 'effects_like', 'own_effect', 'model',
-             'texture', 'voice', 'battle_music', 'reincarnation_stats', 'new_game_technique', 'boosted_technique', 'status_screen_position',
+             'texture', 'voice', 'battle_music', 'reincarnation_stats', 'new_game_technique', 'boosted_technique', 'trait', 'status_screen_position',
              'partner_voice', 'item_distance', 'training', 'condition_bubble', 'effect_origins', 'effect_origin_fallback', 'effect_origin_fallback_always', 'wild', 'sizing', 'size', 'needs_ram_mb',
              'off_chart', 'partner', 'care', 'evolution']
 REQUIRED = ['id', 'name', 'level', 'attribute', 'specialties', 'techniques', 'model', 'voice', 'battle_music']
@@ -584,6 +654,7 @@ def para_from_json(s, w):
                 moves=techniques_from_json(s['techniques'], w), padding=0)
     boost = boosted_technique(s, w)
     if boost is not None: para['padding'] = boost + 1      # DigimonPara.boostedTech: the technique + 1
+    para['trait'] = trait_of(s, w)                         # DigimonPara.trait: the trait + 1
     return para
 
 
@@ -2606,6 +2677,7 @@ def lint(species, check_files=False):
     values that work but are probably not meant (warnings). Each message: file, field, value, why."""
     errs, warns = [], []
     byname = {}
+    errs += lint_traits(species)
     for t, s in sorted(species.items()):
         w = os.path.relpath(s['_path'], ROOT) if os.path.isabs(s['_path']) else s['_path']
         E = lambda f, v, why: errs.append(f'{w}: {f} = {json.dumps(v)}: {why}')

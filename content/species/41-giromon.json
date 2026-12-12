@@ -14,6 +14,7 @@
   "voice": 37,
   "battle_music": "normal-battle",
   "boosted_technique": "Power Crane",
+  "trait": "Thick Hide",
   "partner": {
     "voice": 10,
     "hunger_hours": [4, 9, 13, 18, 23],

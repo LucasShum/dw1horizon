@@ -17,6 +17,7 @@
   "voice": 19,
   "battle_music": "normal-battle",
   "boosted_technique": "Red Inferno",
+  "trait": "First Strike",
   "partner": {
     "voice": 4,
     "hunger_hours": [2, 6, 11, 16, 21],
