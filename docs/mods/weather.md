@@ -85,3 +85,11 @@ per particle and the 60 fps passes draw it between ticks. Everything goes into o
 of the map's own mist and behind the HUD; a translucent dialogue box lets it show through, as it does the map.
 
 Cost: 2 248 bytes of the main executable (so of the heap), 6 bytes of state.
+
+## Sound
+
+Rain, storm, blizzard and sandstorm play a quiet looped hiss from the always-loaded effects bank (the noise sample of
+SL program 1), pitched per weather and faded in and out with the weather level; mist is silent. A storm adds a soft
+thunder (the SL thunder effect) a moment after each lightning flash. The loop takes a free effect voice and is
+re-taken if a battle or menu stops the effects. No new samples, so no SPU memory is spent. Volumes are the
+`MOD_WEATHER_VOL` table in `overworld.c`, kept low on purpose.
