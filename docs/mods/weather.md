@@ -1,8 +1,8 @@
 # Weather
 
 Outdoor screens can have light rain, a storm (rain, a darker picture and lightning), a blizzard, mist or a
-sandstorm. It is drawn over the map, and brings out a few wild Digimon that are seen in no
-other way.
+sandstorm. It is drawn over the map, brings out a few wild Digimon that are seen in no other way, and tilts the
+field battles fought under it.
 
 OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([options](options.md)).
 
@@ -57,6 +57,24 @@ The story has five, one per weather, each a wild Digimon a little stronger than 
 | sandstorm | Great Canyon Top Area (37) | Golemon |
 | blizzard | Freezeland (89) | Sorcermon |
 | mist | Mt. Panorama Spore Area (21) | Soulmon |
+
+## In battle
+
+In a field battle fought on a screen with weather, a technique (a finisher too) of the element the weather favours
+does 20 % more damage and one of the element it hinders 20 % less, for the partner and for the enemy alike
+(`BTL_weatherDamage`):
+
+| Weather | Favours | Hinders |
+|---|---|---|
+| rain | Water | Fire |
+| storm | Air | Mech |
+| blizzard | Ice | Fire |
+| mist | Darkness | Light |
+| sandstorm | Earth | Air |
+
+Tournament and versus fights are indoors and have none; an online fight ignores it. Nothing on screen says so yet.
+`python3 tools/dev/playtest/weather_battle_host.py build/decomp-int` compiles the function and checks every weather
+against every element.
 
 ## How it is drawn
 
