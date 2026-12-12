@@ -1,65 +1,45 @@
-"""Horizon's Shell News reads on File City's board and from Shellmon's talk with the same flags: each issue is told once."""
+"""File City's Shell News board: Horizon's issues 9 and 10 are pages of one reader with the eight original issues."""
+from pathlib import Path
 from types import SimpleNamespace
+import re
 import unittest
 
-from test_factory import Dummy, handler
+from test_factory import handler
 from test_story import Counter
 
 BOARD = 'story/mods/what-the-island-forgot/arcs/news/board.py'
-TALK = 'story/mods/what-the-island-forgot/arcs/news/shellmon.py'
-FLAGS = ('shellmon_newspaper_started', 'root1', 'root2', 'root3', 'm3_archive', 'myotismon_freed',
-         'news_r1', 'news_r2', 'news_r3', 'news_m3', 'news_kiwimon', 'news_hawkmon')
+ROOT = Path(__file__).resolve().parents[4]
 
 
 class NewsBoard(unittest.TestCase):
-    def scene(self, residents=(), **flags):
-        env = {name: Counter() for name in FLAGS}
+    def read(self, residents=(), **flags):
+        env = {n: Counter() for n in ('shellmon_newspaper_started', 'myotismon_freed', 'news_kiwimon', 'news_hawkmon')}
         for name, value in flags.items():
             env[name].set(value)
-        said = []
-
-        class Narrator:
-            def say(self, *pages): said.append(pages[0])
-
-        env.update(narrator=Narrator(), say=lambda *pages: said.append(pages[0]),
-                   recruited=set(residents).__contains__,
+        env.update(dws=lambda s: None, recruited=set(residents).__contains__,
                    Species=SimpleNamespace(Kiwimon='k', Birdramon='b', Hawkmon='h'))
-        return env, said
-
-    def test_hawkmon_news_is_on_the_board_and_sets_its_flag(self):
-        env, said = self.scene(residents={'b'}, shellmon_newspaper_started=True)
         handler(BOARD, 'board_news', env)()
-        self.assertEqual(len(said), 1)
-        self.assertIn('lone lookout', said[0])
-        self.assertTrue(env['news_hawkmon'])
+        return env
 
-    def test_every_issue_once_in_order(self):
-        env, said = self.scene(residents={'b'}, shellmon_newspaper_started=True, root1=True, root2=True,
-                               root3=True, m3_archive=True, myotismon_freed=True)
-        board = handler(BOARD, 'board_news', env)
-        board()
-        self.assertEqual(len(said), 6)
-        for name in ('news_r1', 'news_r2', 'news_r3', 'news_m3', 'news_kiwimon', 'news_hawkmon'):
-            self.assertTrue(env[name], name)
-        board()
-        self.assertEqual(len(said), 6, 'read issues are not printed again')
+    def test_lone_lookout_flag(self):
+        self.assertTrue(self.read(residents={'b'})['news_hawkmon'])
 
-    def test_nothing_due_prints_nothing(self):
-        env, said = self.scene(shellmon_newspaper_started=True)
-        handler(BOARD, 'board_news', env)()
-        self.assertEqual(said, [])
+    def test_kiwimon_flag_after_myotismon_is_freed(self):
+        self.assertTrue(self.read(myotismon_freed=True)['news_kiwimon'])
+        self.assertFalse(self.read()['news_kiwimon'])
 
-    def test_recruited_hawkmon_or_kiwimon_has_no_news(self):
-        env, said = self.scene(residents={'b', 'h', 'k'}, shellmon_newspaper_started=True, myotismon_freed=True)
-        handler(BOARD, 'board_news', env)()
-        self.assertEqual(said, [])
+    def test_no_flag_once_they_live_in_the_city(self):
+        env = self.read(residents={'b', 'h', 'k'}, myotismon_freed=True)
+        self.assertFalse(env['news_hawkmon'])
+        self.assertFalse(env['news_kiwimon'])
 
-    def test_talk_first_then_board_is_silent(self):
-        env, said = self.scene(residents={'b'}, shellmon_newspaper_started=True)
-        handler(TALK, 'hawkmon_ledge', env)()
-        self.assertEqual(len(said), 1)
-        handler(BOARD, 'board_news', env)()
-        self.assertEqual(len(said), 1)
+    def test_every_page_and_label_of_the_reader_exists(self):
+        src = (ROOT / BOARD).read_text()
+        labels = set(re.findall(r'^(pg_\w+):', src, re.M))
+        self.assertEqual(labels, {'pg_n10', 'pg_n9'} | {f'pg_u{i}' for i in range(8)})
+        self.assertTrue(set(re.findall(r'goto (pg_\w+);', src)) <= labels)
+        for i in range(8):
+            self.assertIn(f'text("s208.sec82.u{i}")', src)
 
 
 if __name__ == '__main__':
