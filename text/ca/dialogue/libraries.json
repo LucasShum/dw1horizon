@@ -6662,9 +6662,9 @@
  "s219.sec51.m1.o0": "Un altre cop",
  "s219.sec51.m1.o1": "Ja n'hi ha prou",
  "s219.sec51.m2.o0": "Jugar un duel",
- "s219.sec51.m3.o0": "Fàcil",
- "s219.sec51.m3.o1": "Normal",
- "s219.sec51.m3.o2": "Difícil",
+ "s219.sec51.m3.o0": "Palmon",
+ "s219.sec51.m3.o1": "Penguinmon",
+ "s219.sec51.m3.o2": "Més jugadors",
  "s219.sec51.m4.o0": "Buscar rival",
  "s219.sec51.m4.o1": "La meva baralla",
  "s219.sec51.u0": [
@@ -6684,7 +6684,7 @@
  "s219.sec51.u4": "Uau! Una carta de MegaSeadramon!",
  "s219.sec51.u5": "Uau! Una carta de ShogunGekomon!",
  "s219.sec51.u6": "Uau! Una carta de Myotismon!",
- "s219.sec51.u70": "La màquina també juga duels de cartes. Quina baralla farà servir?",
+ "s219.sec51.u70": "Vuit jugadors de cartes s'enfronten en aquest dispensador. Contra qui jugo?",
  "s219.sec51.u71": "He guanyat el duel!",
  "s219.sec51.u72": "He perdut el duel...",
  "s219.sec51.u73": "El duel ha acabat en empat.",
@@ -6764,6 +6764,36 @@
    "Puaj, una carta de Nanimon..."
   ]
  ],
+ "s219.sec51.u75": "Encara no vol jugar amb mi. Abans he de vèncer els anteriors.",
+ "s219.sec51.u76": "M'emporto un record: la carta del meu rival!",
+ "s219.sec51.u78": "Palmon: Un duel? A mi només m'agrada com són de boniques les cartes. Amb compte!",
+ "s219.sec51.u79": "Palmon: Has guanyat! Vaig a regar les cartes i ho torno a provar.",
+ "s219.sec51.u80": "Palmon: He guanyat? Vaja! Segur que les flors m'han ajudat.",
+ "s219.sec51.u81": "Penguinmon: Cartes sobre el gel! El meu atac ○ no falla mai, ja veuràs!",
+ "s219.sec51.u82": "Penguinmon: Brr... He relliscat. Bon duel!",
+ "s219.sec51.u83": "Penguinmon: Ha! De cap, com un peix a l'aigua.",
+ "s219.sec51.u84": "Meramon: Cremo les cartes molt de pressa. A veure si em segueixes!",
+ "s219.sec51.u85": "Meramon: Se m'ha apagat el foc... Ets increïble.",
+ "s219.sec51.u86": "Meramon: Reduït a cendres! Torna quan estiguis més calent.",
+ "s219.sec51.u87": "Bakemon: Ji, ji... Mai se sap què jugarà un fantasma...",
+ "s219.sec51.u88": "Bakemon: Buu... M'has calat.",
+ "s219.sec51.u89": "Bakemon: Ji, ji! T'he espantat, oi?",
+ "s219.sec51.u90": "Leomon: Un duel posa a prova el cor. Mostra'm el teu.",
+ "s219.sec51.u91": "Leomon: Ben lluitat. Tens cor de lluitador.",
+ "s219.sec51.u92": "Leomon: Entrena més i torna a enfrontar-te a mi.",
+ "s219.sec51.u93": "Myotismon: Goses desafiar-me? Molt bé. La nit és llarga.",
+ "s219.sec51.u94": "Myotismon: Impossible... Això no canvia res!",
+ "s219.sec51.u95": "Myotismon: La foscor sempre guanya. Vés-te'n, criatura.",
+ "s219.sec51.u96": "Andromon: Anàlisi completa. Probabilitat de la teva victòria: baixa.",
+ "s219.sec51.u97": "Andromon: Error... Recalculant. El teu joc ha estat òptim.",
+ "s219.sec51.u98": "Andromon: Resultat previst. Repetim la prova?",
+ "s219.sec51.u99": "Monzaemon: Aquí tothom juga per diversió! Però jo jugo per guanyar. A punt?",
+ "s219.sec51.u100": "Monzaemon: M'has guanyat! Ets el millor jugador de cartes de la ciutat!",
+ "s219.sec51.u101": "Monzaemon: Oh, no estiguis trist. Té una abraçada i torna-ho a provar!",
+ "s219.sec51.m5.o0": "Meramon",
+ "s219.sec51.m5.o1": "Bakemon",
+ "s219.sec51.m6.o0": "Leomon",
+ "s219.sec51.m6.o1": "Myotismon",
  "s220.sec51.u0": [
   [
    "Premi al campió: 3000 Bits!",
@@ -6776,6 +6806,8 @@
    "Has rebut 1 x {color 6}Xip DV A{color 1}!"
   ]
  ],
+ "s219.sec51.m7.o0": "Andromon",
+ "s219.sec51.m7.o1": "Monzaemon",
  "s220.sec51.u2": [
   [
    "Premi al campió: 7000 Bits!",

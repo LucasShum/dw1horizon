@@ -12,6 +12,7 @@ static DuelCard cards[MAX_CARDS];
 static int cardCount;
 static uint16_t decks[MAX_DECKS][DUEL_DECK_SIZE];
 static int deckSkill[MAX_DECKS];
+static int deckQuirk[MAX_DECKS];
 static int deckCount;
 
 typedef struct Totals {
@@ -19,12 +20,15 @@ typedef struct Totals {
 	long longest;
 } Totals;
 
-static int play(const uint16_t *a, const uint16_t *b, int skillA, int skillB, uint32_t seed, Totals *t)
+static int play(const uint16_t *a, const uint16_t *b, int skillA, int skillB, int quirkA, int quirkB, uint32_t seed,
+		Totals *t)
 {
 	Duel d;
 	int first, guard = 0;
 
 	duelInit(&d, cards, cardCount, a, b, seed);
+	d.side[0].quirk = (uint8_t)quirkA;
+	d.side[1].quirk = (uint8_t)quirkB;
 	first = d.turn;
 	while (d.phase != DUEL_PHASE_OVER) {
 		int p;
@@ -273,14 +277,16 @@ int main(int argc, char **argv)
 		tests();
 		return 0;
 	}
-	/* table decks.txt games [skillA skillB]: every deck against every other */
+	/* table decks.txt games [skillA skillB]: every deck against every other;
+	   table decks.txt games vs DECK SKILL: that deck, played at that skill with no habits, against every other deck
+	   played with its own skill and habits ("vs j wins played") */
 	f = fopen(argv[1], "rb");
 	assert(f);
 	cardCount = (int)(fread(cards, 1, sizeof cards, f) / sizeof(DuelCard));
 	fclose(f);
 	f = fopen(argv[2], "r");
 	assert(f);
-	while (deckCount < MAX_DECKS && fscanf(f, "%d", &deckSkill[deckCount]) == 1) {
+	while (deckCount < MAX_DECKS && fscanf(f, "%d %d", &deckSkill[deckCount], &deckQuirk[deckCount]) == 2) {
 		for (i = 0; i < DUEL_DECK_SIZE; i++) {
 			assert(fscanf(f, "%d", &n) == 1);
 			decks[deckCount][i] = (uint16_t)n;
@@ -291,6 +297,22 @@ int main(int argc, char **argv)
 	fclose(f);
 	games = atoi(argv[3]);
 	memset(&all, 0, sizeof all);
+	if (argc > 6 && !strcmp(argv[4], "vs")) {
+		int me = atoi(argv[5]), skill = atoi(argv[6]);
+
+		for (j = 0; j < deckCount; j++) {
+			long w = 0;
+
+			if (j == me)
+				continue;
+			for (g = 0; g < games; g++)
+				if (play(decks[me], decks[j], skill, deckSkill[j], 0, deckQuirk[j],
+					 (uint32_t)(1 + g + 1000 * (me * MAX_DECKS + j)), &all) == 0)
+					w++;
+			printf("vs %d %ld %d\n", j, w, games);
+		}
+		return 0;
+	}
 	for (i = 0; i < deckCount; i++) {
 		long wins = 0, played = 0;
 
@@ -303,7 +325,8 @@ int main(int argc, char **argv)
 				int skillA = argc > 4 ? atoi(argv[4]) : deckSkill[i];
 				int skillB = argc > 5 ? atoi(argv[5]) : deckSkill[j];
 
-				if (play(decks[i], decks[j], skillA, skillB, (uint32_t)(1 + g + 1000 * (i * MAX_DECKS + j)), &all) == 0)
+				if (play(decks[i], decks[j], skillA, skillB, deckQuirk[i], deckQuirk[j],
+					 (uint32_t)(1 + g + 1000 * (i * MAX_DECKS + j)), &all) == 0)
 					w++;
 			}
 			wins += w;
