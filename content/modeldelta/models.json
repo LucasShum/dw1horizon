@@ -1874,9 +1874,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/243-Starmon.MMD.mdelta",
-        "delta_sha256": "9c6f23aaf2e311988d975d8ca4d77b70d5fadf3a47978b7bed740ee964929c8a",
-        "sha256": "6a8eda3647b2766ac6e402203ea503087290785131bacbb93c9110e2633d39c5",
-        "size": 133978
+        "delta_sha256": "59a88519a232e3f2aa60e191f6cca4a9a08f24bf5cee8a07fac4d448060cd106",
+        "sha256": "928508905609b36602ce0bf4903782259cd7545d73a3973a91881e111e3011e8",
+        "size": 132744
       },
       "tim": {
         "sources": [
