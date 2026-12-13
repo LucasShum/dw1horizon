@@ -213,8 +213,10 @@ CH_KNIGHTMON = 67
 CH_KOTEMON = 68
 CH_BEARMON = 69
 
-# Daily gifts (Mushroomon in the Clinic, Pumpkinmon in the Scrap Office) share one number: (clock.day + 1) * 4 + who has
-# given today (1 Mushroomon, 2 Pumpkinmon; 0 is "never"). A missed day is lost, never stacked. The original engine
-# compares a saved number with constants only, so each file counts the day down by one and the number down by four in
-# scratch pstats 87-89 (gift_was_today; no yield inside); what is left is today's givers.
+# Daily gifts (Mushroomon in the Clinic, Pumpkinmon in the Scrap Office, and the five weather visitors) share one number:
+# (clock.day + 1) * 8 + who has given today (1 Mushroomon, 2 Pumpkinmon, 4 a weather visitor: one stat item a day for all
+# of them together; 0 is "never"). A missed day is lost, never stacked. The original engine compares a saved number with
+# constants only, so each file counts the day down by one and the number down by eight in scratch pstats 87-89
+# (gift_was_today; no yield inside); what is left is today's givers. There is no free saved counter left (8-15), so the
+# weather mark lives here.
 daily_gifts = counter()

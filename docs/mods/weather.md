@@ -58,6 +58,22 @@ The story has five, one per weather, each a wild Digimon a little stronger than 
 | blizzard | Freezeland (89) | Sorcermon |
 | mist | Mt. Panorama Spore Area (21) | Soulmon |
 
+**Reward.** After a win over Crabmon (Power Fruit), Thundermon (Speed Leaf), Ankylomon (Muscle Yam) or Sorcermon
+(Power Ice), a 15 % roll gives that item, with
+the narrator's "Received" line. It is one item a day for all the visitors together: the roll is only made while the
+day is unmarked, and the day is marked only when an item is actually given, so a win that does not drop leaves the
+day open for a later win. A full bag gives nothing and keeps the day too. Once an item was given, further wins give
+bits as any fight does but no item until the next game day. Soulmon gives none. The script is the visitor's `on_talk`
+(`if fight() == "won":`, the open battle every wild Digimon fights, then `random.chance(15)`), not the species'
+drop. The day is kept in `daily_gifts`,
+the saved number Mushroomon and Pumpkinmon use: `(day + 1) * 8 + marks` (1 Mushroomon, 2 Pumpkinmon, 4 a weather
+visitor), because the eight saved counters of the original engine are all taken. Saves from before this change misread
+the number for at most one day. The visitors keep the stats the story first gave them.
+
+**Touch.** The visitors keep `autotalk=True`: the game starts a talk by touch only for those (`checkMapInteraction`,
+`tamer.c`; a Digimon without it needs the button), so an NPC that is not `autotalk` would only be fought by pressing
+the button facing it. Taking it off, so that the visitors stay out of unrelated field battles, needs a change in C.
+
 ## In battle
 
 In a field battle fought on a screen with weather, a technique (a finisher too) of the element the weather favours

@@ -29,8 +29,8 @@ def talk():
 
 TODAY = 88            # scratch: 1 when Pumpkinmon has given today
 LEFT = 89             # scratch: the countdown
-SAVED = 87            # scratch: daily_gifts counted down; then today's givers (0-3)
-ME = 2                # Pumpkinmon's mark in daily_gifts
+SAVED = 87            # scratch: daily_gifts counted down; then today's givers (0-7)
+ME = 2                # Pumpkinmon's mark in daily_gifts (1 Mushroomon, 2 Pumpkinmon, 4 a weather visitor)
 
 
 def gift_was_today():
@@ -38,13 +38,13 @@ def gift_was_today():
     pstat(LEFT).set(clock.day)
     pstat(LEFT).add(1)
     pstat(SAVED).set(daily_gifts)
-    while pstat(SAVED) >= 4:
+    while pstat(SAVED) >= 8:
         if pstat(LEFT) == 0:
             break
         pstat(LEFT).sub(1)
-        pstat(SAVED).sub(4)
-    if pstat(LEFT) == 0 and pstat(SAVED) < 4:
-        if pstat(SAVED) == ME or pstat(SAVED) == 3:
+        pstat(SAVED).sub(8)
+    if pstat(LEFT) == 0 and pstat(SAVED) < 8:
+        if pstat(SAVED) == 2 or pstat(SAVED) == 3 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
             pstat(TODAY).set(1)
     else:
         pstat(SAVED).set(0)       # another day: nobody has given yet
@@ -56,12 +56,14 @@ def mark_given():
     pstat(LEFT).set(clock.day)
     pstat(LEFT).add(1)
     while pstat(LEFT) >= 1:
-        daily_gifts.add(4)
+        daily_gifts.add(8)
         pstat(LEFT).sub(1)
-    if pstat(SAVED) == 1 or pstat(SAVED) == 3:
+    if pstat(SAVED) == 1 or pstat(SAVED) == 3 or pstat(SAVED) == 5 or pstat(SAVED) == 7:
         daily_gifts.add(1)
-    if pstat(SAVED) == 2 or pstat(SAVED) == 3:
+    if pstat(SAVED) == 2 or pstat(SAVED) == 3 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
         daily_gifts.add(2)
+    if pstat(SAVED) == 4 or pstat(SAVED) == 5 or pstat(SAVED) == 6 or pstat(SAVED) == 7:
+        daily_gifts.add(4)
     daily_gifts.add(ME)
 
 
