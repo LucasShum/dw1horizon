@@ -6665,6 +6665,8 @@
  "s219.sec51.m3.o0": "Fàcil",
  "s219.sec51.m3.o1": "Normal",
  "s219.sec51.m3.o2": "Difícil",
+ "s219.sec51.m4.o0": "Buscar rival",
+ "s219.sec51.m4.o1": "La meva baralla",
  "s219.sec51.u0": [
   [
    "És una màquina de cartes",
@@ -6686,6 +6688,7 @@
  "s219.sec51.u71": "He guanyat el duel!",
  "s219.sec51.u72": "He perdut el duel...",
  "s219.sec51.u73": "El duel ha acabat en empat.",
+ "s219.sec51.u74": "Què faig?",
  "s219.sec51.u7": "Una carta de VirusGreymon!",
  "s219.sec51.u8": "Una carta de Mamemon!",
  "s219.sec51.u9": "Una carta de Monzaemon!",

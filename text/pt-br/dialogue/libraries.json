@@ -4837,6 +4837,8 @@
  "s219.sec51.m3.o0": "Fácil",
  "s219.sec51.m3.o1": "Normal",
  "s219.sec51.m3.o2": "Difícil",
+ "s219.sec51.m4.o0": "Procurar rival",
+ "s219.sec51.m4.o1": "Meu deck",
  "s219.sec51.u0": [
   [
    "É uma máquina de cartas",
@@ -4858,6 +4860,7 @@
  "s219.sec51.u71": "Venci o duelo!",
  "s219.sec51.u72": "Perdi o duelo...",
  "s219.sec51.u73": "O duelo terminou empatado.",
+ "s219.sec51.u74": "O que eu faço?",
  "s219.sec51.u7": "Uma carta de VirusGreymon!",
  "s219.sec51.u8": "Uma carta de Mamemon!",
  "s219.sec51.u9": "Uma carta de Monzaemon!",

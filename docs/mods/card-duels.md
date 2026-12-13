@@ -78,8 +78,9 @@ rarest of one roll against an easy deck, two against a normal one and three agai
 
 ## The screen
 
-- A script sets pstat 138 to the rival's deck (its place in `duel-decks.json`; 0 picks any), calls routine
-  `card_duel` and reads pstat 139: 1 won, 2 lost, 3 draw. Deck 0 is the player's until the deck editor exists.
+- A script sets pstat 138 to the rival's deck (its place in `duel-decks.json`; 0 picks any; 255 opens the deck
+  editor instead), calls routine `card_duel` and reads pstat 139: 1 won, 2 lost, 3 draw.
+- The world's clock stands still while the table or the editor is up.
 - Controls: left and right move through the hand, up goes to the choices above it (Battle!, New hand, Top of
   deck, No support), confirm plays the card: it enters, evolves the fighter when the points allow, or is fed
   for points. The attack is chosen with its own button (circle, triangle, cross).
@@ -93,10 +94,24 @@ rarest of one roll against an easy deck, two against a normal one and three agai
 - The talk box that was open when the routine ran is closed by the duel (`closeBox(0)`); closing it wipes rows
   of the text area, so the table waits a few frames before it writes its text, and again if a box shows up later.
 
+## The player's deck
+
+- Deck 0 of `duel-decks.json` is the starter deck. The editor ("My deck" at the dispenser) lists every card that
+  may go in: the copies owned plus the starter deck's own, which the dispenser lends, four of one at most. Left and
+  right change the copies, L1 and R1 turn the page, START keeps a deck of 30, SELECT leaves it as it was.
+- A duel plays the saved deck while every card of it may still go in (cards sold since, NEW CARDS off), else the
+  starter deck.
+- The deck is 18 variables (pstat 144-161) holding one number: the inline save records had 2 bytes left and 30
+  ids of 9 bits are 34. The cards in order of id, each plus its place in that order, are 30 different numbers
+  below 335; the number is the place of that choice among all (the sum of C(number, place + 1), under 2^143).
+  `duelDeckWrite` and `duelDeckRead` do the arithmetic in the overlay. A save keeps the 18 bytes after its version
+  word (payload 0x4E9-0x4FA, zero in every save from before), so a save without a deck plays the starter deck
+  and an older build ignores them. A new game plus keeps the deck.
+
 ## Where to play
 
 The card dispenser at the item shop (`story/base/zones/libraries/s219/script.py`, section 51) offers
 "Play a duel" with three levels; each picks one of five rival decks at random (1-5 easy, 6-10 normal,
-11-15 hard).
+11-15 hard), and "My deck".
 
 The screen's words are `duel.DUEL_STR_*` rows of `text/<language>/names.json`.

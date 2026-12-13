@@ -6805,6 +6805,8 @@
  "s219.sec51.m3.o0": "Facile",
  "s219.sec51.m3.o1": "Normale",
  "s219.sec51.m3.o2": "Difficile",
+ "s219.sec51.m4.o0": "Cerca un rivale",
+ "s219.sec51.m4.o1": "Il mio mazzo",
  "s219.sec51.u0": [
   [
    "Un distributore di carte",
@@ -6826,6 +6828,7 @@
  "s219.sec51.u71": "Ho vinto il duello!",
  "s219.sec51.u72": "Ho perso il duello...",
  "s219.sec51.u73": "Il duello è finito in parità.",
+ "s219.sec51.u74": "Che faccio?",
  "s219.sec51.u7": "Una carta di VirusGreymon!",
  "s219.sec51.u8": "Una carta di Mamemon!",
  "s219.sec51.u9": "Una carta di Monzaemon!",
