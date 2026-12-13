@@ -18,6 +18,7 @@ from tools.models.field_animations import starmon_faint as faint
 MODEL = Path(os.environ.get('STARMON_MODEL', 'build/imported-model-edit/edit/243-Starmon.MMD'))
 RIG = Path(__file__).resolve().parents[1] / 'content/species/243-starmon.json'
 BEFORE = '6a8eda3647b2766ac6e402203ea503087290785131bacbb93c9110e2633d39c5'
+SLEEP_AFTER = '0d3898d4101a4d1295fc4dde7dfadc4f060c0eb80e91fc7d2db0dcf7324e2c21'   # with starmon_sleep applied too
 AFTER = '928508905609b36602ce0bf4903782259cd7545d73a3973a91881e111e3011e8'
 
 
@@ -31,7 +32,7 @@ class StarmonFaint(unittest.TestCase):
         digest = hashlib.sha256(data).hexdigest()
         if digest == BEFORE:
             data, _ = faint.build(data, cls.skeleton)
-        elif digest != AFTER:
+        elif digest not in (AFTER, SLEEP_AFTER):
             raise unittest.SkipTest('the model is neither the one before nor the one after this change')
         mmd.exe().skeleton[243] = cls.skeleton
         mmd.exe().bone_count[243] = len(cls.skeleton)
