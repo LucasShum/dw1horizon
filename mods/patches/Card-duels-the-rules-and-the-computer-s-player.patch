@@ -1,0 +1,975 @@
+From e69fa1433a383aaef0e6e32f523729eef08031fd Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 19:29:52 +0000
+Subject: [PATCH] Card duels: the rules and the computer's player
+
+The duel between two 30-card decks as plain C with no console code, so the same file runs in the
+game and in the host tests (tools/dev/playtest/duel_host.py). Not linked into any file yet.
+---
+ include/dw/duel.h     | 184 ++++++++++
+ src/duel/duel_rules.c | 762 ++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 946 insertions(+)
+ create mode 100644 include/dw/duel.h
+ create mode 100644 src/duel/duel_rules.c
+
+diff --git a/include/dw/duel.h b/include/dw/duel.h
+new file mode 100644
+index 0000000..011ae59
+--- /dev/null
++++ b/include/dw/duel.h
+@@ -0,0 +1,184 @@
++#ifndef DW_DUEL_H
++#define DW_DUEL_H
++
++/*
++ * MOD (card duels): the rules of a card duel, with no console code in them. The same file runs in the duel overlay,
++ * in the host tests (tools/dev/playtest/duel_host.py) and in the balance simulation, so a duel is a pure function of
++ * the two decks, the seed and the players' choices.
++ *
++ * A duel in short (docs/mods/card-duels.md has the rules as a player reads them):
++ * - Each player brings a deck of DUEL_DECK_SIZE cards and holds up to DUEL_HAND_SIZE in the hand.
++ * - One Digimon fights at a time. The first to knock out DUEL_KOS_TO_WIN of the rival's Digimon wins.
++ * - A turn is: draw, place a Digimon if there is none, feed one card to the evolution points and evolve if they
++ *   reach the cost (one level at a time, same colour), then both Digimon attack once.
++ * - An attack is one of three buttons chosen in secret (circle strongest, triangle, cross weakest with an effect),
++ *   and each player may add one support card: any card of the hand, or the unseen top card of the deck.
++ */
++
++#include <stdint.h>
++
++#define DUEL_DECK_SIZE 30
++#define DUEL_HAND_SIZE 4
++#define DUEL_KOS_TO_WIN 3
++#define DUEL_TURN_LIMIT 80 /* turns of either player; past it the duel is decided on knock-outs, then HP */
++#define DUEL_HP_MAX 9990
++#define DUEL_CARD_NONE 0 /* card ids are the album's: 1..511; 0 is "no card" */
++
++enum DuelLevel { DUEL_ROOKIE, DUEL_CHAMPION, DUEL_ULTIMATE, DUEL_MEGA, DUEL_LEVELS };
++
++enum DuelColour { DUEL_FIRE, DUEL_ICE, DUEL_NATURE, DUEL_DARK, DUEL_RARE, DUEL_COLOURS };
++
++enum DuelButton { DUEL_CIRCLE, DUEL_TRIANGLE, DUEL_CROSS, DUEL_BUTTONS, DUEL_NO_BUTTON = 0xFF };
++
++/* What a card's cross attack does besides its damage. */
++enum DuelCross {
++	DUEL_X_NONE,
++	DUEL_X_COUNTER_CIRCLE,   /* the rival chose that button: its attack does nothing and comes back at it */
++	DUEL_X_COUNTER_TRIANGLE,
++	DUEL_X_COUNTER_CROSS,
++	DUEL_X_ZERO_CIRCLE,      /* the rival chose that button: its attack does nothing */
++	DUEL_X_ZERO_TRIANGLE,
++	DUEL_X_ZERO_CROSS,
++	DUEL_X_FIRST,            /* strikes first whoever's turn it is */
++	DUEL_X_DRAIN,            /* heals what it deals */
++	DUEL_X_CRASH,            /* deals its own HP and is left with 10 */
++	DUEL_X_JAM,              /* the rival's support card does nothing */
++	DUEL_X_TRIPLE_FIRE,      /* three times the damage against that colour; + enum DuelColour */
++	DUEL_X_TRIPLE_ICE,
++	DUEL_X_TRIPLE_NATURE,
++	DUEL_X_TRIPLE_DARK,
++	DUEL_X_TRIPLE_RARE,
++	DUEL_X_COUNT
++};
++
++/* What a card does as a support card. `arg` is in tens for amounts, a colour or a level where the row says so. */
++enum DuelSupport {
++	DUEL_S_NONE,
++	DUEL_S_POWER,          /* own attack + arg*10 */
++	DUEL_S_POWER_CIRCLE,   /* own circle + arg*10 */
++	DUEL_S_POWER_TRIANGLE, /* own triangle + arg*10 */
++	DUEL_S_POWER_CROSS,    /* own cross + arg*10 */
++	DUEL_S_WEAKEN,         /* the rival's attack - arg*10 */
++	DUEL_S_HEAL,           /* own HP + arg*10 */
++	DUEL_S_ZERO_CIRCLE,    /* the rival's circle does nothing */
++	DUEL_S_ZERO_TRIANGLE,
++	DUEL_S_ZERO_CROSS,
++	DUEL_S_FIRST,          /* strike first */
++	DUEL_S_DOUBLE_LOW,     /* own attack x2 while own HP is at or below half of its card's */
++	DUEL_S_HAND,           /* own attack + arg*10 for each card left in the hand */
++	DUEL_S_SILENCE,        /* the rival's cross effect does nothing */
++	DUEL_S_DOUBLE_VS,      /* own attack x2 against colour arg */
++	DUEL_S_UNDERDOG,       /* own attack x2 against a Digimon of a higher level */
++	DUEL_S_POINTS,         /* own evolution points + arg*10 */
++	DUEL_S_SAME_COLOUR,    /* own attack + arg*10 when this card and the fighter share a colour */
++	DUEL_S_COUNT
++};
++
++/* One card as the duel reads it: a row of CARD/DUELTAB.BIN (tools/card_duel.py), 12 bytes. */
++typedef struct DuelCard {
++	uint8_t level;   /* enum DuelLevel */
++	uint8_t colour;  /* enum DuelColour */
++	uint8_t hp;      /* tens */
++	uint8_t attack[DUEL_BUTTONS]; /* tens */
++	uint8_t cost;    /* evolution points to evolve into it, tens (0 for a Rookie) */
++	uint8_t plus;    /* evolution points it gives when fed, tens */
++	uint8_t cross;   /* enum DuelCross */
++	uint8_t support; /* enum DuelSupport */
++	uint8_t arg;     /* the support's amount, colour or level */
++	uint8_t flags;   /* bit 0: the row is a card */
++} DuelCard;
++
++#define DUEL_CARD_REAL 1
++
++enum DuelPhase {
++	DUEL_PHASE_PLACE,   /* the turn's player has no fighter: duelPlace or duelMulligan */
++	DUEL_PHASE_EVOLVE,  /* duelFeed and duelEvolve, each at most once, then duelToBattle */
++	DUEL_PHASE_ATTACK,  /* both players duelSetAttack */
++	DUEL_PHASE_SUPPORT, /* duelSupportTurn() says who chooses; duelSetSupport */
++	DUEL_PHASE_RESOLVE, /* duelResolve, then the turn passes */
++	DUEL_PHASE_OVER
++};
++
++/* Support choices besides a hand slot 0..DUEL_HAND_SIZE-1. */
++#define DUEL_SUPPORT_NONE 0xFF
++#define DUEL_SUPPORT_DECK 0xFE /* the unseen top card of the deck */
++
++typedef struct DuelSide {
++	uint16_t deck[DUEL_DECK_SIZE]; /* deck[deckCount-1] is the top */
++	uint16_t hand[DUEL_HAND_SIZE]; /* DUEL_CARD_NONE marks an empty slot */
++	uint16_t active;               /* the fighter's card, or DUEL_CARD_NONE */
++	int16_t hp;
++	uint8_t deckCount;
++	uint8_t points;   /* evolution points, tens */
++	uint8_t kos;      /* knock-outs scored */
++	uint8_t weak;     /* the fighter was placed above Rookie: its HP and attacks are shifted right by this */
++	uint8_t fed;      /* this turn: a card went to the points */
++	uint8_t evolved;  /* this turn: the fighter evolved */
++	uint8_t mulligan; /* this turn: the hand was thrown away */
++	uint8_t button;   /* enum DuelButton chosen this turn, or DUEL_NO_BUTTON */
++	uint8_t support;  /* hand slot, DUEL_SUPPORT_DECK or DUEL_SUPPORT_NONE */
++	uint8_t supportSet;
++	uint16_t supportCard; /* the card played as support, once it is known */
++} DuelSide;
++
++typedef struct Duel {
++	const DuelCard *cards; /* the table, indexed by card id */
++	uint16_t cardCount;
++	uint32_t seed;
++	DuelSide side[2];
++	uint8_t turn;   /* whose turn: 0 or 1 */
++	uint8_t phase;  /* enum DuelPhase */
++	uint8_t winner; /* 0, 1 or 2 for a draw; valid in DUEL_PHASE_OVER */
++	uint8_t turns;  /* turns played */
++} Duel;
++
++/* What a resolved exchange did, for the screen to play back. `first` is who struck first. */
++typedef struct DuelStrike {
++	uint8_t by;       /* the striker */
++	uint8_t happened; /* 0 when the striker was knocked out before its turn to strike */
++	uint8_t button;
++	uint8_t effect;   /* the cross effect that applied, or DUEL_X_NONE */
++	int16_t power;    /* damage dealt */
++	int16_t healed;   /* HP the striker won back (drain) */
++	uint8_t ko;       /* the target was knocked out */
++} DuelStrike;
++
++typedef struct DuelExchange {
++	DuelStrike strike[2]; /* in the order they happened */
++	uint16_t support[2];  /* the support cards as played, by player; DUEL_CARD_NONE for none */
++	uint8_t supportDone[2]; /* 0 when the support was jammed or had nothing to do */
++	int16_t hpAfter[2];
++} DuelExchange;
++
++void duelInit(Duel *d, const DuelCard *cards, int32_t cardCount, const uint16_t *deck0, const uint16_t *deck1,
++              uint32_t seed);
++uint32_t duelRandom(Duel *d);
++
++const DuelCard *duelCard(const Duel *d, int32_t id);
++int32_t duelHandCount(const Duel *d, int32_t player);
++int32_t duelActiveAttack(const Duel *d, int32_t player, int32_t button);
++int32_t duelActiveMaxHp(const Duel *d, int32_t player);
++
++/* Each returns 1 when it applied and 0 when the rules refuse it (nothing changes then). */
++int32_t duelCanMulligan(const Duel *d, int32_t player);
++int32_t duelMulligan(Duel *d, int32_t player);
++int32_t duelPlace(Duel *d, int32_t player, int32_t slot);
++int32_t duelCanFeed(const Duel *d, int32_t player, int32_t slot);
++int32_t duelFeed(Duel *d, int32_t player, int32_t slot);
++int32_t duelCanEvolve(const Duel *d, int32_t player, int32_t slot);
++int32_t duelEvolve(Duel *d, int32_t player, int32_t slot);
++int32_t duelToBattle(Duel *d);
++int32_t duelSetAttack(Duel *d, int32_t player, int32_t button);
++int32_t duelFirstStriker(const Duel *d); /* by the turn alone, before effects */
++int32_t duelSupportTurn(const Duel *d);  /* who chooses a support now, or -1 */
++int32_t duelSetSupport(Duel *d, int32_t player, int32_t choice);
++int32_t duelResolve(Duel *d, DuelExchange *out);
++
++/* A legal deck: DUEL_DECK_SIZE real cards, no more than DUEL_COPIES_MAX of one. */
++#define DUEL_COPIES_MAX 4
++int32_t duelDeckLegal(const DuelCard *cards, int32_t cardCount, const uint16_t *deck);
++
++/* The computer's player. `skill` 0 plays at random among sensible moves, 1 plays the odds, 2 also reads the rival. */
++void duelAiAct(Duel *d, int32_t player, int32_t skill);
++
++#endif
+diff --git a/src/duel/duel_rules.c b/src/duel/duel_rules.c
+new file mode 100644
+index 0000000..9a7be57
+--- /dev/null
++++ b/src/duel/duel_rules.c
+@@ -0,0 +1,762 @@
++/*
++ * MOD (card duels): the rules and the computer's player. No console code: see include/dw/duel.h.
++ */
++#include <dw/duel.h>
++
++static const DuelCard DUEL_NO_CARD;
++
++uint32_t duelRandom(Duel *d)
++{
++	uint32_t x = d->seed;
++
++	x ^= x << 13;
++	x ^= x >> 17;
++	x ^= x << 5;
++	d->seed = x;
++	return x;
++}
++
++static int32_t duelRoll(Duel *d, int32_t n)
++{
++	return (int32_t)((duelRandom(d) >> 8) % (uint32_t)n);
++}
++
++const DuelCard *duelCard(const Duel *d, int32_t id)
++{
++	if (id <= 0 || id >= d->cardCount || !(d->cards[id].flags & DUEL_CARD_REAL))
++		return &DUEL_NO_CARD;
++	return &d->cards[id];
++}
++
++int32_t duelHandCount(const Duel *d, int32_t player)
++{
++	int32_t i, n = 0;
++
++	for (i = 0; i < DUEL_HAND_SIZE; i++)
++		if (d->side[player].hand[i] != DUEL_CARD_NONE)
++			n++;
++	return n;
++}
++
++int32_t duelActiveAttack(const Duel *d, int32_t player, int32_t button)
++{
++	const DuelSide *s = &d->side[player];
++
++	if (s->active == DUEL_CARD_NONE || button < 0 || button >= DUEL_BUTTONS)
++		return 0;
++	return (duelCard(d, s->active)->attack[button] * 10) >> s->weak;
++}
++
++int32_t duelActiveMaxHp(const Duel *d, int32_t player)
++{
++	const DuelSide *s = &d->side[player];
++
++	if (s->active == DUEL_CARD_NONE)
++		return 0;
++	return (duelCard(d, s->active)->hp * 10) >> s->weak;
++}
++
++static void duelDraw(Duel *d, int32_t player)
++{
++	DuelSide *s = &d->side[player];
++	int32_t i;
++
++	for (i = 0; i < DUEL_HAND_SIZE && s->deckCount; i++)
++		if (s->hand[i] == DUEL_CARD_NONE)
++			s->hand[i] = s->deck[--s->deckCount];
++}
++
++static void duelFinish(Duel *d, int32_t winner)
++{
++	d->winner = (uint8_t)winner;
++	d->phase = DUEL_PHASE_OVER;
++}
++
++static void duelBeginTurn(Duel *d)
++{
++	int32_t p;
++
++	for (p = 0; p < 2; p++) {
++		DuelSide *s = &d->side[p];
++
++		s->fed = s->evolved = s->mulligan = 0;
++		s->button = DUEL_NO_BUTTON;
++		s->support = DUEL_SUPPORT_NONE;
++		s->supportSet = 0;
++		s->supportCard = DUEL_CARD_NONE;
++	}
++	duelDraw(d, d->turn);
++	if (d->side[d->turn].active != DUEL_CARD_NONE) {
++		d->phase = DUEL_PHASE_EVOLVE;
++	} else if (duelHandCount(d, d->turn) == 0) {
++		duelFinish(d, d->turn ^ 1); /* no fighter and nothing left to place */
++	} else {
++		d->phase = DUEL_PHASE_PLACE;
++	}
++}
++
++static void duelEndTurn(Duel *d)
++{
++	const DuelSide *a = &d->side[0], *b = &d->side[1];
++
++	if (++d->turns >= DUEL_TURN_LIMIT) {
++		int32_t ha, hb;
++
++		if (a->kos != b->kos) {
++			duelFinish(d, a->kos > b->kos ? 0 : 1);
++			return;
++		}
++		/* the share of HP left, compared without dividing */
++		ha = a->hp * (duelActiveMaxHp(d, 1) ? duelActiveMaxHp(d, 1) : 1);
++		hb = b->hp * (duelActiveMaxHp(d, 0) ? duelActiveMaxHp(d, 0) : 1);
++		duelFinish(d, ha > hb ? 0 : hb > ha ? 1 : 2);
++		return;
++	}
++	d->turn ^= 1;
++	duelBeginTurn(d);
++}
++
++void duelInit(Duel *d, const DuelCard *cards, int32_t cardCount, const uint16_t *deck0, const uint16_t *deck1,
++              uint32_t seed)
++{
++	const uint16_t *decks[2];
++	int32_t p, i;
++
++	decks[0] = deck0;
++	decks[1] = deck1;
++	d->cards = cards;
++	d->cardCount = (uint16_t)cardCount;
++	d->seed = seed ? seed : 0x2545F491u;
++	d->turns = 0;
++	d->winner = 2;
++	for (p = 0; p < 2; p++) {
++		DuelSide *s = &d->side[p];
++
++		for (i = 0; i < DUEL_DECK_SIZE; i++)
++			s->deck[i] = decks[p][i];
++		for (i = DUEL_DECK_SIZE - 1; i > 0; i--) {
++			int32_t j = duelRoll(d, i + 1);
++			uint16_t t = s->deck[i];
++
++			s->deck[i] = s->deck[j];
++			s->deck[j] = t;
++		}
++		for (i = 0; i < DUEL_HAND_SIZE; i++)
++			s->hand[i] = DUEL_CARD_NONE;
++		s->deckCount = DUEL_DECK_SIZE;
++		s->active = DUEL_CARD_NONE;
++		s->hp = 0;
++		s->points = s->kos = s->weak = 0;
++	}
++	d->turn = (uint8_t)(duelRandom(d) >> 16 & 1);
++	/* both players start with a full hand, so the second one chooses its fighter knowing its cards too */
++	duelDraw(d, d->turn ^ 1);
++	duelBeginTurn(d);
++}
++
++int32_t duelDeckLegal(const DuelCard *cards, int32_t cardCount, const uint16_t *deck)
++{
++	int32_t i, j;
++
++	for (i = 0; i < DUEL_DECK_SIZE; i++) {
++		int32_t copies = 0;
++
++		if (deck[i] == DUEL_CARD_NONE || deck[i] >= cardCount || !(cards[deck[i]].flags & DUEL_CARD_REAL))
++			return 0;
++		for (j = 0; j < DUEL_DECK_SIZE; j++)
++			if (deck[j] == deck[i])
++				copies++;
++		if (copies > DUEL_COPIES_MAX)
++			return 0;
++	}
++	return 1;
++}
++
++int32_t duelCanMulligan(const Duel *d, int32_t player)
++{
++	const DuelSide *s = &d->side[player];
++
++	if (player != d->turn || (d->phase != DUEL_PHASE_PLACE && d->phase != DUEL_PHASE_EVOLVE))
++		return 0;
++	return !s->mulligan && !s->fed && !s->evolved && s->deckCount > 0 && duelHandCount(d, player) > 0;
++}
++
++int32_t duelMulligan(Duel *d, int32_t player)
++{
++	DuelSide *s = &d->side[player];
++	int32_t i;
++
++	if (!duelCanMulligan(d, player))
++		return 0;
++	for (i = 0; i < DUEL_HAND_SIZE; i++)
++		s->hand[i] = DUEL_CARD_NONE;
++	s->mulligan = 1;
++	duelDraw(d, player);
++	return 1;
++}
++
++int32_t duelPlace(Duel *d, int32_t player, int32_t slot)
++{
++	DuelSide *s = &d->side[player];
++	const DuelCard *c;
++
++	if (d->phase != DUEL_PHASE_PLACE || player != d->turn || slot < 0 || slot >= DUEL_HAND_SIZE ||
++	    s->hand[slot] == DUEL_CARD_NONE)
++		return 0;
++	c = duelCard(d, s->hand[slot]);
++	s->active = s->hand[slot];
++	s->hand[slot] = DUEL_CARD_NONE;
++	s->weak = c->level; /* a Digimon placed above Rookie fights at half strength for each level skipped */
++	s->hp = (int16_t)((c->hp * 10) >> s->weak);
++	d->phase = DUEL_PHASE_EVOLVE;
++	return 1;
++}
++
++int32_t duelCanFeed(const Duel *d, int32_t player, int32_t slot)
++{
++	const DuelSide *s = &d->side[player];
++
++	return d->phase == DUEL_PHASE_EVOLVE && player == d->turn && !s->fed && slot >= 0 && slot < DUEL_HAND_SIZE &&
++	       s->hand[slot] != DUEL_CARD_NONE;
++}
++
++int32_t duelFeed(Duel *d, int32_t player, int32_t slot)
++{
++	DuelSide *s = &d->side[player];
++	int32_t points;
++
++	if (!duelCanFeed(d, player, slot))
++		return 0;
++	points = s->points + duelCard(d, s->hand[slot])->plus;
++	s->points = (uint8_t)(points > 250 ? 250 : points);
++	s->hand[slot] = DUEL_CARD_NONE;
++	s->fed = 1;
++	return 1;
++}
++
++int32_t duelCanEvolve(const Duel *d, int32_t player, int32_t slot)
++{
++	const DuelSide *s = &d->side[player];
++	const DuelCard *from, *to;
++
++	if (d->phase != DUEL_PHASE_EVOLVE || player != d->turn || s->evolved || s->active == DUEL_CARD_NONE ||
++	    slot < 0 || slot >= DUEL_HAND_SIZE || s->hand[slot] == DUEL_CARD_NONE)
++		return 0;
++	from = duelCard(d, s->active);
++	to = duelCard(d, s->hand[slot]);
++	return to->level == from->level + 1 && to->colour == from->colour && s->points >= to->cost;
++}
++
++int32_t duelEvolve(Duel *d, int32_t player, int32_t slot)
++{
++	DuelSide *s = &d->side[player];
++
++	if (!duelCanEvolve(d, player, slot))
++		return 0;
++	s->active = s->hand[slot];
++	s->hand[slot] = DUEL_CARD_NONE;
++	s->weak = 0;
++	s->hp = (int16_t)(duelCard(d, s->active)->hp * 10); /* the new Digimon comes with all its HP */
++	s->points = 0;
++	s->evolved = 1;
++	return 1;
++}
++
++int32_t duelToBattle(Duel *d)
++{
++	if (d->phase != DUEL_PHASE_EVOLVE)
++		return 0;
++	if (d->side[d->turn ^ 1].active == DUEL_CARD_NONE)
++		duelEndTurn(d); /* nobody to fight: the turn passes */
++	else
++		d->phase = DUEL_PHASE_ATTACK;
++	return 1;
++}
++
++int32_t duelSetAttack(Duel *d, int32_t player, int32_t button)
++{
++	if (d->phase != DUEL_PHASE_ATTACK || button < 0 || button >= DUEL_BUTTONS ||
++	    d->side[player].button != DUEL_NO_BUTTON)
++		return 0;
++	d->side[player].button = (uint8_t)button;
++	if (d->side[player ^ 1].button != DUEL_NO_BUTTON)
++		d->phase = DUEL_PHASE_SUPPORT;
++	return 1;
++}
++
++int32_t duelFirstStriker(const Duel *d)
++{
++	return d->turn;
++}
++
++int32_t duelSupportTurn(const Duel *d)
++{
++	int32_t second = d->turn ^ 1;
++
++	if (d->phase != DUEL_PHASE_SUPPORT)
++		return -1;
++	/* the one who strikes second chooses first; the one who strikes first chooses seeing that card */
++	return d->side[second].supportSet ? d->turn : second;
++}
++
++int32_t duelSetSupport(Duel *d, int32_t player, int32_t choice)
++{
++	DuelSide *s = &d->side[player];
++
++	if (duelSupportTurn(d) != player)
++		return 0;
++	if (choice == DUEL_SUPPORT_DECK) {
++		if (!s->deckCount)
++			return 0;
++		s->supportCard = s->deck[--s->deckCount];
++	} else if (choice != DUEL_SUPPORT_NONE) {
++		if (choice < 0 || choice >= DUEL_HAND_SIZE || s->hand[choice] == DUEL_CARD_NONE)
++			return 0;
++		s->supportCard = s->hand[choice];
++		s->hand[choice] = DUEL_CARD_NONE;
++	}
++	s->support = (uint8_t)choice;
++	s->supportSet = 1;
++	if (d->side[player ^ 1].supportSet)
++		d->phase = DUEL_PHASE_RESOLVE;
++	return 1;
++}
++
++/* What the exchange will do, from the fighters, the buttons and the support cards. Changes nothing. */
++typedef struct DuelPlan {
++	uint8_t button[2];
++	uint16_t support[2];
++	uint8_t hand[2]; /* cards left in each hand once the supports are out of it */
++} DuelPlan;
++
++static int32_t duelCap(int32_t v, int32_t lo, int32_t hi)
++{
++	return v < lo ? lo : v > hi ? hi : v;
++}
++
++static void duelCompute(const Duel *d, const DuelPlan *plan, DuelExchange *out, int32_t *pointsGain)
++{
++	const DuelCard *card[2], *sup[2];
++	int32_t power[2], hp[2], cross[2], first[2], zero[2], supOn[2], crash[2];
++	int32_t p, order[2], i;
++
++	for (p = 0; p < 2; p++) {
++		card[p] = duelCard(d, d->side[p].active);
++		sup[p] = duelCard(d, plan->support[p]);
++		power[p] = duelActiveAttack(d, p, plan->button[p]);
++		hp[p] = d->side[p].hp;
++		cross[p] = plan->button[p] == DUEL_CROSS ? card[p]->cross : DUEL_X_NONE;
++		first[p] = zero[p] = crash[p] = 0;
++		supOn[p] = plan->support[p] != DUEL_CARD_NONE && sup[p]->support != DUEL_S_NONE;
++		pointsGain[p] = 0;
++	}
++	/* a jam comes before everything: a jammed card cannot silence the jam */
++	for (p = 0; p < 2; p++)
++		if (cross[p] == DUEL_X_JAM)
++			supOn[p ^ 1] = 0;
++	for (p = 0; p < 2; p++)
++		if (supOn[p] && sup[p]->support == DUEL_S_SILENCE)
++			cross[p ^ 1] = DUEL_X_NONE;
++	/* additions */
++	for (p = 0; p < 2; p++) {
++		int32_t amount = sup[p]->arg * 10;
++
++		if (!supOn[p])
++			continue;
++		switch (sup[p]->support) {
++		case DUEL_S_POWER:
++			power[p] += amount;
++			break;
++		case DUEL_S_POWER_CIRCLE:
++		case DUEL_S_POWER_TRIANGLE:
++		case DUEL_S_POWER_CROSS:
++			if (plan->button[p] == sup[p]->support - DUEL_S_POWER_CIRCLE)
++				power[p] += amount;
++			break;
++		case DUEL_S_HEAL:
++			hp[p] = duelCap(hp[p] + amount, 0, DUEL_HP_MAX);
++			break;
++		case DUEL_S_HAND:
++			power[p] += amount * plan->hand[p];
++			break;
++		case DUEL_S_POINTS:
++			pointsGain[p] = sup[p]->arg;
++			break;
++		case DUEL_S_SAME_COLOUR:
++			if (sup[p]->colour == card[p]->colour)
++				power[p] += amount;
++			break;
++		case DUEL_S_FIRST:
++			first[p] = 1;
++			break;
++		default:
++			break;
++		}
++	}
++	/* multiplications */
++	for (p = 0; p < 2; p++) {
++		if (cross[p] >= DUEL_X_TRIPLE_FIRE && cross[p] <= DUEL_X_TRIPLE_RARE &&
++		    card[p ^ 1]->colour == cross[p] - DUEL_X_TRIPLE_FIRE)
++			power[p] *= 3;
++		if (!supOn[p])
++			continue;
++		if (sup[p]->support == DUEL_S_DOUBLE_LOW && hp[p] * 2 <= duelActiveMaxHp(d, p))
++			power[p] *= 2;
++		if (sup[p]->support == DUEL_S_DOUBLE_VS && card[p ^ 1]->colour == sup[p]->arg)
++			power[p] *= 2;
++		if (sup[p]->support == DUEL_S_UNDERDOG && card[p ^ 1]->level > card[p]->level)
++			power[p] *= 2;
++	}
++	/* what the rival takes away */
++	for (p = 0; p < 2; p++) {
++		if (supOn[p] && sup[p]->support == DUEL_S_WEAKEN)
++			power[p ^ 1] = duelCap(power[p ^ 1] - sup[p]->arg * 10, 0, DUEL_HP_MAX);
++		if (supOn[p] && sup[p]->support >= DUEL_S_ZERO_CIRCLE && sup[p]->support <= DUEL_S_ZERO_CROSS &&
++		    plan->button[p ^ 1] == sup[p]->support - DUEL_S_ZERO_CIRCLE)
++			zero[p ^ 1] = 1;
++		if (cross[p] >= DUEL_X_ZERO_CIRCLE && cross[p] <= DUEL_X_ZERO_CROSS &&
++		    plan->button[p ^ 1] == cross[p] - DUEL_X_ZERO_CIRCLE)
++			zero[p ^ 1] = 1;
++		if (cross[p] == DUEL_X_FIRST)
++			first[p] = 1;
++		if (cross[p] == DUEL_X_CRASH) {
++			power[p] = hp[p];
++			crash[p] = 1;
++		}
++	}
++	/* counters last: they send back the attack as it would have landed */
++	{
++		int32_t sent[2];
++
++		sent[0] = power[0];
++		sent[1] = power[1];
++		for (p = 0; p < 2; p++)
++			if (cross[p] >= DUEL_X_COUNTER_CIRCLE && cross[p] <= DUEL_X_COUNTER_CROSS) {
++				if (plan->button[p ^ 1] == cross[p] - DUEL_X_COUNTER_CIRCLE) {
++					power[p] = zero[p ^ 1] ? 0 : sent[p ^ 1];
++					zero[p ^ 1] = 1;
++				} else {
++					cross[p] = DUEL_X_NONE; /* the counter met another button: a plain cross */
++				}
++			}
++	}
++	for (p = 0; p < 2; p++) {
++		if (zero[p])
++			power[p] = 0;
++		power[p] = duelCap(power[p], 0, DUEL_HP_MAX);
++		out->support[p] = plan->support[p];
++		out->supportDone[p] = (uint8_t)supOn[p];
++	}
++	order[0] = (first[d->turn ^ 1] && !first[d->turn]) ? d->turn ^ 1 : d->turn;
++	order[1] = order[0] ^ 1;
++	for (i = 0; i < 2; i++) {
++		DuelStrike *st = &out->strike[i];
++		int32_t a = order[i], b = a ^ 1;
++
++		st->by = (uint8_t)a;
++		st->button = plan->button[a];
++		st->effect = (uint8_t)cross[a];
++		st->power = 0;
++		st->healed = 0;
++		st->ko = 0;
++		st->happened = (uint8_t)(hp[a] > 0);
++		if (!st->happened)
++			continue;
++		st->power = (int16_t)power[a];
++		hp[b] -= power[a];
++		if (cross[a] == DUEL_X_DRAIN) {
++			int32_t before = hp[a];
++
++			hp[a] = duelCap(hp[a] + power[a], 0, DUEL_HP_MAX);
++			st->healed = (int16_t)(hp[a] - before);
++		}
++		if (crash[a])
++			hp[a] = 10;
++		if (hp[b] <= 0) {
++			hp[b] = 0;
++			st->ko = 1;
++		}
++	}
++	out->hpAfter[0] = (int16_t)hp[0];
++	out->hpAfter[1] = (int16_t)hp[1];
++}
++
++int32_t duelResolve(Duel *d, DuelExchange *out)
++{
++	DuelExchange local;
++	DuelPlan plan;
++	int32_t gain[2], p;
++
++	if (d->phase != DUEL_PHASE_RESOLVE)
++		return 0;
++	if (!out)
++		out = &local;
++	for (p = 0; p < 2; p++) {
++		plan.button[p] = d->side[p].button;
++		plan.support[p] = d->side[p].supportCard;
++		plan.hand[p] = (uint8_t)duelHandCount(d, p);
++	}
++	duelCompute(d, &plan, out, gain);
++	for (p = 0; p < 2; p++) {
++		DuelSide *s = &d->side[p];
++		int32_t points = s->points + gain[p];
++
++		s->points = (uint8_t)(points > 250 ? 250 : points);
++		s->hp = out->hpAfter[p];
++		if (s->hp <= 0) {
++			s->active = DUEL_CARD_NONE;
++			s->hp = 0;
++			s->weak = 0;
++			d->side[p ^ 1].kos++;
++		}
++	}
++	for (p = 0; p < 2; p++)
++		if (d->side[p].kos >= DUEL_KOS_TO_WIN) {
++			duelFinish(d, p);
++			return 1;
++		}
++	duelEndTurn(d);
++	return 1;
++}
++
++/* ---- the computer's player ---- */
++
++/* How much a card is worth keeping in the hand for player p: its support, and its place in the fighter's line. */
++static int32_t duelKeepValue(const Duel *d, int32_t p, int32_t id)
++{
++	static const uint8_t SUPPORT_WORTH[DUEL_S_COUNT] = {
++		0, 10, 7, 5, 3, 9, 9, 8, 5, 3, 6, 7, 8, 5, 5, 4, 6, 8,
++	};
++	const DuelCard *c = duelCard(d, id), *a = duelCard(d, d->side[p].active);
++	int32_t v = SUPPORT_WORTH[c->support < DUEL_S_COUNT ? c->support : 0] * (c->arg ? 2 + c->arg / 10 : 4);
++
++	if (d->side[p].active != DUEL_CARD_NONE && c->colour == a->colour) {
++		if (c->level == a->level + 1)
++			v += 120;
++		else if (c->level == a->level + 2)
++			v += 50;
++	}
++	if (c->level == DUEL_ROOKIE)
++		v += 25; /* the next fighter */
++	return v - c->plus * 2;
++}
++
++static int32_t duelFightValue(const DuelCard *c)
++{
++	return c->hp + c->attack[DUEL_CIRCLE] * 2 + c->attack[DUEL_TRIANGLE];
++}
++
++static int32_t duelScore(const Duel *d, int32_t p, const DuelExchange *x, const int32_t *gain)
++{
++	int32_t q = p ^ 1;
++	int32_t s = (d->side[q].hp - x->hpAfter[q]) - (d->side[p].hp - x->hpAfter[p]);
++
++	if (x->hpAfter[q] <= 0)
++		s += 600 + d->side[p].kos * 200;
++	if (x->hpAfter[p] <= 0)
++		s -= 600 + d->side[q].kos * 200;
++	return s + gain[p] * 5;
++}
++
++/* How likely the rival is to press each button, out of 100. Skill 2 reads which button pays the rival best. */
++static void duelGuess(const Duel *d, int32_t p, int32_t skill, int32_t *weight)
++{
++	static const uint8_t PLAIN[DUEL_BUTTONS] = { 50, 30, 20 };
++	static const uint8_t RANKED[DUEL_BUTTONS] = { 55, 30, 15 };
++	int32_t q = p ^ 1, i, j, pay[DUEL_BUTTONS], rank;
++
++	for (i = 0; i < DUEL_BUTTONS; i++)
++		weight[i] = PLAIN[i];
++	if (skill < 2)
++		return;
++	for (j = 0; j < DUEL_BUTTONS; j++) {
++		pay[j] = 0;
++		for (i = 0; i < DUEL_BUTTONS; i++) {
++			DuelPlan plan;
++			DuelExchange x;
++			int32_t gain[2];
++
++			plan.button[p] = (uint8_t)i;
++			plan.button[q] = (uint8_t)j;
++			plan.support[0] = plan.support[1] = DUEL_CARD_NONE;
++			plan.hand[0] = plan.hand[1] = 0;
++			duelCompute(d, &plan, &x, gain);
++			pay[j] += duelScore(d, q, &x, gain) * PLAIN[i];
++		}
++	}
++	for (j = 0; j < DUEL_BUTTONS; j++) {
++		rank = 0;
++		for (i = 0; i < DUEL_BUTTONS; i++)
++			if (pay[i] > pay[j] || (pay[i] == pay[j] && i < j))
++				rank++;
++		weight[j] = RANKED[rank];
++	}
++}
++
++static int32_t duelAiButton(Duel *d, int32_t p, int32_t skill)
++{
++	int32_t weight[DUEL_BUTTONS], value[DUEL_BUTTONS], i, j, best, second, roll;
++
++	duelGuess(d, p, 0, weight);
++	if (skill == 0) {
++		roll = duelRoll(d, 100);
++		return roll < weight[0] ? DUEL_CIRCLE : roll < weight[0] + weight[1] ? DUEL_TRIANGLE : DUEL_CROSS;
++	}
++	duelGuess(d, p, skill, weight);
++	for (i = 0; i < DUEL_BUTTONS; i++) {
++		value[i] = 0;
++		for (j = 0; j < DUEL_BUTTONS; j++) {
++			DuelPlan plan;
++			DuelExchange x;
++			int32_t gain[2];
++
++			plan.button[p] = (uint8_t)i;
++			plan.button[p ^ 1] = (uint8_t)j;
++			plan.support[0] = plan.support[1] = DUEL_CARD_NONE;
++			plan.hand[0] = plan.hand[1] = 0;
++			duelCompute(d, &plan, &x, gain);
++			value[i] += duelScore(d, p, &x, gain) * weight[j];
++		}
++	}
++	best = 0;
++	for (i = 1; i < DUEL_BUTTONS; i++)
++		if (value[i] > value[best])
++			best = i;
++	second = best == 0 ? 1 : 0;
++	for (i = 0; i < DUEL_BUTTONS; i++)
++		if (i != best && value[i] > value[second])
++			second = i;
++	/* not always the best button, or the player would read it */
++	return duelRoll(d, 100) < 75 ? best : second;
++}
++
++static int32_t duelAiSupport(Duel *d, int32_t p, int32_t skill)
++{
++	int32_t q = p ^ 1, weight[DUEL_BUTTONS], best = DUEL_SUPPORT_NONE, bestValue = 0, slot, j;
++	int32_t base = 0, hand = duelHandCount(d, p);
++
++	if (skill == 0) {
++		slot = duelRoll(d, DUEL_HAND_SIZE);
++		return duelRoll(d, 100) < 30 && d->side[p].hand[slot] != DUEL_CARD_NONE ? slot : DUEL_SUPPORT_NONE;
++	}
++	duelGuess(d, p, skill, weight);
++	for (slot = -1; slot < DUEL_HAND_SIZE; slot++) {
++		int32_t value = 0;
++
++		if (slot >= 0 && d->side[p].hand[slot] == DUEL_CARD_NONE)
++			continue;
++		for (j = 0; j < DUEL_BUTTONS; j++) {
++			DuelPlan plan;
++			DuelExchange x;
++			int32_t gain[2];
++
++			plan.button[p] = d->side[p].button;
++			plan.button[q] = (uint8_t)j;
++			plan.support[p] = slot < 0 ? DUEL_CARD_NONE : d->side[p].hand[slot];
++			plan.support[q] = d->side[q].supportCard;
++			plan.hand[p] = (uint8_t)(slot < 0 ? hand : hand - 1);
++			plan.hand[q] = (uint8_t)duelHandCount(d, q);
++			duelCompute(d, &plan, &x, gain);
++			value += duelScore(d, p, &x, gain) * weight[j];
++		}
++		value /= 100;
++		if (slot < 0) {
++			base = value;
++			continue;
++		}
++		/* a card spent as support is a card that will not evolve or fight */
++		value -= base + 40 + duelKeepValue(d, p, d->side[p].hand[slot]) / 2;
++		if (value > bestValue) {
++			bestValue = value;
++			best = slot;
++		}
++	}
++	/* nothing worth playing: sometimes try the top of the deck, more readily with a thin hand */
++	if (best == DUEL_SUPPORT_NONE && d->side[p].deckCount > 6 && duelRoll(d, 100) < (hand <= 1 ? 35 : 12))
++		best = DUEL_SUPPORT_DECK;
++	return best;
++}
++
++void duelAiAct(Duel *d, int32_t p, int32_t skill)
++{
++	DuelSide *s = &d->side[p];
++	int32_t slot, best = -1, bestValue = 0, value;
++
++	switch (d->phase) {
++	case DUEL_PHASE_PLACE:
++		if (p != d->turn)
++			return;
++		for (slot = 0; slot < DUEL_HAND_SIZE; slot++) {
++			const DuelCard *c = duelCard(d, s->hand[slot]);
++
++			if (s->hand[slot] == DUEL_CARD_NONE)
++				continue;
++			value = (duelFightValue(c) >> c->level) + (c->level == DUEL_ROOKIE ? 1000 : 0);
++			if (skill == 0)
++				value = (c->level == DUEL_ROOKIE ? 1000 : 0) + duelRoll(d, 100);
++			if (best < 0 || value > bestValue) {
++				best = slot;
++				bestValue = value;
++			}
++		}
++		/* no Rookie to start with: a new hand, while the deck can afford it */
++		if (skill > 0 && bestValue < 1000 && s->deckCount >= 8 && duelMulligan(d, p))
++			return;
++		duelPlace(d, p, best);
++		return;
++	case DUEL_PHASE_EVOLVE:
++		if (p != d->turn)
++			return;
++		for (slot = 0; slot < DUEL_HAND_SIZE; slot++)
++			if (duelCanEvolve(d, p, slot)) {
++				value = duelFightValue(duelCard(d, s->hand[slot]));
++				if (best < 0 || value > bestValue) {
++					best = slot;
++					bestValue = value;
++				}
++			}
++		if (best >= 0) {
++			duelEvolve(d, p, best);
++			return;
++		}
++		if (!s->fed) {
++			const DuelCard *a = duelCard(d, s->active);
++			int32_t wanted = 0, full = duelHandCount(d, p) == DUEL_HAND_SIZE;
++
++			/* is there a card to evolve into that the points do not reach yet? */
++			for (slot = 0; slot < DUEL_HAND_SIZE; slot++) {
++				const DuelCard *c = duelCard(d, s->hand[slot]);
++
++				if (s->hand[slot] != DUEL_CARD_NONE && !s->evolved && c->level == a->level + 1 &&
++				    c->colour == a->colour && s->points < c->cost)
++					wanted = 1;
++			}
++			if (wanted || full || skill == 0) {
++				for (slot = 0; slot < DUEL_HAND_SIZE; slot++) {
++					if (s->hand[slot] == DUEL_CARD_NONE)
++						continue;
++					value = -duelKeepValue(d, p, s->hand[slot]);
++					if (best < 0 || value > bestValue) {
++						best = slot;
++						bestValue = value;
++					}
++				}
++				/* never the card it is saving the points for */
++				if (best >= 0 && !(wanted && -bestValue >= 100) && duelFeed(d, p, best))
++					return;
++			}
++		}
++		duelToBattle(d);
++		return;
++	case DUEL_PHASE_ATTACK:
++		if (s->button == DUEL_NO_BUTTON)
++			duelSetAttack(d, p, duelAiButton(d, p, skill));
++		return;
++	case DUEL_PHASE_SUPPORT:
++		if (duelSupportTurn(d) == p)
++			duelSetSupport(d, p, duelAiSupport(d, p, skill));
++		return;
++	default:
++		return;
++	}
++}
+-- 
+2.55.0
+
