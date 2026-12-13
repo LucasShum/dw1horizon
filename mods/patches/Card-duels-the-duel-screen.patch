@@ -1,4 +1,4 @@
-From 70e2d0d14bde8a2f084da9e6069bdf671b12c020 Mon Sep 17 00:00:00 2001
+From 06377f0d4045d2da6beafe45b6cad7b110ddcde3 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 21:17:46 +0000
 Subject: [PATCH] Card duels: the duel screen
@@ -7,18 +7,19 @@ An overlay (DUEL_REL.BIN) with the table of a duel: both fighters with their car
 ---
  config/us/main.ld        |    2 +
  config/us/overlay.ld     |   21 +
+ include/dw/duel.h        |    3 +-
  include/dw/duel_game.h   |   18 +
  include/dw/memmap.h      |    7 +
  include/dw/pstat.h       |    5 +
  include/dw/utils.h       |    1 +
  mk/version/us.mk         |    9 +
- src/duel/duel.c          | 2991 ++++++++++++++++++++++++++++++++++++++
+ src/duel/duel.c          | 2997 ++++++++++++++++++++++++++++++++++++++
  src/main/file_table_us.c |    2 +
  src/main/main_menu.c     |    8 +-
  src/main/partner.c       |    7 +
  src/main/utils2.c        |    9 +-
  text/duel/duel.yaml      |  338 +++++
- 13 files changed, 3415 insertions(+), 3 deletions(-)
+ 14 files changed, 3423 insertions(+), 4 deletions(-)
  create mode 100644 include/dw/duel_game.h
  create mode 100644 src/duel/duel.c
  create mode 100644 text/duel/duel.yaml
@@ -68,6 +69,23 @@ index b29add5a..d0218d81 100644
  	/*
  	 * MOD (menu overlay, docs/mods/memory.md "The menu overlay"): main_menu.c's code that only runs while a card menu
  	 * is open (the title's menus, new game and continue, the save and load screens of the title, the save machine,
+diff --git a/include/dw/duel.h b/include/dw/duel.h
+index 011ae598..0c01318a 100644
+--- a/include/dw/duel.h
++++ b/include/dw/duel.h
+@@ -85,10 +85,11 @@ typedef struct DuelCard {
+ 	uint8_t cross;   /* enum DuelCross */
+ 	uint8_t support; /* enum DuelSupport */
+ 	uint8_t arg;     /* the support's amount, colour or level */
+-	uint8_t flags;   /* bit 0: the row is a card */
++	uint8_t flags;   /* bit 0: the row is a card; bit 1: kept out of the rivals' decks and the prizes */
+ } DuelCard;
+ 
+ #define DUEL_CARD_REAL 1
++#define DUEL_CARD_KEPT 2
+ 
+ enum DuelPhase {
+ 	DUEL_PHASE_PLACE,   /* the turn's player has no fighter: duelPlace or duelMulligan */
 diff --git a/include/dw/duel_game.h b/include/dw/duel_game.h
 new file mode 100644
 index 00000000..859dfac0
@@ -160,10 +178,10 @@ index 58b27850..134916b4 100644
  
 diff --git a/src/duel/duel.c b/src/duel/duel.c
 new file mode 100644
-index 00000000..b9cc8873
+index 00000000..2673169e
 --- /dev/null
 +++ b/src/duel/duel.c
-@@ -0,0 +1,2991 @@
+@@ -0,0 +1,2997 @@
 +/*
 + * MOD (card duels, docs/mods/card-duels.md): the duel's screen. The rules are duel_rules.c's; this file shows the
 + * table, takes the player's choices, lets the computer's player make its own and plays each exchange back.
@@ -1709,6 +1727,12 @@ index 00000000..b9cc8873
 +
 +/* The prize of a win: a card rolled like a pack's, the rarest of as many rolls as the rival's skill + 1.
 + * Cards only: a duel never pays bits or stats. */
++/* a card a duel may give: one of the album's, and not one the story keeps for later */
++static int32_t duelPrizeable(int32_t id)
++{
++	return modCardIsReal(id) && (id >= DS.cardCount || !(DS.cards[id].flags & DUEL_CARD_KEPT));
++}
++
 +static void duelPrize(void)
 +{
 +	int32_t best = CARD_NONE;
@@ -1726,14 +1750,14 @@ index 00000000..b9cc8873
 +			continue;
 +		}
 +		for (r = 0; r < NUM_CARDS; r++) {
-+			if (modCardIsReal(r) && DUEL_CARDTAB[r].spriteId == rarity) count++;
++			if (duelPrizeable(r) && DUEL_CARDTAB[r].spriteId == rarity) count++;
 +		}
 +		if (count == 0) {
 +			continue;
 +		}
 +		pick = randomLimit(count);
 +		for (r = 0; r < NUM_CARDS; r++) {
-+			if (modCardIsReal(r) && DUEL_CARDTAB[r].spriteId == rarity && pick-- == 0) {
++			if (duelPrizeable(r) && DUEL_CARDTAB[r].spriteId == rarity && pick-- == 0) {
 +				best = r;
 +				break;
 +			}

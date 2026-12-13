@@ -32,6 +32,9 @@ DECK_SIZE = 30
 COPIES_MAX = 4
 ROW = struct.Struct('<12B')
 
+# cards the story keeps for later: no rival deck holds them and no duel gives them as its prize (flag bit 1)
+KEPT = {'neocrimson', 'chaoslord'}
+
 # the duel colours a specialty can stand for; Battle is every fighter's, so it takes whichever is short of cards
 COLOURS_OF = {
     'fire': ['fire'], 'battle': ['fire', 'dark', 'rare'],
@@ -229,7 +232,8 @@ def encode(rows):
         arg = COLOURS.index(amount) if isinstance(amount, str) else amount // 10
         values = (LEVELS.index(row['level']), COLOURS.index(row['colour']), row['hp'] // 10, row['circle'] // 10,
                   row['triangle'] // 10, row['cross'] // 10, row['cost'] // 10, row['plus'] // 10,
-                  EFFECTS.index(row['effect']), SUPPORTS.index(row['support']), arg, 1)
+                  EFFECTS.index(row['effect']), SUPPORTS.index(row['support']), arg,
+                  3 if row['key'] in KEPT else 1)
         ROW.pack_into(table, ROW.size * row['number'], *values)
     return bytes(table)
 
@@ -258,7 +262,8 @@ def build_deck(rows, colours, seed, strength):
     shape = {'rookie': 15, 'champion': 9, 'ultimate': 4, 'mega': 2}
     deck = []
     for level, count in shape.items():
-        every = [row for row in rows if row['level'] == level and row['colour'] in colours]
+        every = [row for row in rows
+                 if row['level'] == level and row['colour'] in colours and row['key'] not in KEPT]
         every.sort(key=lambda row: row['hp'] + 2 * row['circle'])
         third = max(4, len(every) // 3)
         pool = every[:third] if strength == 0 else every[-third:] if strength == 2 else every
