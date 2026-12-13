@@ -303,14 +303,14 @@ def chaos_cannon():
     nose, side, left, right, aim = fx.vec(), fx.vec(), fx.vec(), fx.vec(), fx.vec()
     col = fx.vec()
     suns, orb, seal = fx.pool('suns', 1), fx.pool('orb', 1), fx.pool('seal', 1)
-    blast, burst = fx.pool('blast', 6), fx.pool('burst', 6)
+    blast, burst = fx.pool('blast', 3), fx.pool('burst', 4)
     charge, life = 18, 18
-    fx.particle('gather', 8, 9, 5, (128, 60, 30), (40, 90), grow=-5, speed=60, lift=10, spread=300)
+    fx.particle('gather', 5, 9, 5, (128, 60, 30), (40, 90), grow=-5, speed=60, lift=10, spread=300)
     fx.particle('flare', 3, 10, 3, (128, 128, 128), 500, grow=140, fade=True)
     fx.particle('ringout', 3, 12, 4, (128, 50, 40), 200, grow=150, fade=True)
     fx.particle('fireball', 6, 14, 7, (128, 90, 40), (260, 420), grow=-8, speed=50, lift=60, gravity=3, spread=160,
                 fade=True)
-    fx.particle('ember', 16, 18, 2, (128, 100, 50), (60, 120), grow=-3, speed=70, lift=70, gravity=5, spread=220)
+    fx.particle('ember', 13, 18, 2, (128, 100, 50), (60, 120), grow=-3, speed=70, lift=70, gravity=5, spread=220)
     smite = charge + 2
     fx.label('main'); fx.when(0, 'begin')
     fx.br(fx.NOW, '>', charge - 2, 'no_gather'); fx.call('pull')
