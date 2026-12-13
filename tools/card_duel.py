@@ -234,6 +234,21 @@ def encode(rows):
     return bytes(table)
 
 
+def encode_disc(rows=None, decks=None):
+    """CARD/DUELTAB.BIN as the duel's screen reads it: how many card rows and decks, the rows, then each deck (the
+    computer's skill, a spare byte and its 30 card numbers). The first deck is the player's."""
+    rows = load() if rows is None else rows
+    decks = json.loads(DECKS.read_text())['decks'] if decks is None else decks
+    table = encode(rows)
+    out = bytearray(struct.pack('<HH', len(table) // ROW.size, len(decks)) + table)
+    for deck in decks:
+        numbers = deck_numbers(deck['cards'], rows)
+        if len(numbers) != 30:
+            raise SystemExit(f'deck {deck["key"]}: {len(numbers)} cards')
+        out += struct.pack('<BB30H', deck['skill'], 0, *numbers)
+    return bytes(out)
+
+
 def build_deck(rows, colours, seed, strength):
     """A playable deck of the given colours: a line to evolve along, and enough Rookies to always have a fighter.
 
@@ -318,14 +333,14 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('generate').add_argument('--all', action='store_true', help='rewrite every card and deck')
     sub.add_parser('check')
-    sub.add_parser('encode').add_argument('out', type=Path)
+    sub.add_parser('encode', help='write CARD/DUELTAB.BIN').add_argument('out', type=Path)
     args = parser.parse_args()
     if args.command == 'generate':
         generate(args.all)
     elif args.command == 'check':
         return check()
     else:
-        args.out.write_bytes(encode(load()))
+        args.out.write_bytes(encode_disc())
     return 0
 
 
