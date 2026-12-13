@@ -427,7 +427,7 @@ Requirement tests: `tools/test_evo_tree.py --practical`, `tools/economy_audit.py
 | Evolution items (patch 0323) | no gains, lifetime or tamer level | as any evolution | they are rare, they should not punish |
 | Evolution rows `techs` | a bonus for 21-49 techniques | gone; Gigadramon asks 100 battles instead | the bonus could stand in for the stats, so a raised partner took another route |
 | Grey Lord's Mansion, Ice Sanctuary | a Virus, a Vaccine partner | also any partner once Myotismon, Angemon joined | the partner does not lock a place already opened |
-| Monzaemon's costume | gone after the toy story | a Numemon can always wear it | a late route to Monzaemon |
+| Monzaemon's costume | gone after the toy story | a Numemon can always wear it: in the Costume House, and in Jijimon's house once Monzaemon has joined and the costume stands there (`city/jijimons-house-206.py`) | a late route to Monzaemon |
 | Sukamon, Andromon in File City (`city/file-city-services.py`) | one line each | Sukamon clears the island's poop for 1000 bits (patch 0324); Andromon remodels a Mamemon as Guardromon does (3000 bits, MetalMamemon 40 %, Giromon 10 %, a change of form with no stats, once in the partner's life), who keeps doing it; other partners receive his usual city greeting | Andromon stands there on about one daytime visit in four: the service cannot depend on him alone |
 
 The first partner and partners born later both start with **408 hours** of remaining
