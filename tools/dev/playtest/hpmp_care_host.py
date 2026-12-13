@@ -37,6 +37,8 @@ typedef void (*ItemFunction)(void);
 #define MOD_FX_HEAL_MP 1
 #define MOD_FX_CURE_INJURY 2
 #define MOD_FX_CURE_SICK 3
+#define MOD_FX_SICK_CHANCE 4
+#define DIGIMON_VEGIEMON 25
 #define MOD_CARE_MEDICINE_INJURY_DIE 0
 #define MOD_CARE_MEDICINE_SICK_DIE 0
 static void handleFood(void) {}
@@ -45,9 +47,11 @@ static void handleHPHealingItem(void) {}
 static void handleMPHealingItem(void) {}
 static void handleRestore(void) {}
 static void handleDoubleFloppy(void) {}
-static ItemFunction ITEM_FUNCTIONS[64];
-static struct {int itemColor;} ITEM_PARA[64];
-static int16_t effects[64][4];
+static ItemFunction ITEM_FUNCTIONS[128];
+static struct {int itemColor;} ITEM_PARA[128];
+static int16_t effects[128][5];
+static int vegiemonRecruited;
+static int isDigimonRecruited(int type) {return type==DIGIMON_VEGIEMON && vegiemonRecruited;}
 static const int16_t *itemFx(int type) {return effects[type];}
 static int careDie(int type) {(void)type; return 100;}
 static int isFavourite(int type) {return type==10;}
@@ -110,6 +114,13 @@ int main(void) {
     assert(modResourceNeed(19005,65535));assert(!modResourceNeed(20315,65535));
     assert(modResourceNeed(19660,65535));assert(!modResourceNeed(19661,65535));
     assert(modResourceNeed(0,1));assert(!modResourceNeed(1,1));
+    /* never food that may make it sick, nor the Rain Plant (121) before Vegiemon joins */
+    PARTNER_PARA.condition=CONDITION_HUNGRY;
+    ITEM_FUNCTIONS[11]=handleFood;effects[11][MOD_FX_SICK_CHANCE]=5;
+    ITEM_FUNCTIONS[121]=handleFood;
+    assert(needRank(10)!=0 && needRank(11)==0 && needRank(121)==0);
+    vegiemonRecruited=1;assert(needRank(121)!=0);
+    PARTNER_PARA.condition=0;
     ITEM_PARA[0].itemColor=1;
     PARTNER_ENTITY.digimonEntity.stats.current.currentHP=290;
     assert(needRank(0)==0); /* battle-only recovery cannot light the field badge */
