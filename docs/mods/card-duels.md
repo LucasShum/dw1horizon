@@ -80,7 +80,15 @@ rarest of one roll against an easy deck, two against a normal one and three agai
 
 - A script sets pstat 138 to the rival's deck (its place in `duel-decks.json`; 0 picks any; 255 opens the deck
   editor instead), calls routine `card_duel` and reads pstat 139: 1 won, 2 lost, 3 draw.
-- The world's clock stands still while the table or the editor is up.
+- The world's clock stands still while the table or the editor is up, and the map and the Digimon under the cloth
+  are not drawn: `duelWorldShown` takes the renderer away from every world object that draws with `renderMap` or
+  `renderDigimon` and gives it back at the end to the same objects (their ticks go on). All of it is in the
+  overlay. Measured with the frame counters of `main.c` (scanlines per tick, table up, my turn): drawing went from
+  about 270 to about 70 and the whole tick from about 397 to about 303.
+- Size: the overlay is 45,740 bytes of the 51,200 its place allows, the same in every language. The main
+  executable pays 80 bytes for the duel (128 bytes of heap after rounding: 225,856 against 225,984 for the same
+  tree built without the two duel patches, all eleven languages; `tools/heapcheck.py`), and its file is the same
+  size.
 - Controls: left and right move through the hand, down goes to the choices under it (Battle!, New hand, Top of
   deck, No support) and up comes back, confirm plays the card: it enters, evolves the fighter when the points allow,
   or is fed for points. The attack is chosen with its own button (circle, triangle, cross).
@@ -106,9 +114,13 @@ rarest of one roll against an easy deck, two against a normal one and three agai
   beside them and under them the fighter's cross effect; a ribbon across the screen that says what just happened
   and then what the player is to do; the hand as four cards (the cursor's is raised, with a gold edge; an empty
   place is an outline on the cloth) over its two choices; the card's sheet in a gold-edged panel at the right. A
-  gold edge goes around the fighter the sheet describes when it is not the hand's card.
+  gold edge goes around the fighter the sheet describes when it is not the hand's card, and the panel's own line
+  takes that fighter's player's colour (blue mine, red the rival's). SQUARE held shows the rival's fighter's sheet
+  (nothing changes while the rival has none). "Top of deck" is not offered once the deck is empty.
 - A name too long for its strip even in the narrow letters stands on two lines (`duelFootName`: cut at the capital
-  nearest the middle, or before the last six letters); the strip is then that much higher over the picture's end.
+  nearest the middle, or before the last six letters; a name in two-byte letters is cut at the letter nearest the
+  middle, never before a long-vowel dash or a small kana); the strip is then that much higher over the picture's
+  end.
   On the sheet such a name takes the level pips' place.
 - During the exchange the hand gives way to the two support cards, large, and a panel for each that says what the
   card did; the rival's place is a card's back when it played none.
@@ -119,8 +131,15 @@ rarest of one roll against an easy deck, two against a normal one and three agai
   effect in a box of its own at the foot, a spark before it, one or two lines: the sheet's height follows the
   lines. Every card is a Digimon; there are no option cards.
 - The end: the result large on a wide ribbon (the text cell drawn at twice its size; gold for a win, red for a
-  loss), and on a win the card it paid, large, with its name and its sheet. The menus' confirm button, shown
-  glowing under it, closes the table.
+  loss), read from the duel's winner itself, and the duel's account: a row for each player with the knock-outs as
+  lamps and the cards left in the deck, and the turn it ended in. On a win the account stands between the card it
+  paid, large, and that card's sheet, under the card's name; on a loss or a draw it has a panel of its own in the
+  middle (with a KO tag before the lamps), over a darker cloth after a loss. The menus' confirm button, glowing at
+  the account's bottom right like a talk's arrow, closes the table.
+- A picture on its way shows a plate in the card's colour with a diamond; the name on the strip and the sheet do
+  not wait for it. A card that goes from the hand to the table is shown at once with the hand's picture made
+  larger until its own is read, and a card the hand already holds in another place is copied inside video memory
+  (`MoveImage`) instead of read again. The hand's cards keep their places, so an exchange reloads none of them.
 - The editor: the title with the deck's thirty places as a gauge (red below thirty), a grid of fifteen small cards,
   five across, each with a lamp for every copy that may go in (lit for the ones in the deck; a card with none in
   the deck is dimmed to about half), a scroll mark, the card under the cursor large with its sheet beside the
