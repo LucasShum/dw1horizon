@@ -4834,9 +4834,9 @@
  "s219.sec51.m1.o0": "Mais uma vez",
  "s219.sec51.m1.o1": "Já chega",
  "s219.sec51.m2.o0": "Jogar um duelo",
- "s219.sec51.m3.o0": "Fácil",
- "s219.sec51.m3.o1": "Normal",
- "s219.sec51.m3.o2": "Difícil",
+ "s219.sec51.m3.o0": "Palmon",
+ "s219.sec51.m3.o1": "Penguinmon",
+ "s219.sec51.m3.o2": "Mais jogadores",
  "s219.sec51.m4.o0": "Procurar rival",
  "s219.sec51.m4.o1": "Meu deck",
  "s219.sec51.u0": [
@@ -4856,7 +4856,7 @@
  "s219.sec51.u4": "Uau! Uma carta de MegaSeadramon!",
  "s219.sec51.u5": "Uau! Uma carta de ShogunGekomon!",
  "s219.sec51.u6": "Uau! Uma carta de Myotismon!",
- "s219.sec51.u70": "A máquina também joga duelos de cartas. Qual baralho ela vai usar?",
+ "s219.sec51.u70": "Oito jogadores de cartas duelam neste dispensador. Contra quem eu jogo?",
  "s219.sec51.u71": "Venci o duelo!",
  "s219.sec51.u72": "Perdi o duelo...",
  "s219.sec51.u73": "O duelo terminou empatado.",
@@ -4936,6 +4936,36 @@
    "Argh, uma carta de Nanimon..."
   ]
  ],
+ "s219.sec51.u75": "Ainda não quer duelar comigo. Primeiro preciso vencer os anteriores.",
+ "s219.sec51.u76": "Ganhei uma lembrança: a carta do meu rival!",
+ "s219.sec51.u78": "Palmon: Um duelo? Eu só gosto de como as cartas são bonitas. Pega leve!",
+ "s219.sec51.u79": "Palmon: Você venceu! Vou regar minhas cartas e tentar de novo.",
+ "s219.sec51.u80": "Palmon: Eu venci? Uau! As flores devem ter ajudado.",
+ "s219.sec51.u81": "Penguinmon: Cartas no gelo! Meu ataque ○ nunca erra, você vai ver!",
+ "s219.sec51.u82": "Penguinmon: Brr... Escorreguei. Bom duelo!",
+ "s219.sec51.u83": "Penguinmon: Rá! Direto, como peixe na água!",
+ "s219.sec51.u84": "Meramon: Eu queimo minhas cartas rápido. Tente me acompanhar!",
+ "s219.sec51.u85": "Meramon: Meu fogo apagou... Você é quente mesmo.",
+ "s219.sec51.u86": "Meramon: Virou cinzas! Volte quando estiver mais aquecido.",
+ "s219.sec51.u87": "Bakemon: Hi, hi... Nunca se sabe o que um fantasma vai jogar...",
+ "s219.sec51.u88": "Bakemon: Buu... Você me desmascarou.",
+ "s219.sec51.u89": "Bakemon: Hi, hi! Te assustei, né?",
+ "s219.sec51.u90": "Leomon: Um duelo põe o coração à prova. Mostre-me o seu.",
+ "s219.sec51.u91": "Leomon: Boa luta. Você tem coração de lutador.",
+ "s219.sec51.u92": "Leomon: Treine mais e me enfrente de novo.",
+ "s219.sec51.u93": "Myotismon: Ousa me desafiar? Muito bem. A noite é longa.",
+ "s219.sec51.u94": "Myotismon: Impossível... Isso não muda nada!",
+ "s219.sec51.u95": "Myotismon: A escuridão sempre vence. Vá embora, criança.",
+ "s219.sec51.u96": "Andromon: Análise concluída. Probabilidade da sua vitória: baixa.",
+ "s219.sec51.u97": "Andromon: Erro... Recalculando. Sua jogada foi ótima.",
+ "s219.sec51.u98": "Andromon: Resultado previsto. Vamos repetir o teste?",
+ "s219.sec51.u99": "Monzaemon: Aqui todos jogam por diversão! Mas eu jogo para vencer. Pronto?",
+ "s219.sec51.u100": "Monzaemon: Você me venceu! É o melhor jogador de cartas da cidade!",
+ "s219.sec51.u101": "Monzaemon: Ah, não fique triste. Tome um abraço e tente de novo!",
+ "s219.sec51.m5.o0": "Meramon",
+ "s219.sec51.m5.o1": "Bakemon",
+ "s219.sec51.m6.o0": "Leomon",
+ "s219.sec51.m6.o1": "Myotismon",
  "s220.sec51.u0": [
   [
    "Prêmio do campeão: 3000 Bits!",
@@ -4948,6 +4978,8 @@
    "Recebeu 1 x {color 6}Chip DV A{color 1}!"
   ]
  ],
+ "s219.sec51.m7.o0": "Andromon",
+ "s219.sec51.m7.o1": "Monzaemon",
  "s220.sec51.u2": [
   [
    "Prêmio do campeão: 7000 Bits!",

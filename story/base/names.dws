@@ -166,6 +166,7 @@ pub alias var curling_round = 133;
 pub alias var curling_seed = 134;
 pub alias var card_duel_rival = 138;
 pub alias var card_duel_result = 139;
+pub alias var card_duel_progress = 162;
 pub alias var curling_cups_won = 7;
 pub alias var curling_chips_kept = 8;
 pub alias var damage_percent = 200;

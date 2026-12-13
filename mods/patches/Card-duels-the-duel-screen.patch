@@ -1,4 +1,4 @@
-From 06377f0d4045d2da6beafe45b6cad7b110ddcde3 Mon Sep 17 00:00:00 2001
+From 2262c05b93e8f38726828ee86bb6c5e66988080d Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 21:17:46 +0000
 Subject: [PATCH] Card duels: the duel screen
@@ -7,19 +7,20 @@ An overlay (DUEL_REL.BIN) with the table of a duel: both fighters with their car
 ---
  config/us/main.ld        |    2 +
  config/us/overlay.ld     |   21 +
- include/dw/duel.h        |    3 +-
+ include/dw/duel.h        |   12 +-
  include/dw/duel_game.h   |   18 +
  include/dw/memmap.h      |    7 +
- include/dw/pstat.h       |    5 +
+ include/dw/pstat.h       |    9 +
  include/dw/utils.h       |    1 +
  mk/version/us.mk         |    9 +
- src/duel/duel.c          | 2997 ++++++++++++++++++++++++++++++++++++++
+ src/duel/duel.c          | 2998 ++++++++++++++++++++++++++++++++++++++
+ src/duel/duel_rules.c    |   16 +-
  src/main/file_table_us.c |    2 +
- src/main/main_menu.c     |    8 +-
+ src/main/main_menu.c     |    9 +-
  src/main/partner.c       |    7 +
  src/main/utils2.c        |    9 +-
  text/duel/duel.yaml      |  338 +++++
- 14 files changed, 3423 insertions(+), 4 deletions(-)
+ 15 files changed, 3449 insertions(+), 9 deletions(-)
  create mode 100644 include/dw/duel_game.h
  create mode 100644 src/duel/duel.c
  create mode 100644 text/duel/duel.yaml
@@ -70,7 +71,7 @@ index b29add5a..d0218d81 100644
  	 * MOD (menu overlay, docs/mods/memory.md "The menu overlay"): main_menu.c's code that only runs while a card menu
  	 * is open (the title's menus, new game and continue, the save and load screens of the title, the save machine,
 diff --git a/include/dw/duel.h b/include/dw/duel.h
-index 011ae598..0c01318a 100644
+index 011ae598..758a9fbe 100644
 --- a/include/dw/duel.h
 +++ b/include/dw/duel.h
 @@ -85,10 +85,11 @@ typedef struct DuelCard {
@@ -86,9 +87,32 @@ index 011ae598..0c01318a 100644
  
  enum DuelPhase {
  	DUEL_PHASE_PLACE,   /* the turn's player has no fighter: duelPlace or duelMulligan */
+@@ -119,6 +120,7 @@ typedef struct DuelSide {
+ 	uint8_t support;  /* hand slot, DUEL_SUPPORT_DECK or DUEL_SUPPORT_NONE */
+ 	uint8_t supportSet;
+ 	uint16_t supportCard; /* the card played as support, once it is known */
++	uint8_t quirk;        /* the computer's habits (DUEL_Q_*): its deck's spare byte; set after duelInit */
+ } DuelSide;
+ 
+ typedef struct Duel {
+@@ -178,7 +180,13 @@ int32_t duelResolve(Duel *d, DuelExchange *out);
+ #define DUEL_COPIES_MAX 4
+ int32_t duelDeckLegal(const DuelCard *cards, int32_t cardCount, const uint16_t *deck);
+ 
+-/* The computer's player. `skill` 0 plays at random among sensible moves, 1 plays the odds, 2 also reads the rival. */
++/* The computer's player. `skill` 0 plays at random among sensible moves, 1 plays the odds, 2 also reads the rival.
++ * Its habits are the side's `quirk` byte (a rival's row of tools/card_duel.py RIVALS); 0 plays as reckoned: */
++#define DUEL_Q_FAVOURITE(q) ((q) & 3)                 /* 1..3: a button it likes (circle, triangle, cross); 0 none */
++#define DUEL_Q_FONDNESS(q) (((q) >> 2 & 3) * 20 + 20) /* how often it presses that button at once, percent */
++#define DUEL_Q_SUPPORTS(q) ((q) >> 4 & 3)             /* support cards: 0 as reckoned, 1 freely, 2 saved, 3 hoarded */
++#define DUEL_Q_FEEDER 0x40                            /* feeds a card every turn it does not evolve */
++#define DUEL_Q_LESSON 0x80                            /* the guided duel: the screen gives hints and no prize */
+ void duelAiAct(Duel *d, int32_t player, int32_t skill);
+ 
+ #endif
 diff --git a/include/dw/duel_game.h b/include/dw/duel_game.h
 new file mode 100644
-index 00000000..859dfac0
+index 00000000..21bab043
 --- /dev/null
 +++ b/include/dw/duel_game.h
 @@ -0,0 +1,18 @@
@@ -104,7 +128,7 @@ index 00000000..859dfac0
 +#define DUEL_RESULT_PSTAT 0x8b
 +#define DUEL_RIVAL_EDITOR 0xff /* instead of a deck: the editor of the player's own deck (the result stays 0) */
 +
-+/* A deck of CARD/DUELTAB.BIN: the computer's skill, a spare byte and the 30 cards. */
++/* A deck of CARD/DUELTAB.BIN: the computer's skill, its habits (DUEL_Q_* in dw/duel.h) and the 30 cards. */
 +#define DUEL_DECK_BYTES 62
 +
 +void DUEL_start(void);
@@ -129,10 +153,10 @@ index bbebfb4c..503a4779 100644
  #define OVL_FISH_BASE		0x80070000	/* FISH, DOO2 */
  #define OVL_MURD_BASE		0x8007C000
 diff --git a/include/dw/pstat.h b/include/dw/pstat.h
-index 8c9edb52..be89cf40 100644
+index 8c9edb52..43860e0e 100644
 --- a/include/dw/pstat.h
 +++ b/include/dw/pstat.h
-@@ -271,6 +271,11 @@
+@@ -271,6 +271,15 @@
  /* MOD (death map entry): 1 while the screen was loaded by the partner's death or lost life (Jijimon's house, 218 or 205,
     where the death and rebirth scenes play), 0 after any other load; checkShopMap writes it on every map load (not saved).
     A story's enter code on those screens tests it, so that it waits for a real homecoming */
@@ -141,6 +165,10 @@ index 8c9edb52..be89cf40 100644
 + * docs/reference/save-format.md). All zero: no deck, the starter deck plays. */
 +#define DUEL_DECK_PSTAT			144
 +#define DUEL_DECK_PSTATS		18
++/* MOD (card duels): the rivals beaten, right after the deck and saved with it in the last free byte (payload 0x4FB):
++   0 the duels never opened, 1 + n with n rivals beaten (story/base/names.dws card_duel_progress) */
++#define DUEL_PROGRESS_PSTAT		(DUEL_DECK_PSTAT + DUEL_DECK_PSTATS)
++#define DUEL_SAVED_PSTATS		(DUEL_DECK_PSTATS + 1)
  #define PSTAT_DEATH_MAP_ENTRY		PSTAT_124
  
  #endif
@@ -178,10 +206,10 @@ index 58b27850..134916b4 100644
  
 diff --git a/src/duel/duel.c b/src/duel/duel.c
 new file mode 100644
-index 00000000..2673169e
+index 00000000..67929006
 --- /dev/null
 +++ b/src/duel/duel.c
-@@ -0,0 +1,2997 @@
+@@ -0,0 +1,2998 @@
 +/*
 + * MOD (card duels, docs/mods/card-duels.md): the duel's screen. The rules are duel_rules.c's; this file shows the
 + * table, takes the player's choices, lets the computer's player make its own and plays each exchange back.
@@ -2310,7 +2338,7 @@ index 00000000..2673169e
 +			DS.ui = UI_OVER;
 +			DS.supports = 0;
 +			DS.timer = 20; /* a button still held from the last choice does not close the end */
-+			if (d->winner == 0) {
++			if (d->winner == 0 && !(d->side[1].quirk & DUEL_Q_LESSON)) {
 +				duelPrize();
 +			}
 +			break;
@@ -3164,6 +3192,7 @@ index 00000000..2673169e
 +	deck0 = ED.deck;
 +	deck1 = (const uint16_t *)(DS.decks + rival * DUEL_DECK_BYTES + 2);
 +	duelInit(&DS.duel, DS.cards, DS.cardCount, deck0, deck1, ((uint32_t)rand() << 16) ^ (uint32_t)rand() ^ VSync(-1));
++	DS.duel.side[1].quirk = DS.decks[rival * DUEL_DECK_BYTES + 1];
 +	for (i = 0; i < SLOT_MAX; i++) {
 +		DS.artHave[i] = DUEL_CARD_NONE;
 +	}
@@ -3179,6 +3208,66 @@ index 00000000..2673169e
 +	duelWorldShown(0);
 +	addObjectLate(DUEL_OBJECT, DUEL_INSTANCE, duelTick, duelLate, duelRender);
 +}
+diff --git a/src/duel/duel_rules.c b/src/duel/duel_rules.c
+index 9a7be571..d2ab1899 100644
+--- a/src/duel/duel_rules.c
++++ b/src/duel/duel_rules.c
+@@ -147,6 +147,7 @@ void duelInit(Duel *d, const DuelCard *cards, int32_t cardCount, const uint16_t
+ 		s->active = DUEL_CARD_NONE;
+ 		s->hp = 0;
+ 		s->points = s->kos = s->weak = 0;
++		s->quirk = 0;
+ 	}
+ 	d->turn = (uint8_t)(duelRandom(d) >> 16 & 1);
+ 	/* both players start with a full hand, so the second one chooses its fighter knowing its cards too */
+@@ -596,7 +597,10 @@ static void duelGuess(const Duel *d, int32_t p, int32_t skill, int32_t *weight)
+ static int32_t duelAiButton(Duel *d, int32_t p, int32_t skill)
+ {
+ 	int32_t weight[DUEL_BUTTONS], value[DUEL_BUTTONS], i, j, best, second, roll;
++	int32_t quirk = d->side[p].quirk;
+ 
++	if (DUEL_Q_FAVOURITE(quirk) && duelRoll(d, 100) < DUEL_Q_FONDNESS(quirk))
++		return DUEL_Q_FAVOURITE(quirk) - 1; /* its favourite, whatever the odds say */
+ 	duelGuess(d, p, 0, weight);
+ 	if (skill == 0) {
+ 		roll = duelRoll(d, 100);
+@@ -632,12 +636,16 @@ static int32_t duelAiButton(Duel *d, int32_t p, int32_t skill)
+ 
+ static int32_t duelAiSupport(Duel *d, int32_t p, int32_t skill)
+ {
++	/* by the habit: how often a careless player plays one, and what a card must win to be spent */
++	static const uint8_t CARELESS[4] = { 30, 60, 15, 5 };
++	static const uint8_t RESERVE[4] = { 40, 5, 90, 160 };
+ 	int32_t q = p ^ 1, weight[DUEL_BUTTONS], best = DUEL_SUPPORT_NONE, bestValue = 0, slot, j;
+-	int32_t base = 0, hand = duelHandCount(d, p);
++	int32_t base = 0, hand = duelHandCount(d, p), habit = DUEL_Q_SUPPORTS(d->side[p].quirk);
+ 
+ 	if (skill == 0) {
+ 		slot = duelRoll(d, DUEL_HAND_SIZE);
+-		return duelRoll(d, 100) < 30 && d->side[p].hand[slot] != DUEL_CARD_NONE ? slot : DUEL_SUPPORT_NONE;
++		return duelRoll(d, 100) < CARELESS[habit] && d->side[p].hand[slot] != DUEL_CARD_NONE ? slot :
++		       DUEL_SUPPORT_NONE;
+ 	}
+ 	duelGuess(d, p, skill, weight);
+ 	for (slot = -1; slot < DUEL_HAND_SIZE; slot++) {
+@@ -665,7 +673,7 @@ static int32_t duelAiSupport(Duel *d, int32_t p, int32_t skill)
+ 			continue;
+ 		}
+ 		/* a card spent as support is a card that will not evolve or fight */
+-		value -= base + 40 + duelKeepValue(d, p, d->side[p].hand[slot]) / 2;
++		value -= base + RESERVE[habit] + duelKeepValue(d, p, d->side[p].hand[slot]) / 2;
+ 		if (value > bestValue) {
+ 			bestValue = value;
+ 			best = slot;
+@@ -731,7 +739,7 @@ void duelAiAct(Duel *d, int32_t p, int32_t skill)
+ 				    c->colour == a->colour && s->points < c->cost)
+ 					wanted = 1;
+ 			}
+-			if (wanted || full || skill == 0) {
++			if (wanted || full || skill == 0 || (s->quirk & DUEL_Q_FEEDER)) {
+ 				for (slot = 0; slot < DUEL_HAND_SIZE; slot++) {
+ 					if (s->hand[slot] == DUEL_CARD_NONE)
+ 						continue;
 diff --git a/src/main/file_table_us.c b/src/main/file_table_us.c
 index 8427facd..a0525b9d 100644
 --- a/src/main/file_table_us.c
@@ -3193,34 +3282,42 @@ index 8427facd..a0525b9d 100644
  	 * MOD (new files): the disc's files with new names (NEW_FILES of the Makefile, written by the project's
  	 * tools/build-full.sh from the content: a new screen's .MAP and .TFS, models...). Looked up after every
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index 7287d03c..5571f082 100644
+index 7287d03c..582336d4 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
-@@ -4446,7 +4446,8 @@ void modNewGamePlusReset(void)
+@@ -174,6 +174,7 @@ SAVE_LAYOUT_CHECK(playerName, __builtin_offsetof(SavegamePayload, playerName) ==
+ SAVE_LAYOUT_CHECK(currentScreen, __builtin_offsetof(SavegamePayload, currentScreen) == 0x49A);
+ SAVE_LAYOUT_CHECK(checksum, __builtin_offsetof(SavegamePayload, checksum) == 0x4FC);
+ SAVE_LAYOUT_CHECK(versionWord, __builtin_offsetof(SavegamePayload, unknown4E4) == 0x4E4);
++SAVE_LAYOUT_CHECK(duelBytes, 5 + DUEL_SAVED_PSTATS <= 0x18);
+ SAVE_LAYOUT_CHECK(keeperNew, __builtin_offsetof(SavegamePayload, keeperNew) == 0x4E1 && NUM_KEEPER_NEW <= 3);
+ 
+ /* Legacy v2/v4 saves keep their extensions in a linked second block. New v5
+@@ -4446,7 +4447,8 @@ void modNewGamePlusReset(void)
  	for (i = 0; i < SCRIPT_NUM_WREGS; i++) {
  		SCRIPT_STATE_PTR->wregs[i] = 0;
  	}
 -	for (i = 35; i < 256; i++) { /* the unsaved pstats, as a boot leaves them */
-+	for (i = 35; i < 256; i++) { /* the unsaved pstats, as a boot leaves them; the duels' deck stays */
-+		if (i >= DUEL_DECK_PSTAT && i < DUEL_DECK_PSTAT + DUEL_DECK_PSTATS) continue;
++	for (i = 35; i < 256; i++) { /* the unsaved pstats, as a boot leaves them; the duels' deck and rivals stay */
++		if (i >= DUEL_DECK_PSTAT && i < DUEL_DECK_PSTAT + DUEL_SAVED_PSTATS) continue;
  		SCRIPT_STATE_PTR->pstats[i] = 0;
  	}
  	MOD_SWAP_FROM = MOD_SWAP_TO = 0;
-@@ -4592,6 +4593,8 @@ void loadSavegame(SavegamePayload *savegame)
+@@ -4592,6 +4594,8 @@ void loadSavegame(SavegamePayload *savegame)
  	TOURNAMENT_WINS = savegame->tournamentWins;
  	TOURNAMENTS_LOST = savegame->tournamentsLost;
  	memcpy(SCRIPT_STATE_PTR, savegame->scriptState, 0x17C);
-+	/* MOD (card duels): the deck, in the bytes after the version word (zero in a save without one) */
-+	memcpy(&SCRIPT_STATE_PTR->pstats[DUEL_DECK_PSTAT], savegame->unknown4E4 + 5, DUEL_DECK_PSTATS);
++	/* MOD (card duels): the deck and the rivals beaten, in the bytes after the version word (zero in a save without one) */
++	memcpy(&SCRIPT_STATE_PTR->pstats[DUEL_DECK_PSTAT], savegame->unknown4E4 + 5, DUEL_SAVED_PSTATS);
  	memcpy(MOD_KEEPER_NEW, savegame->keeperNew, NUM_KEEPER_NEW); /* MOD: older saves and new games hold 0 there */
  	memset(MOD_CARD_EXTRA, 0, sizeof(MOD_CARD_EXTRA));
  	for (i = 0; i < 6; i++) {
-@@ -5274,6 +5277,9 @@ static void prepareSaveFile(int32_t fromRam)
+@@ -5274,6 +5278,9 @@ static void prepareSaveFile(int32_t fromRam)
  	p[2] = '2';
  	p[3] = '\0';
  	p[4] = SAVE_INLINE_VERSION;
-+	if (fromRam) { /* MOD (card duels): the deck's 18 bytes; the records have no room for it */
-+		memcpy(p + 5, &SCRIPT_STATE_PTR->pstats[DUEL_DECK_PSTAT], DUEL_DECK_PSTATS);
++	if (fromRam) { /* MOD (card duels): the deck's 18 bytes and the rivals beaten; the records have no room for them */
++		memcpy(p + 5, &SCRIPT_STATE_PTR->pstats[DUEL_DECK_PSTAT], DUEL_SAVED_PSTATS);
 +	}
  	/* The record list must fit even with every supported field populated. */
  	head->v1Checksum = inlineBaseChecksum(0);

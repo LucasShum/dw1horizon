@@ -9,13 +9,13 @@ deck editor and the opponents come next.
 
 | What | Where |
 | --- | --- |
-| Rules and the computer's player (plain C, no console code) | `include/dw/duel.h`, `src/duel/duel_rules.c` (patch `Card-duels-the-rules-and-the-computer-s-player.patch`) |
+| Rules and the computer's player (plain C, no console code) | `include/dw/duel.h`, `src/duel/duel_rules.c` (patch `Card-duels-the-rules-and-the-computer-s-player.patch`; the rivals' habits came later, in the screen's patch) |
 | The duel screen (overlay `DUEL_REL.BIN`, Digimon routine 20 `card_duel`) | `src/duel/duel.c`, `include/dw/duel_game.h`, `text/duel/duel.yaml` (patch `Card-duels-the-duel-screen.patch`) |
 | The table the screen reads from the disc (`CARD/DUELTAB.BIN`: card rows, then the decks) | `tools/card_duel.py encode`, written by the build's cards step |
 | What each card is worth in a duel | `content/cards/duel.json` |
-| Decks (starter, opponents) | `content/cards/duel-decks.json` |
+| Decks (starter, opponents, the named rivals) | `content/cards/duel-decks.json`, the rivals from `RIVALS` in `tools/card_duel.py rivals` |
 | First values for new cards, checks, the game's table | `tools/card_duel.py generate`, `check`, `encode` |
-| Rule tests and computer-against-computer games | `tools/dev/playtest/duel_host.py build/decomp-int` |
+| Rule tests and computer-against-computer games | `tools/dev/playtest/duel_host.py build/decomp-int` (`--rivals`: the player's wins against each rival) |
 
 ## Rules
 
@@ -73,8 +73,9 @@ then the blows.
   new cards (`--all` rewrites everything, hand tuning included).
 
 Rewards are cards, never bits or stats: a win gives one card rolled with the packs' rarity marks, the
-rarest of one roll against an easy deck, two against a normal one and three against a hard one
-(`duelPrize`). The table names it on the result line.
+rarest of one roll against a deck of skill 0, two against skill 1 and three against skill 2
+(`duelPrize`). The table names it on the result line. The first win against each named rival also gives that
+rival's own card (below).
 
 ## The screen
 
@@ -191,7 +192,43 @@ still put it in the deck.
 ## Where to play
 
 The card dispenser at the item shop (`story/base/zones/libraries/s219/script.py`, section 51) offers
-"Play a duel" with three levels; each picks one of five rival decks at random (1-5 easy, 6-10 normal,
-11-15 hard), and "My deck".
+"Play a duel": "Find a rival" and "My deck".
+
+### The rivals
+
+Eight city residents play at the dispenser, easiest first: Palmon, Penguinmon, Meramon, Bakemon, Leomon,
+Myotismon, Andromon and Monzaemon (decks 16-23; the old easy, normal and hard decks 1-15 stay in the table, unused
+by the script). The list shows them two to a page with "More players" (a talk box has three rows). The first is open from the start; each
+of the others opens once the one before it is beaten, and a closed one answers with a line. A rival speaks
+through the narrator's box with its name in front: a line before the duel, one when it loses and one when it
+wins. The first win against a rival gives its own card (`give_card` in the script) on top of the usual prize, then
+opens the next; later wins give the prize alone.
+
+How far the player is lives in variable 162 (`card_duel_progress`): 0 the duels never opened, 1 after the first
+look, 1 + n with n rivals beaten. A save keeps it in payload byte 0x4FB, the last free byte after the deck (the
+script trigger flags and the saved script variables have no free place left); a new game plus keeps it.
+
+Each rival is a row of `RIVALS` in `tools/card_duel.py`: its colour, how strong its cards are (`build_deck`
+strength 0-3), its own cards, the computer's skill (0-2), the card its first win pays, and its habits, which go in
+the deck's spare byte (`DUEL_Q_*` in `include/dw/duel.h`): a favourite attack button and how often it takes it,
+how readily it spends support cards (reckoned, freely, saved, hoarded), and whether it feeds a card for points
+whenever it can. A deck with 0 there plays as before. `card_duel.py check` keeps the rivals' order, their cards
+and their prizes free of the kept cards.
+
+The order comes from `duel_host.py --rivals --games 1000`: the share of wins of a player deck with no habits,
+the starter deck and the mean of the five normal decks, at computer skill 1 and 2:
+
+| Rival | Skill | Starter, 1 | Starter, 2 | Normal, 1 | Normal, 2 |
+| --- | --- | --- | --- | --- | --- |
+| Palmon | 0 | 82.3% | 80.5% | 86.5% | 87.2% |
+| Penguinmon | 0 | 81.4% | 77.7% | 88.9% | 87.5% |
+| Meramon | 0 | 74.5% | 70.9% | 81.0% | 78.3% |
+| Bakemon | 1 | 52.8% | 57.9% | 65.1% | 67.2% |
+| Leomon | 1 | 48.7% | 40.4% | 59.6% | 58.4% |
+| Myotismon | 1 | 29.2% | 32.5% | 36.3% | 39.2% |
+| Andromon | 2 | 19.5% | 26.4% | 32.2% | 38.7% |
+| Monzaemon | 2 | 20.9% | 26.2% | 23.8% | 26.8% |
+
+The computer's skill is the step that counts most; within one skill, a rival's cards and habits move it a few points.
 
 The screen's words are `duel.DUEL_STR_*` rows of `text/<language>/names.json`.

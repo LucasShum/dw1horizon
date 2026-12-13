@@ -4,6 +4,7 @@
   python3 tools/card_duel.py generate   write content/cards/duel.json and duel-decks.json from the species
   python3 tools/card_duel.py check      the committed files cover every card and every deck is legal
   python3 tools/card_duel.py encode OUT write the table the game reads (CARD/DUELTAB.BIN)
+  python3 tools/card_duel.py rivals     write the named rivals' and the lesson's decks (RIVALS) into duel-decks.json
 
 `generate` gives every card a first value from its species (level, specialties, wild stats, rarity).
 The json files are then the source: edit a row there to tune a card, `generate` is only for new cards
@@ -34,6 +35,53 @@ ROW = struct.Struct('<12B')
 
 # cards the story keeps for later: no rival deck holds them and no duel gives them as its prize (flag bit 1)
 KEPT = {'neocrimson', 'chaoslord'}
+
+# The card players of the dispenser, easiest first (story/base/zones/libraries/s219/script.py names them by place:
+# deck FIRST_RIVAL + n). Each is a city resident with a deck of its colours (build_deck's strength 0..3, then its own
+# cards), the computer's skill, its habits (the deck row's spare byte, DUEL_Q_* in include/dw/duel.h) and the card the
+# first win against it pays (`signature`, given by the script). The order follows the host games (duel_host.py --rivals).
+FIRST_RIVAL = 16
+RIVALS = [
+    {'key': 'palmon', 'colours': ['nature'], 'strength': 0, 'skill': 0, 'own': {'palmon': 4},
+     'quirk': {'supports': 'freely'}, 'signature': 'palmon'},
+    {'key': 'penguinmon', 'colours': ['ice'], 'strength': 0, 'skill': 0, 'own': {'penguinmon': 4},
+     'quirk': {'favourite': 'circle', 'fondness': 60}, 'signature': 'penguinmon'},
+    {'key': 'meramon', 'colours': ['fire'], 'strength': 1, 'skill': 0, 'own': {'meramon': 3},
+     'quirk': {'favourite': 'circle', 'fondness': 40, 'feeder': True}, 'signature': 'meramon'},
+    {'key': 'bakemon', 'colours': ['dark'], 'strength': 1, 'skill': 1, 'own': {'bakemon': 3},
+     'quirk': {'favourite': 'cross', 'fondness': 80}, 'signature': 'bakemon'},
+    {'key': 'leomon', 'colours': ['rare'], 'strength': 1, 'skill': 1, 'own': {'leomon': 3},
+     'quirk': {'favourite': 'circle', 'fondness': 60, 'supports': 'saved'}, 'signature': 'leomon'},
+    {'key': 'myotismon', 'colours': ['dark'], 'strength': 2, 'skill': 1, 'own': {'myotismon': 2},
+     'quirk': {'feeder': True}, 'signature': 'myotismon'},
+    {'key': 'andromon', 'colours': ['rare'], 'strength': 2, 'skill': 2, 'own': {'andromon': 2},
+     'quirk': {'feeder': True}, 'signature': 'andromon'},
+    {'key': 'monzaemon', 'colours': ['nature'], 'strength': 3, 'skill': 2, 'own': {'monzaemon': 2},
+     'quirk': {'feeder': True}, 'signature': 'monzaemon'},
+]
+# the guided first duel's rival: weak Rookies and a few Champions, careless, no prize (DUEL_Q_LESSON)
+LESSON = {'key': 'lesson', 'colours': ['ice'], 'strength': 0, 'skill': 0, 'own': {},
+          'shape': {'rookie': 22, 'champion': 8, 'ultimate': 0, 'mega': 0}, 'quirk': {'lesson': True}}
+BUTTONS = ['circle', 'triangle', 'cross']
+SUPPORT_HABITS = ['reckoned', 'freely', 'saved', 'hoarded']
+
+
+def quirk_byte(quirk):
+    """A rival's habits as the deck row's spare byte (DUEL_Q_* in include/dw/duel.h)."""
+    quirk = quirk or {}
+    unknown = set(quirk) - {'favourite', 'fondness', 'supports', 'feeder', 'lesson'}
+    if unknown:
+        raise ValueError(f'unknown habits {sorted(unknown)}')
+    value = 0
+    if quirk.get('favourite'):
+        fondness = quirk.get('fondness', 20)
+        if fondness not in (20, 40, 60, 80):
+            raise ValueError('fondness is 20, 40, 60 or 80')
+        value |= BUTTONS.index(quirk['favourite']) + 1 | (fondness // 20 - 1) << 2
+    value |= SUPPORT_HABITS.index(quirk.get('supports', 'reckoned')) << 4
+    value |= 0x40 if quirk.get('feeder') else 0
+    value |= 0x80 if quirk.get('lesson') else 0
+    return value
 
 # the duel colours a specialty can stand for; Battle is every fighter's, so it takes whichever is short of cards
 COLOURS_OF = {
@@ -249,24 +297,30 @@ def encode_disc(rows=None, decks=None):
         numbers = deck_numbers(deck['cards'], rows)
         if len(numbers) != 30:
             raise SystemExit(f'deck {deck["key"]}: {len(numbers)} cards')
-        out += struct.pack('<BB30H', deck['skill'], 0, *numbers)
+        out += struct.pack('<BB30H', deck['skill'], quirk_byte(deck.get('quirk')), *numbers)
     return bytes(out)
 
 
-def build_deck(rows, colours, seed, strength):
+def build_deck(rows, colours, seed, strength, shape=None, own=None):
     """A playable deck of the given colours: a line to evolve along, and enough Rookies to always have a fighter.
 
-    strength 0..2 picks from the weaker, the middle or the stronger cards of each level.
+    strength 0..3 picks from the weaker third, all, the stronger third or the strongest fifth of each level. `own`: cards that go in
+    first, {key: copies}; they take places of their level.
     """
     dice = Dice(f'deck/{seed}')
-    shape = {'rookie': 15, 'champion': 9, 'ultimate': 4, 'mega': 2}
+    shape = dict(shape or {'rookie': 15, 'champion': 9, 'ultimate': 4, 'mega': 2})
+    level_of = {row['key']: row['level'] for row in rows}
     deck = []
+    for key, copies in (own or {}).items():
+        shape[level_of[key]] -= copies
+        deck.append({'card': key, 'copies': copies})
     for level, count in shape.items():
-        every = [row for row in rows
-                 if row['level'] == level and row['colour'] in colours and row['key'] not in KEPT]
+        every = [row for row in rows if row['level'] == level and row['colour'] in colours and row['key'] not in KEPT
+                 and row['key'] not in (own or {})]
         every.sort(key=lambda row: row['hp'] + 2 * row['circle'])
         third = max(4, len(every) // 3)
-        pool = every[:third] if strength == 0 else every[-third:] if strength == 2 else every
+        pool = (every[:third] if strength == 0 else every if strength == 1 else every[-third:] if strength == 2
+                else every[-max(4, len(every) // 5):])
         if len(pool) * COPIES_MAX < count:
             pool = every
         if len(pool) * COPIES_MAX < count:
@@ -306,6 +360,22 @@ def generate(rewrite):
     print(f'{len(rows)} cards, {len(json.loads(DECKS.read_text())["decks"])} decks')
 
 
+def rivals():
+    """The rivals' and the lesson's decks, written from RIVALS and LESSON over places FIRST_RIVAL and on."""
+    rows = load()
+    decks = json.loads(DECKS.read_text())['decks'][:FIRST_RIVAL]
+    for spec in RIVALS + [LESSON]:
+        deck = {'key': spec['key'] if spec is LESSON else f'rival-{spec["key"]}', 'skill': spec['skill'],
+                'quirk': spec['quirk'],
+                'cards': build_deck(rows, spec['colours'], f'rival/{spec["key"]}', spec['strength'],
+                                    spec.get('shape'), spec['own'])}
+        if spec.get('signature'):
+            deck['signature'] = spec['signature']
+        decks.append(deck)
+    DECKS.write_text(json.dumps({'decks': decks}, indent=1, ensure_ascii=False) + '\n')
+    print(f'{len(RIVALS)} rivals and the lesson from deck {FIRST_RIVAL}')
+
+
 def check():
     rows = load()
     wanted = {number: key for number, key, _, _ in card_list()}
@@ -322,7 +392,24 @@ def check():
             errors.append(f'{row["key"]}: unknown level, colour, effect or support')
         if (row['cost'] == 0) != (row['level'] == 'rookie'):
             errors.append(f'{row["key"]}: only Rookies cost nothing')
-    for deck in json.loads(DECKS.read_text())['decks']:
+    decks = json.loads(DECKS.read_text())['decks']
+    keys = {row['key'] for row in rows}
+    for at, spec in enumerate(RIVALS + [LESSON]):
+        want = spec['key'] if spec is LESSON else f'rival-{spec["key"]}'
+        if len(decks) <= FIRST_RIVAL + at or decks[FIRST_RIVAL + at]['key'] != want:
+            errors.append(f'deck {FIRST_RIVAL + at} is not {want} (the dispenser\'s script counts on the order)')
+        if spec.get('signature') and (spec['signature'] not in keys or spec['signature'] in KEPT):
+            errors.append(f'{want}: signature {spec["signature"]} is not a card a duel may give')
+    for at, deck in enumerate(decks):
+        kept = sorted({entry['card'] for entry in deck['cards']} & KEPT)
+        if at and kept:
+            errors.append(f'deck {deck["key"]}: holds {kept}, which the story keeps for later')
+        if deck.get('signature') in KEPT:
+            errors.append(f'deck {deck["key"]}: its signature card is kept for later')
+        try:
+            quirk_byte(deck.get('quirk'))
+        except ValueError as error:
+            errors.append(f'deck {deck["key"]}: {error}')
         numbers = deck_numbers(deck['cards'], rows)
         if len(numbers) != DECK_SIZE or any(entry['copies'] > COPIES_MAX for entry in deck['cards']):
             errors.append(f'deck {deck["key"]}: {len(numbers)} cards or too many copies')
@@ -338,12 +425,15 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('generate').add_argument('--all', action='store_true', help='rewrite every card and deck')
     sub.add_parser('check')
+    sub.add_parser('rivals', help='write the rivals\' decks from RIVALS')
     sub.add_parser('encode', help='write CARD/DUELTAB.BIN').add_argument('out', type=Path)
     args = parser.parse_args()
     if args.command == 'generate':
         generate(args.all)
     elif args.command == 'check':
         return check()
+    elif args.command == 'rivals':
+        rivals()
     else:
         args.out.write_bytes(encode_disc())
     return 0
