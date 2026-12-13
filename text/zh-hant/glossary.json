@@ -1206,6 +1206,46 @@
       "source": "provisional",
       "note": "provisional authored translation (hand-made baby, species 481); native review required"
     },
+    "BlackAgumon": {
+      "zh": "黑亞古獸",
+      "source": "provisional",
+      "note": "provisional authored translation (recoloured Agumon, species 482); native review required"
+    },
+    "FeralGreymon": {
+      "zh": "野性暴龍獸",
+      "source": "provisional",
+      "note": "provisional authored translation (recoloured Greymon, species 483); native review required"
+    },
+    "WereGurumon": {
+      "zh": "黑狼人加魯魯獸",
+      "source": "provisional",
+      "note": "provisional authored translation (recoloured WereGarurumon, species 484); native review required"
+    },
+    "MetalGurumon": {
+      "zh": "黑鋼鐵加魯魯獸",
+      "source": "provisional",
+      "note": "provisional authored translation (recoloured MetalGarurumon, species 485); native review required"
+    },
+    "ZwartOmnimon": {
+      "zh": "黑奧米加獸",
+      "source": "provisional",
+      "note": "provisional authored translation (recoloured Omnimon, species 486); native review required"
+    },
+    "Citramon": {
+      "zh": "橙爆彈獸",
+      "source": "provisional",
+      "note": "provisional authored translation (recoloured BomberNanimon, species 487); native review required"
+    },
+    "Magemon": {
+      "zh": "火焰魔法獸",
+      "source": "provisional",
+      "note": "provisional authored translation (recoloured Wizardmon, species 488); native review required"
+    },
+    "Kogamon": {
+      "zh": "紫影忍者獸",
+      "source": "provisional",
+      "note": "provisional authored translation (recoloured Ninjamon, species 489); native review required"
+    },
     "YukimiBotamon": {
       "zh": "雪球獸",
       "source": "https://digimon.net/reference_zh-CHS/detail.php?directory_name=yukimibotamon"

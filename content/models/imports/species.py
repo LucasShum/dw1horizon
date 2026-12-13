@@ -297,6 +297,13 @@ def _resize(out, t, s, model, size):
         texture_path = generated / f'{t}-size.TIM'
         texture_path.write_bytes(texture)
         s['texture'] = dict(s['texture'], file=str(texture_path))
+    if size.get('finish'):
+        # a recolour of the sized texture (a module's finish(texture)), for a copy whose paint must start from the donor's colours
+        import importlib
+        texture = importlib.import_module(size['finish']).finish(Path(s['texture']['file']).read_bytes())
+        texture_path = generated / f'{t}-size.TIM'
+        texture_path.write_bytes(texture)
+        s['texture'] = dict(s['texture'], file=str(texture_path))
     model_path = generated / f'{t}-size.MMD'
     model_path.write_bytes(model)
     (generated / f'{t}-size-report.json').write_text(json.dumps(proof, indent=2) + '\n')

@@ -205,8 +205,12 @@ class Provider:
         if twin:
             # the body of another imported species with its own texture (ChaosGreymon wears WarGreymon's)
             import importlib
-            body, texture = self.model(twin['species'])
-            return body, importlib.import_module(twin['recolour']).recolour(texture)
+            body, texture = self.model(twin['species']) if str(twin['species']) in registry \
+                else self.record_original(twin['species'])
+            module = importlib.import_module(twin['recolour'])
+            if hasattr(module, 'make'):      # a twin that also needs the model (WereGurumon's camouflage pants)
+                return module.make(body, texture)
+            return body, module.recolour(texture)
         builder = registry[str(species)].get('builder')
         if builder:
             import importlib
@@ -223,6 +227,14 @@ class Provider:
             import importlib
             return importlib.import_module(graft).graft(self.repo / 'extracted', *result)
         return result
+
+    def record_original(self, species):
+        """(MMD, TIM) of a record original (content/record-originals/models.json), sources and results checked by SHA-256."""
+        from tools import recordimports, recordoriginals
+        row = next(r for r in recordoriginals.records(self.repo) if r['id'] == int(species))
+        sources = recordimports.Sources(self.games, self.work / 'record-original', self.repo)
+        with source_context(self.games):
+            return tuple(recordoriginals.decode(row[kind], self.repo, sources) for kind in ('mmd', 'tim'))
 
     def replay(self, species):
         """(MMD, TIM) of the species' plain delta replay, sources and results checked by SHA-256."""

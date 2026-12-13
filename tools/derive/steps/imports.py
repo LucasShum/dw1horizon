@@ -15,14 +15,15 @@ FACTS = False
 
 
 def ids(ctx):
-    """The 175 source-game imports, then the species whose registry entry names a builder of their own (the hand-made
-    babies: native DW1 donors and plain deltas, tools/models/babies)."""
+    """The 175 source-game imports, then the species whose registry entry names a builder or a twin of their own (the
+    hand-made babies: native DW1 donors and plain deltas, tools/models/babies; the recolours of other species)."""
     if 'imports' not in providers(ctx.env):
         return []
     with open(os.path.join(runner.ROOT, 'content/modeldelta/models.json')) as f:
         out = [r['id'] for r in json.load(f)['models']]
     with open(os.path.join(runner.ROOT, 'content/models/imports/models.json')) as f:
-        out += [int(t) for t, e in json.load(f).items() if e.get('builder') and int(t) not in out]
+        registry = json.load(f)
+    out += [int(t) for t, e in registry.items() if (e.get('builder') or e.get('twin')) and int(t) not in out]
     return out
 
 

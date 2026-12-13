@@ -1,0 +1,78 @@
+# Magemon
+k 180810
+p f84810
+q f84810
+r d03808
+y f85010
+o d84008
+d 983008
+e f8c010
+w f8f8f0
+idle
+..........kk....
+.........kpk....
+........kpqk....
+.......kpqqrk...
+.......kkkkkk...
+....kkkpqqqqkkk.
+..kkppqqqqqqqrrk
+.k.kkkkkkkkkkkk.
+kykk.kyekyyok...
+kyyk.kyyyyokqk..
+.kokqkkkkkkrqqk.
+.kkyykpqqkkyykrk
+..kyokqqrkyookrk
+..k.kkykdokkkrk.
+...kkdkkkkdkk...
+...kookk.koodk..
+idle2
+...........kk...
+..........kpk...
+.........kpqk...
+.......kkpqrk...
+.......kkkkkk...
+...kkkpqqqqkkk..
+.kkppqqqqqqqrrk.
+kk.kkkkkkkkkkkk.
+kyk..kyekyyok...
+kyykkkyyyyokqk..
+.kykqkkkkkkrqqk.
+.kkyykpqqkkyykrk
+..kyokqqrkyookrk
+..kkkkykdokkkrk.
+..kkdkk...kdkk..
+..kookk...koodk.
+atk
+............kk..
+...........kpk..
+..........kpqk..
+.........kpqqrk.
+.........kkkkkk.
+......kkkpqqqqkk
+....kkppqqqqqqrk
+.....kkkkkkkkkkk
+k.k.k.kyekyyok..
+.kyk...kyyyyokk.
+kyykkkkkkkkkrqqk
+kyyookyyookpqrrk
+.kkkkkyyokqqqrk.
+.k.k.kkkkdokkrk.
+.....kdkk.kkdkk.
+....kookk..koodk
+hurt
+.............kk.
+...........kkpk.
+.........kkpqrk.
+.......kkpqqrk..
+......kkkkkkk...
+...kkkkpqqqqkkk.
+.kkppqqqqqqqqrrk
+..kkkkkkkkkkkkk.
+.....kykkyyok...
+kk..kkyyyyokqk..
+kykkqkkkkkkrqqk.
+.kkkkkpqqqrkqrk.
+k.kykkqqqrkkkrk.
+kyok.kkykdokkk..
+.kk...kkdkdk....
+....kookkkoodk..

@@ -185,5 +185,13 @@
  "478": {"movement_sound": 12, "model": "478-ChaosGreymon.MMD", "aliases_applied": true, "field_overlay": "chaosgreymon-field", "twin": {"species": 373, "recolour": "tools.models.chaosgreymon"}, "technique_clips_from": 373},
  "479": {"model": "479-ChaosSeadramon.MMD", "aliases_applied": true, "twin": {"species": 211, "recolour": "tools.models.chaosseadramon"}, "technique_clips_from": 211},
  "480": {"model": "480-ChaosPiedmon.MMD", "aliases_applied": true, "twin": {"species": 245, "recolour": "tools.models.chaospiedmon"}, "technique_clips_from": 245},
- "481": {"model": "481-Chicomon.MMD", "aliases_applied": true, "builder": "tools.models.babies.chicomon"}
+ "481": {"model": "481-Chicomon.MMD", "aliases_applied": true, "builder": "tools.models.babies.chicomon"},
+ "482": {"model": "482-BlackAgumon.MMD", "aliases_applied": true, "builder": "tools.models.blackagumon"},
+ "483": {"model": "483-FeralGreymon.MMD", "aliases_applied": true, "builder": "tools.models.feralgreymon"},
+ "484": {"model": "484-WereGurumon.MMD", "twin": {"species": 62, "recolour": "tools.models.weregurumon"}},
+ "485": {"model": "485-MetalGurumon.MMD", "aliases_applied": true, "twin": {"species": 191, "recolour": "tools.models.metalgurumon"}},
+ "486": {"model": "486-ZwartOmnimon.MMD", "aliases_applied": true, "twin": {"species": 461, "recolour": "tools.models.zwartomnimon"}},
+ "487": {"model": "487-Citramon.MMD", "aliases_applied": true, "twin": {"species": 232, "recolour": "tools.models.citramon"}},
+ "488": {"model": "488-Magemon.MMD", "aliases_applied": true, "twin": {"species": 241, "recolour": "tools.models.magemon"}, "technique_aliases": {"Dark Bolt": "Wind Cutter", "Evil Whisper": "Muscle Charge", "Nightmare": "Electric Cloud", "Death Grip": "Static Elect"}},
+ "489": {"model": "489-Kogamon.MMD", "builder": "tools.models.kogamon"}
 }

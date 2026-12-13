@@ -93,7 +93,7 @@ class ModelProvider(unittest.TestCase):
     def test_every_reviewed_overlay_keeps_its_species_generator_and_output(self):
         model = provider()
         records = model.records()
-        self.assertEqual(len(records), 187)  # the 175 source-game imports, the three Chaos Generals and the nine hand-made babies
+        self.assertEqual(len(records), 195)  # the 175 source-game imports, the three Chaos Generals, the nine hand-made babies and eight recolours
         selected = {t: model.OVERLAYS[e['field_overlay']]
                     for t, e in records.items() if e.get('field_overlay')}
         # These overlays follow already baked field work; cover the live
