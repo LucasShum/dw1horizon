@@ -1,4 +1,4 @@
-From 19808a5f201944ec7ed440f307b37da176dbe8f0 Mon Sep 17 00:00:00 2001
+From 07b2c92d16ed7236df4ad92c910ebf72cd847848 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 21:17:46 +0000
 Subject: [PATCH] Card duels: the duel screen
@@ -160,7 +160,7 @@ index 58b27850..134916b4 100644
  
 diff --git a/src/duel/duel.c b/src/duel/duel.c
 new file mode 100644
-index 00000000..83d90f75
+index 00000000..ce6135e7
 --- /dev/null
 +++ b/src/duel/duel.c
 @@ -0,0 +1,1914 @@
@@ -1542,7 +1542,7 @@ index 00000000..83d90f75
 +	} else if (DS.ui == UI_OVER) {
 +		if (pressed & CONFIRM_BUTTON) {
 +			playSound(0, 3);
-+			ED.leaving = 1;
++			duelFinish();
 +			return;
 +		}
 +	} else {
