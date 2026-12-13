@@ -383,6 +383,7 @@ def hint_width_errors():
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from tools.fontgen import text_width
+    from tools.localize.check import ui_width
     errors = []
     for names in sorted((ROOT / 'text').glob('*/names.json')):
         if names.parent.is_symlink() or names.is_symlink():
@@ -393,6 +394,10 @@ def hint_width_errors():
             for face in ('a', 'b'):
                 if text_width(text, face) > 252 or text_width(text.rstrip()[:-1], face) >= 240:
                     errors.append(f'{names.parent.name} {key}: too wide for the ribbon in font {face}')
+            # the localization audit measures every literal UI string against 244 px in the original base font
+            lang = 'en' if names.parent.name == 'ours' else names.parent.name
+            if ui_width(text, 'original', lang) > 244:
+                errors.append(f'{names.parent.name} {key}: over 244 px in the original font (localization audit)')
     return errors
 
 
