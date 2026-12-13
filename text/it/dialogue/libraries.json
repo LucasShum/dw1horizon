@@ -6948,6 +6948,12 @@
  ],
  "s219.sec51.m7.o0": "Andromon",
  "s219.sec51.m7.o1": "Monzaemon",
+ "s219.sec51.u102": "C'è un duello di prova per principianti. Imparo prima le regole?",
+ "s219.sec51.m8.o0": "Duello di prova",
+ "s219.sec51.m8.o1": "Non serve",
+ "s219.sec51.m4.o2": "Come si gioca",
+ "s219.sec51.u103": "Un duello di prova: la fascia al centro del tavolo dice cosa fare.",
+ "s219.sec51.u104": "Ho capito! Ora, i rivali veri.",
  "s220.sec51.u2": [
   [
    "Premio vittoria: 7000 Bits!",

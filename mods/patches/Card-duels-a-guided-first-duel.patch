@@ -1,0 +1,99 @@
+From 4aea0ffdc28a105d0d9d4bccfd04b36a1dcc3b1e Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 13 Dec 2026 00:54:28 +0000
+Subject: [PATCH] Card duels: a guided first duel
+
+---
+ src/duel/duel.c     | 27 +++++++++++++++++++++++++++
+ text/duel/duel.yaml | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 55 insertions(+)
+
+diff --git a/src/duel/duel.c b/src/duel/duel.c
+index 682700de..397f122a 100644
+--- a/src/duel/duel.c
++++ b/src/duel/duel.c
+@@ -1103,6 +1103,27 @@ static void duelSheet(int32_t id, int32_t x, int32_t y)
+ }
+ 
+ /* Every text of the table as it stands, and the pictures it needs. */
++/* The practice duel (a rival with DUEL_Q_LESSON): the ribbon says what to do instead of the phase's words, two hints
++ * taking turns where the phase has two things to learn */
++static const char *duelHint(const Duel *d)
++{
++	int32_t second = (DS.anim >> 7) & 1;
++
++	if (d->phase == DUEL_PHASE_ATTACK) {
++		return second ? DUEL_STR_H_SHEET : DUEL_STR_H_ATTACK;
++	}
++	if (d->phase == DUEL_PHASE_SUPPORT) {
++		return duelSupportTurn(d) == 0 ? DUEL_STR_H_SUPPORT : DUEL_STR_H_SHEET;
++	}
++	if (d->turn != 0) {
++		return DUEL_STR_H_SHEET;
++	}
++	if (d->phase == DUEL_PHASE_PLACE) {
++		return DUEL_STR_H_PLACE;
++	}
++	return second ? DUEL_STR_H_EVOLVE : DUEL_STR_H_FEED;
++}
++
+ static void duelCompose(void)
+ {
+ 	const Duel *d = &DS.duel;
+@@ -1140,8 +1161,14 @@ static void duelCompose(void)
+ 		/* the end's words, large: duelDrawTable shows them */
+ 		duelText(C_BIG, d->winner == 0 ? DUEL_STR_M_WIN : d->winner == 1 ? DUEL_STR_M_LOSE : DUEL_STR_M_DRAW,
+ 		         d->winner == 0 ? COL_TITLE : d->winner == 1 ? COL_RED : COL_WHITE);
++		if (d->side[1].quirk & DUEL_Q_LESSON) { /* the practice's last hint, under the account */
++			duelText(C_MSG, DUEL_STR_H_RESULT, COL_TITLE);
++			duelView(C_MSG, 160 - DS.cellW[C_MSG] / 2, 226);
++		}
+ 	} else if (DS.msg[0] != 0 && (DS.ui != UI_PLAY || DS.msgTimer != 0)) {
+ 		duelCell(C_MSG, DS.msg, DS.msgColour);
++	} else if (DS.ui == UI_PLAY && (d->side[1].quirk & DUEL_Q_LESSON)) {
++		duelCell(C_MSG, duelHint(d), COL_WHITE);
+ 	} else {
+ 		duelCell(C_MSG, phase, COL_TITLE);
+ 	}
+diff --git a/text/duel/duel.yaml b/text/duel/duel.yaml
+index 3a2ddb92..05f538ff 100644
+--- a/text/duel/duel.yaml
++++ b/text/duel/duel.yaml
+@@ -216,6 +216,34 @@ DUEL:
+       ja: "The duel is a draw"
+       en_us: "The duel is a draw"
+       en_eu: "The duel is a draw"
++    DUEL_STR_H_PLACE:
++      ja: "Pick a Rookie from your hand to send in"
++      en_us: "Pick a Rookie from your hand to send in"
++      en_eu: "Pick a Rookie from your hand to send in"
++    DUEL_STR_H_FEED:
++      ja: "Feed a spare card for evolution points"
++      en_us: "Feed a spare card for evolution points"
++      en_eu: "Feed a spare card for evolution points"
++    DUEL_STR_H_EVOLVE:
++      ja: "Got EP? Play a Champion of its colour"
++      en_us: "Got EP? Play a Champion of its colour"
++      en_eu: "Got EP? Play a Champion of its colour"
++    DUEL_STR_H_ATTACK:
++      ja: "Pick an attack; the rival picks in secret"
++      en_us: "Pick an attack; the rival picks in secret"
++      en_eu: "Pick an attack; the rival picks in secret"
++    DUEL_STR_H_SHEET:
++      ja: "Hold □ to read the rival's card"
++      en_us: "Hold □ to read the rival's card"
++      en_eu: "Hold □ to read the rival's card"
++    DUEL_STR_H_SUPPORT:
++      ja: "A support card adds to the blow"
++      en_us: "A support card adds to the blow"
++      en_eu: "A support card adds to the blow"
++    DUEL_STR_H_RESULT:
++      ja: "Three knock-outs win. Now the rivals!"
++      en_us: "Three knock-outs win. Now the rivals!"
++      en_eu: "Three knock-outs win. Now the rivals!"
+     DUEL_STR_ED_TITLE:
+       ja: "My deck %d/%d"
+       en_us: "My deck %d/%d"
+-- 
+2.55.0
+

@@ -35,8 +35,23 @@ def step0():    # section 51
             // the deck (16 + n), 139 the result, 162 card_duel_progress (saved: 0 never opened, 1 + n with n rivals beaten);
             // a rival opens once the one before is beaten, and the first win against it gives its own card
             text("s219.sec51.m2.o0") => {
+                // the first time: a practice duel against a very easy deck, the table's ribbon saying what to do
+                // (deck 24, its DUEL_Q_LESSON habit: no prize, no progress); "How to play" plays it again
                 if (card_duel_progress == 0) {
                     card_duel_progress = 1;
+                    say(tamer, text("s219.sec51.u102"));
+                    choice {
+                        text("s219.sec51.m8.o0") => {
+                            say(narrator, text("s219.sec51.u103"));
+                            card_duel_rival = 24;
+                            card_duel_result = 0;
+                            call_digimon_routine(20);
+                            await entity(213);
+                            say(tamer, text("s219.sec51.u104"));
+                        }
+                        text("s219.sec51.m8.o1") => {}
+                        cancel => {}
+                    }
                 }
                 say(tamer, text("s219.sec51.u74"));
                 choice {
@@ -46,6 +61,15 @@ def step0():    # section 51
                         card_duel_rival = 255;
                         call_digimon_routine(20);
                         await entity(213);
+                        return;
+                    }
+                    text("s219.sec51.m4.o2") => {
+                        say(narrator, text("s219.sec51.u103"));
+                        card_duel_rival = 24;
+                        card_duel_result = 0;
+                        call_digimon_routine(20);
+                        await entity(213);
+                        say(tamer, text("s219.sec51.u104"));
                         return;
                     }
                     cancel => { return; }

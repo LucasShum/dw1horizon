@@ -192,7 +192,21 @@ still put it in the deck.
 ## Where to play
 
 The card dispenser at the item shop (`story/base/zones/libraries/s219/script.py`, section 51) offers
-"Play a duel": "Find a rival" and "My deck".
+"Play a duel": "Find a rival", "My deck" and "How to play".
+
+### The practice duel
+
+The first time "Play a duel" is opened, the Tamer offers a practice duel ("Practice duel" or "No need");
+"How to play" plays it again at any time. The rival is deck 24, a very easy fixed deck whose spare byte has
+`DUEL_Q_LESSON`: the win pays no prize and the script counts no progress. While the player's turn runs, the
+ribbon across the table shows a hint for the phase instead of the phase's name (`duelHint` in `src/duel/duel.c`):
+choosing a Rookie to send in; feeding a spare card for points and evolving with a Champion of its colour, which take
+turns every two seconds; the three attacks and holding □ for the rival's card, also in turns; what a support card
+does. On the rival's turn it shows the □ hint. At the end a last line under the account sends the player to the
+rivals. The hints are the `DUEL_STR_H_*` rows. Each must fit the ribbon in both fonts (font a for CLASSIC, b for
+NEW): a text wider than 252 pixels is drawn tight through the font's 176-pixel strip and loses its end, and a glyph
+that starts at 244 or later is not drawn. `card_duel.py check` measures them. Having seen the offer is the tutorial's saved flag:
+`card_duel_progress` becomes 1 at that moment whichever answer is given.
 
 ### The rivals
 
