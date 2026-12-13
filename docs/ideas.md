@@ -235,3 +235,5 @@ against, leave this list.
 | Equippable gear for the partner, and a blacksmith who upgrades it | 🆕 ⚖️ | Player suggestion (2026-11-09). A new system: stats, menus and save space. |
 | Babamon in File City, with errands to reconcile her with Jijimon before she moves in | 🆕 🎭 | Player suggestions (2026-12-07, 2026-12-10). Needs a model and a story hook. |
 | A "Negative File City" extended story: Analogman rewrites File Island from a negative server, with missions and bosses in place of recruiting | 🆕 | Player suggestion (2026-12-11). Very large. |
+| Renamon's own sounds and a few own animations: it uses Leomon's footsteps and roars, and Spit Fire shows a spin in the air | 🎭 | Player suggestion (2026-12-12, v0.0.12). Sounds are the main complaint; the animations are mostly fine. |
+| The partner talks: touching it, or its follower lines, give its mood and state in its own words | 🎭 🆕 | Player suggestion (2026-12-12). Needs lines per species or per personality type, in every language. |
