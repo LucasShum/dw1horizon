@@ -4,7 +4,8 @@
 A species above Rookie walks as the Rookie its line starts from: the first parent (in the order of
 content/tables/evolution-tree.json routes, then its ultimate_rules) that leads down to a Rookie. The
 punishment forms (Numemon, Sukamon, Nanimon, Vademon, Monzaemon, KingSukamon, Digitamamon) and their only
-descendants keep their own model. With NEW DIGIMON off the game walks the original rows itself (model.c).
+descendants keep their own model, and so does an off_chart species that never had a line (the recolours,
+482-489). With NEW DIGIMON off the game walks the original rows itself (model.c).
 
   tools/walk_rookie.py              prints the C table (decomp src/main/walk_rookie.inc)
   tools/walk_rookie.py --check P    the table the patch P adds equals the one the data gives
@@ -108,8 +109,9 @@ def from_patch(path):
 def main(argv):
     if argv[:1] == ['--check']:
         want, got = table(), from_patch(argv[1])
-        out, none, _ = rookies()
-        bad = sorted(set(none) - set(EXCEPTIONS))
+        out, none, species = rookies()
+        # an off_chart species with no line (never raised, not even by a removed route) walks as itself
+        bad = sorted(t for t in set(none) - set(EXCEPTIONS) if not species[t].get('off_chart'))
         if bad:
             print('walk_rookie: partners above Rookie with no Rookie line: %s' % bad)
             return 1
