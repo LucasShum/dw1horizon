@@ -27,8 +27,8 @@ RECOLOURS = {
 }
 
 
-# Vemmon has Baby II routes but no quiz slot.
-EVOLUTION_ONLY = {331: 'Vemmon'}
+# Vemmon has Baby II routes but no quiz slot; BlackAgumon is outside the evolution chart.
+EVOLUTION_ONLY = {331: 'Vemmon', 482: 'BlackAgumon'}
 
 def load():
     return json.loads((ROOT / 'content/tables/new-game.json').read_text())['newGame']

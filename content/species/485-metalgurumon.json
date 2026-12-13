@@ -1,0 +1,331 @@
+{
+  "id": 485,
+  "name": "MetalGurumon",
+  "_source": "MetalGarurumon (191) in other colours: the donor's model, rig, clips and data, a recoloured palette (tools/models/metalgurumon.py); outside the evolution chart",
+  "level": "mega",
+  "vanilla_as": 62,
+  "attribute": "data",
+  "specialties": [
+    "mech",
+    "ice",
+    "dark"
+  ],
+  "fields": [
+    "nature-spirits",
+    "wind-guardians",
+    "metal-empire",
+    "virus-busters"
+  ],
+  "techniques": [
+    "Ice Statue",
+    "Aurora Freeze",
+    "Giga Freeze",
+    "Water Blit",
+    "Ice Needle",
+    "Winter Blast",
+    "All Range Beam",
+    "DG Dimension",
+    "Delete Program",
+    "Pulse Laser",
+    "Megaton Punch",
+    "Counter",
+    "Dynamite Kick (44)",
+    "Sonic Jab",
+    "Genoside Attack"
+  ],
+  "drop": {
+    "item": "sm.recovery",
+    "percent": 10
+  },
+  "effects_like": 22,
+  "own_effect": {
+    "technique": "Genoside Attack",
+    "chunk": 262
+  },
+  "model": {
+    "file": "build/imported-models/485.MMD",
+    "radius": 300,
+    "height": 561,
+    "skeleton": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        15
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        8,
+        10
+      ],
+      [
+        9,
+        1
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        11,
+        11
+      ],
+      [
+        12,
+        1
+      ],
+      [
+        13,
+        1
+      ],
+      [
+        14,
+        0
+      ],
+      [
+        15,
+        15
+      ],
+      [
+        16,
+        16
+      ],
+      [
+        17,
+        17
+      ],
+      [
+        18,
+        15
+      ],
+      [
+        19,
+        19
+      ],
+      [
+        20,
+        20
+      ],
+      [
+        21,
+        15
+      ]
+    ],
+    "slot_aliases": [
+      [
+        46,
+        54
+      ],
+      [
+        47,
+        55
+      ],
+      [
+        48,
+        52
+      ],
+      [
+        49,
+        52
+      ],
+      [
+        50,
+        53
+      ],
+      [
+        53,
+        55
+      ],
+      [
+        54,
+        52
+      ],
+      [
+        56,
+        51
+      ],
+      [
+        57,
+        51
+      ],
+      [
+        58,
+        51
+      ],
+      [
+        59,
+        51
+      ],
+      [
+        51,
+        55
+      ],
+      [
+        60,
+        52
+      ],
+      [
+        61,
+        52
+      ],
+      [
+        62,
+        55
+      ],
+      [
+        55,
+        52
+      ],
+      [
+        52,
+        62
+      ]
+    ]
+  },
+  "texture": {
+    "file": "build/imported-models/485.TIM",
+    "entry": 0
+  },
+  "voice": 90,
+  "battle_music": "normal-battle",
+  "boosted_technique": "Aurora Freeze",
+  "trait": "Sweeper",
+  "condition_bubble": [
+    5,
+    -205,
+    51,
+    2
+  ],
+  "effect_origins": [
+    [
+      4,
+      70,
+      0,
+      20,
+      2,
+      -2,
+      -122,
+      -123
+    ],
+    [
+      4,
+      120,
+      0,
+      20,
+      2,
+      -5,
+      -101,
+      -203
+    ]
+  ],
+  "wild": {
+    "hp": 4326,
+    "mp": 4214,
+    "off": 581,
+    "def": 476,
+    "speed": 406,
+    "brain": 420,
+    "bits": 2100
+  },
+  "sizing": {
+    "game": "dcb",
+    "level": 6,
+    "base_model": "build/batch/MetalGarurumon.MMD",
+    "base_scale": 1.0,
+    "natural": {
+      "height": 406.2,
+      "half_width": 197.4,
+      "half_depth": 364.2
+    }
+  },
+  "size": {
+    "height": 561
+  },
+  "partner": {
+    "voice": 7,
+    "hunger_hours": [
+      2,
+      6,
+      11,
+      16,
+      21
+    ],
+    "energy_max": 80,
+    "energy_fed": 45,
+    "energy_per_hour": 11,
+    "poop_timer_10min": 36,
+    "poop_size": 10,
+    "favorite_food": "Sweet Nut",
+    "sleep_cycle": "19:00-04:00",
+    "favored_region": 1,
+    "training_type": "even",
+    "birth_weight": 30,
+    "status_screen_position": [
+      -1794,
+      382,
+      2587
+    ],
+    "item_distance": 15,
+    "training": {
+      "animation": 61,
+      "hit_tick": 22
+    }
+  },
+  "evolution": {
+    "from": [],
+    "to": [],
+    "requirements": {
+      "digimon": -1,
+      "hp": -1,
+      "mp": -1,
+      "offense": -1,
+      "defense": -1,
+      "speed": -1,
+      "brain": -1,
+      "care": -1,
+      "weight": -1,
+      "discipline": -1,
+      "happiness": -1,
+      "battles": -1,
+      "techs": -1,
+      "flags": 0
+    },
+    "gains": {
+      "hp": 0,
+      "mp": 0,
+      "offense": 0,
+      "defense": 0,
+      "speed": 0,
+      "brains": 0
+    }
+  }
+}

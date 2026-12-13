@@ -1,0 +1,76 @@
+# FeralGreymon
+b 384068
+c 6870b0
+i 303030
+j f8f8f8
+l 282828
+m 202020
+n 384068
+idle
+.....nnnnn..nnn.
+nn..nciiiinncin.
+ninnciijniiiin..
+nnniiinciinnn...
+niiiniiiiiin....
+nnnnnniiccmn....
+.nclclccclbbn...
+..nnnnnbccbcn...
+....nbbccbnlmn..
+..nnlcccnnlcbn..
+.njncclnjccmbnnn
+.njnlccncjbnbncn
+..nncclmnnncbncn
+.nncnccbbbnccbn.
+njnbbnnnnnjnbnjn
+nnnnnn....nnnnnn
+idle2
+................
+.....nnnnn..nnn.
+nn..nciiiinncin.
+ninnciijniiiin..
+nnniiinciinnn...
+niiiniiiiiin....
+nnnnnniiccmn....
+.nclclccclbn....
+..nnnnnbccbbn...
+....nbbccbbcn...
+.nnnlccclnnlmnnn
+njcncclmnjccbncn
+nccnlcccncjmnnbn
+.nncncclmnnncbn.
+njnccncbbnjnbnjn
+nnnnnnnnnnnnnnnn
+atk
+nn...nnnnn..nnn.
+nin.nciiiinncin.
+nnnnciijniiiin..
+niiiiinciinnn...
+.nnnniiiiiin....
+.....niibbmn....
+.....nccclbbn...
+.nnnnncbccbcn...
+.nclclnccbnlcn..
+..nnnnbcnnlcmn..
+.njnbblnjccmbnnn
+.ncnlccncjbnbncn
+..nncclmnnncbnbn
+.nncnccbbbncbbn.
+njnbbnnnnnjncnjn
+nnnnnn....nnnnnn
+hurt
+.nn...nnnnn..nnn
+.ncn.nciiiinncin
+.nnnnciiniiiiin.
+.niiiiiiinninn..
+..nnnniiiiiiin..
+......niiclmin..
+......nccccbbnn.
+..nnnnccbcbnnjcn
+.nnclclnbcnclcjn
+.njnnnnbclcbmnn.
+..ncnlbccmbnnbn.
+nnnnbcclnnnnbmn.
+njnjnlccnjnjnnnn
+nccbnbbbnccbnbcn
+nnbbnnnnnnbbnnn.
+.nnn.....nnn....

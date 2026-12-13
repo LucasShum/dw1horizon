@@ -427,7 +427,7 @@ def shared_row(clut):
     sprite: one with a transparent entry (0x0000), the most contrast between its darkest and lightest colours."""
     best = None
     for r, pal in enumerate(clut):
-        if 0 not in pal:
+        if 0 not in pal or r == ROW:      # (called when faces use row 15: the frames must not be in it)
             continue
         cols = [(i, c) for i, c in enumerate(pal) if c]
         if len(cols) < 2:

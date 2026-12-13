@@ -779,6 +779,14 @@ class Species(IntEnum):
     ChaosSeadramon = 479
     ChaosPiedmon = 480
     Chicomon = 481
+    BlackAgumon = 482
+    FeralGreymon = 483
+    WereGurumon = 484
+    MetalGurumon = 485
+    ZwartOmnimon = 486
+    Citramon = 487
+    Magemon = 488
+    Kogamon = 489
 
 class Item(IntEnum):
     """Items (docs/data/items.csv). In a line, "Received a {item Item.Meat}." writes the name the inventory shows (US, ours or a translation): typed by hand it would not follow a rename."""
