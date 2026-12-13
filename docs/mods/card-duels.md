@@ -81,28 +81,52 @@ rarest of one roll against an easy deck, two against a normal one and three agai
 - A script sets pstat 138 to the rival's deck (its place in `duel-decks.json`; 0 picks any; 255 opens the deck
   editor instead), calls routine `card_duel` and reads pstat 139: 1 won, 2 lost, 3 draw.
 - The world's clock stands still while the table or the editor is up.
-- Controls: left and right move through the hand, up goes to the choices above it (Battle!, New hand, Top of
-  deck, No support), confirm plays the card: it enters, evolves the fighter when the points allow, or is fed
-  for points. The attack is chosen with its own button (circle, triangle, cross).
-- Card art comes from the album's picture of the card (`CARD/Cnnn.TIM`), shrunk to 75x90 for the fighters and
-  37x45 for the hand into one 16-bit page of video memory at (576,256).
-- The table, top to bottom: the two fighters' panels (the player's at the left with a blue edge, the rival's at
-  the right with a red one; each has the name on a strip of the card's colour, lamps for its level, the card, the HP
-  bar, the evolution points, three lamps for the knock-outs scored and the cards left in the deck), one line that
-  says what just happened and then what the player is to do, the fighter's three attacks as plates (they glow while
-  one is to be chosen; the chosen one stays lit), and the tray in the frame of the game's menus: the choices over
-  the hand at the left, the six lines about the card under the cursor at the right. A white line goes around the
-  card the six lines describe when it is not the cursor's.
-- The editor: the title with the deck's thirty places as a gauge, the list in the menus' frame (a tab of the card's
-  colour, the copies in the deck over the copies that may go in, and a lamp for each), the card's picture, its six
-  lines, the deck's cards counted by colour as five bars, and what START and SELECT do at the foot.
-- Drawing: everything but the texts and the menus' frame is one chain of packets (`duelBegin` ... `duelEnd`:
-  flat tiles, shaded boxes, the card sprites) linked in the order it is painted, hung from one place of the ordering
-  table; the first box is the table's cloth, which covers the map. The shaded boxes are dithered. Nothing else may
-  take packets from the work area (`GsSortBoxFill`, `drawLine2P`, `renderString`, `renderUIBoxBorder`) while the
-  chain is open: one packet would be linked twice and the console hangs on the drawing list.
+- Controls: left and right move through the hand, down goes to the choices under it (Battle!, New hand, Top of
+  deck, No support) and up comes back, confirm plays the card: it enters, evolves the fighter when the points allow,
+  or is fed for points. The attack is chosen with its own button (circle, triangle, cross).
+- Card art comes from the album's picture of the card (`CARD/Cnnn.TIM`): the picture's window is cropped to the
+  place's shape and averaged down into one 16-bit page of video memory, 128x256 at (576,256). On the table: the two
+  fighters 80x87 at (0,0) and (0,87), the hand 40x52 at (80,0), (80,52), (80,104) and (80,176), the two support
+  cards 60x76 at (0,176) and (60,176); the hand's fourth card and the rival's support card share a place, the two
+  are never up together. The page also holds what the overlay draws itself: the large digits with V and S (8x12
+  each, at (120,0)) and the cloth's 16x16 pattern, repeated with a texture window.
+- The table, top to bottom: a thin bar (You, three lamps for the knock-outs scored, the cards left in the deck; the
+  turn on a pill; the rival's the other way round), the two fighters as large framed cards in the card's colour
+  with the level as pips and the name on a strip at the foot (the rival's place is a card's back while it has no
+  fighter), between them the HP in large digits over its bar (red at a quarter), VS, the three attacks as rows (my
+  power, the button on its coloured disc, the rival's power; the rows to choose from and the chosen ones turn pale
+  gold), the evolution points as gems and the fighter's cross effect; a ribbon across the screen that says what
+  just happened and then what the player is to do; the hand as four cards (the cursor's is raised, with a gold
+  edge) over its two choices; the card's sheet in a gold-edged panel at the right. A gold edge goes around the
+  fighter the sheet describes when it is not the hand's card.
+- During the exchange the hand gives way to the two support cards, large, and a panel for each that says what the
+  card did; the rival's place is a card's back when it played none.
+- The sheet of a card (`duelSheet` writes it, `duelDrawSheet` draws what lies under): the name on a strip of the
+  card's colour with the level pips, the level and the type as two plates (the type with a tile of its colour),
+  the HP in its box with what evolving costs as gems and what feeding gives as a plate, the three attacks as a
+  small table (disc, power in a column, and the cross attack's effect on its own row in gold: only the cross attack
+  has one), and the support effect in a box of its own at the foot, one or two lines. Every card is a Digimon;
+  there are no option cards.
+- The editor: the title with the deck's thirty places as a gauge (red below thirty), a grid of fifteen small cards,
+  five across, each with a lamp for every copy that may go in (lit for the ones in the deck; a card with none in
+  the deck is dimmed), a scroll mark, the card under the cursor large with its sheet beside the grid, the deck's
+  cards counted by colour, and what START and SELECT do at the foot (the warning in red takes START's place while
+  the deck is short). Its page of video memory: the large card 92x95 at (0,0) and eighteen small ones 30x38, two
+  at (92,0) and (92,38) and sixteen from (0,96), four across.
+- The grid's pictures are read from the disc one at a time, only while the pad is at rest, so the cursor never
+  waits for them; a page of fifteen fills in about 2.7 seconds (about nine fields a picture), a place shows the
+  card's colour and a diamond until its picture is there, and the eighteen places keep the pictures last seen, so
+  moving one row loads five.
+- Drawing: everything but the texts is one chain of packets (`duelBegin` ... `duelEnd`: flat tiles, shaded boxes,
+  the card sprites, the draw modes that set the page and the texture window) linked in the order it is painted,
+  hung from one place of the ordering table; the first box is the table's cloth, which covers the map. The shaded
+  boxes are dithered. Nothing else may take packets from the work area (`GsSortBoxFill`, `drawLine2P`,
+  `renderString`, `renderUIBoxBorder`) while the chain is open: one packet would be linked twice and the console
+  hangs on the drawing list.
 - A text cell (`DuelCellDef`) may centre its text or push it to the right (`CELL_CENTRE`, `CELL_RIGHT` in its
-  width); a text too wide for its cell is drawn tighter where the font can.
+  width) and may be shown in more than one place (`duelView`). A text too wide for its cell is drawn with tight
+  gaps, then in the narrow letters. A letter goes to the text area as a block wider than its ink, so after a text is
+  drawn the cells to its right in the same row are drawn again. Dark text on a pale plate has no shadow.
 - The routine returns at once and the duel runs from the tick, so the script waits with `await entity(213);`
   right after `call_digimon_routine(20);`. Without it the script goes on under the table and its next box is lost.
 - The talk box that was open when the routine ran is closed by the duel (`closeBox(0)`); closing it wipes rows
@@ -111,8 +135,9 @@ rarest of one roll against an easy deck, two against a normal one and three agai
 ## The player's deck
 
 - Deck 0 of `duel-decks.json` is the starter deck. The editor ("My deck" at the dispenser) lists every card that
-  may go in: the copies owned plus the starter deck's own, which the dispenser lends, four of one at most. Left and
-  right change the copies, L1 and R1 turn the page, START keeps a deck of 30, SELECT leaves it as it was.
+  may go in: the copies owned plus the starter deck's own, which the dispenser lends, four of one at most. The pad
+  moves through the grid, confirm adds a copy and cancel takes one out, L1 and R1 turn the page, START keeps a deck
+  of 30, SELECT leaves it as it was.
 - A duel plays the saved deck while every card of it may still go in (cards sold since, NEW CARDS off), else the
   starter deck.
 - The deck is 18 variables (pstat 144-161) holding one number: the inline save records had 2 bytes left and 30
