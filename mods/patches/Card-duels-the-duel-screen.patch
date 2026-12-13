@@ -1,9 +1,9 @@
-From 2262c05b93e8f38726828ee86bb6c5e66988080d Mon Sep 17 00:00:00 2001
+From ad22aad7312b3f1b468c2d2f341c59e59ca50ffb Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 21:17:46 +0000
 Subject: [PATCH] Card duels: the duel screen
 
-An overlay (DUEL_REL.BIN) with the table of a duel: both fighters with their card art, HP bars, the hand, the three attacks, support cards and the exchange played back step by step. Digimon routine 20 loads it; pstat 0x8a picks the rival's deck and 0x8b receives the result.
+An overlay (DUEL_REL.BIN) with the table of a duel: both fighters with their card art, HP bars, the hand, the three attacks, support cards and the exchange played back step by step. Digimon routine 21 loads it; pstat 0x8a picks the rival's deck and 0x8b receives the result.
 ---
  config/us/main.ld        |    2 +
  config/us/overlay.ld     |   21 +
@@ -39,7 +39,7 @@ index fa141952..9ca69583 100644
  /* MOD: readFile loads whole sectors; FISH/DOO2 start at OVL_FISH_BASE (the shard scratch grew the overlay) */
  ASSERT(ADDR(.EVL) + ((SIZEOF(.EVL) + 0x7FF) & ~0x7FF) <= OVL_FISH_BASE, "EVL overlay (in whole sectors) overlaps FISH")
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
-index b29add5a..d0218d81 100644
+index 9132fe57..6642e1d4 100644
 --- a/config/us/overlay.ld
 +++ b/config/us/overlay.ld
 @@ -949,6 +949,27 @@ SECTIONS
@@ -112,7 +112,7 @@ index 011ae598..758a9fbe 100644
  #endif
 diff --git a/include/dw/duel_game.h b/include/dw/duel_game.h
 new file mode 100644
-index 00000000..21bab043
+index 00000000..0dcbaefd
 --- /dev/null
 +++ b/include/dw/duel_game.h
 @@ -0,0 +1,18 @@
@@ -121,7 +121,7 @@ index 00000000..21bab043
 +
 +/*
 + * MOD (card duels, docs/mods/card-duels.md): the duel's screen (src/duel/duel.c, the DUEL overlay), started by
-+ * callDigimonRoutine's routine 20. The script sets DUEL_RIVAL_PSTAT (a deck of CARD/DUELTAB.BIN, 0 for any) before
++ * callDigimonRoutine's routine 21. The script sets DUEL_RIVAL_PSTAT (a deck of CARD/DUELTAB.BIN, 0 for any) before
 + * and reads DUEL_RESULT_PSTAT after: 0 not played, 1 won, 2 lost, 3 a draw.
 + */
 +#define DUEL_RIVAL_PSTAT 0x8a
@@ -153,7 +153,7 @@ index bbebfb4c..503a4779 100644
  #define OVL_FISH_BASE		0x80070000	/* FISH, DOO2 */
  #define OVL_MURD_BASE		0x8007C000
 diff --git a/include/dw/pstat.h b/include/dw/pstat.h
-index 8c9edb52..43860e0e 100644
+index 196458af..9cae7f59 100644
 --- a/include/dw/pstat.h
 +++ b/include/dw/pstat.h
 @@ -271,6 +271,15 @@
@@ -170,8 +170,8 @@ index 8c9edb52..43860e0e 100644
 +#define DUEL_PROGRESS_PSTAT		(DUEL_DECK_PSTAT + DUEL_DECK_PSTATS)
 +#define DUEL_SAVED_PSTATS		(DUEL_DECK_PSTATS + 1)
  #define PSTAT_DEATH_MAP_ENTRY		PSTAT_124
+ #define PSTAT_WEATHER			PSTAT_127 /* MOD (weather): the screen's weather when it was loaded (MOD_WEATHER_*, 0 clear); not saved */
  
- #endif
 diff --git a/include/dw/utils.h b/include/dw/utils.h
 index f9dbff3d..8f55c8e0 100644
 --- a/include/dw/utils.h
@@ -206,7 +206,7 @@ index 58b27850..134916b4 100644
  
 diff --git a/src/duel/duel.c b/src/duel/duel.c
 new file mode 100644
-index 00000000..67929006
+index 00000000..682700de
 --- /dev/null
 +++ b/src/duel/duel.c
 @@ -0,0 +1,2998 @@
@@ -214,7 +214,7 @@ index 00000000..67929006
 + * MOD (card duels, docs/mods/card-duels.md): the duel's screen. The rules are duel_rules.c's; this file shows the
 + * table, takes the player's choices, lets the computer's player make its own and plays each exchange back.
 + *
-+ * The overlay is read by callDigimonRoutine's routine 20 over the curling overlay's place and stays there, with
++ * The overlay is read by callDigimonRoutine's routine 21 over the curling overlay's place and stays there, with
 + * the map still loaded, until the duel ends; the script that called it changes screen afterwards. It brings no
 + * pictures of its own: a card's picture is read from the collection's files, made smaller in memory (its colours
 + * averaged) and sent to the video memory the field leaves free. The table itself (panels, frames, bars, buttons) is
@@ -3282,18 +3282,18 @@ index 8427facd..a0525b9d 100644
  	 * MOD (new files): the disc's files with new names (NEW_FILES of the Makefile, written by the project's
  	 * tools/build-full.sh from the content: a new screen's .MAP and .TFS, models...). Looked up after every
 diff --git a/src/main/main_menu.c b/src/main/main_menu.c
-index 7287d03c..582336d4 100644
+index c80196db..1b93ce6a 100644
 --- a/src/main/main_menu.c
 +++ b/src/main/main_menu.c
-@@ -174,6 +174,7 @@ SAVE_LAYOUT_CHECK(playerName, __builtin_offsetof(SavegamePayload, playerName) ==
+@@ -175,6 +175,7 @@ SAVE_LAYOUT_CHECK(playerName, __builtin_offsetof(SavegamePayload, playerName) ==
  SAVE_LAYOUT_CHECK(currentScreen, __builtin_offsetof(SavegamePayload, currentScreen) == 0x49A);
  SAVE_LAYOUT_CHECK(checksum, __builtin_offsetof(SavegamePayload, checksum) == 0x4FC);
  SAVE_LAYOUT_CHECK(versionWord, __builtin_offsetof(SavegamePayload, unknown4E4) == 0x4E4);
 +SAVE_LAYOUT_CHECK(duelBytes, 5 + DUEL_SAVED_PSTATS <= 0x18);
- SAVE_LAYOUT_CHECK(keeperNew, __builtin_offsetof(SavegamePayload, keeperNew) == 0x4E1 && NUM_KEEPER_NEW <= 3);
+ SAVE_LAYOUT_CHECK(keeperNew, __builtin_offsetof(SavegamePayload, keeperNew) == 0x4E1 && NUM_KEEPER_SAVED <= 3);
  
  /* Legacy v2/v4 saves keep their extensions in a linked second block. New v5
-@@ -4446,7 +4447,8 @@ void modNewGamePlusReset(void)
+@@ -4450,7 +4451,8 @@ void modNewGamePlusReset(void)
  	for (i = 0; i < SCRIPT_NUM_WREGS; i++) {
  		SCRIPT_STATE_PTR->wregs[i] = 0;
  	}
@@ -3303,16 +3303,16 @@ index 7287d03c..582336d4 100644
  		SCRIPT_STATE_PTR->pstats[i] = 0;
  	}
  	MOD_SWAP_FROM = MOD_SWAP_TO = 0;
-@@ -4592,6 +4594,8 @@ void loadSavegame(SavegamePayload *savegame)
+@@ -4596,6 +4598,8 @@ void loadSavegame(SavegamePayload *savegame)
  	TOURNAMENT_WINS = savegame->tournamentWins;
  	TOURNAMENTS_LOST = savegame->tournamentsLost;
  	memcpy(SCRIPT_STATE_PTR, savegame->scriptState, 0x17C);
 +	/* MOD (card duels): the deck and the rivals beaten, in the bytes after the version word (zero in a save without one) */
 +	memcpy(&SCRIPT_STATE_PTR->pstats[DUEL_DECK_PSTAT], savegame->unknown4E4 + 5, DUEL_SAVED_PSTATS);
- 	memcpy(MOD_KEEPER_NEW, savegame->keeperNew, NUM_KEEPER_NEW); /* MOD: older saves and new games hold 0 there */
+ 	memcpy(MOD_KEEPER_NEW, savegame->keeperNew, NUM_KEEPER_SAVED); /* MOD: older saves and new games hold 0 there */
  	memset(MOD_CARD_EXTRA, 0, sizeof(MOD_CARD_EXTRA));
  	for (i = 0; i < 6; i++) {
-@@ -5274,6 +5278,9 @@ static void prepareSaveFile(int32_t fromRam)
+@@ -5280,6 +5284,9 @@ static void prepareSaveFile(int32_t fromRam)
  	p[2] = '2';
  	p[3] = '\0';
  	p[4] = SAVE_INLINE_VERSION;
@@ -3323,7 +3323,7 @@ index 7287d03c..582336d4 100644
  	head->v1Checksum = inlineBaseChecksum(0);
  	*(int32_t *)(e + size - 4) = createByteSum(e, size - 4);
 diff --git a/src/main/partner.c b/src/main/partner.c
-index e4b9dca7..6ec6f70e 100644
+index 51d80550..a5e0d286 100644
 --- a/src/main/partner.c
 +++ b/src/main/partner.c
 @@ -11,6 +11,7 @@
@@ -3334,11 +3334,11 @@ index e4b9dca7..6ec6f70e 100644
  #include <dw/main.h>
  #include <dw/map.h>
  #include <dw/params.h>
-@@ -1403,6 +1404,12 @@ uint8_t routine;
+@@ -1422,6 +1423,12 @@ uint8_t routine;
  		writePStat(PSTAT_254, MOD_OPT_NEW_DIGIMON != 0);
  		SOME_SCRIPT_SYNC_BIT = 1; /* as routine 16: no scene follows */
  		break;
-+	case 20:
++	case 21:
 +		/* MOD (card duels, docs/mods/card-duels.md): a duel against the deck in p138 (0 any); p139 = 1 won, 2 lost,
 +		   3 a draw. The overlay goes where curling's does and the scene changes screen afterwards. */
 +		loadDynamicLibrary(DUEL_REL, 0, 0, 0, 0);
@@ -3348,10 +3348,10 @@ index e4b9dca7..6ec6f70e 100644
  		break;
  	}
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index 4a88027d..6255614b 100644
+index 5449e7af..56fb2e71 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
-@@ -99,9 +99,10 @@ extern char trn_START[];
+@@ -100,9 +100,10 @@ extern char trn_START[];
  extern char trn2_START[];
  extern char vs_START[];
  extern char menu_START[];
@@ -3363,7 +3363,7 @@ index 4a88027d..6255614b 100644
  	btl_START,
  	std_START,
  	fish_START,
-@@ -119,6 +120,7 @@ void *REL_BIN_OFFSETS[17] = {
+@@ -120,6 +121,7 @@ void *REL_BIN_OFFSETS[17] = {
  	endi_START,
  	eab_START,
  	menu_START,
@@ -3371,7 +3371,7 @@ index 4a88027d..6255614b 100644
  };
  
  char MAIN_D_8012B9AC[12] = "BTL_REL.BIN";
-@@ -155,7 +157,9 @@ char MAIN_D_8012BA80[12] = "EAB_REL.BIN";
+@@ -156,7 +158,9 @@ char MAIN_D_8012BA80[12] = "EAB_REL.BIN";
  
  char MOD_MENU_REL_NAME[] = "MENU_REL.BIN";
  
@@ -3382,7 +3382,7 @@ index 4a88027d..6255614b 100644
  	MAIN_D_8012B9AC,
  	MAIN_D_8012B9B8,
  	MAIN_D_8012B9C4,
-@@ -173,6 +177,7 @@ char *REL_BIN_FILES[17] = {
+@@ -174,6 +178,7 @@ char *REL_BIN_FILES[17] = {
  	MAIN_D_8012BA70,
  	MAIN_D_8012BA80,
  	MOD_MENU_REL_NAME,
