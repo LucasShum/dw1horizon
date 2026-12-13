@@ -84,38 +84,54 @@ rarest of one roll against an easy deck, two against a normal one and three agai
 - Controls: left and right move through the hand, down goes to the choices under it (Battle!, New hand, Top of
   deck, No support) and up comes back, confirm plays the card: it enters, evolves the fighter when the points allow,
   or is fed for points. The attack is chosen with its own button (circle, triangle, cross).
-- Card art comes from the album's picture of the card (`CARD/Cnnn.TIM`): the picture's window is cropped to the
-  place's shape and averaged down into one 16-bit page of video memory, 128x256 at (576,256). On the table: the two
-  fighters 80x87 at (0,0) and (0,87), the hand 40x52 at (80,0), (80,52), (80,104) and (80,176), the two support
-  cards 60x76 at (0,176) and (60,176); the hand's fourth card and the rival's support card share a place, the two
-  are never up together. The page also holds what the overlay draws itself: the large digits with V and S (8x12
-  each, at (120,0)) and the cloth's 16x16 pattern, repeated with a texture window.
-- The table, top to bottom: a thin bar (You, three lamps for the knock-outs scored, the cards left in the deck; the
-  turn on a pill; the rival's the other way round), the two fighters as large framed cards in the card's colour
-  with the level as pips and the name on a strip at the foot (the rival's place is a card's back while it has no
-  fighter), between them the HP in large digits over its bar (red at a quarter), VS, the three attacks as rows (my
-  power, the button on its coloured disc, the rival's power; the rows to choose from and the chosen ones turn pale
-  gold), the evolution points as gems and the fighter's cross effect; a ribbon across the screen that says what
-  just happened and then what the player is to do; the hand as four cards (the cursor's is raised, with a gold
-  edge) over its two choices; the card's sheet in a gold-edged panel at the right. A gold edge goes around the
-  fighter the sheet describes when it is not the hand's card.
+- Card art comes from the album's picture of the card (`CARD/Cnnn.TIM`): a window inside the picture's frame (134x140
+  at (5,5): it leaves out the frame's emblem and its stepped corner) is cropped to the place's shape and averaged
+  down into one 16-bit page of video memory, 128x256 at (576,256). On the table: the two fighters 80x87 at (0,0)
+  and (0,87), the hand 40x52 at (80,0), (80,52), (80,104) and (80,176), the two support cards 60x64 at (0,176) and
+  (60,176); the hand's fourth card and the rival's support card share a place, the two are never up together. The
+  page also holds what the overlay draws itself: the large digits with V and S (8x12 each, at (120,0)), the cloth's
+  16x16 pattern, repeated with a texture window, and at the foot of the page the small sprites: a 5x7 digit set
+  with + - / x and the letters H P L R, the three pad buttons at 11x11 and 9x9 (a dark round button with a light
+  rim and the symbol in its pad colour), a deck mark and a spark.
+- Small data is drawn with those sprites, not with the game font: the sheet's powers, HP and feed value, the
+  evolution points, the decks' cards left, the editor's counts, and the tags HP, L1 and R1. Words stay in the game
+  font, so every language works. A button a text names (`DUEL_STR_BTN_*` inside an effect's words) is left out of
+  the text, a gap in its place, and drawn there as the 9x9 sprite (`duelText` records where, `duelTextIcons` draws).
+- The table, top to bottom: a bar (You, three round lamps for the knock-outs scored, gold when lit, the deck mark
+  with the cards left; the turn on a pill; the rival's the other way round), the two fighters as large framed
+  cards in the card's colour with the level as pips and the name on a strip at the foot (the rival's place is a
+  card's back while it has no fighter, mine a card-shaped outline), between them the HP tag and the HP in large
+  digits over its bar (red at a quarter), VS, the three attacks as rows (my power, the button, the rival's power;
+  the rows to choose from and the chosen ones turn pale gold), the evolution points as gems with their number
+  beside them and under them the fighter's cross effect; a ribbon across the screen that says what just happened
+  and then what the player is to do; the hand as four cards (the cursor's is raised, with a gold edge; an empty
+  place is an outline on the cloth) over its two choices; the card's sheet in a gold-edged panel at the right. A
+  gold edge goes around the fighter the sheet describes when it is not the hand's card.
+- A name too long for its strip even in the narrow letters stands on two lines (`duelFootName`: cut at the capital
+  nearest the middle, or before the last six letters); the strip is then that much higher over the picture's end.
+  On the sheet such a name takes the level pips' place.
 - During the exchange the hand gives way to the two support cards, large, and a panel for each that says what the
   card did; the rival's place is a card's back when it played none.
 - The sheet of a card (`duelSheet` writes it, `duelDrawSheet` draws what lies under): the name on a strip of the
-  card's colour with the level pips, the level and the type as two plates (the type with a tile of its colour),
-  the HP in its box with what evolving costs as gems and what feeding gives as a plate, the three attacks as a
-  small table (disc, power in a column, and the cross attack's effect on its own row in gold: only the cross attack
-  has one), and the support effect in a box of its own at the foot, one or two lines. Every card is a Digimon;
-  there are no option cards.
+  card's colour with the level pips, a line with the level and the type (a tile of its colour), then three rows:
+  each attack's button and power at the left; at the right the HP, what evolving costs as gems with what feeding
+  gives, and the cross attack's effect in gold on the cross row (only the cross attack has one); and the support
+  effect in a box of its own at the foot, a spark before it, one or two lines: the sheet's height follows the
+  lines. Every card is a Digimon; there are no option cards.
+- The end: the result large on a wide ribbon (the text cell drawn at twice its size; gold for a win, red for a
+  loss), and on a win the card it paid, large, with its name and its sheet. The menus' confirm button, shown
+  glowing under it, closes the table.
 - The editor: the title with the deck's thirty places as a gauge (red below thirty), a grid of fifteen small cards,
   five across, each with a lamp for every copy that may go in (lit for the ones in the deck; a card with none in
-  the deck is dimmed), a scroll mark, the card under the cursor large with its sheet beside the grid, the deck's
-  cards counted by colour, and what START and SELECT do at the foot (the warning in red takes START's place while
-  the deck is short). Its page of video memory: the large card 92x95 at (0,0) and eighteen small ones 30x38, two
-  at (92,0) and (92,38) and sixteen from (0,96), four across.
+  the deck is dimmed to about half), a scroll mark, the card under the cursor large with its sheet beside the
+  grid, the deck's cards counted by colour, what the buttons do as picture and word (the menus' confirm adds a
+  copy, their cancel takes one out, following the game's confirm-button option; L1 R1 turn the page), and what
+  START and SELECT do at the foot (the warning in red takes START's place while the deck is short). Its page of
+  video memory: the large card 92x95 at (0,0) and seventeen small ones 30x38, one at (92,0) and sixteen from
+  (0,96), four across; the small sprites stand beside the large card.
 - The grid's pictures are read from the disc one at a time, only while the pad is at rest, so the cursor never
   waits for them; a page of fifteen fills in about 2.7 seconds (about nine fields a picture), a place shows the
-  card's colour and a diamond until its picture is there, and the eighteen places keep the pictures last seen, so
+  card's colour and a diamond until its picture is there, and the seventeen places keep the pictures last seen, so
   moving one row loads five.
 - Drawing: everything but the texts is one chain of packets (`duelBegin` ... `duelEnd`: flat tiles, shaded boxes,
   the card sprites, the draw modes that set the page and the texture window) linked in the order it is painted,
