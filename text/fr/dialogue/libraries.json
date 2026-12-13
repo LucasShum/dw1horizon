@@ -6995,6 +6995,12 @@
  ],
  "s219.sec51.m7.o0": "Andromon",
  "s219.sec51.m7.o1": "Monzaemon",
+ "s219.sec51.u102": "Il y a un duel d'entraînement pour débutants. J'apprends les règles d'abord ?",
+ "s219.sec51.m8.o0": "Duel d'entraînement",
+ "s219.sec51.m8.o1": "Pas besoin",
+ "s219.sec51.m4.o2": "Comment jouer",
+ "s219.sec51.u103": "Un duel d'entraînement : la bande au milieu de la table dit quoi faire.",
+ "s219.sec51.u104": "J'ai compris ! Place aux vrais rivaux.",
  "s220.sec51.u2": [
   [
    "Prix du vainqueur : 7000 Bits !",

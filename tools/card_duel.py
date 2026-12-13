@@ -376,6 +376,26 @@ def rivals():
     print(f'{len(RIVALS)} rivals and the lesson from deck {FIRST_RIVAL}')
 
 
+def hint_width_errors():
+    """The practice duel's hints share the table's ribbon, one line of the text area: in either font a hint wider than
+    252 pixels is drawn tight through the font's 176-pixel strip and loses its end, and a glyph starting at 244 or
+    later is not drawn at all (font.c TEXT_DRAW_LIMIT)."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from tools.fontgen import text_width
+    errors = []
+    for names in sorted((ROOT / 'text').glob('*/names.json')):
+        if names.parent.is_symlink() or names.is_symlink():
+            continue
+        for key, text in json.loads(names.read_text(encoding='utf-8')).items():
+            if not key.startswith('duel.DUEL_STR_H_'):
+                continue
+            for face in ('a', 'b'):
+                if text_width(text, face) > 252 or text_width(text.rstrip()[:-1], face) >= 240:
+                    errors.append(f'{names.parent.name} {key}: too wide for the ribbon in font {face}')
+    return errors
+
+
 def check():
     rows = load()
     wanted = {number: key for number, key, _, _ in card_list()}
@@ -415,6 +435,7 @@ def check():
             errors.append(f'deck {deck["key"]}: {len(numbers)} cards or too many copies')
         if not any(row['level'] == 'rookie' for row in rows if row['number'] in numbers):
             errors.append(f'deck {deck["key"]}: no Rookie')
+    errors += hint_width_errors()
     for error in errors:
         print('error:', error)
     return 1 if errors else 0
