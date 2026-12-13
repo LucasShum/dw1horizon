@@ -1771,6 +1771,7 @@ class DigimonRoutine(IntEnum):
     remodel = 18
     new_digimon_check = 19
     data_dissolve = 20
+    card_duel = 21
 
 class anim:
     """Animation slots the engine gives a meaning to (story/core/scene.dws); other slots are numbers: `play(29)`."""
@@ -1831,6 +1832,7 @@ class _engine:
     medal_second_journey: Flag    # flag 644: medal 22, Second Journey: the island saved in a New Game Plus run
     medal_last_farewell: Flag    # flag 638: medal 28, Last Farewell: a departed partner's spirit beaten in Overdell Cemetery (kept by New Game Plus)
     medal_chaos_breaker: Flag    # flag 637: medal 27, Chaos Breaker: NeoCrimson beaten on the summit (kept by New Game Plus)
+    medal_card_master: Flag    # flag 639: medal 29, Card Master: the eight card rivals at the dispenser beaten (kept by New Game Plus)
     machine_new_explained: Flag    # flag 648: Jijimon told what the save machine gained with the island saved (kept by New Game Plus)
 engine: _engine
 glances: Var    # var 101

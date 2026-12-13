@@ -1,0 +1,1903 @@
+{
+ "decks": [
+  {
+   "key": "starter",
+   "skill": 1,
+   "cards": [
+    {
+     "card": "agumon-lava",
+     "copies": 3
+    },
+    {
+     "card": "botamon",
+     "copies": 4
+    },
+    {
+     "card": "demimeramon",
+     "copies": 4
+    },
+    {
+     "card": "koromon",
+     "copies": 4
+    },
+    {
+     "card": "darktyrannomon",
+     "copies": 1
+    },
+    {
+     "card": "exveemon",
+     "copies": 2
+    },
+    {
+     "card": "flarerizamon",
+     "copies": 2
+    },
+    {
+     "card": "kyubimon",
+     "copies": 2
+    },
+    {
+     "card": "meramon",
+     "copies": 1
+    },
+    {
+     "card": "tuskmon",
+     "copies": 1
+    },
+    {
+     "card": "aeroveedramon",
+     "copies": 1
+    },
+    {
+     "card": "digitamamon",
+     "copies": 2
+    },
+    {
+     "card": "garudamon",
+     "copies": 1
+    },
+    {
+     "card": "armageddemon",
+     "copies": 1
+    },
+    {
+     "card": "jijimon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "fire-easy",
+   "skill": 0,
+   "cards": [
+    {
+     "card": "agumon-lava",
+     "copies": 3
+    },
+    {
+     "card": "botamon",
+     "copies": 4
+    },
+    {
+     "card": "demimeramon",
+     "copies": 4
+    },
+    {
+     "card": "koromon",
+     "copies": 4
+    },
+    {
+     "card": "darktyrannomon",
+     "copies": 2
+    },
+    {
+     "card": "exveemon",
+     "copies": 2
+    },
+    {
+     "card": "kyubimon",
+     "copies": 1
+    },
+    {
+     "card": "lynxmon",
+     "copies": 2
+    },
+    {
+     "card": "tuskmon",
+     "copies": 2
+    },
+    {
+     "card": "digitamamon",
+     "copies": 1
+    },
+    {
+     "card": "extyrannomon",
+     "copies": 1
+    },
+    {
+     "card": "garudamon",
+     "copies": 2
+    },
+    {
+     "card": "herculeskabuterimon",
+     "copies": 1
+    },
+    {
+     "card": "jijimon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "ice-easy",
+   "skill": 0,
+   "cards": [
+    {
+     "card": "betamon",
+     "copies": 4
+    },
+    {
+     "card": "bukamon",
+     "copies": 4
+    },
+    {
+     "card": "gabumon",
+     "copies": 3
+    },
+    {
+     "card": "pichimon",
+     "copies": 4
+    },
+    {
+     "card": "dolphmon",
+     "copies": 2
+    },
+    {
+     "card": "frigimon",
+     "copies": 1
+    },
+    {
+     "card": "gururumon",
+     "copies": 2
+    },
+    {
+     "card": "hyogamon",
+     "copies": 2
+    },
+    {
+     "card": "octomon",
+     "copies": 2
+    },
+    {
+     "card": "iceleomon",
+     "copies": 1
+    },
+    {
+     "card": "tinmon",
+     "copies": 2
+    },
+    {
+     "card": "waruseadramon",
+     "copies": 1
+    },
+    {
+     "card": "pukumon",
+     "copies": 1
+    },
+    {
+     "card": "suijinmon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "nature-easy",
+   "skill": 0,
+   "cards": [
+    {
+     "card": "pabumon",
+     "copies": 2
+    },
+    {
+     "card": "poyomon",
+     "copies": 2
+    },
+    {
+     "card": "punimon",
+     "copies": 2
+    },
+    {
+     "card": "tanemon",
+     "copies": 2
+    },
+    {
+     "card": "tsunomon",
+     "copies": 2
+    },
+    {
+     "card": "yokomon",
+     "copies": 2
+    },
+    {
+     "card": "yukimibotamon",
+     "copies": 2
+    },
+    {
+     "card": "yuramon",
+     "copies": 1
+    },
+    {
+     "card": "kiwimon",
+     "copies": 1
+    },
+    {
+     "card": "togemon",
+     "copies": 2
+    },
+    {
+     "card": "tortomon",
+     "copies": 1
+    },
+    {
+     "card": "vegiemon",
+     "copies": 1
+    },
+    {
+     "card": "weedmon",
+     "copies": 2
+    },
+    {
+     "card": "wizardmon",
+     "copies": 2
+    },
+    {
+     "card": "etemon",
+     "copies": 1
+    },
+    {
+     "card": "triceramon",
+     "copies": 1
+    },
+    {
+     "card": "warumonzaemon",
+     "copies": 2
+    },
+    {
+     "card": "metaletemon",
+     "copies": 1
+    },
+    {
+     "card": "raijinmon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "dark-easy",
+   "skill": 0,
+   "cards": [
+    {
+     "card": "bearmon",
+     "copies": 4
+    },
+    {
+     "card": "demidevimon",
+     "copies": 3
+    },
+    {
+     "card": "elecmon",
+     "copies": 4
+    },
+    {
+     "card": "tsukaimon",
+     "copies": 4
+    },
+    {
+     "card": "devimon",
+     "copies": 1
+    },
+    {
+     "card": "geremon",
+     "copies": 3
+    },
+    {
+     "card": "shellnumemon",
+     "copies": 2
+    },
+    {
+     "card": "soulmon",
+     "copies": 3
+    },
+    {
+     "card": "kingsukamon",
+     "copies": 1
+    },
+    {
+     "card": "marinedevimon",
+     "copies": 1
+    },
+    {
+     "card": "skullsatamon",
+     "copies": 2
+    },
+    {
+     "card": "blackkingnumemon",
+     "copies": 1
+    },
+    {
+     "card": "venommyotismon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "rare-easy",
+   "skill": 0,
+   "cards": [
+    {
+     "card": "biyomon",
+     "copies": 4
+    },
+    {
+     "card": "motimon",
+     "copies": 3
+    },
+    {
+     "card": "nyaromon",
+     "copies": 4
+    },
+    {
+     "card": "tokomon",
+     "copies": 4
+    },
+    {
+     "card": "centarumon",
+     "copies": 2
+    },
+    {
+     "card": "dinohyumon",
+     "copies": 1
+    },
+    {
+     "card": "guardromon",
+     "copies": 2
+    },
+    {
+     "card": "leomon",
+     "copies": 2
+    },
+    {
+     "card": "snimon",
+     "copies": 2
+    },
+    {
+     "card": "angewomon",
+     "copies": 1
+    },
+    {
+     "card": "datamon",
+     "copies": 1
+    },
+    {
+     "card": "megadramon",
+     "copies": 1
+    },
+    {
+     "card": "virusgreymon",
+     "copies": 1
+    },
+    {
+     "card": "boltmon",
+     "copies": 1
+    },
+    {
+     "card": "gallantmon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "fire-normal",
+   "skill": 1,
+   "cards": [
+    {
+     "card": "agumon-lava",
+     "copies": 1
+    },
+    {
+     "card": "botamon",
+     "copies": 1
+    },
+    {
+     "card": "demimeramon",
+     "copies": 2
+    },
+    {
+     "card": "koromon",
+     "copies": 2
+    },
+    {
+     "card": "psychemon",
+     "copies": 1
+    },
+    {
+     "card": "redotamamon",
+     "copies": 2
+    },
+    {
+     "card": "renamon",
+     "copies": 2
+    },
+    {
+     "card": "solarmon",
+     "copies": 2
+    },
+    {
+     "card": "toyagumon",
+     "copies": 2
+    },
+    {
+     "card": "apemon",
+     "copies": 1
+    },
+    {
+     "card": "cyclonemon",
+     "copies": 1
+    },
+    {
+     "card": "darktyrannomon",
+     "copies": 2
+    },
+    {
+     "card": "ogremon",
+     "copies": 1
+    },
+    {
+     "card": "saberdramon",
+     "copies": 1
+    },
+    {
+     "card": "shadramon",
+     "copies": 1
+    },
+    {
+     "card": "starmon",
+     "copies": 1
+    },
+    {
+     "card": "veedramon",
+     "copies": 1
+    },
+    {
+     "card": "aeroveedramon",
+     "copies": 2
+    },
+    {
+     "card": "extyrannomon",
+     "copies": 1
+    },
+    {
+     "card": "kimeramon",
+     "copies": 1
+    },
+    {
+     "card": "armageddemon",
+     "copies": 1
+    },
+    {
+     "card": "jijimon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "ice-normal",
+   "skill": 1,
+   "cards": [
+    {
+     "card": "betamon",
+     "copies": 2
+    },
+    {
+     "card": "bukamon",
+     "copies": 1
+    },
+    {
+     "card": "crabmon",
+     "copies": 1
+    },
+    {
+     "card": "gabumon",
+     "copies": 2
+    },
+    {
+     "card": "gizamon",
+     "copies": 1
+    },
+    {
+     "card": "gomamon",
+     "copies": 2
+    },
+    {
+     "card": "modokibetamon",
+     "copies": 2
+    },
+    {
+     "card": "otamamon",
+     "copies": 1
+    },
+    {
+     "card": "penguinmon",
+     "copies": 1
+    },
+    {
+     "card": "snowagumon",
+     "copies": 2
+    },
+    {
+     "card": "dolphmon",
+     "copies": 1
+    },
+    {
+     "card": "garurumon",
+     "copies": 1
+    },
+    {
+     "card": "gururumon",
+     "copies": 1
+    },
+    {
+     "card": "icedevimon",
+     "copies": 1
+    },
+    {
+     "card": "icemon",
+     "copies": 1
+    },
+    {
+     "card": "octomon",
+     "copies": 1
+    },
+    {
+     "card": "seadramon",
+     "copies": 1
+    },
+    {
+     "card": "submarimon",
+     "copies": 1
+    },
+    {
+     "card": "tylomon",
+     "copies": 1
+    },
+    {
+     "card": "bluemeramon",
+     "copies": 1
+    },
+    {
+     "card": "shogungekomon",
+     "copies": 2
+    },
+    {
+     "card": "tinmon",
+     "copies": 1
+    },
+    {
+     "card": "plesiomon",
+     "copies": 1
+    },
+    {
+     "card": "vikemon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "nature-normal",
+   "skill": 1,
+   "cards": [
+    {
+     "card": "gotsumon",
+     "copies": 2
+    },
+    {
+     "card": "muchomon",
+     "copies": 2
+    },
+    {
+     "card": "mushroomon",
+     "copies": 2
+    },
+    {
+     "card": "pabumon",
+     "copies": 1
+    },
+    {
+     "card": "sandyanmamon",
+     "copies": 2
+    },
+    {
+     "card": "tanemon",
+     "copies": 2
+    },
+    {
+     "card": "tapirmon",
+     "copies": 1
+    },
+    {
+     "card": "tentomon",
+     "copies": 1
+    },
+    {
+     "card": "tsunomon",
+     "copies": 2
+    },
+    {
+     "card": "flymon",
+     "copies": 1
+    },
+    {
+     "card": "gargoylemon",
+     "copies": 1
+    },
+    {
+     "card": "kiwimon",
+     "copies": 1
+    },
+    {
+     "card": "monochromon",
+     "copies": 1
+    },
+    {
+     "card": "roachmon",
+     "copies": 1
+    },
+    {
+     "card": "stingmon",
+     "copies": 1
+    },
+    {
+     "card": "tyrannomon",
+     "copies": 1
+    },
+    {
+     "card": "yanmamon",
+     "copies": 2
+    },
+    {
+     "card": "etemon",
+     "copies": 1
+    },
+    {
+     "card": "grapleomon",
+     "copies": 1
+    },
+    {
+     "card": "lillymon",
+     "copies": 1
+    },
+    {
+     "card": "piximon",
+     "copies": 1
+    },
+    {
+     "card": "gryphonmon",
+     "copies": 1
+    },
+    {
+     "card": "puppetmon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "dark-normal",
+   "skill": 1,
+   "cards": [
+    {
+     "card": "bearmon",
+     "copies": 2
+    },
+    {
+     "card": "candlemon",
+     "copies": 2
+    },
+    {
+     "card": "darklizardmon",
+     "copies": 2
+    },
+    {
+     "card": "elecmon",
+     "copies": 2
+    },
+    {
+     "card": "gazimon",
+     "copies": 2
+    },
+    {
+     "card": "goblimon",
+     "copies": 2
+    },
+    {
+     "card": "guilmon",
+     "copies": 2
+    },
+    {
+     "card": "shamamon",
+     "copies": 1
+    },
+    {
+     "card": "bakemon",
+     "copies": 2
+    },
+    {
+     "card": "blackgatomon",
+     "copies": 1
+    },
+    {
+     "card": "devimon",
+     "copies": 1
+    },
+    {
+     "card": "dokugumon",
+     "copies": 1
+    },
+    {
+     "card": "numemon",
+     "copies": 1
+    },
+    {
+     "card": "raremon",
+     "copies": 2
+    },
+    {
+     "card": "vilemon",
+     "copies": 1
+    },
+    {
+     "card": "arukenimon",
+     "copies": 2
+    },
+    {
+     "card": "myotismon",
+     "copies": 1
+    },
+    {
+     "card": "skullgreymon",
+     "copies": 1
+    },
+    {
+     "card": "blackwargreymon",
+     "copies": 1
+    },
+    {
+     "card": "venommyotismon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "rare-normal",
+   "skill": 1,
+   "cards": [
+    {
+     "card": "biyomon",
+     "copies": 1
+    },
+    {
+     "card": "hagurumon",
+     "copies": 2
+    },
+    {
+     "card": "kotemon",
+     "copies": 2
+    },
+    {
+     "card": "motimon",
+     "copies": 2
+    },
+    {
+     "card": "nyaromon",
+     "copies": 1
+    },
+    {
+     "card": "patamon",
+     "copies": 1
+    },
+    {
+     "card": "salamon",
+     "copies": 2
+    },
+    {
+     "card": "tokomon",
+     "copies": 2
+    },
+    {
+     "card": "vemmon",
+     "copies": 2
+    },
+    {
+     "card": "clockmon",
+     "copies": 2
+    },
+    {
+     "card": "dinohyumon",
+     "copies": 1
+    },
+    {
+     "card": "hookmon",
+     "copies": 1
+    },
+    {
+     "card": "leomon",
+     "copies": 1
+    },
+    {
+     "card": "nefertimon",
+     "copies": 1
+    },
+    {
+     "card": "pegasusmon",
+     "copies": 1
+    },
+    {
+     "card": "shurimon",
+     "copies": 1
+    },
+    {
+     "card": "snimon",
+     "copies": 1
+    },
+    {
+     "card": "angewomon",
+     "copies": 1
+    },
+    {
+     "card": "assaultmon",
+     "copies": 1
+    },
+    {
+     "card": "kyukimon",
+     "copies": 1
+    },
+    {
+     "card": "tekkamon",
+     "copies": 1
+    },
+    {
+     "card": "baihumon",
+     "copies": 1
+    },
+    {
+     "card": "princemamemon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "fire-hard",
+   "skill": 2,
+   "cards": [
+    {
+     "card": "renamon",
+     "copies": 4
+    },
+    {
+     "card": "solarmon",
+     "copies": 4
+    },
+    {
+     "card": "toyagumon",
+     "copies": 3
+    },
+    {
+     "card": "veemon",
+     "copies": 4
+    },
+    {
+     "card": "apemon",
+     "copies": 2
+    },
+    {
+     "card": "birdramon",
+     "copies": 2
+    },
+    {
+     "card": "deltamon",
+     "copies": 1
+    },
+    {
+     "card": "flamedramon",
+     "copies": 1
+    },
+    {
+     "card": "greymon",
+     "copies": 1
+    },
+    {
+     "card": "starmon",
+     "copies": 1
+    },
+    {
+     "card": "veedramon",
+     "copies": 1
+    },
+    {
+     "card": "pumpkinmon",
+     "copies": 2
+    },
+    {
+     "card": "skullmeramon",
+     "copies": 2
+    },
+    {
+     "card": "imperialdramon",
+     "copies": 1
+    },
+    {
+     "card": "marsmon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "ice-hard",
+   "skill": 2,
+   "cards": [
+    {
+     "card": "modokibetamon",
+     "copies": 4
+    },
+    {
+     "card": "snowagumon",
+     "copies": 3
+    },
+    {
+     "card": "snowgoblimon",
+     "copies": 4
+    },
+    {
+     "card": "syakomon",
+     "copies": 4
+    },
+    {
+     "card": "gesomon",
+     "copies": 2
+    },
+    {
+     "card": "ikkakumon",
+     "copies": 2
+    },
+    {
+     "card": "seadramon",
+     "copies": 1
+    },
+    {
+     "card": "shellmon",
+     "copies": 2
+    },
+    {
+     "card": "submarimon",
+     "copies": 2
+    },
+    {
+     "card": "divermon",
+     "copies": 1
+    },
+    {
+     "card": "whamon",
+     "copies": 2
+    },
+    {
+     "card": "zudomon",
+     "copies": 1
+    },
+    {
+     "card": "omnimon",
+     "copies": 1
+    },
+    {
+     "card": "vikemon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "nature-hard",
+   "skill": 2,
+   "cards": [
+    {
+     "card": "armadillomon",
+     "copies": 2
+    },
+    {
+     "card": "aruraumon",
+     "copies": 2
+    },
+    {
+     "card": "dokunemon",
+     "copies": 2
+    },
+    {
+     "card": "hawkmon",
+     "copies": 2
+    },
+    {
+     "card": "monmon",
+     "copies": 2
+    },
+    {
+     "card": "muchomon",
+     "copies": 2
+    },
+    {
+     "card": "tapirmon",
+     "copies": 2
+    },
+    {
+     "card": "tentomon",
+     "copies": 1
+    },
+    {
+     "card": "gargoylemon",
+     "copies": 1
+    },
+    {
+     "card": "kabuterimon",
+     "copies": 2
+    },
+    {
+     "card": "kokatorimon",
+     "copies": 1
+    },
+    {
+     "card": "kuwagamon",
+     "copies": 2
+    },
+    {
+     "card": "maildramon",
+     "copies": 1
+    },
+    {
+     "card": "thundermon",
+     "copies": 2
+    },
+    {
+     "card": "brachiomon",
+     "copies": 1
+    },
+    {
+     "card": "okuwamon",
+     "copies": 1
+    },
+    {
+     "card": "piximon",
+     "copies": 2
+    },
+    {
+     "card": "phoenixmon",
+     "copies": 1
+    },
+    {
+     "card": "valkyrimon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "dark-hard",
+   "skill": 2,
+   "cards": [
+    {
+     "card": "darklizardmon",
+     "copies": 4
+    },
+    {
+     "card": "goblimon",
+     "copies": 4
+    },
+    {
+     "card": "guilmon",
+     "copies": 3
+    },
+    {
+     "card": "shamamon",
+     "copies": 4
+    },
+    {
+     "card": "bakemon",
+     "copies": 1
+    },
+    {
+     "card": "blackgatomon",
+     "copies": 3
+    },
+    {
+     "card": "platinumsukamon",
+     "copies": 3
+    },
+    {
+     "card": "vilemon",
+     "copies": 2
+    },
+    {
+     "card": "mummymon",
+     "copies": 1
+    },
+    {
+     "card": "phantomon",
+     "copies": 2
+    },
+    {
+     "card": "skullgreymon",
+     "copies": 1
+    },
+    {
+     "card": "beelzemon",
+     "copies": 1
+    },
+    {
+     "card": "creepymon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "rare-hard",
+   "skill": 2,
+   "cards": [
+    {
+     "card": "hagurumon",
+     "copies": 4
+    },
+    {
+     "card": "kotemon",
+     "copies": 4
+    },
+    {
+     "card": "salamon",
+     "copies": 3
+    },
+    {
+     "card": "vemmon",
+     "copies": 4
+    },
+    {
+     "card": "clockmon",
+     "copies": 1
+    },
+    {
+     "card": "gatomon",
+     "copies": 2
+    },
+    {
+     "card": "hookmon",
+     "copies": 2
+    },
+    {
+     "card": "ninjamon",
+     "copies": 2
+    },
+    {
+     "card": "pegasusmon",
+     "copies": 2
+    },
+    {
+     "card": "andromon",
+     "copies": 1
+    },
+    {
+     "card": "magnamon",
+     "copies": 2
+    },
+    {
+     "card": "paildramon",
+     "copies": 1
+    },
+    {
+     "card": "baihumon",
+     "copies": 1
+    },
+    {
+     "card": "princemamemon",
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "key": "rival-palmon",
+   "skill": 0,
+   "quirk": {
+    "supports": "freely"
+   },
+   "cards": [
+    {
+     "card": "palmon",
+     "copies": 4
+    },
+    {
+     "card": "pabumon",
+     "copies": 2
+    },
+    {
+     "card": "poyomon",
+     "copies": 2
+    },
+    {
+     "card": "punimon",
+     "copies": 2
+    },
+    {
+     "card": "tanemon",
+     "copies": 2
+    },
+    {
+     "card": "tsunomon",
+     "copies": 2
+    },
+    {
+     "card": "yuramon",
+     "copies": 1
+    },
+    {
+     "card": "ankylomon",
+     "copies": 1
+    },
+    {
+     "card": "kiwimon",
+     "copies": 1
+    },
+    {
+     "card": "minotarumon",
+     "copies": 1
+    },
+    {
+     "card": "mudfrigimon",
+     "copies": 1
+    },
+    {
+     "card": "nisedrimogemon",
+     "copies": 1
+    },
+    {
+     "card": "tortomon",
+     "copies": 1
+    },
+    {
+     "card": "unimon",
+     "copies": 2
+    },
+    {
+     "card": "wizardmon",
+     "copies": 1
+    },
+    {
+     "card": "etemon",
+     "copies": 2
+    },
+    {
+     "card": "vermilimon",
+     "copies": 2
+    },
+    {
+     "card": "grankuwagamon",
+     "copies": 1
+    },
+    {
+     "card": "raijinmon",
+     "copies": 1
+    }
+   ],
+   "signature": "palmon"
+  },
+  {
+   "key": "rival-penguinmon",
+   "skill": 0,
+   "quirk": {
+    "favourite": "circle",
+    "fondness": 60
+   },
+   "cards": [
+    {
+     "card": "penguinmon",
+     "copies": 4
+    },
+    {
+     "card": "betamon",
+     "copies": 3
+    },
+    {
+     "card": "bukamon",
+     "copies": 3
+    },
+    {
+     "card": "gabumon",
+     "copies": 3
+    },
+    {
+     "card": "pichimon",
+     "copies": 2
+    },
+    {
+     "card": "dolphmon",
+     "copies": 2
+    },
+    {
+     "card": "frigimon",
+     "copies": 1
+    },
+    {
+     "card": "hyogamon",
+     "copies": 2
+    },
+    {
+     "card": "mojyamon",
+     "copies": 2
+    },
+    {
+     "card": "octomon",
+     "copies": 2
+    },
+    {
+     "card": "bluemeramon",
+     "copies": 1
+    },
+    {
+     "card": "iceleomon",
+     "copies": 1
+    },
+    {
+     "card": "tinmon",
+     "copies": 2
+    },
+    {
+     "card": "plesiomon",
+     "copies": 1
+    },
+    {
+     "card": "suijinmon",
+     "copies": 1
+    }
+   ],
+   "signature": "penguinmon"
+  },
+  {
+   "key": "rival-meramon",
+   "skill": 0,
+   "quirk": {
+    "favourite": "circle",
+    "fondness": 40,
+    "feeder": true
+   },
+   "cards": [
+    {
+     "card": "meramon",
+     "copies": 3
+    },
+    {
+     "card": "agumon-lava",
+     "copies": 2
+    },
+    {
+     "card": "botamon",
+     "copies": 2
+    },
+    {
+     "card": "demimeramon",
+     "copies": 2
+    },
+    {
+     "card": "koromon",
+     "copies": 1
+    },
+    {
+     "card": "psychemon",
+     "copies": 2
+    },
+    {
+     "card": "redotamamon",
+     "copies": 1
+    },
+    {
+     "card": "renamon",
+     "copies": 2
+    },
+    {
+     "card": "toyagumon",
+     "copies": 1
+    },
+    {
+     "card": "veemon",
+     "copies": 2
+    },
+    {
+     "card": "apemon",
+     "copies": 2
+    },
+    {
+     "card": "birdramon",
+     "copies": 2
+    },
+    {
+     "card": "lynxmon",
+     "copies": 2
+    },
+    {
+     "card": "digitamamon",
+     "copies": 1
+    },
+    {
+     "card": "extyrannomon",
+     "copies": 1
+    },
+    {
+     "card": "kimeramon",
+     "copies": 1
+    },
+    {
+     "card": "wargrowlmon",
+     "copies": 1
+    },
+    {
+     "card": "marsmon",
+     "copies": 2
+    }
+   ],
+   "signature": "meramon"
+  },
+  {
+   "key": "rival-bakemon",
+   "skill": 1,
+   "quirk": {
+    "favourite": "cross",
+    "fondness": 80
+   },
+   "cards": [
+    {
+     "card": "bakemon",
+     "copies": 3
+    },
+    {
+     "card": "bearmon",
+     "copies": 2
+    },
+    {
+     "card": "candlemon",
+     "copies": 2
+    },
+    {
+     "card": "darklizardmon",
+     "copies": 2
+    },
+    {
+     "card": "demidevimon",
+     "copies": 2
+    },
+    {
+     "card": "elecmon",
+     "copies": 2
+    },
+    {
+     "card": "guilmon",
+     "copies": 1
+    },
+    {
+     "card": "shamamon",
+     "copies": 2
+    },
+    {
+     "card": "tsukaimon",
+     "copies": 2
+    },
+    {
+     "card": "blackgatomon",
+     "copies": 1
+    },
+    {
+     "card": "devidramon",
+     "copies": 2
+    },
+    {
+     "card": "devimon",
+     "copies": 1
+    },
+    {
+     "card": "nanimon",
+     "copies": 2
+    },
+    {
+     "card": "arukenimon",
+     "copies": 1
+    },
+    {
+     "card": "kingsukamon",
+     "copies": 1
+    },
+    {
+     "card": "mummymon",
+     "copies": 1
+    },
+    {
+     "card": "myotismon",
+     "copies": 1
+    },
+    {
+     "card": "beelzemon",
+     "copies": 1
+    },
+    {
+     "card": "ghoulmon",
+     "copies": 1
+    }
+   ],
+   "signature": "bakemon"
+  },
+  {
+   "key": "rival-leomon",
+   "skill": 1,
+   "quirk": {
+    "favourite": "circle",
+    "fondness": 60,
+    "supports": "saved"
+   },
+   "cards": [
+    {
+     "card": "leomon",
+     "copies": 3
+    },
+    {
+     "card": "biyomon",
+     "copies": 2
+    },
+    {
+     "card": "hagurumon",
+     "copies": 2
+    },
+    {
+     "card": "kokuwamon",
+     "copies": 1
+    },
+    {
+     "card": "kotemon",
+     "copies": 1
+    },
+    {
+     "card": "motimon",
+     "copies": 2
+    },
+    {
+     "card": "nyaromon",
+     "copies": 2
+    },
+    {
+     "card": "patamon",
+     "copies": 2
+    },
+    {
+     "card": "salamon",
+     "copies": 2
+    },
+    {
+     "card": "tokomon",
+     "copies": 1
+    },
+    {
+     "card": "bombernanimon",
+     "copies": 1
+    },
+    {
+     "card": "dinohyumon",
+     "copies": 1
+    },
+    {
+     "card": "hookmon",
+     "copies": 1
+    },
+    {
+     "card": "nefertimon",
+     "copies": 2
+    },
+    {
+     "card": "piddomon",
+     "copies": 1
+    },
+    {
+     "card": "assaultmon",
+     "copies": 1
+    },
+    {
+     "card": "datamon",
+     "copies": 1
+    },
+    {
+     "card": "infermon",
+     "copies": 1
+    },
+    {
+     "card": "magnamon",
+     "copies": 1
+    },
+    {
+     "card": "analogman",
+     "copies": 1
+    },
+    {
+     "card": "zanbamon",
+     "copies": 1
+    }
+   ],
+   "signature": "leomon"
+  },
+  {
+   "key": "rival-myotismon",
+   "skill": 1,
+   "quirk": {
+    "feeder": true
+   },
+   "cards": [
+    {
+     "card": "myotismon",
+     "copies": 2
+    },
+    {
+     "card": "darklizardmon",
+     "copies": 4
+    },
+    {
+     "card": "goblimon",
+     "copies": 4
+    },
+    {
+     "card": "guilmon",
+     "copies": 4
+    },
+    {
+     "card": "shamamon",
+     "copies": 3
+    },
+    {
+     "card": "bakemon",
+     "copies": 3
+    },
+    {
+     "card": "blackgatomon",
+     "copies": 1
+    },
+    {
+     "card": "platinumsukamon",
+     "copies": 3
+    },
+    {
+     "card": "vilemon",
+     "copies": 2
+    },
+    {
+     "card": "skullgreymon",
+     "copies": 2
+    },
+    {
+     "card": "apocalymon",
+     "copies": 1
+    },
+    {
+     "card": "beelzemon",
+     "copies": 1
+    }
+   ],
+   "signature": "myotismon"
+  },
+  {
+   "key": "rival-andromon",
+   "skill": 2,
+   "quirk": {
+    "feeder": true
+   },
+   "cards": [
+    {
+     "card": "andromon",
+     "copies": 2
+    },
+    {
+     "card": "hagurumon",
+     "copies": 4
+    },
+    {
+     "card": "kotemon",
+     "copies": 4
+    },
+    {
+     "card": "salamon",
+     "copies": 4
+    },
+    {
+     "card": "vemmon",
+     "copies": 3
+    },
+    {
+     "card": "angemon",
+     "copies": 2
+    },
+    {
+     "card": "clockmon",
+     "copies": 1
+    },
+    {
+     "card": "hookmon",
+     "copies": 2
+    },
+    {
+     "card": "ninjamon",
+     "copies": 2
+    },
+    {
+     "card": "pegasusmon",
+     "copies": 2
+    },
+    {
+     "card": "magnaangemon",
+     "copies": 1
+    },
+    {
+     "card": "vademon",
+     "copies": 1
+    },
+    {
+     "card": "baihumon",
+     "copies": 1
+    },
+    {
+     "card": "princemamemon",
+     "copies": 1
+    }
+   ],
+   "signature": "andromon"
+  },
+  {
+   "key": "rival-monzaemon",
+   "skill": 2,
+   "quirk": {
+    "feeder": true
+   },
+   "cards": [
+    {
+     "card": "monzaemon",
+     "copies": 2
+    },
+    {
+     "card": "dokunemon",
+     "copies": 4
+    },
+    {
+     "card": "hawkmon",
+     "copies": 3
+    },
+    {
+     "card": "monmon",
+     "copies": 4
+    },
+    {
+     "card": "tapirmon",
+     "copies": 4
+    },
+    {
+     "card": "airdramon",
+     "copies": 2
+    },
+    {
+     "card": "kokatorimon",
+     "copies": 1
+    },
+    {
+     "card": "kuwagamon",
+     "copies": 2
+    },
+    {
+     "card": "maildramon",
+     "copies": 2
+    },
+    {
+     "card": "thundermon",
+     "copies": 2
+    },
+    {
+     "card": "lillymon",
+     "copies": 1
+    },
+    {
+     "card": "okuwamon",
+     "copies": 1
+    },
+    {
+     "card": "phoenixmon",
+     "copies": 1
+    },
+    {
+     "card": "rosemon",
+     "copies": 1
+    }
+   ],
+   "signature": "monzaemon"
+  },
+  {
+   "key": "lesson",
+   "skill": 0,
+   "quirk": {
+    "lesson": true
+   },
+   "cards": [
+    {
+     "card": "betamon",
+     "copies": 2
+    },
+    {
+     "card": "bukamon",
+     "copies": 2
+    },
+    {
+     "card": "crabmon",
+     "copies": 1
+    },
+    {
+     "card": "gabumon",
+     "copies": 1
+    },
+    {
+     "card": "gizamon",
+     "copies": 2
+    },
+    {
+     "card": "gomamon",
+     "copies": 1
+    },
+    {
+     "card": "modokibetamon",
+     "copies": 2
+    },
+    {
+     "card": "otamamon",
+     "copies": 2
+    },
+    {
+     "card": "penguinmon",
+     "copies": 1
+    },
+    {
+     "card": "pichimon",
+     "copies": 2
+    },
+    {
+     "card": "snowagumon",
+     "copies": 2
+    },
+    {
+     "card": "snowgoblimon",
+     "copies": 2
+    },
+    {
+     "card": "syakomon",
+     "copies": 2
+    },
+    {
+     "card": "dolphmon",
+     "copies": 1
+    },
+    {
+     "card": "frigimon",
+     "copies": 2
+    },
+    {
+     "card": "hyogamon",
+     "copies": 2
+    },
+    {
+     "card": "mojyamon",
+     "copies": 1
+    },
+    {
+     "card": "octomon",
+     "copies": 2
+    }
+   ]
+  }
+ ]
+}
