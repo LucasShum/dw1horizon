@@ -142,6 +142,8 @@ def make(ctx):
     P.add('DIGI.DAT', O('DIGI.DAT'))
     P.add('CARD/CARDTAB.BIN', O('cards', 'CARDTAB.BIN'))
     P.add('CARD/CARD2.ALL', O('cards', 'CARD2.ALL'))
+    if f.get('overlay_duel'):   # card duels: the cards' values and the decks (tools/card_duel.py)
+        P.add('CARD/DUELTAB.BIN', O('cards', 'DUELTAB.BIN'))
     P.add('TAMER.DAT', O('TAMER.DAT'))
     P.add('ETCDAT/KARCUP.DAT', O('KARCUP.DAT'))   # in a folder: the root directory's first sector is full
     if s.scrn:   # (:325-336)
@@ -210,7 +212,8 @@ def make(ctx):
         # placeholders: the overlays of the tree and SHOP_REL.BIN in the order of their names, MENU_REL.BIN last
         ovls = sorted({f'{o}_REL.BIN' for o in f['overlays']} | {'SHOP_REL.BIN'})
         for lang in s.languages:
-            for b in ovls + (['MENU_REL.BIN'] if f.get('overlay_menu') else []):
+            for b in ovls + (['MENU_REL.BIN'] if f.get('overlay_menu') else []) + \
+                    (['DUEL_REL.BIN'] if f.get('overlay_duel') else []):
                 c = P.lang_copy(b, '', data=PLACEHOLDER, lang=lang)
                 if lang in CHINESE_VARIANTS:
                     P.chinese_overlays.setdefault(lang, []).append(f'{b}:{c}')
@@ -250,11 +253,14 @@ def make(ctx):
     disc = list(disc)
     if f.get('overlay_menu'):   # patch 0209: a new file, in a folder (the root directory's first sector keeps SYSTEM.CNF)
         disc.append(('--add', 'SCN/MENU_REL.BIN', O('exe', 'MENU_REL.BIN')))
+    if f.get('overlay_duel'):   # card duels: the duel's overlay, a new file as the menus' is
+        disc.append(('--add', 'SCN/DUEL_REL.BIN', O('exe', 'DUEL_REL.BIN')))
     disc += [('--file', f'SOUND/VHB/{k}.VHB', O('sound', f'{k}.VHB')) for k in SOUND]
     disc += [('--file', 'SCN/MAPHEAD.SCN', O('MAPHEAD.SCN')), ('--file', 'SCN/DG.SCN', O('DG.SCN'))]
     disc += [('--file', *x.split('=', 1)) for x in ST.map_files(ctx, '') + BAL.files(ctx, '')]
     authored = ['SLUS_010.32'] + sorted({f'{o}_REL.BIN' for o in f['overlays']} | {'SHOP_REL.BIN'}) + \
-        (['SCN/MENU_REL.BIN'] if f.get('overlay_menu') else []) + lang_ovl_files
+        (['SCN/MENU_REL.BIN'] if f.get('overlay_menu') else []) + \
+        (['SCN/DUEL_REL.BIN'] if f.get('overlay_duel') else []) + lang_ovl_files
     return P, disc, new, authored
 
 

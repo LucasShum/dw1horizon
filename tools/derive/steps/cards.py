@@ -12,7 +12,8 @@ UNITS = 16      # the cards are drawn in this many pieces, side by side where th
 
 
 def outputs(ctx):
-    return [('cards/CARDTAB.BIN', 'CARD/CARDTAB.BIN'), ('cards/CARD2.ALL', 'CARD/CARD2.ALL')]
+    return [('cards/CARDTAB.BIN', 'CARD/CARDTAB.BIN'), ('cards/CARD2.ALL', 'CARD/CARD2.ALL'),
+            ('cards/DUELTAB.BIN', 'CARD/DUELTAB.BIN')]
 
 
 def card_units(ctx):
@@ -39,4 +40,7 @@ def build(ctx):
             ctx.log(f'unit {d.unit.name}  ({d.seconds:.2f} s)')
         parts = [(indexes, u.args[1]) for indexes, u in units]
     cards.build(ctx.path('cards'), art, parts=parts)
+    from pathlib import Path
+    from tools import card_duel
+    Path(ctx.path('cards', 'DUELTAB.BIN')).write_bytes(card_duel.encode_disc())   # card duels: values and decks
     shutil.rmtree(ctx.path(*PARTS), ignore_errors=True)
