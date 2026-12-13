@@ -65,9 +65,9 @@ typedef struct {Entity entity;Stats stats;} DigimonEntity;
 #include <string.h>
 #include <dw/mod_hard.h>
 #define DAMAGE_CAP 30000
-typedef struct {int16_t power;uint8_t special;} Move;
+typedef struct {int16_t power;uint8_t special;uint8_t range;} Move;
 Move tech;
-struct {uint8_t special[3];} para[2];
+struct {uint8_t special[3];uint8_t trait;} para[2];
 uint8_t TYPE_FACTORS[7][7];
 Entity *ENTITY_TABLE[2];
 struct {struct {int16_t finisherChargeup[2];} player;} combat;
@@ -82,6 +82,15 @@ int32_t BTL_HARD_ZERO_DAMAGE, STD_HARD_ZERO_DAMAGE, BTL_FLOOR_PCT, STD_FLOOR_PCT
 static inline Move *modSpeciesMove(int id,int move){return &tech;}
 static inline int randomLimit(int n){return rr%n;}
 '''
+        if (after/'include/dw/traits.h').exists():
+            # MOD (traits): the partner has none here (MOD_TRAITS 0, trait 0 is "none"), so the damage stays the formula's;
+            # the fighters' masks are the battles' own definitions
+            stub+='#include <dw/traits.h>\nuint32_t MOD_TRAITS;\nstruct {uint8_t struck;} BTL_TECH_RULES,STD_TECH_RULES,VS_TECH_RULES;\n'
+            for rel,name in [('btl/battle_main.c','#define BTL_TRAITS('),('std/std_main.c','#define STD_TRAITS(')]:
+                source=(after/'src'/rel).read_text();a=source.index(name)
+                stub+=source[a:source.index('\n',a)+1]
+            source=(after/'src/vs/vs_main.c').read_text();a=source.index('static inline uint32_t VS_traits(DigimonEntity *e)\n{')
+            stub+=source[a:source.index('\n}\n',a)+3]
         code=stub+'\nint16_t MOD_BATTLE[MOD_BT_SIZE]={'+','.join(map(str,slots))+'};\n'
         for rel,name in [('btl/battle_main.c','BTL_calculateDamage'),('std/std_main.c','STD_calculateDamage'),('vs/vs_main.c','VS_rollAttackOutcome')]:
             code+=extract(before/'src'/rel,name).replace(name,name+'_reference').replace('DAMAGE_CAP','2147483647')+'\n'
