@@ -130,7 +130,7 @@ The names the engine already uses (p254 argument, p255 result, trigger 44 cutsce
 ### `city { }`: the city's rules
 
 `city { prosperity { } revival { } top_map { } shop_maps: [..]; arena_maps: [..]; start { } presence { } }` declares what the original keeps in C (prosperity, the File City top
-map, the revival screen, the start state of a new game, the overlay map lists) and `npc Species slot K [autotalk] when CONDITION;` per screen (`screen(168..=179)` for a range; `flag(name)` names a flag of the program). A presence rule
+map, the revival screen, the start state of a new game, the overlay map lists) and `npc Species slot K [autotalk [flees]] when CONDITION;` per screen (`autotalk flees`: autotalk 2, talks on touch but runs from a wild battle another Digimon started) (`screen(168..=179)` for a range; `flag(name)` names a flag of the program). A presence rule
 is **compiled** for a slot the same program `place`s (an `IF` around its `LOAD_DIGIMON`/`SET_DIGIMON` in MAPHEAD; a flat `and` or `or` of triggers, flags and pstat
 comparisons) and check-only for the original game's slots; presence blocks of several files merge by screen. `--exe story-state`
 writes the table into MAPHEAD section 1260 (the original executable refuses it); `presence` is not compiled. Reference, table format, tools and the equivalence evidence:

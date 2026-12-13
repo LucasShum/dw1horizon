@@ -158,7 +158,7 @@ class ScreenRef:
             when: Cond | ClockTest = ..., autotalk: bool = False, hp: int | None = None, mp: int | None = None,
             offense: int | None = None, defense: int | None = None, speed: int | None = None, brain: int | None = None,
             bits: int | None = None, range: int | None = None, still: bool = False, slot: int | None = None,
-            section: int | None = None, alone: Cond = ...) -> NPC:
+            section: int | None = None, alone: Cond = ..., flees: bool = False) -> NPC:
         """A new NPC of this mod. It takes the screen's next free slot: the new NPCs of a screen fill its free slots in the
         order the files and mods compiled together declare them (`slot=` may say it, and must be that one; `python3
         tools/dws.py slots SCREEN` lists the slots and the heap left for its model). The mod owns it: its `on_talk` handlers
@@ -172,7 +172,9 @@ class ScreenRef:
         wild Digimon are not placed (a one-against-one meeting: no wild battle there; the story's own encounters stay);
         `range=N`: how far (world units) a chasing NPC runs after the player; 0 waits to be touched; a zigzag screen whose
         legs lie one above the other wants a short range, or the chase crosses the terrace and the battle cannot be fought.
-        A new NPC without `when=` talks when touched; `autotalk=False` makes it wait for CROSS (a friendly NPC by an arrival). On `screen(a, b)` it stands in the same slot of each. Slots 8-15 and
+        A new NPC without `when=` talks when touched; `autotalk=False` makes it wait for CROSS (a friendly NPC by an arrival).
+        `flees=True`: it still talks when touched, but a wild battle started by touching another Digimon does not pull it
+        in: it runs off like the Digimon left out of a full battle (a Digimon met on its own, as the weather visitors). On `screen(a, b)` it stands in the same slot of each. Slots 8-15 and
         species beyond the game's 180 need the story-state engine (`check --exe story-state`); `check` also tests the screen's heap."""
     @overload
     def on_enter(self, fn: _F, /) -> _F:
@@ -259,7 +261,7 @@ def spawn_item(item: 'Item', *, at: tuple[int, int]) -> None:
     """An item on the ground at (x, z) (world units, as every position), picked up when the tamer walks over it: the game
     puts it on the 100-unit tile under that point (`spawn_item(Item.Digimushrm, at=(-350, -950))`); at most 11 at a time."""
 def load(species: 'Species') -> None: """Load a species' model, for `spawn` (the base's own setup code)."""
-def spawn(species: 'Species', *, slot: int, autotalk: bool = False) -> None: """Put a loaded species (`load`) in an NPC slot."""
+def spawn(species: 'Species', *, slot: int, autotalk: bool = False, flees: bool = False) -> None: """Put a loaded species (`load`) in an NPC slot (`flees=True` with `autotalk=True`: it runs from a wild battle it did not start)."""
 def use_script(script: int, screen: 'Screen | int') -> None: """A screen's setup: the script that runs on the screen."""
 def jump_to_script(script: int, section: int) -> None: """Go on in another script's section (no return: the libraries 203, 204...)."""
 def spawn_chest(item: 'Item', *, at: tuple[int, int], opened: Flag, facing: int = 0) -> None:

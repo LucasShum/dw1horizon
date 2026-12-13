@@ -4,7 +4,7 @@ from dw.base.tropical_jungle_11 import jungle
 from ...state import daily_gifts
 
 rain_crabmon = jungle.npc(Species.Crabmon, at=(350, -1150), hp=1500, mp=2300, offense=420, defense=220, speed=100, brain=150, bits=500,
-                            autotalk=True, still=True, when=weather.rain)
+                            autotalk=True, flees=True, still=True, when=weather.rain)
 
 
 # The visitor fights as any wild Digimon; the first win of a game day also gives a stat item. The day's one stat item is

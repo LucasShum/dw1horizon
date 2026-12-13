@@ -1323,12 +1323,16 @@ class StoryPlacementFeatures(unittest.TestCase):
                      'place(species("Gekomon"), screen: 218, slot: 4, at: (450, -650), like: 1);\n'
                      'place(species("Gekomon"), screen: 218, slot: 5, at: (150, -350), like: 1);\n'
                      'city { presence { screen(218) { npc Gekomon slot 4 when not flag(joined); } } }\n'
+
                      'city { presence { screen(219) { npc Gekomon slot 0 when flag(joined); } } }\n'          # presence merges by screen
                      'script 178 { npc g = 9; on talk(g) replace { joined = true; } }\n')
         d, prog = dws_bytes([p], 'story-state', profile='extended-save')
         sec = self.maphead_section(prog, 218)
         self.assertRegex(sec, r'IF not trigger 12802, else (\w+)[^\n]*\n\s+LOAD_DIGIMON 110[^\n]*\n\s+SET_DIGIMON 110, 4, 0')   # the rule, autotalk 0
         self.assertRegex(sec, r'SET_SCRIPT[^\n]*\n\s+LOAD_DIGIMON 110[^\n]*\n\s+SET_DIGIMON 110, 5, 1')                   # no rule: unconditional
+        d, prog = dws_bytes([self.src('place(species("Gekomon"), screen: 218, slot: 4, at: (450, -650), like: 1);\n'
+                                      'city { presence { screen(218) { npc Gekomon slot 4 autotalk flees; } } }\n')], 'story-state', profile='extended-save')
+        self.assertRegex(self.maphead_section(prog, 218), r'LOAD_DIGIMON 110[^\n]*\n\s+SET_DIGIMON 110, 4, 2')       # `autotalk flees`: autotalk 2
         e = errors_of('place(species("Gekomon"), screen: 218, slot: 4, at: (450, -650), like: 1);\n'
                       'city { presence { screen(218) { npc Botamon slot 4; } } }', exe='story-state', profile='extended-save')
         self.assertEqual(e, [])                                                    # the species check is the backend's (assemble)
@@ -1786,6 +1790,20 @@ class PythonMods(unittest.TestCase):
         self.assertIn('script new for screen 239 empty {', t)
         self.assertRegex(t, r'battle\(foes: \[opponent\]\);\s+if \(!won\) \{')
         self.assertIn('pub flag Visit_b0 = 12000;', self.lowered(quest))
+
+    def test_npc_flees(self):
+        # flees=True: autotalk 2, talks on touch but runs from a wild battle another Digimon started (btl.c)
+        _, (house, bad) = self.mod({
+            'house.py': 'from dw import *\nfrom dw.base.jijimons_house import tokomon\nhouse = screen(Screen.jijimons_house)\n'
+                        'v = house.npc(Species.Gekomon, at=(450, -650), behaves_like=tokomon, autotalk=True, flees=True)\n'
+                        'w = house.npc(Species.Gekomon, at=(150, -350), behaves_like=tokomon, flees=True)\n',
+            'bad.py': 'from dw import *\nfrom dw.base.jijimons_house import tokomon\nhouse = screen(Screen.jijimons_house)\n'
+                      'v = house.npc(Species.Gekomon, at=(450, -650), behaves_like=tokomon, autotalk=False, flees=True)\n'})
+        t = self.lowered(house)
+        self.assertIn('npc species(110) slot 4 autotalk flees when always;', t)
+        self.assertIn('npc species(110) slot 5 autotalk flees when always;', t)
+        with self.assertRaises(Exception) as c: self.lowered(bad)
+        self.assertIn('flees=True is for an NPC that talks on touch', str(c.exception))
 
     def test_city_jingle_is_the_screen_regions(self):
         # bank 8 holds the map region's effects: sound 11 is a splash at Dragon Eye Lake (region 13, the jingle copied in

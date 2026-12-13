@@ -444,7 +444,8 @@ VRAM. Rendering new backgrounds for this camera is covered in [../mods/maps.md](
 ## Interaction
 
 `checkMapInteraction` (`tamer.c:627-686`) runs in state 0 and after every screen change: if the player touches an NPC
-(2-9) that has `autotalk`, or presses ✕, it calls section `NPC_ENTITIES[i].scriptId` of the screen's script with
+(2-9) that has `autotalk` (1, or the mod's 2: talks on touch but runs from a wild battle another Digimon started,
+`handleBattleStart`), or presses ✕, it calls section `NPC_ENTITIES[i].scriptId` of the screen's script with
 `TALKED_TO_ENTITY` = index; then it checks the tile trigger and finally the chests (`checkChestCollision`: tile ±1 →
 state 14). Items on the ground are picked up automatically within ±1 tile (`checkItemPickup`, state 7);
 `DROPPED_ITEMS` is filled by `SPAWN_ITEM` (`74`) or battle loot. Script entity ids: 0xFD player, 0xFC partner, and the

@@ -4,7 +4,7 @@ from dw.base.freezeland_89 import freezeland
 from ...state import daily_gifts
 
 blizzard_sorcermon = freezeland.npc(Species.Sorcermon, at=(-150, -150), hp=2600, mp=3600, offense=600, defense=300, speed=205, brain=180, bits=700,
-                                    autotalk=True, still=True, when=weather.blizzard)
+                                    autotalk=True, flees=True, still=True, when=weather.blizzard)
 
 
 # The visitor fights as any wild Digimon; the first win of a game day also gives a stat item. The day's one stat item is

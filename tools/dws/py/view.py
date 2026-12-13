@@ -606,8 +606,8 @@ class Printer:
         # named forms of the frequent engine commands (the rest stays raw.<command>)
         if not kw and all(nm is None for nm, _ in e.args):
             if f == 'load_digimon' and len(pos) == 1: return [f'{ind}load({c.value(pos[0])})'], 1
-            if f == 'set_digimon' and len(pos) == 3 and pos[1].kind == 'num' and pos[2].kind == 'num' and pos[2].v in (0, 1):
-                return [f'{ind}spawn({c.value(pos[0])}, slot={pos[1].v}' + (', autotalk=True' if pos[2].v else '') + ')'], 1
+            if f == 'set_digimon' and len(pos) == 3 and pos[1].kind == 'num' and pos[2].kind == 'num' and pos[2].v in (0, 1, 2):
+                return [f'{ind}spawn({c.value(pos[0])}, slot={pos[1].v}' + (', autotalk=True' if pos[2].v else '') + (', flees=True' if pos[2].v == 2 else '') + ')'], 1
             if f == 'set_bgm' and len(pos) == 1: return [f'{ind}music({c.value(pos[0])})'], 1
             if f == 'set_script' and len(pos) == 2 and pos[1].kind == 'num': return [f'{ind}use_script({c.value(pos[0])}, {c.screen_member(pos[1].v)})'], 1
             if f == 'entity_set_rotation' and len(pos) == 2: return [f'{ind}{c.who(pos[0])}turn({c.value(pos[1])})'], 1
