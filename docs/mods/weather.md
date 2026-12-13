@@ -71,7 +71,8 @@ the number for at most one day. The visitors keep the stats the story first gave
 
 **Touch.** Each visitor is met on its own: touching it starts its talk and its fight, but a wild battle started by touching another
 Digimon of the screen does not pull it in. It gets the flee bubble and runs off, like a Digimon left out of a full
-battle, and stands where it was when the battle ends (`flees=True`, autotalk 2, in the story language).
+battle, and is back the next time the player enters the screen in that weather (`flees=True`, autotalk 2, in the story
+language).
 
 ## In battle
 
