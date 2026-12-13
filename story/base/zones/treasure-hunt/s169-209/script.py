@@ -200,8 +200,8 @@ def use1():    # section 81
         }
     """)
     drimogemon.say(t81.u1)
-    match choose(a=t81.m0.o0, b=t81.m0.o1, c=t81.m0.o2):
-        case "a":
+    match choose(a=t81.m0.o1, b=t81.m0.o0, c=t81.m0.o2):    # the plans first, the explanation second
+        case "b":
             while True:
                 drimogemon.say(t81.u2)
                 match drimogemon.choose(a=t81.m1.o0, b=t81.m1.o1, c=t81.m1.o2):
