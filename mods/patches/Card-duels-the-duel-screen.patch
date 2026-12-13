@@ -1,4 +1,4 @@
-From b4ce3d3bc96ac430f6d540387d72c8af6299a59d Mon Sep 17 00:00:00 2001
+From 7d03f593a265df02b6ace56f6ee0b7486acaea12 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 21:17:46 +0000
 Subject: [PATCH] Card duels: the duel screen
@@ -11,18 +11,18 @@ An overlay (DUEL_REL.BIN) with the table of a duel: both fighters with their car
  include/dw/memmap.h      |    7 +
  include/dw/utils.h       |    1 +
  mk/version/us.mk         |    9 +
- src/duel/duel.c          | 1113 ++++++++++++++++++++++++++++++++++++++
+ src/duel/duel.c          | 1187 ++++++++++++++++++++++++++++++++++++++
  src/main/file_table_us.c |    2 +
  src/main/partner.c       |    7 +
  src/main/utils2.c        |    9 +-
- text/duel/duel.yaml      |  302 +++++++++++
- 11 files changed, 1488 insertions(+), 2 deletions(-)
+ text/duel/duel.yaml      |  306 ++++++++++
+ 11 files changed, 1566 insertions(+), 2 deletions(-)
  create mode 100644 include/dw/duel_game.h
  create mode 100644 src/duel/duel.c
  create mode 100644 text/duel/duel.yaml
 
 diff --git a/config/us/main.ld b/config/us/main.ld
-index fa14195..9ca6958 100644
+index fa141952..9ca69583 100644
 --- a/config/us/main.ld
 +++ b/config/us/main.ld
 @@ -1044,6 +1044,8 @@ ASSERT(OVL_READ_END(.BTL) <= LOAD_AREA_END, "BTL overlay overflows the load area
@@ -35,7 +35,7 @@ index fa14195..9ca6958 100644
  /* MOD: readFile loads whole sectors; FISH/DOO2 start at OVL_FISH_BASE (the shard scratch grew the overlay) */
  ASSERT(ADDR(.EVL) + ((SIZEOF(.EVL) + 0x7FF) & ~0x7FF) <= OVL_FISH_BASE, "EVL overlay (in whole sectors) overlaps FISH")
 diff --git a/config/us/overlay.ld b/config/us/overlay.ld
-index b29add5..d0218d8 100644
+index b29add5a..d0218d81 100644
 --- a/config/us/overlay.ld
 +++ b/config/us/overlay.ld
 @@ -949,6 +949,27 @@ SECTIONS
@@ -68,7 +68,7 @@ index b29add5..d0218d8 100644
  	 * is open (the title's menus, new game and continue, the save and load screens of the title, the save machine,
 diff --git a/include/dw/duel_game.h b/include/dw/duel_game.h
 new file mode 100644
-index 0000000..b74231b
+index 00000000..b74231ba
 --- /dev/null
 +++ b/include/dw/duel_game.h
 @@ -0,0 +1,17 @@
@@ -90,7 +90,7 @@ index 0000000..b74231b
 +
 +#endif
 diff --git a/include/dw/memmap.h b/include/dw/memmap.h
-index bbebfb4..503a477 100644
+index bbebfb4c..503a4779 100644
 --- a/include/dw/memmap.h
 +++ b/include/dw/memmap.h
 @@ -46,6 +46,13 @@
@@ -108,7 +108,7 @@ index bbebfb4..503a477 100644
  #define OVL_FISH_BASE		0x80070000	/* FISH, DOO2 */
  #define OVL_MURD_BASE		0x8007C000
 diff --git a/include/dw/utils.h b/include/dw/utils.h
-index f9dbff3..8f55c8e 100644
+index f9dbff3d..8f55c8e0 100644
 --- a/include/dw/utils.h
 +++ b/include/dw/utils.h
 @@ -23,6 +23,7 @@ typedef enum Overlay
@@ -120,7 +120,7 @@ index f9dbff3..8f55c8e 100644
  } Overlay;
  
 diff --git a/mk/version/us.mk b/mk/version/us.mk
-index 58b2785..134916b 100644
+index 58b27850..134916b4 100644
 --- a/mk/version/us.mk
 +++ b/mk/version/us.mk
 @@ -139,6 +139,15 @@ $(eval $(call unit,MAIN,main))
@@ -141,10 +141,10 @@ index 58b2785..134916b 100644
  
 diff --git a/src/duel/duel.c b/src/duel/duel.c
 new file mode 100644
-index 0000000..c1cd57a
+index 00000000..19902519
 --- /dev/null
 +++ b/src/duel/duel.c
-@@ -0,0 +1,1113 @@
+@@ -0,0 +1,1187 @@
 +/*
 + * MOD (card duels, docs/mods/card-duels.md): the duel's screen. The rules are duel_rules.c's; this file shows the
 + * table, takes the player's choices, lets the computer's player make its own and plays each exchange back.
@@ -171,9 +171,11 @@ index 0000000..c1cd57a
 +#include <dw/file.h>
 +#include <dw/font.h>
 +#include <dw/input.h>
++#include <dw/math.h>
 +#include <dw/memmap.h>
 +#include <dw/mod_fps.h>
 +#include <dw/mod_options.h>
++#include <dw/mod_rules.h>
 +#include <dw/params.h>
 +#include <dw/script.h>
 +#include <dw/sound.h>
@@ -290,6 +292,7 @@ index 0000000..c1cd57a
 +	uint8_t shownKos[2];
 +	uint8_t supports; /* the exchange's support cards are on the table */
 +	uint8_t shownTurn;
++	uint8_t boot; /* frames left for the talk's box to close: it wipes its rows of the text area */
 +	uint16_t artWant[SLOT_COUNT];
 +	uint16_t artHave[SLOT_COUNT];
 +	uint32_t cellHash[C_COUNT];
@@ -567,6 +570,8 @@ index 0000000..c1cd57a
 +	}
 +	if (DS.optionCount == 0) {
 +		DS.row = 0;
++	} else if (duelHandCount(d, 0) == 0) {
++		DS.row = 1; /* nothing in the hand to point at */
 +	}
 +	if (DS.opt >= DS.optionCount) {
 +		DS.opt = 0;
@@ -990,7 +995,7 @@ index 0000000..c1cd57a
 +	} else if ((pressed & 0x1000) && DS.row == 0 && DS.optionCount > 0) { /* up */
 +		DS.row = 1;
 +		playSound(0, 2);
-+	} else if ((pressed & 0x4000) && DS.row != 0) { /* down */
++	} else if ((pressed & 0x4000) && DS.row != 0 && duelHandCount(d, 0) != 0) { /* down */
 +		DS.row = 0;
 +		playSound(0, 2);
 +	} else if (pressed & CONFIRM_BUTTON) {
@@ -1000,6 +1005,50 @@ index 0000000..c1cd57a
 +			duelOptionConfirm();
 +		}
 +	}
++}
++
++/* The prize of a win: a card rolled like a pack's, the rarest of as many rolls as the rival's skill + 1.
++ * Cards only: a duel never pays bits or stats. */
++static void duelPrize(void)
++{
++	char line[48];
++	int32_t best = CARD_NONE;
++	int32_t i, r, n;
++
++	/* its own roll over the duel's copy of the card table: CARD_DATA's place may hold the menu's code */
++	for (i = 0; i <= DS.skill; i++) {
++		int32_t *cut = &MOD_ECON[MOD_ECON_CARD_CUT0];
++		int32_t rarity = randomLimit(100);
++		int32_t count = 0;
++		int32_t pick;
++
++		rarity = rarity < cut[0] ? 0 : rarity < cut[1] ? 1 : rarity < cut[2] ? 2 : rarity < cut[3] ? 3 : 4;
++		if (best != CARD_NONE && rarity <= DUEL_CARDTAB[best].spriteId) {
++			continue;
++		}
++		for (r = 0; r < NUM_CARDS; r++) {
++			if (modCardIsReal(r) && DUEL_CARDTAB[r].spriteId == rarity) count++;
++		}
++		if (count == 0) {
++			continue;
++		}
++		pick = randomLimit(count);
++		for (r = 0; r < NUM_CARDS; r++) {
++			if (modCardIsReal(r) && DUEL_CARDTAB[r].spriteId == rarity && pick-- == 0) {
++				best = r;
++				break;
++			}
++		}
++	}
++	if (best == CARD_NONE) {
++		return;
++	}
++	n = getCardAmount(best);
++	if (n < econAmt(MOD_ECON_CARD_MAX)) {
++		setCardAmount(best, n + 1);
++	}
++	sprintf(line, DUEL_STR_M_PRIZE, duelName(best));
++	duelMessage(line, COL_TITLE);
 +}
 +
 +static void duelFinish(void)
@@ -1022,6 +1071,22 @@ index 0000000..c1cd57a
 +
 +	(void)instanceId;
 +	if (!DS.ready || DS.ui == UI_DONE) {
++		return;
++	}
++	if (UI_BOX_DATA[0].state != 0) { /* the talk's box: the script's choice can open it again after the start */
++		if (UI_BOX_DATA[0].state == 1) {
++			closeBox(0);
++		}
++		if (DS.boot < 8) {
++			DS.boot = 8;
++		}
++	}
++	if (DS.boot != 0) {
++		if (--DS.boot == 0) {
++			clearTextArea();
++			memset((unsigned char *)DS.cellHash, 0, sizeof DS.cellHash);
++			duelCompose();
++		}
 +		return;
 +	}
 +	duelArtTick();
@@ -1076,6 +1141,9 @@ index 0000000..c1cd57a
 +			DS.ui = UI_OVER;
 +			duelMessage(d->winner == 0 ? DUEL_STR_M_WIN : d->winner == 1 ? DUEL_STR_M_LOSE : DUEL_STR_M_DRAW,
 +			            COL_TITLE);
++			if (d->winner == 0) {
++				duelPrize();
++			}
 +			break;
 +		}
 +		if (DS.ui == UI_PLAY) {
@@ -1151,6 +1219,10 @@ index 0000000..c1cd57a
 +	if (!DS.ready || DS.ui == UI_DONE) {
 +		return;
 +	}
++	if (DS.boot != 0) {
++		duelBox(0, 0, 320, 240, 0x0c1428, LAYER_BACK);
++		return;
++	}
 +	for (i = 0; i < C_COUNT; i++) {
 +		const DuelCellDef *def = &DUEL_CELLS[i];
 +
@@ -1167,7 +1239,9 @@ index 0000000..c1cd57a
 +		} else if ((d->phase == DUEL_PHASE_PLACE || d->phase == DUEL_PHASE_EVOLVE) ? d->turn == 0
 +		                                                                             : (d->phase == DUEL_PHASE_SUPPORT &&
 +		                                                                                duelSupportTurn(d) == 0)) {
-+			duelBox(8 + DS.cursor * 42 - 2, 176 - 2, DUEL_SMALL_W + 4, DUEL_SMALL_H + 4, 0xf0d040, LAYER_PANEL);
++			if (d->side[0].hand[DS.cursor] != DUEL_CARD_NONE) {
++				duelBox(8 + DS.cursor * 42 - 2, 176 - 2, DUEL_SMALL_W + 4, DUEL_SMALL_H + 4, 0xf0d040, LAYER_PANEL);
++			}
 +		}
 +	}
 +
@@ -1224,6 +1298,7 @@ index 0000000..c1cd57a
 +
 +	memset((unsigned char *)&DS, 0, sizeof DS);
 +	SOME_SCRIPT_SYNC_BIT = 0;
++	closeBox(0); /* the talk's box would stay over the table */
 +	writePStat(DUEL_RESULT_PSTAT, 0);
 +	if (!modFileOnDisc(DUEL_TABLE_NAME)) {
 +		SOME_SCRIPT_SYNC_BIT = 1; /* a disc without the duel's table: nothing to play */
@@ -1253,13 +1328,12 @@ index 0000000..c1cd57a
 +	duelSyncShown();
 +	DS.barHp[0] = DS.shownHp[0];
 +	DS.barHp[1] = DS.shownHp[1];
-+	clearTextArea();
-+	duelCompose();
++	DS.boot = 24;
 +	DS.ready = 1;
 +	addObjectLate(DUEL_OBJECT, DUEL_INSTANCE, duelTick, duelLate, duelRender);
 +}
 diff --git a/src/main/file_table_us.c b/src/main/file_table_us.c
-index 8427fac..a0525b9 100644
+index 8427facd..a0525b9d 100644
 --- a/src/main/file_table_us.c
 +++ b/src/main/file_table_us.c
 @@ -848,6 +848,8 @@ FileEntry FILE_OFFSET_TABLE[] = {
@@ -1272,7 +1346,7 @@ index 8427fac..a0525b9 100644
  	 * MOD (new files): the disc's files with new names (NEW_FILES of the Makefile, written by the project's
  	 * tools/build-full.sh from the content: a new screen's .MAP and .TFS, models...). Looked up after every
 diff --git a/src/main/partner.c b/src/main/partner.c
-index e4b9dca..6ec6f70 100644
+index e4b9dca7..6ec6f70e 100644
 --- a/src/main/partner.c
 +++ b/src/main/partner.c
 @@ -11,6 +11,7 @@
@@ -1297,7 +1371,7 @@ index e4b9dca..6ec6f70 100644
  		break;
  	}
 diff --git a/src/main/utils2.c b/src/main/utils2.c
-index 4a88027..6255614 100644
+index 4a88027d..6255614b 100644
 --- a/src/main/utils2.c
 +++ b/src/main/utils2.c
 @@ -99,9 +99,10 @@ extern char trn_START[];
@@ -1341,10 +1415,10 @@ index 4a88027..6255614 100644
  PAUSE_TEXT
 diff --git a/text/duel/duel.yaml b/text/duel/duel.yaml
 new file mode 100644
-index 0000000..0632ca4
+index 00000000..99770b6a
 --- /dev/null
 +++ b/text/duel/duel.yaml
-@@ -0,0 +1,302 @@
+@@ -0,0 +1,306 @@
 +DUEL:
 +  strings:
 +    DUEL_STR_TURN:
@@ -1551,6 +1625,10 @@ index 0000000..0632ca4
 +      ja: "You win the duel!"
 +      en_us: "You win the duel!"
 +      en_eu: "You win the duel!"
++    DUEL_STR_M_PRIZE:
++      ja: "You win! Prize: %s"
++      en_us: "You win! Prize: %s"
++      en_eu: "You win! Prize: %s"
 +    DUEL_STR_M_LOSE:
 +      ja: "You lose the duel"
 +      en_us: "You lose the duel"

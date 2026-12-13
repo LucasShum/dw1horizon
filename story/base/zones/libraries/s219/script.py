@@ -31,6 +31,35 @@ def step0():    # section 51
                 engine.card_machine = false;
                 call_routine(routine("check_tournament_medal"));
             }
+            // ours: a duel with the cards against one of the dispenser's decks (pstat 138 the deck, 139 the result)
+            text("s219.sec51.m2.o0") => {
+                say(tamer, text("s219.sec51.u70"));
+                choice {
+                    text("s219.sec51.m3.o0") => {
+                        store_random(card_duel_rival, 4);
+                        card_duel_rival += 1;
+                    }
+                    text("s219.sec51.m3.o1") => {
+                        store_random(card_duel_rival, 4);
+                        card_duel_rival += 6;
+                    }
+                    text("s219.sec51.m3.o2") => {
+                        store_random(card_duel_rival, 4);
+                        card_duel_rival += 11;
+                    }
+                    cancel => { return; }
+                }
+                card_duel_result = 0;
+                call_digimon_routine(20);
+                await entity(213);    // until the duel ends (the routine returns at once)
+                if (card_duel_result == 1) {
+                    say(tamer, text("s219.sec51.u71"));
+                } else if (card_duel_result == 2) {
+                    say(tamer, text("s219.sec51.u72"));
+                } else {
+                    say(tamer, text("s219.sec51.u73"));
+                }
+            }
             text("s219.sec51.m0.o1") => {}
             cancel => {}
         }

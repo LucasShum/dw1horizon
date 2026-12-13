@@ -6947,6 +6947,10 @@
  "s219.sec51.m0.o1": "Jetzt nicht",
  "s219.sec51.m1.o0": "Noch einmal",
  "s219.sec51.m1.o1": "Das reicht",
+ "s219.sec51.m2.o0": "Ein Duell spielen",
+ "s219.sec51.m3.o0": "Leicht",
+ "s219.sec51.m3.o1": "Normal",
+ "s219.sec51.m3.o2": "Schwer",
  "s219.sec51.u0": [
   [
    "Ein Digimon-Kartenautomat.",
@@ -6964,6 +6968,10 @@
  "s219.sec51.u4": "Wow! Eine MegaSeadramon-Karte!",
  "s219.sec51.u5": "Wow! Eine ShogunGekomon-Karte!",
  "s219.sec51.u6": "Wow! Eine Myotismon-Karte!",
+ "s219.sec51.u70": "Der Automat spielt auch Kartenduelle. Welches Deck soll er nehmen?",
+ "s219.sec51.u71": "Ich habe das Duell gewonnen!",
+ "s219.sec51.u72": "Ich habe das Duell verloren...",
+ "s219.sec51.u73": "Das Duell endet unentschieden.",
  "s219.sec51.u7": "Eine VirusGreymon-Karte!",
  "s219.sec51.u8": "Eine Mamemon-Karte!",
  "s219.sec51.u9": "Eine Monzaemon-Karte!",
