@@ -202,7 +202,9 @@ by the script). The list shows them two to a page with "More players" (a talk bo
 of the others opens once the one before it is beaten, and a closed one answers with a line. A rival speaks
 through the narrator's box with its name in front: a line before the duel, one when it loses and one when it
 wins. The first win against a rival gives its own card (`give_card` in the script) on top of the usual prize, then
-opens the next; later wins give the prize alone.
+opens the next; later wins give the prize alone. Beating the eighth, Monzaemon, gives medal 29, Card Master
+([medals.md](medals.md)), with the base's medal line; a save that had beaten all eight before the medal existed gets
+it on its next win against any rival.
 
 How far the player is lives in variable 162 (`card_duel_progress`): 0 the duels never opened, 1 after the first
 look, 1 + n with n rivals beaten. A save keeps it in payload byte 0x4FB, the last free byte after the deck (the

@@ -1,0 +1,98 @@
+From fa1792a3119cf4a70f766c841f710645011e8cbd Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 13 Dec 2026 00:16:55 +0000
+Subject: [PATCH] Card duels: a medal for beating every rival
+
+---
+ include/dw/ids.h         | 2 +-
+ include/dw/tournament.h  | 3 ++-
+ src/main/game_menu.c     | 3 +++
+ src/main/main_menu.c     | 3 ++-
+ text/main/game_menu.yaml | 9 +++++++++
+ 5 files changed, 17 insertions(+), 3 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index ab70f5d0..9256097f 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -200,7 +200,7 @@ typedef uint16_t CardId;
+ #define TRIGGER_RAISED_BASE	0x200	/* + Digimon type */
+ /* MOD (technique medals): medal m is trigger 0x16C + m up to medal 19 (0x180 is the shop stock); medal 20 is trigger 641;
+  * medals 21..26 are 643..648 (642 is New Game Plus, 649 Myotismon raised); medal 27 is 637 (0x200 + 125, a type with no
+- * raised flag) and medal 28 is 638; 639 is free for medal 29: a medal past 29 needs another free block */
++ * raised flag), medal 28 is 638 and medal 29 is 639: a medal past 29 needs another free block */
+ #define MEDAL_TRIGGER(m)	((m) < 20 ? (m) + 0x16c : (m) == 20 ? 641 : (m) < 27 ? (m) - 21 + 643 : (m) - 27 + 637)
+ 
+ /*
+diff --git a/include/dw/tournament.h b/include/dw/tournament.h
+index 62dc0224..219eb968 100644
+--- a/include/dw/tournament.h
++++ b/include/dw/tournament.h
+@@ -40,7 +40,8 @@ int32_t checkTournamentMedalConditions(void);
+ #define MOD_MEDAL_HARD_CLEAR	26 /* awarded by BTL_battleMain; no MOD_MEDALS row */
+ #define MOD_MEDAL_CHAOS_BREAKER	27 /* the story gives it (NeoCrimson beaten, trigger 637); its MOD_MEDALS row only hides it */
+ #define MOD_MEDAL_LAST_FAREWELL	28 /* the story gives it (a departed partner's spirit beaten, trigger 638); it has no MOD_MEDALS row */
+-#define MOD_MEDAL_COUNT		29 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21..26 are 643.., 27 and 28 are 637 and 638 (MEDAL_TRIGGER) */
++#define MOD_MEDAL_CARD_MASTER	29 /* the story gives it (the eight card duel rivals beaten, trigger 639); no MOD_MEDALS row */
++#define MOD_MEDAL_COUNT		30 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21..26 are 643.., 27..29 are 637..639 (MEDAL_TRIGGER) */
+ enum {
+ 	MOD_MEDAL_ALL_TRIGGERS = 1, /* a = first trigger, b = how many: all set */
+ 	MOD_MEDAL_WINS,             /* tournament wins >= a */
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 0f1db239..1101261f 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -1904,6 +1904,7 @@ char *MEDAL_NAMES[MOD_MEDAL_COUNT] = {
+ 	STR_MEDAL_NAME_HARD_CLEAR,
+ 	STR_MEDAL_NAME_CHAOS_BREAKER, /* MOD (Chaos Breaker medal) */
+ 	STR_MEDAL_NAME_LAST_FAREWELL, /* MOD (Last Farewell medal) */
++	STR_MEDAL_NAME_CARD_MASTER, /* MOD (Card Master medal) */
+ };
+ 
+ #if !VERSION_IS(US)
+@@ -2015,6 +2016,8 @@ char *MEDAL_DESCRIPTIONS[MOD_MEDAL_COUNT * 2] = {
+ 	STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_2,
+ 	STR_MEDAL_DESCRIPTION_LAST_FAREWELL_1, /* MOD (Last Farewell medal) */
+ 	STR_MEDAL_DESCRIPTION_LAST_FAREWELL_2,
++	STR_MEDAL_DESCRIPTION_CARD_MASTER_1, /* MOD (Card Master medal) */
++	STR_MEDAL_DESCRIPTION_CARD_MASTER_2,
+ };
+ #endif
+ 
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index 1b93ce6a..de36dee2 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4398,7 +4398,8 @@ extern int32_t MOD_CHEATS_TRANSITION;
+ #define NG_PLUS_UNLOCKED 642 /* the island was saved in an earlier run: the save machine keeps the option */
+ #define NG_PLUS_KEPT(t) (((t) >= 15 && (t) <= 36) || ((t) >= 364 && (t) <= 383) || ((t) >= 512 && (t) <= 574) || \
+ 			 (t) == 582 || ((t) >= 641 && (t) <= 648) || (t) == TRIGGER_RAISED_MYOTISMON || NG_PLUS_NEW_CUP(t) || \
+-			 (t) == MEDAL_TRIGGER(27) /* Chaos Breaker */ || (t) == MEDAL_TRIGGER(28) /* Last Farewell */)
++			 (t) == MEDAL_TRIGGER(27) /* Chaos Breaker */ || (t) == MEDAL_TRIGGER(28) /* Last Farewell */ || \
++			 (t) == MEDAL_TRIGGER(29) /* Card Master */)
+ /* MOD (cup win triggers): the Field cups and the new specialty cups (utils2.c) */
+ #define NG_PLUS_NEW_CUP(t) ((t) == 57 || (t) == 62 || (t) == 63 || (t) == 85 || (t) == 99 || (t) == 102 || \
+ 			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318) || \
+diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
+index ec89b97b..a1ff742e 100644
+--- a/text/main/game_menu.yaml
++++ b/text/main/game_menu.yaml
+@@ -463,6 +463,15 @@ CHART_TEXT:
+     STR_MEDAL_DESCRIPTION_LAST_FAREWELL_2:
+       en_us: "partner its rest"
+       ja: "partner its rest"
++    STR_MEDAL_NAME_CARD_MASTER:
++      en_us: "Card Master"
++      ja: "Card Master"
++    STR_MEDAL_DESCRIPTION_CARD_MASTER_1:
++      en_us: "Beat all eight card"
++      ja: "Beat all eight card"
++    STR_MEDAL_DESCRIPTION_CARD_MASTER_2:
++      en_us: "rivals at the dispenser"
++      ja: "rivals at the dispenser"
+     STR_MEDAL_EARNED:
+       en_us: "Earned"
+       ja: "Earned"
+-- 
+2.55.0
+
