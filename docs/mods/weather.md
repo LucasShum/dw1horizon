@@ -54,7 +54,7 @@ The story has five, one per weather, each a wild Digimon a little stronger than 
 |---|---|---|
 | rain | Tropical Jungle (11) | Crabmon |
 | storm | Mt. Panorama Plains (19) | Thundermon |
-| sandstorm | Great Canyon Top Area (37) | Mummymon |
+| sandstorm | Great Canyon Top Area (37) | Ankylomon |
 | blizzard | Freezeland (89) | Sorcermon |
 | mist | Mt. Panorama Spore Area (21) | Soulmon |
 
