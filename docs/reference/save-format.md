@@ -117,9 +117,9 @@ part is pinned by compile-time `SAVE_LAYOUT_CHECK`s, so the original executable 
 - **Card duel deck.** Payload bytes 0x4E9..0x4FA (18 bytes after the version word, in the range the checksum skips,
   zero in every older save) hold the player's duel deck as one number ([card duels](../mods/card-duels.md)); a
   value that is not a deck the player may use plays the starter deck.
-- **Card duel rivals.** Payload byte 0x4FB, the last byte of that range, holds how far the player is through the
-  dispenser's named rivals (variable 162, `card_duel_progress`): 0 the duels never opened, 1 + n with n rivals beaten.
-  The range has no unused byte left.
+- **Card duels opened.** Payload byte 0x4FB, the last byte of that range, is variable 162 (`card_duel_progress`): 0 the
+  dispenser's duels never opened, 1 or more opened. The range has no unused byte left. Which card rivals are beaten is
+  one bit each in the saved script registers w0-w1 (record 0x0004 below), trigger 0x9000 + bit to the scripts.
 - **Version word.** Payload bytes 0x4E4..0x4E7 hold `"DW2\0"` and 0x4E8 the layout version of the extension, inside the
   range the checksum skips. Zero (an original save) is version 0. 2 is the older fixed-struct extension (still read),
   4 is the legacy tagged list; 5 is the inline tagged list written today. A version the build does not know gives "Data Error" (card menu error 2) rather
@@ -160,7 +160,7 @@ An extension counts only when magic, its own checksum and its copy of the v1 che
 | 0x0001 | i16 current screen, i16 previous screen; authoritative, the v1 bytes hold the low byte | 0129 |
 | 0x0002 | i16[n] inventory item ids, -1 = empty | 0129 (16-bit items: 0018) |
 | 0x0003 | i32 partner species | 0129 |
-| 0x0004 | u16[n] script registers w0.. (w0..w15 are saved, the rest are scratch) | 0129 |
+| 0x0004 | u16[n] script registers w0.. (w0..w15 are saved, the rest are scratch; w0-w1 the card rivals beaten, one bit each, kept by a new game plus) | 0129, card duels |
 | 0x0005 | i16[n] species of the VS-mode registered Digimon. No longer written since the partner rewind: nothing read it, and each registration holds its own species past 255 in bytes 0x20-0x23. Older saves still have it; it is skipped | 0129, partner rewind |
 | 0x0006 | i16[n] screens of the poop piles, -1 = none; authoritative since screens beyond 255 (a pile on screen 255+ is 0xFF in the v1 bytes) | 0129, 0146 |
 | 0x0007 | bit array: species raised | 0129 |

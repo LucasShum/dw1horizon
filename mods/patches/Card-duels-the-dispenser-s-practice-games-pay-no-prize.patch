@@ -1,0 +1,54 @@
+From fac2a37daad19137dbb97a0decce6eb209f3428c Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 13 Dec 2026 16:12:01 +0000
+Subject: [PATCH] Card duels: the dispenser's practice games pay no prize
+
+---
+ include/dw/duel_game.h   | 1 +
+ src/duel/duel.c          | 2 +-
+ text/main/game_menu.yaml | 4 ++--
+ 3 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/include/dw/duel_game.h b/include/dw/duel_game.h
+index 0dcbaefd..0bf75f74 100644
+--- a/include/dw/duel_game.h
++++ b/include/dw/duel_game.h
+@@ -8,6 +8,7 @@
+  */
+ #define DUEL_RIVAL_PSTAT 0x8a
+ #define DUEL_RESULT_PSTAT 0x8b
++#define DUEL_PRIZE_DECK 16     /* the first deck whose wins pay a card: 1-15 are the dispenser's own practice games */
+ #define DUEL_RIVAL_EDITOR 0xff /* instead of a deck: the editor of the player's own deck (the result stays 0) */
+ 
+ /* A deck of CARD/DUELTAB.BIN: the computer's skill, its habits (DUEL_Q_* in dw/duel.h) and the 30 cards. */
+diff --git a/src/duel/duel.c b/src/duel/duel.c
+index 397f122a..57ac3423 100644
+--- a/src/duel/duel.c
++++ b/src/duel/duel.c
+@@ -2153,7 +2153,7 @@ static void duelTick(int32_t instanceId)
+ 			DS.ui = UI_OVER;
+ 			DS.supports = 0;
+ 			DS.timer = 20; /* a button still held from the last choice does not close the end */
+-			if (d->winner == 0 && !(d->side[1].quirk & DUEL_Q_LESSON)) {
++			if (d->winner == 0 && !(d->side[1].quirk & DUEL_Q_LESSON) && readPStat(DUEL_RIVAL_PSTAT) >= DUEL_PRIZE_DECK) {
+ 				duelPrize();
+ 			}
+ 			break;
+diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
+index a1ff742e..e2b0465c 100644
+--- a/text/main/game_menu.yaml
++++ b/text/main/game_menu.yaml
+@@ -470,8 +470,8 @@ CHART_TEXT:
+       en_us: "Beat all eight card"
+       ja: "Beat all eight card"
+     STR_MEDAL_DESCRIPTION_CARD_MASTER_2:
+-      en_us: "rivals at the dispenser"
+-      ja: "rivals at the dispenser"
++      en_us: "rivals in the city"
++      ja: "rivals in the city"
+     STR_MEDAL_EARNED:
+       en_us: "Earned"
+       ja: "Earned"
+-- 
+2.55.0
+

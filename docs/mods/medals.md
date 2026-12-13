@@ -33,7 +33,7 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 | 26 | Hard Clear | beating Machinedramon on HARD (the battle gives it, no row) |
 | 27 | Chaos Breaker | beating NeoCrimson on the summit (the story gives it; its row only hides it: NEW DIGIMON and EXTENDED STORY on) |
 | 28 | Last Farewell | beating the spirit of a [departed partner](departed-partner.md) in Overdell Cemetery (the story gives it, no row) |
-| 29 | Card Master | beating the eight [card duel](card-duels.md) rivals at the Library's dispenser (the story gives it, no row) |
+| 29 | Card Master | beating every [card duel](card-duels.md) rival, in any order, each by talking to it where it stands (the story gives it, no row; the rivals offer only with EXTENDED STORY on) |
 
 - A classic medal does not change with the options: Classic Collection counts only the original cards even with NEW CARDS on.
 - Horizon Master, Horizon City, Full Collection and Chaos Breaker wait for their option (Chaos Breaker for two: the
@@ -50,9 +50,10 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
   closes the summit's door and restarts Analogman's clock), so it needs one more win. Its description ("Defeat the
   Chaos Lord") names no boss, since the Medals view shows it before it is earned; each language uses the scene's own
   word for the Chaos Lord.
-- Card Master is given by the Library's card dispenser (`zones/libraries/s219`) right after the eighth rival,
-  Monzaemon, is beaten for the first time, with the base's medal line. It needs no option and gives no stats or bits.
-  A save that beat every rival before the medal existed gets it on its next win against any rival.
+- Card Master is given by the card duel's script (`zones/libraries/s219`, section 52) right after the last card
+  rival is beaten (21 seats, the farm's shared by Palmon and Vegiemon, two only after the ending), in whatever order,
+  with the base's medal line. The rivals offer their duels only with EXTENDED STORY on ([card-duels.md](card-duels.md)). It
+  gives no stats or bits; the dispenser's own training games count for nothing.
 - Classic City is checked every tick from the recruit flags. Jijimon's scene at 100 prosperity still raises the tamer
   level and brings Tsunomon, and no longer gives the medal.
 

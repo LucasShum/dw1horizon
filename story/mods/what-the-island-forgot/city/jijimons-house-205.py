@@ -1,9 +1,9 @@
 # Jijimon's house, room 10 (205): the news told on coming home, as on 218 (jijimons-house.py): the door leads here once
 # the city has grown.
 from dw import *
-from dw.base.jijimons_house_205 import house, jijimon, angemon
+from dw.base.jijimons_house_205 import house, jijimon, angemon, tokomon
 from dw.text import text
-from ..state import NEO_THANKS, challenger, memories, memory_news, root2, root3, CH_ANGEMON
+from ..state import NEO_THANKS, challenger, memories, memory_news, root2, root3, CH_ANGEMON, CARD_RIVAL_TOKOMON
 
 t5 = text.s165.sec5
 
@@ -117,3 +117,20 @@ def neocrimson_is_gone():
             give(Item.ChaoticClaw)
     narrator.say("Received the {item Item.ChaoticClaw}.")
     tamer.say(t5.u12)
+
+
+# Card rival (deck 30, docs/mods/card-duels.md): Tokomon, at Jijimon's house. Until it is beaten it offers its duel first; "Not now" goes
+# on into its own talk, and pstat 139 (card_duel_result, unsaved) = 4 keeps the offer away until the screen loads again.
+@tokomon.on_talk(when=pstat(162) != 0 and not trigger(CARD_RIVAL_TOKOMON) and pstat(139) != 4)
+def card_duel_tokomon():
+    tamer.say(t("card_duel.offer"))
+    if ask(yes=text.s219.sec51.m2.o0, no=text.s219.sec51.m0.o1):
+        pstat(138).set(30)
+        jump_to_script(219, 52)
+    pstat(139).set(4)
+    return tokomon.talk()
+
+
+@house.on_enter(when=pstat(139) == 4)
+def card_duel_offer_again():
+    pstat(139).set(0)

@@ -220,3 +220,29 @@ CH_BEARMON = 69
 # (gift_was_today; no yield inside); what is left is today's givers. There is no free saved counter left (8-15), so the
 # weather mark lives here.
 daily_gifts = counter()
+
+# Card rivals (docs/mods/card-duels.md): a rival's talk offers its duel while the dispenser has been opened once (pstat 162,
+# card_duel_progress, not 0) and its trigger is clear; the duel's first win sets it (trigger 0x9000 + the rival's bit in
+# tools/card_duel.py RIVALS: the saved wide registers w0-w1, kept by New Game Plus)
+CARD_RIVAL_PALMON = 0x9000
+CARD_RIVAL_PENGUINMON = 0x9001
+CARD_RIVAL_MERAMON = 0x9002
+CARD_RIVAL_BAKEMON = 0x9003
+CARD_RIVAL_LEOMON = 0x9004
+CARD_RIVAL_MYOTISMON = 0x9005
+CARD_RIVAL_ANDROMON = 0x9006
+CARD_RIVAL_MONZAEMON = 0x9007
+CARD_RIVAL_VEGIEMON = CARD_RIVAL_PALMON    # the farm seat: whoever keeps the meat farm
+CARD_RIVAL_BOTAMON = 0x9008
+CARD_RIVAL_POYOMON = 0x9009
+CARD_RIVAL_PUNIMON = 0x900A
+CARD_RIVAL_KOROMON = 0x900B
+CARD_RIVAL_TOKOMON = 0x900C
+CARD_RIVAL_DEMIMERAMON = 0x900D
+CARD_RIVAL_SUKAMON = 0x900E
+CARD_RIVAL_GEKOMON = 0x900F
+CARD_RIVAL_DRIMOGEMON = 0x9010
+CARD_RIVAL_KABUTERIMON = 0x9011
+CARD_RIVAL_KUWAGAMON = 0x9012
+CARD_RIVAL_MONOCHROMON = 0x9013
+CARD_RIVAL_SABERDRAMON = 0x9014

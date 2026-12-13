@@ -1,0 +1,90 @@
+From 059f2246d1101ec4c203b68626d3715daf351977 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 13 Dec 2026 17:58:25 +0000
+Subject: [PATCH] Card duels: the rivals beaten, one bit each, in any order
+
+---
+ include/dw/ids.h         | 4 ++++
+ include/dw/tournament.h  | 2 +-
+ src/main/main_menu.c     | 2 +-
+ src/main/script_interp.c | 2 ++
+ text/main/game_menu.yaml | 8 ++++----
+ 5 files changed, 12 insertions(+), 6 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index 9256097f..e2ac856d 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -195,6 +195,10 @@ typedef uint16_t CardId;
+ /* Trigger ranges used as per-id bitsets (scripts.md, "Free triggers") */
+ /* SET/UNSET_TRIGGER and IF operands for species 112..1023; saved recruit bits. */
+ #define TRIGGER_SPECIES_RECRUITED_BASE 0x8000
++/* MOD (card duels): trigger 0x9000 + n is bit n of the saved wide registers 0-1, the card rivals beaten (docs/mods/card-duels.md);
++ * New Game Plus keeps them */
++#define TRIGGER_CARD_RIVAL_BASE	0x9000
++#define CARD_RIVAL_WREGS	2
+ #define TRIGGER_RECRUITED_BASE	200	/* + Digimon type */
+ #define TRIGGER_SHOP_STOCK_BASE	0x180	/* + item id */
+ #define TRIGGER_RAISED_BASE	0x200	/* + Digimon type */
+diff --git a/include/dw/tournament.h b/include/dw/tournament.h
+index 219eb968..6e559a11 100644
+--- a/include/dw/tournament.h
++++ b/include/dw/tournament.h
+@@ -40,7 +40,7 @@ int32_t checkTournamentMedalConditions(void);
+ #define MOD_MEDAL_HARD_CLEAR	26 /* awarded by BTL_battleMain; no MOD_MEDALS row */
+ #define MOD_MEDAL_CHAOS_BREAKER	27 /* the story gives it (NeoCrimson beaten, trigger 637); its MOD_MEDALS row only hides it */
+ #define MOD_MEDAL_LAST_FAREWELL	28 /* the story gives it (a departed partner's spirit beaten, trigger 638); it has no MOD_MEDALS row */
+-#define MOD_MEDAL_CARD_MASTER	29 /* the story gives it (the eight card duel rivals beaten, trigger 639); no MOD_MEDALS row */
++#define MOD_MEDAL_CARD_MASTER	29 /* the story gives it (every card duel rival beaten, trigger 639); no MOD_MEDALS row */
+ #define MOD_MEDAL_COUNT		30 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21..26 are 643.., 27..29 are 637..639 (MEDAL_TRIGGER) */
+ enum {
+ 	MOD_MEDAL_ALL_TRIGGERS = 1, /* a = first trigger, b = how many: all set */
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index de36dee2..aa9d30c3 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4449,7 +4449,7 @@ void modNewGamePlusReset(void)
+ 	loadSavegame(savegame);
+ 	memcpy(MOD_TAMER_STATE, tamer, sizeof(tamer));
+ 	memcpy(MOD_CARD_EXTRA, cards, sizeof(cards));
+-	for (i = 0; i < SCRIPT_NUM_WREGS; i++) {
++	for (i = CARD_RIVAL_WREGS; i < SCRIPT_NUM_WREGS; i++) { /* the card rivals beaten (0-1) stay */
+ 		SCRIPT_STATE_PTR->wregs[i] = 0;
+ 	}
+ 	for (i = 35; i < 256; i++) { /* the unsaved pstats, as a boot leaves them; the duels' deck and rivals stay */
+diff --git a/src/main/script_interp.c b/src/main/script_interp.c
+index 73f36deb..d9d5d135 100644
+--- a/src/main/script_interp.c
++++ b/src/main/script_interp.c
+@@ -2780,6 +2780,8 @@ void getTriggerOffset(trigger, outPtr, outMask)
+ 	if ((uint16_t)(trigger - (TRIGGER_SPECIES_RECRUITED_BASE + NUM_RECRUITABLE_DIGIMON)) <
+ 	    NUM_DIGIMON - NUM_RECRUITABLE_DIGIMON) {
+ 		*outPtr = &SPECIES_RECRUITED_BITS[(trigger - TRIGGER_SPECIES_RECRUITED_BASE) / 8];
++	} else if ((uint16_t)(trigger - TRIGGER_CARD_RIVAL_BASE) < CARD_RIVAL_WREGS * 16) {
++		*outPtr = (uint8_t *)SCRIPT_STATE_PTR->wregs + (trigger - TRIGGER_CARD_RIVAL_BASE) / 8; /* MOD (card rivals) */
+ 	} else {
+ 		*outPtr = &SCRIPT_STATE_PTR->triggers[trigger / 8];
+ 	}
+diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
+index e2b0465c..130f4478 100644
+--- a/text/main/game_menu.yaml
++++ b/text/main/game_menu.yaml
+@@ -467,11 +467,11 @@ CHART_TEXT:
+       en_us: "Card Master"
+       ja: "Card Master"
+     STR_MEDAL_DESCRIPTION_CARD_MASTER_1:
+-      en_us: "Beat all eight card"
+-      ja: "Beat all eight card"
++      en_us: "Beat every card"
++      ja: "Beat every card"
+     STR_MEDAL_DESCRIPTION_CARD_MASTER_2:
+-      en_us: "rivals in the city"
+-      ja: "rivals in the city"
++      en_us: "rival on the island"
++      ja: "rival on the island"
+     STR_MEDAL_EARNED:
+       en_us: "Earned"
+       ja: "Earned"
+-- 
+2.55.0
+

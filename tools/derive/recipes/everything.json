@@ -224,7 +224,16 @@
    "story/mods/what-the-island-forgot/city/green-gym.py",
    "story/mods/what-the-island-forgot/city/item-keeper.py",
    "story/mods/what-the-island-forgot/city/item-shop.py",
-   "story/mods/what-the-island-forgot/city/lower-city.py"
+   "story/mods/what-the-island-forgot/city/lower-city.py",
+   "story/mods/what-the-island-forgot/city/digimon-curling.py",
+   "story/mods/what-the-island-forgot/city/card-duel-offer.py",
+   "story/mods/what-the-island-forgot/arcs/card-rivals/lava-cave-33.py",
+   "story/mods/what-the-island-forgot/arcs/card-rivals/beetle-land-107.py",
+   "story/mods/what-the-island-forgot/arcs/card-rivals/beetle-land-108.py",
+   "story/mods/what-the-island-forgot/arcs/card-rivals/leomon-ancestors-cave-114.py",
+   "story/mods/what-the-island-forgot/arcs/card-rivals/volume-villa-141.py",
+   "story/mods/what-the-island-forgot/arcs/card-rivals/trash-mountain-165.py",
+   "story/mods/what-the-island-forgot/arcs/card-rivals/ancient-glacial-region-81.py"
   ],
   "sources_note": "EXTRA_STORY in the order it is compiled (compile order changes bytes): the single source (build.sh reads it through `python3 -m tools.derive recipe-env everything`); a new story file of the mod goes here",
   "dev_sources": [

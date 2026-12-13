@@ -9,9 +9,10 @@
 # Kotemon, on no step tile), which puts Greymon back at its desk. Kotemon is the only resident here by day, so no never-spawned
 # NPC is sent off (leave() on one crashes).
 from dw import *
+from dw.text import text
 from dw.base.arena_lobby_208 import lobby_208 as lobby208, greymon as greymon208
 from dw.base.arena_lobby_223 import lobby_223 as lobby223, greymon as greymon223
-from ..state import root2, challenger, CH_MYOTISMON
+from ..state import root2, challenger, CH_MYOTISMON, CARD_RIVAL_MYOTISMON
 
 # Keep its body box clear of entry 2 at (482, 165), the desk and the route to the door.
 kotemon208 = lobby208.npc(Species.Kotemon, at=(850, -650), behaves_like=greymon208, bits=100, when=recruited(Species.Kotemon) and clock.hour < 20)
@@ -52,6 +53,13 @@ def talk():
 def myotismon_talks():
     say("Good evening. The day belongs to the fighters; the night, to me.")
     say("I closed my collection. Now I study the living instead. Far more interesting, I find.")
+    # card rival 5 (deck 21, docs/mods/card-duels.md), until it is beaten: its duel, in the dispenser's library (script 219
+    # section 52, keyed on pstat 138 card_duel_rival)
+    if pstat(162) != 0 and not trigger(CARD_RIVAL_MYOTISMON):
+        tamer.say(t("card_duel.offer"))
+        if ask(yes=text.s219.sec51.m2.o0, no=text.s219.sec51.m0.o1):
+            pstat(138).set(21)
+            jump_to_script(219, 52)
 
 
 @myotismon208.on_talk
