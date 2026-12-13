@@ -11,7 +11,8 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 - Every four game hours (0, 4, 8, 12, 16 and 20 h) each climate draws its weather again. The draw is a function of the
   year, the day, the block of hours and the climate, so nothing is stored or saved: leaving and coming back, or loading
   a save, finds the same weather, and every screen of a climate shares it.
-- A screen has weather only if it has a day and night cycle. Interiors, caves and tunnels never do.
+- A screen has weather only if it has a day and night cycle. Interiors, caves and tunnels never do. Overdell Cemetery is
+  the one exception: it is outdoors without a day and night cycle, and it has its climate all the same.
 - When the block changes while the player stands on a screen, the weather fades in or out over a few seconds. On
   arriving at a screen it is already there.
 
@@ -24,7 +25,7 @@ OPTIONS has a **WEATHER** switch (ON by default); OFF, no screen has weather ([o
 | savanna | Gear Savanna | sandstorm 2, rain 1, storm 1 |
 | cold | Freezeland | blizzard 5 |
 | misty | Misty Trees (its own mist is always there) | rain 3, storm 1 |
-| wasteland | Trash Mountain | mist 2, rain 1 |
+| wasteland | Trash Mountain, Overdell Cemetery | mist 2, rain 1 |
 
 A new screen names its climate in its file (`"climate": "savanna"`, see `tools/screens.py`); without the key it never
 has weather. The original areas' climates are the table `MOD_AREA_CLIMATE` of the patch, by area name.
@@ -56,14 +57,20 @@ The story has five, one per weather, each a wild Digimon a little stronger than 
 | storm | Mt. Panorama Plains (19) | Thundermon |
 | sandstorm | Great Canyon Top Area (37) | Ankylomon |
 | blizzard | Freezeland (89) | Sorcermon |
-| mist | Mt. Panorama Spore Area (21) | Soulmon |
+| mist | Overdell Cemetery (35) | Kyukimon |
+
+Overdell Cemetery has no free NPC slot, so Kyukimon takes the third Soulmon's (`take_over(soulmon6, ..., when=weather.mist)`):
+in the mist Kyukimon stands there, in any other weather nobody does. The other two Soulmon come and go as in the original
+game and can be recruited in every weather. Kyukimon stays away while the departed partner's spirit or the resident
+challenger Bakemon waits there: that meeting is one against one, and the screen's heap has no room for both models (the
+heap check knows the two presence tests exclude each other).
 
 **Reward.** After a win over Crabmon (Power Fruit), Thundermon (Speed Leaf), Ankylomon (Muscle Yam) or Sorcermon
 (Power Ice), a 15 % roll gives that item, with
 the narrator's "Received" line. It is one item a day for all the visitors together: the roll is only made while the
 day is unmarked, and the day is marked only when an item is actually given, so a win that does not drop leaves the
 day open for a later win. A full bag gives nothing and keeps the day too. Once an item was given, further wins give
-bits as any fight does but no item until the next game day. Soulmon gives none. The script is the visitor's `on_talk`
+bits as any fight does but no item until the next game day. Kyukimon gives none. The script is the visitor's `on_talk`
 (`if fight() == "won":`, the open battle every wild Digimon fights, then `random.chance(15)`), not the species'
 drop. The day is kept in `daily_gifts`,
 the saved number Mushroomon and Pumpkinmon use: `(day + 1) * 8 + marks` (1 Mushroomon, 2 Pumpkinmon, 4 a weather

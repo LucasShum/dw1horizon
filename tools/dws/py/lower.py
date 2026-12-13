@@ -589,9 +589,11 @@ class Module:
         b = self.npcs[v.args[0].id]
         kw = {k.arg: k.value for k in v.keywords}
         self.renamed(kw)
-        bad = [k for k in kw if k not in ('species', 'at', 'hp', 'mp', 'offense', 'defense', 'speed', 'brain', 'bits')]
-        if bad: raise self.err(v, f'take_over(...) takes species=, at= and the stats, not {", ".join(bad)}=',
-                               'when it is there is the base\'s to decide (its screen setup)')
+        bad = [k for k in kw if k not in ('species', 'at', 'hp', 'mp', 'offense', 'defense', 'speed', 'brain', 'bits',
+                                          'still', 'when', 'autotalk', 'flees')]
+        if bad: raise self.err(v, f'take_over(...) takes species=, at=, the stats, still=, when=, autotalk= and flees=, not {", ".join(bad)}=')
+        if ('autotalk' in kw or 'flees' in kw) and 'when' not in kw:
+            raise self.err(v, 'take_over(...): autotalk= and flees= go with when= (the slot\'s presence is then the mod\'s)')
         if b['slot'] is None: raise self.err(v, f'{v.args[0].id} is in no .MAP slot of this screen: nothing to take over')
         sp = self.enum_id('species', kw['species']) if 'species' in kw else b['species']
         self.npcs[name] = {'screen': None, 'screen_id': b['home'], 'slot': b['slot'], 'species': sp, 'entity': b['entity'], 'kw': kw,
