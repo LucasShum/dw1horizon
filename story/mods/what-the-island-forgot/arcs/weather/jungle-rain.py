@@ -3,7 +3,7 @@ from dw import *
 from dw.base.tropical_jungle_11 import jungle
 from ...state import daily_gifts
 
-rain_crabmon = jungle.npc(Species.Crabmon, at=(350, -1150), hp=2200, mp=2300, offense=480, defense=260, speed=100, brain=150, bits=650,
+rain_crabmon = jungle.npc(Species.Crabmon, at=(350, -1150), hp=1500, mp=2300, offense=420, defense=220, speed=100, brain=150, bits=500,
                             autotalk=True, still=True, when=weather.rain)
 
 
@@ -53,7 +53,7 @@ def mark_given():
 def visitor_fight():
     if fight(rain_crabmon) == "won":
         gift_was_today()
-        if pstat(TODAY) == 0:
+        if pstat(TODAY) == 0 and random.chance(15):
             give(Item.PowerFruit)
             if engine.item_did_not_fit:
                 narrator.say("Your bag is full. Make some room first.")

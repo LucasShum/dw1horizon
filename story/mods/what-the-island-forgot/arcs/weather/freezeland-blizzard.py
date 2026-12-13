@@ -3,7 +3,7 @@ from dw import *
 from dw.base.freezeland_89 import freezeland
 from ...state import daily_gifts
 
-blizzard_sorcermon = freezeland.npc(Species.Sorcermon, at=(-150, -150), hp=3200, mp=3600, offense=650, defense=340, speed=205, brain=180, bits=900,
+blizzard_sorcermon = freezeland.npc(Species.Sorcermon, at=(-150, -150), hp=2600, mp=3600, offense=600, defense=300, speed=205, brain=180, bits=700,
                                     autotalk=True, still=True, when=weather.blizzard)
 
 
@@ -53,7 +53,7 @@ def mark_given():
 def visitor_fight():
     if fight(blizzard_sorcermon) == "won":
         gift_was_today()
-        if pstat(TODAY) == 0:
+        if pstat(TODAY) == 0 and random.chance(15):
             give(Item.PowerIce)
             if engine.item_did_not_fit:
                 narrator.say("Your bag is full. Make some room first.")

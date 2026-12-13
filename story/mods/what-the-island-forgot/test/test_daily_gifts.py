@@ -15,7 +15,7 @@ TABLES = {
                    (100, ('Deluxmushrm', 1))],
     'pumpkinmon': [(16, ('MuscleYam', 1)), (32, ('CalmBerry', 1)), (48, ('PowerFruit', 1)), (64, ('PowerIce', 1)),
                    (80, ('SpeedLeaf', 1)), (96, ('SageFruit', 1)), (100, ('Deluxmushrm', 1))],
-    'weather': [(100, ('PowerFruit', 1))],      # Crabmon's; the other visitors differ only in the item
+    'weather': [(15, ('PowerFruit', 1))],       # Crabmon's; the other visitors differ only in the item; rolls 15-99 give nothing
 }
 MARKS = {'mushroomon': 1, 'pumpkinmon': 2, 'weather': 4}
 
@@ -41,7 +41,7 @@ def visit(who, roll, day, saved, fits=True):
     scratch, given, spoken = {}, [], []
     saved_var = Var(saved)
     item = NS(**{n: n for names in TABLES.values() for _, (n, _) in names})
-    env = dict(pstat=lambda n: scratch.setdefault(n, Var()), clock=NS(day=day), random=NS(roll=lambda _: roll),
+    env = dict(pstat=lambda n: scratch.setdefault(n, Var()), clock=NS(day=day), random=NS(roll=lambda _: roll, chance=lambda p: roll < p),
                give=lambda what, n=1: given.append((what, n)), fight=lambda *a, **k: 'won', rain_crabmon=None, say=spoken.append, narrator=NS(say=spoken.append),
                engine=NS(item_did_not_fit=not fits), Item=item, daily_gifts=saved_var)
     # Scrap Office has Datamon's `talk` first: the gift is the last one
@@ -66,6 +66,8 @@ class DailyGifts(unittest.TestCase):
         for who, table in TABLES.items():
             counts = {}
             for roll in range(100):
+                if not visit(who, roll, 7, 0)[0]:
+                    continue
                 gift = visit(who, roll, 7, 0)[0][0]
                 counts[gift] = counts.get(gift, 0) + 1
             expected = {}
@@ -74,6 +76,14 @@ class DailyGifts(unittest.TestCase):
                 expected[gift] = expected.get(gift, 0) + top - low
                 low = top
             self.assertEqual(counts, expected, who)
+
+    def test_weather_miss_leaves_the_day_open(self):
+        for roll in (15, 50, 99):
+            given, _, saved = visit('weather', roll, 7, 0)
+            self.assertEqual((given, saved), ([], 0), roll)             # no item, day not marked
+        _, _, saved = visit('weather', 0, 7, 0)                         # a later roll the same day can still win
+        self.assertEqual(saved, 8 * 8 + 4)
+        self.assertEqual(visit('weather', 0, 7, saved)[0], [])          # given: no more that day
 
     def test_once_per_day_and_saved_day(self):
         for who, me in MARKS.items():

@@ -3,7 +3,7 @@ from dw import *
 from dw.base.mt_panorama_plains import plains
 from ...state import daily_gifts
 
-storm_thundermon = plains.npc(Species.Thundermon, at=(3550, -50), hp=2600, mp=2400, offense=480, defense=240, speed=185, brain=175, bits=600,
+storm_thundermon = plains.npc(Species.Thundermon, at=(3550, -50), hp=1700, mp=2400, offense=420, defense=200, speed=185, brain=175, bits=450,
                                 autotalk=True, still=True, when=weather.storm)
 
 
@@ -53,7 +53,7 @@ def mark_given():
 def visitor_fight():
     if fight(storm_thundermon) == "won":
         gift_was_today()
-        if pstat(TODAY) == 0:
+        if pstat(TODAY) == 0 and random.chance(15):
             give(Item.SpeedLeaf)
             if engine.item_did_not_fit:
                 narrator.say("Your bag is full. Make some room first.")

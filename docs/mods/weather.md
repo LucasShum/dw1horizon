@@ -58,17 +58,16 @@ The story has five, one per weather, each a wild Digimon a little stronger than 
 | blizzard | Freezeland (89) | Sorcermon |
 | mist | Mt. Panorama Spore Area (21) | Soulmon |
 
-Their stats (HP, attack, defence, bits) are set per screen: about 2 200 to 2 600 HP on the early screens (Crabmon,
-Thundermon, Soulmon) so a new player is not walled, and 3 200 to 3 400 on the canyon and Freezeland. They are a first
-estimate: they need calibrating in live fights.
-
-**Reward.** The first win of a game day over Crabmon (Power Fruit), Thundermon (Speed Leaf), Ankylomon (Muscle Yam) or
-Sorcermon (Power Ice) gives that item, with the narrator's "Received" line; a full bag gives nothing and keeps the day.
-It is one item a day for all the visitors together: winning a second visitor, or the same one again, gives bits as any
-fight does but no item until the next game day. Soulmon gives none yet. The script is the visitor's `on_talk`
-(`if fight(visitor) == "won":`), not the species' drop. The day is kept in `daily_gifts`, the saved number Mushroomon
-and Pumpkinmon use: `(day + 1) * 8 + marks` (1 Mushroomon, 2 Pumpkinmon, 4 a weather visitor), because the eight saved
-counters of the original engine are all taken. Saves from before this change misread the number for at most one day.
+**Reward.** After a win over Crabmon (Power Fruit), Thundermon (Speed Leaf), Ankylomon (Muscle Yam) or Sorcermon
+(Power Ice), a 15 % roll gives that item, with
+the narrator's "Received" line. It is one item a day for all the visitors together: the roll is only made while the
+day is unmarked, and the day is marked only when an item is actually given, so a win that does not drop leaves the
+day open for a later win. A full bag gives nothing and keeps the day too. Once an item was given, further wins give
+bits as any fight does but no item until the next game day. Soulmon gives none. The script is the visitor's `on_talk`
+(`if fight(visitor) == "won":`, then `random.chance(15)`), not the species' drop. The day is kept in `daily_gifts`,
+the saved number Mushroomon and Pumpkinmon use: `(day + 1) * 8 + marks` (1 Mushroomon, 2 Pumpkinmon, 4 a weather
+visitor), because the eight saved counters of the original engine are all taken. Saves from before this change misread
+the number for at most one day. The visitors keep the stats the story first gave them.
 
 **Touch.** The visitors keep `autotalk=True`: the game starts a talk by touch only for those (`checkMapInteraction`,
 `tamer.c`; a Digimon without it needs the button), so an NPC that is not `autotalk` would only be fought by pressing
