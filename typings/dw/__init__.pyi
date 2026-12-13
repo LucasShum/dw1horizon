@@ -1771,6 +1771,7 @@ class DigimonRoutine(IntEnum):
     remodel = 18
     new_digimon_check = 19
     data_dissolve = 20
+    card_duel = 21
 
 class anim:
     """Animation slots the engine gives a meaning to (story/core/scene.dws); other slots are numbers: `play(29)`."""

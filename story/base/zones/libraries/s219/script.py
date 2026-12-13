@@ -45,7 +45,7 @@ def step0():    # section 51
                             say(narrator, text("s219.sec51.u103"));
                             card_duel_rival = 24;
                             card_duel_result = 0;
-                            call_digimon_routine(20);
+                            call_digimon_routine(21);
                             await entity(213);
                             say(tamer, text("s219.sec51.u104"));
                         }
@@ -59,7 +59,7 @@ def step0():    # section 51
                     // the editor of the deck the duels are played with (rival 255; the result stays 0)
                     text("s219.sec51.m4.o1") => {
                         card_duel_rival = 255;
-                        call_digimon_routine(20);
+                        call_digimon_routine(21);
                         await entity(213);
                         return;
                     }
@@ -67,7 +67,7 @@ def step0():    # section 51
                         say(narrator, text("s219.sec51.u103"));
                         card_duel_rival = 24;
                         card_duel_result = 0;
-                        call_digimon_routine(20);
+                        call_digimon_routine(21);
                         await entity(213);
                         say(tamer, text("s219.sec51.u104"));
                         return;
@@ -154,7 +154,7 @@ def step0():    # section 51
                 if (card_duel_rival == 22) { say(narrator, text("s219.sec51.u96")); }
                 if (card_duel_rival == 23) { say(narrator, text("s219.sec51.u99")); }
                 card_duel_result = 0;
-                call_digimon_routine(20);
+                call_digimon_routine(21);
                 await entity(213);    // until the duel ends (the routine returns at once)
                 if (card_duel_result == 1) {
                     say(tamer, text("s219.sec51.u71"));

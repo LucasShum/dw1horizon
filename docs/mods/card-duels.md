@@ -10,7 +10,7 @@ deck editor and the opponents come next.
 | What | Where |
 | --- | --- |
 | Rules and the computer's player (plain C, no console code) | `include/dw/duel.h`, `src/duel/duel_rules.c` (patch `Card-duels-the-rules-and-the-computer-s-player.patch`; the rivals' habits came later, in the screen's patch) |
-| The duel screen (overlay `DUEL_REL.BIN`, Digimon routine 20 `card_duel`) | `src/duel/duel.c`, `include/dw/duel_game.h`, `text/duel/duel.yaml` (patch `Card-duels-the-duel-screen.patch`) |
+| The duel screen (overlay `DUEL_REL.BIN`, Digimon routine 21 `card_duel`) | `src/duel/duel.c`, `include/dw/duel_game.h`, `text/duel/duel.yaml` (patch `Card-duels-the-duel-screen.patch`) |
 | The table the screen reads from the disc (`CARD/DUELTAB.BIN`: card rows, then the decks) | `tools/card_duel.py encode`, written by the build's cards step |
 | What each card is worth in a duel | `content/cards/duel.json` |
 | Decks (starter, opponents, the named rivals) | `content/cards/duel-decks.json`, the rivals from `RIVALS` in `tools/card_duel.py rivals` |
@@ -164,7 +164,7 @@ rival's own card (below).
   gaps, then in the narrow letters. A letter goes to the text area as a block wider than its ink, so after a text is
   drawn the cells to its right in the same row are drawn again. Dark text on a pale plate has no shadow.
 - The routine returns at once and the duel runs from the tick, so the script waits with `await entity(213);`
-  right after `call_digimon_routine(20);`. Without it the script goes on under the table and its next box is lost.
+  right after `call_digimon_routine(21);`. Without it the script goes on under the table and its next box is lost.
 - The talk box that was open when the routine ran is closed by the duel (`closeBox(0)`); closing it wipes rows
   of the text area, so the table waits a few frames before it writes its text, and again if a box shows up later.
 
