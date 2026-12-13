@@ -2,13 +2,16 @@
 
 A duel played with the collectible cards, in the manner of Digimon Digital Card Battle: each of the 304
 cards is a Digimon with HP, three attacks and a support effect. Work in progress: the rules and the card
-values exist and are tested on the host; the duel screen, the deck editor and the opponents come next.
+values exist and are tested on the host, and the duel screen plays a whole duel against the computer; the
+deck editor and the opponents come next.
 
 ## Files
 
 | What | Where |
 | --- | --- |
 | Rules and the computer's player (plain C, no console code) | `include/dw/duel.h`, `src/duel/duel_rules.c` (patch `Card-duels-the-rules-and-the-computer-s-player.patch`) |
+| The duel screen (overlay `DUEL_REL.BIN`, Digimon routine 20 `card_duel`) | `src/duel/duel.c`, `include/dw/duel_game.h`, `text/duel/duel.yaml` (patch `Card-duels-the-duel-screen.patch`) |
+| The table the screen reads from the disc (`CARD/DUELTAB.BIN`: card rows, then the decks) | `tools/card_duel.py encode`, written by the build's cards step |
 | What each card is worth in a duel | `content/cards/duel.json` |
 | Decks (starter, opponents) | `content/cards/duel-decks.json` |
 | First values for new cards, checks, the game's table | `tools/card_duel.py generate`, `check`, `encode` |
@@ -70,3 +73,16 @@ then the blows.
   new cards (`--all` rewrites everything, hand tuning included).
 
 Rewards are cards, never bits or stats.
+
+## The screen
+
+- A script sets pstat 138 to the rival's deck (its place in `duel-decks.json`; 0 picks any), calls routine
+  `card_duel` and reads pstat 139: 1 won, 2 lost, 3 draw. Deck 0 is the player's until the deck editor exists.
+- Controls: left and right move through the hand, up goes to the choices above it (Battle!, New hand, Top of
+  deck, No support), confirm plays the card: it enters, evolves the fighter when the points allow, or is fed
+  for points. The attack is chosen with its own button (circle, triangle, cross).
+- Card art comes from the album's picture of the card (`CARD/Cnnn.TIM`), shrunk to 75x90 for the fighters and
+  37x45 for the hand into one 16-bit page of video memory at (576,256).
+- Packets: boxes (`GsSortBoxFill`) and the card sprites both take their memory from the work area, so the
+  boxes of one pass are all sorted before the sprites' base is read. Mixing them links one packet twice and
+  the console hangs on the drawing list.
