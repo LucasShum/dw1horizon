@@ -161,7 +161,7 @@ def duel_level(species):
 
 
 # cards whose colour is known from the card game and that their specialties would get wrong
-COLOUR_PIN = {'gabumon': 'ice'}
+COLOUR_PIN = {'gabumon': 'ice', 'weregarurumon': 'ice', 'agumon-lava': 'fire', 'armadillomon': 'nature'}
 
 # the fewest cards a colour may have at each level, so that a deck of one colour can be built
 COLOUR_MIN = {'rookie': 10, 'champion': 14, 'ultimate': 10, 'mega': 8}
