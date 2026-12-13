@@ -18,8 +18,9 @@ from tools.models.field_animations import native_polish, gizamon_refine
 from tools.models.resize import resize, resize_with_pace
 
 # Species whose final model was changed on purpose after their last recipe (a later commit's delta), so that recipe's
-# output hash is a historical pin, not the current model: 297 (ff5901a3c, e3a7dfa92), 306 (e02f5fc5e), 316 (aa44a4752).
-REDONE_LATER = {297, 306, 316}
+# output hash is a historical pin, not the current model: 297 (ff5901a3c, e3a7dfa92), 306 (e02f5fc5e), 316 (aa44a4752),
+# 460 (af52c6e6b).
+REDONE_LATER = {297, 306, 316, 460}
 
 ARTIFACTS = Path(os.environ.get('GAIT_REVIEW', ROOT / 'build/gait-review4'))
 

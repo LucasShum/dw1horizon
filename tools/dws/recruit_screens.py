@@ -98,6 +98,9 @@ def absent(condition):
     return ('not', condition)
 
 
+P_ALONE = 109         # scratch pstat of a setup section (the base game's scripts use it as scratch too)
+
+
 def alone_npcs(comp):
     """`alone slot K when C;` rules: {screen: [(slot, C)]}, C the condition under which the wilds stay away."""
     return {screen: list(data['alone']) for screen, data in ((comp.city or {}).get('presence') or {}).items() if data.get('alone')}
@@ -123,6 +126,15 @@ def guard_wilds(comp, text, report):
         load_species = {sp for sp in guarded_species
                         if all(int(slot) in slots for species, slot in sets if int(species) == sp)}
         conditions = [presence_if(absent(condition), screen, slot) for slot, condition in recruits]
+        # An NPC whose own presence test is this same condition, of several clauses: the test is made once (MAPHEAD has
+        # little room). Its block notes in a scratch pstat that the NPC is here, and each guard reads that.
+        for k, (slot, condition) in enumerate(recruits):
+            here = f'    IF {presence_if(condition, screen, slot)}, else dws_presence_{screen}_{slot}\n'
+            if ', ' in conditions[k] and body.count(here) == 1:
+                first = body.index(here)
+                if body[:first].endswith(f'    STORE_DATE p{P_SETUP_DATE}\n'): first -= len(f'    STORE_DATE p{P_SETUP_DATE}\n')
+                body = body[:first] + f'    SET_PSTAT p{P_ALONE}, 0\n' + body[first:].replace(here, here + f'    SET_PSTAT p{P_ALONE}, 1\n', 1)
+                conditions[k] = f'p{P_ALONE} == 0'
         date = (f'    STORE_DATE p{P_SETUP_DATE}\n'
                 if any(p in condition.split() for condition in conditions for p in CLOCK_PSTAT.values()) else '')
         count = 0

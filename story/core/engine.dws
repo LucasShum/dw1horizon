@@ -23,6 +23,8 @@ pub group engine {
     // Vending stock uses the last two original saved bits; dailyPStatTrigger clears them at midnight.
     pub alias flag vending_happy_sold = 798;
     pub alias flag vending_ice_sold = 799;
+    pub alias flag departed_waits = 634;           // set by C when a partner dies and is kept as a VS registration; the story clears it when its spirit is beaten
+    pub alias flag departed_out = 635;             // set by C on every map load: it is night (20:00 to 5:00) and a departed partner waits
     pub alias flag item_did_not_fit = 0;
     pub alias flag no_escape = 1;
     pub alias flag picker_mode = 3;        // item picker: sell/discard mode
@@ -33,6 +35,7 @@ pub group engine {
     pub alias flag new_game_plus_unlocked = 642;   // set by a New Game Plus: the save machine keeps the option in the new run
     pub alias flag medal_new_beginning = 643;      // medal 21, New Beginning: set by every New Game Plus
     pub alias flag medal_second_journey = 644;     // medal 22, Second Journey: the island saved in a New Game Plus run
+    pub alias flag medal_last_farewell = 638;      // medal 28, Last Farewell: a departed partner's spirit beaten in Overdell Cemetery (kept by New Game Plus)
     pub alias flag medal_chaos_breaker = 637;      // medal 27, Chaos Breaker: NeoCrimson beaten on the summit (kept by New Game Plus)
     pub alias flag machine_new_explained = 648;    // Jijimon told what the save machine gained with the island saved (kept by New Game Plus)
 }

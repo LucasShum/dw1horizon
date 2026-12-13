@@ -576,7 +576,8 @@ CLOCK_PSTAT = {f'clock.{f}': f'p{P_SETUP_DATE + k}' for k, f in enumerate(('year
 
 def presence_if(c, screen, slot):
     """A presence condition (tools/dws/presence.py tree) as the clauses of a MAPHEAD `IF`, or None for `always`. The IF folds left to
-    right without grouping, so a flat `and` or a flat `or` of atoms is what it can say; anything deeper is refused."""
+    right without grouping, so a flat `and` or a flat `or` of atoms is what it can say, or a group whose first term is such a group
+    (`(a or b) and c`); anything else is refused."""
     def atom(a):
         neg = a[0] == 'not'
         if neg: a = a[1]
@@ -587,11 +588,35 @@ def presence_if(c, screen, slot):
         raise BackendError(f'presence screen {screen} slot {slot}: only triggers, flags, the clock and pstat comparisons are compiled into MAPHEAD')
     if c[0] == 'true': return None
     if c[0] == 'false': return 'trigger 0, and not trigger 0'
-    if c[0] in ('and', 'or'):
-        if any(x[0] in ('and', 'or') or (x[0] == 'not' and x[1][0] in ('and', 'or')) for x in c[1]):
-            raise BackendError(f'presence screen {screen} slot {slot}: an `and` inside an `or` (or the reverse) does not fit one MAPHEAD IF')
-        return f', {c[0]} '.join(atom(x) for x in c[1])
+    def chain(n):
+        """`((a or b) and c) or d` is the left fold itself: only the first term of a group may be a group."""
+        if n[0] not in ('and', 'or'): return atom(n)
+        if any(x[0] in ('and', 'or') or (x[0] == 'not' and x[1][0] in ('and', 'or')) for x in n[1][1:]) \
+                or (n[1][0][0] == 'not' and n[1][0][1][0] in ('and', 'or')):
+            raise BackendError(f'presence screen {screen} slot {slot}: an `and` inside an `or` (or the reverse) does not fit one MAPHEAD IF '
+                               f'unless the inner group comes first (`(a or b) and c`: the IF folds left to right)')
+        return f', {n[0]} '.join([chain(n[1][0])] + [atom(x) for x in n[1][1:]])
+    if c[0] in ('and', 'or'): return chain(c)
     return atom(c)
+
+
+def once_date(text):
+    """MAPHEAD without the `STORE_DATE` of a presence rule that an earlier one of the same setup section already ran (the
+    buffer has little room): from the section's start, through presence blocks and lines that neither branch nor write
+    the clock's pstats, the date stored first is still there."""
+    out = []; have = False
+    for line in text.splitlines(keepends=True):
+        code = line.split(';')[0].strip()
+        if code == f'STORE_DATE p{P_SETUP_DATE}':
+            if have: continue
+            have = True
+        elif re.fullmatch(r'dws_presence_\d+_\d+:', code) or re.match(r'IF .*, else dws_presence_\d+_\d+$', code) or not code:
+            pass
+        elif not re.match(r'(LOAD_DIGIMON|SET_DIGIMON|SET_BGM|SET_SCRIPT) ', code) and \
+                not re.fullmatch(r'SET_PSTAT p(?!10[5-8]\b)\d+, \d+', code):
+            have = False
+        out.append(line)
+    return ''.join(out)
 
 
 def keep_orig(own):
@@ -748,6 +773,7 @@ def place_digimon(comp, mh, report):
                 report.append(f'note: presence screen {screen} slot {slot}: check-only (the slot is not one this program places)')
     from .recruit_screens import guard_wilds            # before the heap check: a challenger's screen has no wilds while it waits
     mh = guard_wilds(comp, mh, report)
+    mh = once_date(mh)
     checked = set(); short = []
     for screen, dig, ln in pending:                         # after all of a screen's changes
         if screen in checked: continue

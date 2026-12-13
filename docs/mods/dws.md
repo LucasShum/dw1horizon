@@ -249,6 +249,9 @@ tiredness happiness discipline energy virus lifetime merit battles fled_battles 
 an `||`, never after an `&&` (the fold has no groups).
 Combine with `&&` and `||`. The game's `IF` folds **left to right without grouping**, so a chain like
 `a && b || c` is exact, but a group on the right (`a || (b && c)`) is an error: nest ifs instead.
+An NPC's presence (`when=`, `alone=`) follows the same rule: `(night and flag) or other` fits one MAPHEAD `IF`, the group first.
+MAPHEAD has little room, so a setup section stores the date once for its presence rules, and an NPC whose `alone=` is its own
+`when=` of several clauses makes the test once and its wild guards read a scratch pstat (109).
 
 ### Typed ids
 
