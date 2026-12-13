@@ -129,7 +129,7 @@ index 00000000..36789d1e
 +	TRAIT_GUTS,          /* 30 % more damage under a quarter of its HP */
 +	TRAIT_FIRST_STRIKE,  /* the first technique of a battle that hits does 50 % more */
 +	TRAIT_SHARP_EYE,     /* critical hits at 25 %; in versus 5 % more damage */
-+	TRAIT_AFFLICTER,     /* stun, confusion and flatten chances x1.25 (not poison) */
++	TRAIT_AFFLICTER,     /* +10 points on the stun, confusion and flatten chances, max 100 (not poison) */
 +	TRAIT_BRAWLER,       /* range 1 techniques 30 % more */
 +	TRAIT_MARKSMAN,      /* range 2 techniques 12 % more */
 +	TRAIT_SWEEPER,       /* range 3 techniques 12 % more */
@@ -181,7 +181,7 @@ index 00000000..36789d1e
 +static inline int32_t modTraitStatusChance(uint32_t atk, uint32_t def, int32_t status, int32_t chance)
 +{
 +	if ((def & TRAIT_BIT(TRAIT_PURE)) && (status == 1 || status == 2)) return 0;
-+	if ((atk & TRAIT_BIT(TRAIT_AFFLICTER)) && status >= 2 && status <= 4) chance += chance / 4;
++	if ((atk & TRAIT_BIT(TRAIT_AFFLICTER)) && status >= 2 && status <= 4 && chance > 0) chance = chance + 10 > 100 ? 100 : chance + 10;
 +	return chance;
 +}
 +

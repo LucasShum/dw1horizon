@@ -206,20 +206,20 @@ static void header_arithmetic(void)
 		CHECK(modTraitDamage(other, 1234, 1, 1, 1) == 1234, "non-damage traits leave damage alone");
 	}
 
-	/* status chance: Pure zeroes poison (1) and confusion (2) only; Afflicter x1.25 on 2, 3, 4 and not on 1 */
+	/* status chance: Pure zeroes poison (1) and confusion (2) only; Afflicter +10 (max 100) on 2, 3, 4 when the chance is above 0, not on 1 */
 	for (f = 0; f <= 100; f++) {
 		int s;
 		for (s = 1; s <= 4; s++) {
 			int32_t pure = modTraitStatusChance(0, BIT(17), s, f), aff = modTraitStatusChance(BIT(11), 0, s, f);
 			CHECK(pure == ((s == 1 || s == 2) ? 0 : f), "Pure status %d chance %d -> %d", s, f, pure);
-			CHECK(aff == ((s >= 2 && s <= 4) ? f + f / 4 : f), "Afflicter status %d chance %d -> %d", s, f, aff);
+			CHECK(aff == ((s >= 2 && s <= 4 && f > 0) ? (f + 10 > 100 ? 100 : f + 10) : f), "Afflicter status %d chance %d -> %d", s, f, aff);
 			/* Pure beats Afflicter on a poisoned/confused target */
-			CHECK(modTraitStatusChance(BIT(11), BIT(17), s, f) == ((s == 1 || s == 2) ? 0 : f + f / 4), "both s=%d f=%d", s, f);
+			CHECK(modTraitStatusChance(BIT(11), BIT(17), s, f) == ((s == 1 || s == 2) ? 0 : (f > 0 ? (f + 10 > 100 ? 100 : f + 10) : f)), "both s=%d f=%d", s, f);
 			CHECK(modTraitStatusChance(0, 0, s, f) == f && modTraitStatusChance(~(BIT(11)), ~(BIT(17)), s, f) == f, "no trait");
 		}
 		CHECK(modTraitStatusChance(BIT(11), 0, 0, f) == f && modTraitStatusChance(BIT(11), 0, 5, f) == f, "Afflicter off 2..4");
 	}
-	CHECK(modTraitStatusChance(BIT(11), 0, 3, 40) == 50 && modTraitStatusChance(BIT(11), 0, 2, 30) == 37, "Afflicter 40->50, 30->37");
+	CHECK(modTraitStatusChance(BIT(11), 0, 3, 32) == 42 && modTraitStatusChance(BIT(11), 0, 2, 10) == 20 && modTraitStatusChance(BIT(11), 0, 4, 95) == 100 && modTraitStatusChance(BIT(11), 0, 3, 0) == 0, "Afflicter 32->42, 10->20, 95->100, 0 stays 0");
 	/* Steady halves, others do not */
 	for (f = 0; f < 600; f++) {
 		CHECK(modTraitStatusTime(BIT(16), f) == f / 2, "Steady %d", f);
@@ -466,7 +466,7 @@ static void status_engine(const char *name, StFn fn, int16_t *casterv, uint32_t 
 		CHECK(base == chance, "%s: baseline status %d chance %d -> %d", name, status, chance, base);
 		/* the caster's Afflicter, the target's Pure (target: partner; in VS the target species' trait) */
 		{
-			int32_t want_aff = (status >= 2 && status <= 4) ? chance + chance / 4 : chance;
+			int32_t want_aff = (status >= 2 && status <= 4 && chance > 0) ? chance + 10 : chance;
 			if (want_aff > 100) want_aff = 100;
 			aff = landed(fn, 0, &PARTNER, status, chance, BIT(11), casterv, castmask);
 			CHECK(aff == want_aff, "%s: Afflicter status %d chance %d -> %d (want %d)", name, status, chance, aff, want_aff);
@@ -476,7 +476,7 @@ static void status_engine(const char *name, StFn fn, int16_t *casterv, uint32_t 
 		CHECK(pure == ((status == 1 || status == 2) ? 0 : chance), "%s: Pure status %d chance %d -> %d", name, status, chance, pure);
 		both = landed(fn, 0, &PARTNER, status, chance, BIT(11), casterv, castmask);
 		{
-			int32_t w = (status >= 2 && status <= 4) ? chance + chance / 4 : chance;
+			int32_t w = (status >= 2 && status <= 4 && chance > 0) ? chance + 10 : chance;
 			if (w > 100) w = 100;
 			CHECK(both == ((status == 1 || status == 2) ? 0 : w), "%s: Afflicter vs Pure status %d chance %d -> %d", name, status, chance, both);
 		}
