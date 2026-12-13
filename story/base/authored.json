@@ -58,8 +58,8 @@
     },
     "zones/libraries/s219/script.py": {
       "original_sha256": "07f0b53a6af04134af35a24a39e541ae228c7101157fa8b4268eae12db77023a",
-      "authored_sha256": "a40707fb4286033a4952b7fff278322ee33ec9a397f63145d8634827cd8b4750",
-      "reason": "Horizon card machine uses the amount box and economy rules"
+      "authored_sha256": "88542009a96a9b722469a9dfcebe6c85cc15f4e1439854f2ff4049a7d43330ba",
+      "reason": "Horizon card machine uses the amount box and economy rules; its card duels: training games against the machine at three levels, and the duel against the card rivals in section 52 (written by tools/card_duel.py), reached from the rivals' own talks"
     },
     "zones/misty-trees/s115-119/script.py": {
       "original_sha256": "7e54f7e8f58ebe5ebb879193af27e7db36d7d11ec4173d30035ce3daa0f727f5",

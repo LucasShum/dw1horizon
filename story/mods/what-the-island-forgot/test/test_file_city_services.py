@@ -15,7 +15,7 @@ def function(path, name, decorator=None):
 
 
 class Andromon(unittest.TestCase):
-    def conversation(self, species, answer='b', bits=3000, roll=99, recruited=True, spent=False):
+    def conversation(self, species, answer='b', bits=3000, roll=99, recruited=True, spent=False, progress=1, beaten=False, jumps=None):
         service = function(MOD, 'remodel')
         guard = next(k.value for k in service.decorator_list[0].keywords if k.arg == 'when')
         original = function(BASE, 'talk', 'andromon.on_talk')
@@ -28,6 +28,13 @@ class Andromon(unittest.TestCase):
             def __eq__(self, n): return self.value == n
 
         arg = Arg()
+        pstats = {162: progress}       # card_duel_progress: 0 never opened the dispenser, 1 opened
+
+        class Pstat:
+            def __init__(self, n): self.n = n
+            def set(self, v): pstats[self.n] = v
+            def __eq__(self, v): return pstats.get(self.n, 0) == v
+            def __ne__(self, v): return pstats.get(self.n, 0) != v
 
         def routine(_):
             if spent:
@@ -45,7 +52,10 @@ class Andromon(unittest.TestCase):
                    random=NS(roll=lambda _: roll), hide_hud=lambda: None, wait=lambda _: None,
                    engine=NS(arg=arg),
                    raw=NS(call_digimon_routine=routine, set_wreg=lambda reg, n: target.append(n)),
-                   DigimonRoutine=NS(remodel=18), tamer=NS(say=spoken.append), w61=61)
+                   DigimonRoutine=NS(remodel=18), tamer=NS(say=spoken.append), w61=61,
+                   pstat=Pstat, CARD_RIVAL_ANDROMON=0x9006, trigger=lambda n: beaten and n == 0x9006,
+                   jump_to_script=lambda script, section: (jumps if jumps is not None else []).append(
+                       (script, section, pstats.get(138))))
         service.decorator_list = original.decorator_list = []
         exec(compile(ast.Module(body=[service, original], type_ignores=[]), str(MOD), 'exec'), env)
         calls = 0
@@ -66,6 +76,15 @@ class Andromon(unittest.TestCase):
         for species in (3, 318):  # Agumon and Gallantmon
             with self.subTest(species=species):
                 self.assertEqual(self.conversation(species), (['original city greeting'], [], []))
+
+    def test_card_rival_offers_its_duel_after_the_greeting_until_beaten(self):
+        for progress, beaten, offered in ((1, False, True), (1, True, False), (0, False, False)):
+            with self.subTest(progress=progress, beaten=beaten):
+                jumps = []
+                self.assertEqual(self.conversation(3, progress=progress, beaten=beaten, jumps=jumps),
+                                 (['original city greeting'], [], []))
+                # the offer in the dispenser's library, deck 22
+                self.assertEqual(jumps, [(219, 53, 22)] if offered else [])
 
     def test_mamemon_can_decline_without_payment(self):
         self.assertEqual(self.conversation(13), (['remodel.fee3000'], [], []))

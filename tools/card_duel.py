@@ -5,6 +5,7 @@
   python3 tools/card_duel.py check      the committed files cover every card and every deck is legal
   python3 tools/card_duel.py encode OUT write the table the game reads (CARD/DUELTAB.BIN)
   python3 tools/card_duel.py rivals     write the named rivals' and the lesson's decks (RIVALS) into duel-decks.json
+  python3 tools/card_duel.py script     write the rivals' duel (script 219 section 52) from RIVALS
 
 `generate` gives every card a first value from its species (level, specialties, wild stats, rarity).
 The json files are then the source: edit a row there to tune a card, `generate` is only for new cards
@@ -20,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DUEL = ROOT / 'content/cards/duel.json'
 DECKS = ROOT / 'content/cards/duel-decks.json'
+DUEL_TABLE_BYTES = 3 * 2048   # OVL_DUEL_TABLE (include/dw/memmap.h) up to OVL_DUEL_CARDTAB
 
 LEVELS = ['rookie', 'champion', 'ultimate', 'mega']
 COLOURS = ['fire', 'ice', 'nature', 'dark', 'rare']
@@ -36,29 +38,95 @@ ROW = struct.Struct('<12B')
 # cards the story keeps for later: no rival deck holds them and no duel gives them as its prize (flag bit 1)
 KEPT = {'neocrimson', 'chaoslord'}
 
-# The card players of the dispenser, easiest first (story/base/zones/libraries/s219/script.py names them by place:
-# deck FIRST_RIVAL + n). Each is a city resident with a deck of its colours (build_deck's strength 0..3, then its own
-# cards), the computer's skill, its habits (the deck row's spare byte, DUEL_Q_* in include/dw/duel.h) and the card the
-# first win against it pays (`signature`, given by the script). The order follows the host games (duel_host.py --rivals).
+# The card rivals, easiest first. Rival n plays deck rival_deck(n): FIRST_RIVAL + n, skipping LESSON_DECK. Each is a
+# Digimon met in the world with a deck of its colours (build_deck's strength 0..3, then its own cards), the computer's
+# skill, its habits (the deck row's spare byte, DUEL_Q_* in include/dw/duel.h), the card the first win against it pays
+# (`signature`), its `bit` in the saved record of the rivals beaten (trigger CARD_RIVAL_TRIGGER + bit: the saved wide
+# registers w0-w1, TRIGGER_CARD_RIVAL_BASE in include/dw/ids.h; two rivals may share one, then beating either counts)
+# and `lines`, the first of its three lines in the dispenser's library (s219.sec51.u<lines>: before the duel, after a
+# win, after a loss). `script` writes the duel (script 219 section 52) from this table; the talk that offers it is the
+# rival's own (story/mods/what-the-island-forgot/, docs/mods/card-duels.md). Adding a rival: a row here, `rivals`,
+# its lines in text/*/dialogue/libraries.json, `script`, and its talk's offer.
 FIRST_RIVAL = 16
+LESSON_DECK = 24
+CARD_RIVAL_TRIGGER = 0x9000
+CARD_RIVAL_BITS = 32
 RIVALS = [
     {'key': 'palmon', 'colours': ['nature'], 'strength': 0, 'skill': 0, 'own': {'palmon': 4},
-     'quirk': {'supports': 'freely'}, 'signature': 'palmon'},
+     'quirk': {'supports': 'freely'}, 'signature': 'palmon',
+     'bit': 0, 'lines': 78},
     {'key': 'penguinmon', 'colours': ['ice'], 'strength': 0, 'skill': 0, 'own': {'penguinmon': 4},
-     'quirk': {'favourite': 'circle', 'fondness': 60}, 'signature': 'penguinmon'},
+     'quirk': {'favourite': 'circle', 'fondness': 60}, 'signature': 'penguinmon',
+     'bit': 1, 'lines': 81},
     {'key': 'meramon', 'colours': ['fire'], 'strength': 1, 'skill': 0, 'own': {'meramon': 3},
-     'quirk': {'favourite': 'circle', 'fondness': 40, 'feeder': True}, 'signature': 'meramon'},
+     'quirk': {'favourite': 'circle', 'fondness': 40, 'feeder': True}, 'signature': 'meramon',
+     'bit': 2, 'lines': 84},
     {'key': 'bakemon', 'colours': ['dark'], 'strength': 1, 'skill': 1, 'own': {'bakemon': 3},
-     'quirk': {'favourite': 'cross', 'fondness': 80}, 'signature': 'bakemon'},
+     'quirk': {'favourite': 'cross', 'fondness': 80}, 'signature': 'bakemon',
+     'bit': 3, 'lines': 87},
     {'key': 'leomon', 'colours': ['rare'], 'strength': 1, 'skill': 1, 'own': {'leomon': 3},
-     'quirk': {'favourite': 'circle', 'fondness': 60, 'supports': 'saved'}, 'signature': 'leomon'},
+     'quirk': {'favourite': 'circle', 'fondness': 60, 'supports': 'saved'}, 'signature': 'leomon',
+     'bit': 4, 'lines': 90},
     {'key': 'myotismon', 'colours': ['dark'], 'strength': 2, 'skill': 1, 'own': {'myotismon': 2},
-     'quirk': {'feeder': True}, 'signature': 'myotismon'},
+     'quirk': {'feeder': True}, 'signature': 'myotismon',
+     'bit': 5, 'lines': 93},
     {'key': 'andromon', 'colours': ['rare'], 'strength': 2, 'skill': 2, 'own': {'andromon': 2},
-     'quirk': {'feeder': True}, 'signature': 'andromon'},
+     'quirk': {'feeder': True}, 'signature': 'andromon',
+     'bit': 6, 'lines': 96},
     {'key': 'monzaemon', 'colours': ['nature'], 'strength': 3, 'skill': 2, 'own': {'monzaemon': 2},
-     'quirk': {'feeder': True}, 'signature': 'monzaemon'},
+     'quirk': {'feeder': True}, 'signature': 'monzaemon',
+     'bit': 7, 'lines': 99},
+    {'key': 'vegiemon', 'colours': ['nature'], 'strength': 1, 'skill': 1, 'own': {'vegiemon': 3},
+     'quirk': {'supports': 'hoarded'}, 'signature': 'vegiemon',
+     'bit': 0, 'lines': 105},
+    {'key': 'botamon', 'colours': ['fire'], 'strength': 0, 'skill': 0, 'own': {'botamon': 4},
+     'quirk': {'supports': 'freely'}, 'signature': 'botamon',
+     'bit': 8, 'lines': 108},
+    {'key': 'poyomon', 'colours': ['nature', 'ice'], 'strength': 1, 'skill': 1, 'own': {'poyomon': 4},
+     'quirk': {'favourite': 'triangle', 'fondness': 60}, 'signature': 'poyomon',
+     'bit': 9, 'lines': 111},
+    {'key': 'punimon', 'colours': ['nature'], 'strength': 1, 'skill': 0, 'own': {'punimon': 4},
+     'quirk': {'favourite': 'cross', 'fondness': 40}, 'signature': 'punimon',
+     'bit': 10, 'lines': 114},
+    {'key': 'koromon', 'colours': ['fire'], 'strength': 1, 'skill': 0, 'own': {'koromon': 4},
+     'quirk': {'feeder': True}, 'signature': 'koromon',
+     'bit': 11, 'lines': 117},
+    {'key': 'tokomon', 'colours': ['rare'], 'strength': 1, 'skill': 0, 'own': {'tokomon': 4},
+     'quirk': {'supports': 'saved'}, 'signature': 'tokomon',
+     'bit': 12, 'lines': 120},
+    {'key': 'demimeramon', 'colours': ['fire'], 'strength': 0, 'skill': 1, 'own': {'demimeramon': 4},
+     'quirk': {'favourite': 'circle', 'fondness': 80}, 'signature': 'demimeramon',
+     'bit': 13, 'lines': 123},
+    {'key': 'sukamon', 'colours': ['dark'], 'strength': 0, 'skill': 1, 'own': {'sukamon': 3},
+     'quirk': {'feeder': True, 'supports': 'freely'}, 'signature': 'sukamon',
+     'bit': 14, 'lines': 126},
+    {'key': 'gekomon', 'colours': ['ice'], 'strength': 1, 'skill': 1, 'own': {'gekomon': 3},
+     'quirk': {'favourite': 'triangle', 'fondness': 60}, 'signature': 'gekomon',
+     'bit': 15, 'lines': 129},
+    {'key': 'drimogemon', 'colours': ['nature'], 'strength': 1, 'skill': 1, 'own': {'drimogemon': 3},
+     'quirk': {'favourite': 'cross', 'fondness': 40, 'supports': 'freely'}, 'signature': 'drimogemon',
+     'bit': 16, 'lines': 132},
+    {'key': 'kabuterimon', 'colours': ['nature'], 'strength': 2, 'skill': 2, 'own': {'kabuterimon': 3},
+     'quirk': {'feeder': True}, 'signature': 'kabuterimon',
+     'bit': 17, 'lines': 135},
+    {'key': 'kuwagamon', 'colours': ['dark'], 'strength': 2, 'skill': 2, 'own': {'kuwagamon': 3},
+     'quirk': {'feeder': True, 'supports': 'freely'}, 'signature': 'kuwagamon',
+     'bit': 18, 'lines': 138},
+    {'key': 'monochromon', 'colours': ['nature'], 'strength': 3, 'skill': 2, 'own': {'monochromon': 2},
+     'quirk': {'feeder': True, 'supports': 'freely'}, 'signature': 'monochromon',
+     'bit': 19, 'lines': 141},
+    {'key': 'saberdramon', 'colours': ['fire'], 'strength': 3, 'skill': 2, 'own': {'saberdramon': 2},
+     'quirk': {'feeder': True, 'supports': 'freely'}, 'signature': 'saberdramon',
+     'bit': 20, 'lines': 144},
 ]
+
+
+def rival_deck(n):
+    """The deck number rival n plays (pstat 138, card_duel_rival)."""
+    deck = FIRST_RIVAL + n
+    return deck + 1 if deck >= LESSON_DECK else deck
+
+
 # the guided first duel's rival: weak Rookies and a few Champions, careless, no prize (DUEL_Q_LESSON)
 LESSON = {'key': 'lesson', 'colours': ['ice'], 'strength': 0, 'skill': 0, 'own': {},
           'shape': {'rookie': 22, 'champion': 8, 'ultimate': 0, 'mega': 0}, 'quirk': {'lesson': True}}
@@ -298,6 +366,8 @@ def encode_disc(rows=None, decks=None):
         if len(numbers) != 30:
             raise SystemExit(f'deck {deck["key"]}: {len(numbers)} cards')
         out += struct.pack('<BB30H', deck['skill'], quirk_byte(deck.get('quirk')), *numbers)
+    if len(out) > DUEL_TABLE_BYTES:   # the game reads it whole into OVL_DUEL_TABLE; CARDTAB.BIN follows
+        raise SystemExit(f'DUELTAB.BIN is {len(out)} bytes, past its {DUEL_TABLE_BYTES} (three sectors): fewer decks')
     return bytes(out)
 
 
@@ -364,7 +434,8 @@ def rivals():
     """The rivals' and the lesson's decks, written from RIVALS and LESSON over places FIRST_RIVAL and on."""
     rows = load()
     decks = json.loads(DECKS.read_text())['decks'][:FIRST_RIVAL]
-    for spec in RIVALS + [LESSON]:
+    order = RIVALS[:LESSON_DECK - FIRST_RIVAL] + [LESSON] + RIVALS[LESSON_DECK - FIRST_RIVAL:]
+    for spec in order:
         deck = {'key': spec['key'] if spec is LESSON else f'rival-{spec["key"]}', 'skill': spec['skill'],
                 'quirk': spec['quirk'],
                 'cards': build_deck(rows, spec['colours'], f'rival/{spec["key"]}', spec['strength'],
@@ -373,7 +444,69 @@ def rivals():
             deck['signature'] = spec['signature']
         decks.append(deck)
     DECKS.write_text(json.dumps({'decks': decks}, indent=1, ensure_ascii=False) + '\n')
-    print(f'{len(RIVALS)} rivals and the lesson from deck {FIRST_RIVAL}')
+    print(f'{len(RIVALS)} rivals from deck {FIRST_RIVAL}, the lesson deck {LESSON_DECK}')
+
+
+SCRIPT = ROOT / 'story/base/zones/libraries/s219/script.py'
+SCRIPT_BEGIN = '        // the rivals (tools/card_duel.py RIVALS; `card_duel.py script` writes from here to the end mark)\n'
+SCRIPT_END = '        // end of what card_duel.py writes\n'
+
+
+def script_section():
+    """The rivals' duel, section 52 of the dispenser's library: the rival's line, the duel, the result; a win's line,
+    the first win's card and bit, and the medal Card Master once every bit is set; a loss's line."""
+    number = {row['key']: row['number'] for row in load()}
+    say = lambda n: f'say(narrator, text("s219.sec51.u{n}"));'
+    out = [SCRIPT_BEGIN]
+    for n, spec in enumerate(RIVALS):
+        out.append(f'        if (card_duel_rival == {rival_deck(n)}) {{ {say(spec["lines"])} }}\n')
+    out.append('        card_duel_result = 0;\n'
+               '        call_digimon_routine(21);\n'
+               '        await entity(213);    // until the duel ends (the routine returns at once)\n'
+               '        if (card_duel_result == 1) {\n'
+               '            say(tamer, text("s219.sec51.u71"));\n')
+    for n, spec in enumerate(RIVALS):
+        flag = CARD_RIVAL_TRIGGER + spec['bit']
+        out.append(f'            if (card_duel_rival == {rival_deck(n)}) {{\n'
+                   f'                {say(spec["lines"] + 1)}\n'
+                   f'                if (!trigger({flag})) {{    // rival bit {spec["bit"]}: the first win\n'
+                   f'                    set_trigger({flag});\n'
+                   f'                    give_card({number[spec["signature"]]});    // {spec["signature"]}\n'
+                   f'                    say(tamer, text("s219.sec51.u76"));\n'
+                   f'                }}\n'
+                   f'            }}\n')
+    bits = sorted({spec['bit'] for spec in RIVALS})
+    words = [sum(1 << (b - 16 * w) for b in bits if b // 16 == w) for w in range(CARD_RIVAL_BITS // 16)]
+    every = ' && '.join(f'w{w} == {mask}' for w, mask in enumerate(words) if mask)
+    out.append(f'            // every rival beaten (its bit in w0-w1): medal 29, Card Master, with the base\'s medal line\n'
+               f'            if ({every} && !engine.medal_card_master) {{\n'
+               '                engine.medal_card_master = true;\n'
+               '                sound(0, 7);\n'
+               '                say(narrator, text("s162.sec254.u3"));\n'
+               '            }\n'
+               '        } else if (card_duel_result == 2) {\n'
+               '            say(tamer, text("s219.sec51.u72"));\n')
+    for n, spec in enumerate(RIVALS):
+        out.append(f'            if (card_duel_rival == {rival_deck(n)}) {{ {say(spec["lines"] + 2)} }}\n')
+    out.append('        } else {\n'
+               '            say(tamer, text("s219.sec51.u73"));\n'
+               '        }\n' + SCRIPT_END)
+    return ''.join(out)
+
+
+def written_section():
+    text = SCRIPT.read_text()
+    if SCRIPT_BEGIN not in text or SCRIPT_END not in text:
+        return None
+    return SCRIPT_BEGIN + text.split(SCRIPT_BEGIN, 1)[1].split(SCRIPT_END, 1)[0] + SCRIPT_END
+
+
+def write_script():
+    old = written_section()
+    if old is None:
+        raise SystemExit(f'{SCRIPT}: no {SCRIPT_BEGIN.strip()!r} mark')
+    SCRIPT.write_text(SCRIPT.read_text().replace(old, script_section()))
+    print(f'{SCRIPT.relative_to(ROOT)}: {len(RIVALS)} rivals')
 
 
 def hint_width_errors():
@@ -419,10 +552,16 @@ def check():
             errors.append(f'{row["key"]}: only Rookies cost nothing')
     decks = json.loads(DECKS.read_text())['decks']
     keys = {row['key'] for row in rows}
-    for at, spec in enumerate(RIVALS + [LESSON]):
+    places = [(rival_deck(n), spec) for n, spec in enumerate(RIVALS)] + [(LESSON_DECK, LESSON)]
+    for at, spec in places:
         want = spec['key'] if spec is LESSON else f'rival-{spec["key"]}'
-        if len(decks) <= FIRST_RIVAL + at or decks[FIRST_RIVAL + at]['key'] != want:
-            errors.append(f'deck {FIRST_RIVAL + at} is not {want} (the dispenser\'s script counts on the order)')
+        if len(decks) <= at or decks[at]['key'] != want:
+            errors.append(f'deck {at} is not {want} (the dispenser\'s script counts on the order)')
+    bits = [spec['bit'] for spec in RIVALS]
+    if not all(0 <= bit < CARD_RIVAL_BITS for bit in bits) or sorted(set(bits)) != list(range(len(set(bits)))):
+        errors.append(f'rival bits {bits}: each in 0..{CARD_RIVAL_BITS - 1}, together 0..n with no gap')
+    if script_section() != written_section():
+        errors.append(f'{SCRIPT.relative_to(ROOT)}: the rivals\' duel is not the one RIVALS gives (run `card_duel.py script`)')
         if spec.get('signature') and (spec['signature'] not in keys or spec['signature'] in KEPT):
             errors.append(f'{want}: signature {spec["signature"]} is not a card a duel may give')
     for at, deck in enumerate(decks):
@@ -452,6 +591,7 @@ def main():
     sub.add_parser('generate').add_argument('--all', action='store_true', help='rewrite every card and deck')
     sub.add_parser('check')
     sub.add_parser('rivals', help='write the rivals\' decks from RIVALS')
+    sub.add_parser('script', help='write the rivals\' duel (script 219 section 52) from RIVALS')
     sub.add_parser('encode', help='write CARD/DUELTAB.BIN').add_argument('out', type=Path)
     args = parser.parse_args()
     if args.command == 'generate':
@@ -460,6 +600,8 @@ def main():
         return check()
     elif args.command == 'rivals':
         rivals()
+    elif args.command == 'script':
+        write_script()
     else:
         args.out.write_bytes(encode_disc())
     return 0

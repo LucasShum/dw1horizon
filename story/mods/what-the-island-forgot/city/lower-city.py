@@ -1,7 +1,9 @@
 # Lower File City (script 163, its 24 screens share one cast): the game's residents here who go out as challengers after the ending.
 from dw import *
+from dw.names import *
+from dw.text import text
 from dw.base.file_city_180 import city_180, city_181, betamon, elecmon, kunemon, ogremon, shellmon, bakemon, megadramon
-from ..state import challenger, CH_ELECMON, CH_KUNEMON, CH_OGREMON, CH_SHELLMON, CH_BAKEMON, CH_MEGADRAMON
+from ..state import challenger, CH_ELECMON, CH_KUNEMON, CH_OGREMON, CH_SHELLMON, CH_BAKEMON, CH_MEGADRAMON, CARD_RIVAL_BAKEMON
 
 
 # Resident challenges (content/tables/resident-challenges.json): the day one of them is out waiting at its old
@@ -54,3 +56,21 @@ def small_shop_counter():
                           and not recruited(Species.Unimon) and not recruited(Species.Monochromon))
 def small_shop_talk():
     shop(Item.SmRecovery, Item.MPFloppy, Item.Meat, Item.Various, Item.AutoPilot)
+
+# Card rival 3 (deck 19, docs/mods/card-duels.md): Bakemon, once met (its first talk stays the game's own). Until it is beaten it offers its duel first;
+# "Not now" goes on into its own talk, and pstat 139 (card_duel_result, unsaved) = 4 keeps the offer from coming back until
+# the screen loads again.
+@bakemon.on_talk(when=recruited(Species.Bakemon) and city_resident_met.bakemon and pstat(162) != 0 and not trigger(CARD_RIVAL_BAKEMON)
+                          and pstat(139) != 4)
+def card_duel_bakemon():
+    tamer.say(t("card_duel.offer"))
+    if ask(yes=text.s219.sec51.m2.o0, no=text.s219.sec51.m0.o1):
+        pstat(138).set(19)
+        jump_to_script(219, 52)
+    pstat(139).set(4)
+    return bakemon.talk()
+
+
+@city_180.on_enter(when=pstat(139) == 4)
+def card_duel_offer_again():
+    pstat(139).set(0)

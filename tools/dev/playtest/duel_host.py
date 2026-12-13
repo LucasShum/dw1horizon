@@ -8,7 +8,7 @@ Compiles src/duel/duel_rules.c with the sanitizers, runs the rule tests, then pl
 content/cards/duel-decks.json against every other and prints who wins, how long duels last and
 what gets used. `--rivals` instead plays the starter deck and the five normal decks, with no habits, at skills 1 and
 2 against each named rival (card_duel.RIVALS, its own skill and habits) and prints the player's share of wins: the
-rivals' order on the dispenser follows it.
+rivals' difficulty follows it.
 """
 import argparse
 import json
@@ -62,7 +62,6 @@ def main():
 
 def rival_table(exe, tmp, decks, games):
     """The player's wins against each rival: the starter deck, and the mean of the five normal decks."""
-    first = card_duel.FIRST_RIVAL
     mids = [at for at, deck in enumerate(decks) if deck['key'].endswith('-normal')]
     wins = {}
     for skill in (1, 2):
@@ -73,7 +72,7 @@ def rival_table(exe, tmp, decks, games):
                 _, j, w, n = line.split()
                 wins[skill, me, int(j)] = int(w) / int(n)
     print(f'{"rival":12} {"skill":>5} {"habits":>6}   starter s1  starter s2   normal s1   normal s2')
-    for at in range(first, first + len(card_duel.RIVALS)):
+    for at in map(card_duel.rival_deck, range(len(card_duel.RIVALS))):
         deck = decks[at]
         cells = []
         for me_set in ([0], mids):
@@ -81,7 +80,7 @@ def rival_table(exe, tmp, decks, games):
                 cells.append(100 * sum(wins[skill, me, at] for me in me_set) / len(me_set))
         print(f'{deck["key"][6:]:12} {deck["skill"]:5} {card_duel.quirk_byte(deck.get("quirk")):#6x}   '
               + '  '.join(f'{c:9.1f}%' for c in (cells[0], cells[1], cells[2], cells[3])))
-    lesson = first + len(card_duel.RIVALS)
+    lesson = card_duel.LESSON_DECK
     print(f'{"lesson":12} {decks[lesson]["skill"]:5}          ' + '  '.join(
         f'{100 * wins[s, 0, lesson]:9.1f}%' for s in (1, 2)))
     return 0

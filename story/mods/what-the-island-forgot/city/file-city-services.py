@@ -1,10 +1,11 @@
 # File City's top map (script 162): two residents who had nothing to do. Sukamon, at night, sweeps the island's poop for
 # 1000 bits; Andromon, on the days it comes by, remodels a Mamemon as the Guardromon of Factorial Town do, in their words.
+# Palmon and Andromon are card rivals too (docs/mods/card-duels.md): each offers its duel here until it is beaten.
 from dw import *
 from dw.names import *
 from dw.text import text
-from dw.base.file_city_168 import andromon, sukamon, city_168, kokatorimon
-from ..state import challenger, CH_KOKATORIMON
+from dw.base.file_city_168 import andromon, sukamon, city_168, kokatorimon, slot6
+from ..state import challenger, CH_KOKATORIMON, CARD_RIVAL_PALMON, CARD_RIVAL_ANDROMON
 
 t5 = text.s156.sec5
 
@@ -26,6 +27,11 @@ def remodel():
     # and 10 in 100 Giromon
     if partner.species != Species.Mamemon:
         say(text.s162.sec7.u0)
+        # card rival 6 (deck 22), until it is beaten: the offer, in the dispenser's library (script 219 section 53,
+        # city/card-duel-offer.py: script 162 has no room for its words)
+        if pstat(162) != 0 and not trigger(CARD_RIVAL_ANDROMON):
+            pstat(138).set(22)
+            jump_to_script(219, 53)
         return
     raw.set_wreg(w61, 27)    # MetalMamemon
     engine.arg.set(0)
@@ -70,3 +76,21 @@ def remodel():
 def challenger_out_kokatorimon():
     if challenger == CH_KOKATORIMON:
         kokatorimon.leave()
+
+
+# Card rival 0, the farm seat (docs/mods/card-duels.md): whoever keeps the meat farm, Palmon (deck 16) until Vegiemon comes,
+# then Vegiemon (deck 25; slot 6 is Vegiemon's on screens 170/173/176/179). Both share bit 0: beating either counts. Until it
+# is beaten it offers its duel first, in the dispenser's library (script 219 section 53, city/card-duel-offer.py: script 162
+# has no room for the words, and section 53 picks Vegiemon's deck); "Not now" sets pstat 139 (card_duel_result, unsaved) = 4
+# and jumps back to this talk (section 11), which then goes on into the farmer's own, and the offer stays away until the
+# screen loads again.
+@slot6.on_talk(when=(recruited(Species.Palmon) or recruited(Species.Vegiemon)) and pstat(162) != 0
+                     and not trigger(CARD_RIVAL_PALMON) and pstat(139) != 4)
+def card_duel_palmon():
+    pstat(138).set(16)
+    jump_to_script(219, 53)
+
+
+@city_168.on_enter(when=pstat(139) == 4)
+def card_duel_offer_again():
+    pstat(139).set(0)

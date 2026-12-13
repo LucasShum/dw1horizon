@@ -13,7 +13,7 @@ deck editor and the opponents come next.
 | The duel screen (overlay `DUEL_REL.BIN`, Digimon routine 21 `card_duel`) | `src/duel/duel.c`, `include/dw/duel_game.h`, `text/duel/duel.yaml` (patch `Card-duels-the-duel-screen.patch`) |
 | The table the screen reads from the disc (`CARD/DUELTAB.BIN`: card rows, then the decks) | `tools/card_duel.py encode`, written by the build's cards step |
 | What each card is worth in a duel | `content/cards/duel.json` |
-| Decks (starter, opponents, the named rivals) | `content/cards/duel-decks.json`, the rivals from `RIVALS` in `tools/card_duel.py rivals` |
+| Decks (starter, the dispenser's training games, the named rivals) | `content/cards/duel-decks.json`, the rivals from `RIVALS` in `tools/card_duel.py rivals` |
 | First values for new cards, checks, the game's table | `tools/card_duel.py generate`, `check`, `encode` |
 | Rule tests and computer-against-computer games | `tools/dev/playtest/duel_host.py build/decomp-int` (`--rivals`: the player's wins against each rival) |
 
@@ -72,10 +72,11 @@ then the blows.
 - A row of `duel.json` is the source once written: tune a card there. `generate` only adds rows for
   new cards (`--all` rewrites everything, hand tuning included).
 
-Rewards are cards, never bits or stats: a win gives one card rolled with the packs' rarity marks, the
-rarest of one roll against a deck of skill 0, two against skill 1 and three against skill 2
-(`duelPrize`). The table names it on the result line. The first win against each named rival also gives that
-rival's own card (below).
+Rewards are cards, never bits or stats: a win against a named rival gives one card rolled with the packs' rarity
+marks, the rarest of one roll against a deck of skill 0, two against skill 1 and three against skill 2 (`duelPrize`),
+and that rival's own card (below). The table names the rolled card on the result line. The dispenser's training games
+(decks 1-15) and the practice duel (deck 24) pay nothing: the overlay pays only for decks from `DUEL_PRIZE_DECK` (16)
+on, and never for a deck with `DUEL_Q_LESSON`.
 
 ## The screen
 
@@ -191,8 +192,9 @@ still put it in the deck.
 
 ## Where to play
 
-The card dispenser at the item shop (`story/base/zones/libraries/s219/script.py`, section 51) offers
-"Play a duel": "Find a rival", "My deck" and "How to play".
+The card dispenser at the item shop (`story/base/zones/libraries/s219/script.py`, section 51) offers "Play a duel":
+"Play the machine", "My deck" and "How to play". The eight rivals are not there: they are played only in the city,
+by talking to them (below).
 
 ### The practice duel
 
@@ -203,35 +205,107 @@ ribbon across the table shows a hint for the phase instead of the phase's name (
 choosing a Rookie to send in; feeding a spare card for points and evolving with a Champion of its colour, which take
 turns every two seconds; the three attacks and holding □ for the rival's card, also in turns; what a support card
 does. On the rival's turn it shows the □ hint. At the end a last line under the account sends the player to the
-rivals. The hints are the `DUEL_STR_H_*` rows. Each must fit the ribbon in both fonts (font a for CLASSIC, b for
-NEW): a text wider than 252 pixels is drawn tight through the font's 176-pixel strip and loses its end, and a glyph
-that starts at 244 or later is not drawn. `card_duel.py check` measures them. Having seen the offer is the tutorial's saved flag:
-`card_duel_progress` becomes 1 at that moment whichever answer is given.
+rivals, and the Tamer says that card players around the city might want a duel. The hints are the `DUEL_STR_H_*`
+rows. Each must fit the ribbon in both fonts (font a for CLASSIC, b for NEW): a text wider than 252 pixels is drawn
+tight through the font's 176-pixel strip and loses its end, and a glyph that starts at 244 or later is not drawn.
+`card_duel.py check` measures them. Having seen the offer is the tutorial's saved flag: `card_duel_progress` becomes
+1 at that moment whichever answer is given, and from then on the rivals offer their duels.
+
+### The machine's training games
+
+"Play the machine" asks how hard the dispenser should play: Easy, Normal or Hard. Each picks one of five decks at
+random, one for each colour: decks 1-5 (skill 0), 6-10 (skill 1) or 11-15 (skill 2). They are for practice and
+nothing else: a win pays no card (the overlay's `DUEL_PRIZE_DECK`), and the result changes no progress (variable 162),
+no medal and nothing saved. The Tamer only says whether the duel was won, lost or drawn. They can be played as often
+as wanted.
 
 ### The rivals
 
-Eight city residents play at the dispenser, easiest first: Palmon, Penguinmon, Meramon, Bakemon, Leomon,
-Myotismon, Andromon and Monzaemon (decks 16-23; the old easy, normal and hard decks 1-15 stay in the table, unused
-by the script). The list shows them two to a page with "More players" (a talk box has three rows). The first is open from the start; each
-of the others opens once the one before it is beaten, and a closed one answers with a line. A rival speaks
-through the narrator's box with its name in front: a line before the duel, one when it loses and one when it
-wins. The first win against a rival gives its own card (`give_card` in the script) on top of the usual prize, then
-opens the next; later wins give the prize alone. Beating the eighth, Monzaemon, gives medal 29, Card Master
-([medals.md](medals.md)), with the base's medal line; a save that had beaten all eight before the medal existed gets
-it on its next win against any rival.
+Twenty-one places hold a card rival, each with its own deck and its own three lines: eight recruited city
+residents (Palmon, Penguinmon, Meramon, Bakemon, Leomon, Myotismon, Andromon, Monzaemon; decks 16-23), Vegiemon in
+Palmon's seat at the farm (deck 25), and thirteen residents of the city and the island who are no recruits (decks
+26-38). Each is played by talking to it where it stands, in any order, once "Play a duel" has been
+opened at the dispenser, and until it is beaten. The Tamer then offers a duel first ("Play a duel" or "Not now"). A
+rival speaks through the narrator's box with its name in front: a line before the duel, one when it loses and one when
+it wins. A loss or a draw changes nothing, and the offer comes back the next time. The first win against a rival gives
+its own card (`give_card` in the script) on top of the usual prize and marks it beaten: it never offers again. Beating
+the last of them, whichever it is, gives medal 29, Card Master ([medals.md](medals.md)), with the base's medal line.
 
-How far the player is lives in variable 162 (`card_duel_progress`): 0 the duels never opened, 1 after the first
-look, 1 + n with n rivals beaten. A save keeps it in payload byte 0x4FB, the last free byte after the deck (the
-script trigger flags and the saved script variables have no free place left); a new game plus keeps it.
+Which rivals are beaten is one bit each in the saved wide registers w0-w1 (32 bits), read and written by the scripts
+as trigger 0x9000 + bit (`TRIGGER_CARD_RIVAL_BASE` in `include/dw/ids.h`: `getTriggerOffset` maps those numbers onto
+the registers). The wide registers' record is saved whole whatever they hold, so the bits cost the save nothing, and
+a save from before holds 0 there: no rival beaten. A new game plus keeps them (and the deck). Variable 162
+(`card_duel_progress`, payload byte 0x4FB) is now only whether the dispenser's duels were ever opened: 0 never, 1
+or more opened (a save from the unreleased chain may hold 2-9, which reads the same).
+
+The duel itself is section 52 of the dispenser's library: the rival in variable 138 (`card_duel_rival`, its deck),
+its line, routine 21, the result, what the first win pays and its bit, and the medal once every bit is set.
+`python3 tools/card_duel.py script` writes that section from `RIVALS`, and `card_duel.py check` fails when the two
+differ. Each rival's own talk (`story/mods/what-the-island-forgot/city/`) offers it and jumps there
+(`jump_to_script(219, 52)`) while variable 162 is not 0 and its trigger is clear (the constants `CARD_RIVAL_*` in the
+mod's `state.py`). "Not now" goes on into the resident's own talk and the offer waits until the screen loads again
+(variable 139 = 4, unsaved). A beaten rival says nothing of cards, and the duels never opened (162 = 0) offer none.
+
+| Rival | Where it offers | When it is there |
+| --- | --- | --- |
+| Palmon | the meat farm, File City's top map | recruited, until Vegiemon is recruited (see below) |
+| Penguinmon | the curling rink | recruited, while no curling opponent is set for the day |
+| Meramon | the restaurant counter (214, 215) | recruited, on the days it is the cook, after its first-meeting line |
+| Bakemon | lower File City | recruited and met (its first talk stays the game's own); after that it stands there at night |
+| Leomon | Birdra Transport | recruited |
+| Myotismon | the arena lobby (208, 223 after the ending) | at night (20:00 on) once the Grey Lord's circle is closed (R2): "Let him rest" in the lab, or later at the mansion when SkullGreymon was kept |
+| Andromon | File City's top map | recruited, by day, one day in four |
+| Monzaemon | Jijimon's house (206) | recruited |
+| Vegiemon | the meat farm, File City's top map | recruited (it keeps the farm then) |
+| Botamon | Jijimon's house (206) | always |
+| Poyomon | the Item Keeper | always |
+| Punimon | the Item Shop | always |
+| Koromon | the Green Gym | always |
+| Tokomon | Jijimon's house (205) | always |
+| DemiMeramon | Lava Cave (33), the first one | always |
+| Sukamon | Trash Mountain (165), one of the three | always |
+| Gekomon | Volume Villa (141), the first one | always |
+| Drimogemon | Leomon Ancestor's Cave (114) | always |
+| Kabuterimon | Beetle Land (107), slot 1 (not the recruit) | always |
+| Kuwagamon | Beetle Land (108), slot 1 (not the recruit, slot 0) | always |
+| Monochromon | Ancient Glacial Region (81) | once the game is beaten |
+| Saberdramon | Ancient Glacial Region (81) | once the game is beaten |
+
+The thirteen who are no recruits were chosen because their talk is only words: no battle, no recruit, no item, no
+choice that matters. Their offers live in `story/mods/what-the-island-forgot/arcs/card-rivals/` (one file per script)
+and in the city files of their screens. The Glacial pair are the hardest decks and wait for the ending.
+
+Myotismon and Andromon offer after their own lines, at the end of every talk; there "Not now" just ends it. A rival
+that is not there (not recruited yet, out as a resident challenger for the day, not its hour or its day, and every
+rival while EXTENDED STORY is off, since the offers are part of the extended story) waits: nothing is lost, and it
+offers the next time it stands in its place. The Card Master medal therefore needs every rival met (the Glacial pair
+after the ending), and EXTENDED STORY on.
+
+Room: the bits hold 32 rivals; the decks' table (`CARD/DUELTAB.BIN`) is read whole into three sectors
+(`OVL_DUEL_TABLE`), and with 39 decks it leaves 50 bytes, less than one more deck (62): `card_duel.py` stops the build
+past that. A further rival needs that table moved or the card rows shrunk first.
+
+The meat farm is one seat with one bit (0): once Vegiemon is recruited it takes over the farm (File City's top map
+loads its Vegiemon screens, 170/173/176/179, instead of the Palmon ones, 169/172/175/178) and Palmon stands nowhere
+after that, so the farm's talk offers Vegiemon's duel (deck 25) instead. Beating either one counts for the seat, and
+its prize is the card of whoever was beaten. No order of recruits can lose a rival.
+
+File City's top map (script 162) has no room for the offer's words in every language: the farmer's and Andromon's talks set
+variable 138 and jump to section 53 of the library (`city/card-duel-offer.py`), which swaps in Vegiemon's deck when
+Vegiemon keeps the farm, offers, goes on to section 52, and on "Not now" jumps back to the farmer's talk (script 162
+section 11). That script is the tightest of the game: Spanish
+leaves under 100 bytes of the 14336 a script may take.
 
 Each rival is a row of `RIVALS` in `tools/card_duel.py`: its colour, how strong its cards are (`build_deck`
 strength 0-3), its own cards, the computer's skill (0-2), the card its first win pays, and its habits, which go in
 the deck's spare byte (`DUEL_Q_*` in `include/dw/duel.h`): a favourite attack button and how often it takes it,
 how readily it spends support cards (reckoned, freely, saved, hoarded), and whether it feeds a card for points
-whenever it can. A deck with 0 there plays as before. `card_duel.py check` keeps the rivals' order, their cards
-and their prizes free of the kept cards.
+whenever it can. A deck with 0 there plays as before. Its `bit` is its place in the record of rivals beaten, and
+`lines` the first of its three lines in the library's text (`s219.sec51.u<lines>`, then the win's and the loss's).
+`card_duel.py check` keeps the rivals' decks in place, their bits, their cards and their prizes free of the kept
+cards, and section 52 in step with the table.
 
-The order comes from `duel_host.py --rivals --games 1000`: the share of wins of a player deck with no habits,
+The difficulty comes from `duel_host.py --rivals --games 1000` (from about 90% down to about 16%): the share of wins of a player deck with no habits,
 the starter deck and the mean of the five normal decks, at computer skill 1 and 2:
 
 | Rival | Skill | Starter, 1 | Starter, 2 | Normal, 1 | Normal, 2 |
@@ -244,6 +318,20 @@ the starter deck and the mean of the five normal decks, at computer skill 1 and 
 | Myotismon | 1 | 29.2% | 32.5% | 36.3% | 39.2% |
 | Andromon | 2 | 19.5% | 26.4% | 32.2% | 38.7% |
 | Monzaemon | 2 | 20.9% | 26.2% | 23.8% | 26.8% |
+| Vegiemon | 1 | 42.4% | 48.8% | 56.2% | 59.4% |
+| Botamon | 0 | 76.9% | 75.7% | 87.1% | 86.8% |
+| Poyomon | 1 | 68.4% | 73.0% | 77.6% | 79.9% |
+| Punimon | 0 | 86.8% | 87.2% | 89.9% | 90.8% |
+| Koromon | 0 | 80.8% | 79.8% | 87.8% | 88.3% |
+| Tokomon | 0 | 81.6% | 81.3% | 90.8% | 91.0% |
+| DemiMeramon | 1 | 55.3% | 47.8% | 61.0% | 59.9% |
+| Sukamon | 1 | 22.3% | 26.2% | 34.9% | 38.2% |
+| Gekomon | 1 | 42.9% | 44.7% | 54.1% | 56.3% |
+| Drimogemon | 1 | 49.5% | 52.6% | 60.2% | 63.0% |
+| Kabuterimon | 2 | 28.1% | 37.0% | 35.2% | 38.4% |
+| Kuwagamon | 2 | 43.7% | 47.3% | 49.4% | 52.3% |
+| Monochromon | 2 | 22.4% | 26.0% | 28.7% | 31.7% |
+| Saberdramon | 2 | 15.9% | 17.8% | 24.2% | 26.0% |
 
 The computer's skill is the step that counts most; within one skill, a rival's cards and habits move it a few points.
 

@@ -1,8 +1,9 @@
 # Item Shop 216: the game's residents here who go out as challengers after the ending, and the stock by how many of the four
 # keepers (Patamon, Biyomon, Unimon, Monochromon) are recruited.
 from dw import *
-from dw.base.item_shop import shop_, piximon, keeper
-from ..state import challenger, CH_PIXIMON
+from dw.text import text
+from dw.base.item_shop import shop_, piximon, keeper, punimon
+from ..state import challenger, CH_PIXIMON, CARD_RIVAL_PUNIMON
 
 
 # Resident challenges (content/tables/resident-challenges.json): the day Piximon is out waiting at its old
@@ -91,3 +92,20 @@ def counter():
                     shop_stock.sup_recovery.clear()
                     shop_stock.sup_restore.clear()
                     dws("return;")    # the base's counter code must not open its shop after this one
+
+
+# Card rival (deck 28, docs/mods/card-duels.md): Punimon, at the Item Shop. Until it is beaten it offers its duel first; "Not now" goes
+# on into its own talk, and pstat 139 (card_duel_result, unsaved) = 4 keeps the offer away until the screen loads again.
+@punimon.on_talk(when=pstat(162) != 0 and not trigger(CARD_RIVAL_PUNIMON) and pstat(139) != 4)
+def card_duel_punimon():
+    tamer.say(t("card_duel.offer"))
+    if ask(yes=text.s219.sec51.m2.o0, no=text.s219.sec51.m0.o1):
+        pstat(138).set(28)
+        jump_to_script(219, 52)
+    pstat(139).set(4)
+    return punimon.talk()
+
+
+@shop_.on_enter(when=pstat(139) == 4)
+def card_duel_offer_again():
+    pstat(139).set(0)
