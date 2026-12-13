@@ -57,18 +57,18 @@ class MojyamonEconomy(unittest.TestCase):
         prices = E.mojyamon_input_prices(self.items, self.econ)
         self.assertEqual((100, 90), prices[63])  # Cold Store, including baby discount.
         self.assertNotIn(67, prices)  # No Digiseabass shop: do not invent an 8000-bit offer.
-        self.assertEqual((500, 450), prices[41])
-        self.assertEqual((500, 450), prices[42])
+        self.assertEqual((500, 500), prices[41])
+        self.assertEqual((500, 500), prices[42])
         self.assertEqual((1000, 900), prices[48])
         self.assertEqual((51, 51), prices[44])
         self.assertEqual((300, 300), prices[39])
         sell = lambda i: self.items[i]['value'] // 2
         rows = self.audit()['rows']
-        for baby, cost, net, after_travel in ((False, 3951, 4099, 2599), (True, 3741, 4309, 2809)):
+        for baby, cost, net, after_travel in ((False, 3951, 4099, 2599), (True, 3841, 4209, 2709)):
             result = E.purchase_ceiling(rows, prices, sell, baby)
             self.assertEqual((cost, net, [67]), (result['cost'], result['net'], result['unsold']))
             self.assertEqual(after_travel, result['net'] - 1500)
-            self.assertEqual((1809, 2109, 4609) if baby else (1599, 1999, 4499),
+            self.assertEqual((1709, 2009, 4509) if baby else (1599, 1999, 4499),
                              (result['buyable_net'], result['buyable_ceiling'], result['mixed_ceiling']))
 
 

@@ -2,8 +2,8 @@
 # (it likes its meat well aged).
 # No fight. It cooks at the Restaurant (city/restaurant-214.py, city/restaurant-215.py). It is there only once Myotismon
 # is freed: Kiwimon sells Moldy Meat and Steak in the city, and a Steak bought earlier would free Myotismon on
-# the first talk (his script checks for it before it checks whether you have met him), skipping his quest. Shellmon's news
-# (arcs/news/shellmon.py) tells the tamer it is missing, for a player who has already walked the Galleries.
+# the first talk (his script checks for it before it checks whether you have met him), skipping his quest. The news board
+# (arcs/news/board.py) tells the tamer it is missing, for a player who has already walked the Galleries.
 from dw import *
 from dw.names import myotismon_freed
 

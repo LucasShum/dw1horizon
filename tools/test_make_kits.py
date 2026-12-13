@@ -22,8 +22,8 @@ class MakeKits(unittest.TestCase):
         self.assertGreaterEqual(len(arenas), 2)
         for a in arenas:
             self.assertEqual(len(a), make_kits.ARENA_LEN)
-        # the forest kit's name in a referee package made by online-server's own referee.KitKey
-        self.assertEqual(make_kits.kit_key(arenas[0]), 0xd1493fe1)
+        # the first screen's kit name in a referee package made by online-server's own referee.KitKey (the screen only)
+        self.assertEqual(make_kits.kit_key(arenas[0]), 0x117697cd)
         self.assertEqual(len({make_kits.kit_key(a) for a in arenas}), len(arenas))
 
     def test_header_round_trip(self):
@@ -40,13 +40,15 @@ class MakeKits(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             pkg = Path(d)
             (pkg / 'b2p.wasm').write_bytes(b'module')
+            (pkg / 'disc.sectors').write_bytes(b'sectors')
+            (pkg / 'partners.json').write_text('[]')
             (pkg / 'kit-0000abcd.img').write_bytes(b'kit one')
             (pkg / 'kit-00001234.img').write_bytes(b'kit two')
             rows = [{'kit': 'kit-0000abcd.img', 'screen': 116, 'species': 3, 'wild': 37}, {'failed': 'no fight'}]
             with mock.patch.object(make_kits, 'module_stamp', return_value=77):
                 make_kits.write_manifest(pkg, rows)
             m = json.loads((pkg / 'manifest.json').read_text())
-            self.assertEqual((m['format'], m['stamp']), ('dw1horizon-referee-package/1', 77))
+            self.assertEqual((m['format'], m['stamp']), ('dw1horizon-referee-package/2', 77))
             self.assertEqual(m['module'], {'file': 'b2p.wasm', 'sha256': hashlib.sha256(b'module').hexdigest()})
             self.assertEqual([(k['file'], k['key'], k['screen']) for k in m['kits']],
                              [('kit-00001234.img', '00001234', -1), ('kit-0000abcd.img', '0000abcd', 116)])

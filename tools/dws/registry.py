@@ -22,10 +22,10 @@ SPECIAL_OPS = {'IF', 'SET_SELECTION', 'END_SELECTION', 'SHOW_TEXTBOX', 'SWITCH',
 
 # CALL_ROUTINE n (docs/data/story-analysis/c-routines.csv); None = reserved no-op
 ROUTINES = {
-    0x00: 'choose_item', 0x01: 'merit_shop', 0x02: 'mojyamon_trade', 0x03: 'farm_counter', 0x04: None, 0x05: None,
+    0x00: 'choose_item', 0x01: 'merit_shop', 0x02: 'mojyamon_trade', 0x03: 'farm_counter', 0x04: 'departed_next', 0x05: 'departed_spirit',
     0x06: 'start_tournament', 0x07: 'training', 0x08: 'shop', 0x09: 'jukebox', 0x0A: 'birdramon_taxi',
     0x0B: 'item_keeper', 0x0C: 'remove_chosen_item', 0x0D: 'remove_all_chosen_item', 0x0E: 'card_shop',
-    0x0F: 'show_bits_box', 0x10: 'close_box2', 0x11: None, 0x12: 'tournament_calendar', 0x13: 'dirt_cart_model',
+    0x0F: 'show_bits_box', 0x10: 'close_box2', 0x11: 'departed_close', 0x12: 'tournament_calendar', 0x13: 'dirt_cart_model',
     0x14: 'dirt_pile_shrink', 0x15: 'reset_object_animation', 0x16: 'check_tournament_medal',
     0x17: 'open_chest_tray', 0x18: 'close_chest_tray', 0x19: 'save_clock_speed', 0x1A: 'load_dirt_cart',
     0x1B: 'load_dirt_pile', 0x1C: 'monochromon_mood_bubble', 0x1D: 'egg_choice', 0x1E: 'shopvar_clear',

@@ -35,7 +35,7 @@ in [the proposal](../proposals/traits.md); this page says what is built and wher
 | 15 | Thick Hide | takes 10 % less damage, taken off after the damage floor of the hard modes |
 | 16 | Steady | stun and flatten last half as long |
 | 17 | Pure | cannot be poisoned or confused |
-| 18 | Frugal | the partner's techniques cost 30 % less MP |
+| 18 | Frugal | the partner's techniques cost 30 % less MP (rounded, never below 1) |
 | 19 | Nimble | the enemy's accuracy against it is 10 points lower |
 
 The damage rises add up (Guts and Brawler together are +60 %, not +69 %) and apply before the damage floor and cap.

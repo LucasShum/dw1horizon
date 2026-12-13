@@ -1,0 +1,780 @@
+From 61ac77ef03bd7e1807855d5995eede6c3eb1bfe9 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Fri, 11 Dec 2026 17:38:10 +0000
+Subject: [PATCH] Departed partner: a dead partner is kept as a registration
+ and its spirit fights as it
+
+A partner of Rookie level or above that dies is written as a VS registration in the rebirth scene (DOOA_keepDeparted),
+marked in the last byte of its name, and trigger 634 is set (635 on a map load at night while it waits). A battle armed with 3 gives enemy 1 the stats of the
+registration that waits and wild evolution's machinery turns it into that species with its techniques at the first
+calm tick; the battle's end puts the spirit back. Both live in overlays: no resident memory, no save growth.
+---
+ include/dw/enemy_bars.h   |   3 +
+ include/dw/vs.h           |  47 ++++++++++++++++
+ src/btl/battle_main.c     | 115 +++++++++++++++++++++++++++++++++++++-
+ src/dooa/dooa.c           |  58 +++++++++++++++++++
+ src/main/anim.c           |   5 ++
+ src/main/main_menu.c      |   2 +
+ src/main/map.c            |   4 ++
+ src/main/mod_species.c    |  94 +++++++++++++++++++++++++++++++
+ src/main/model.c          |  17 ++++++
+ src/main/script_interp.c  |   4 +-
+ src/main/script_textbox.c |   5 +-
+ src/main/script_value.c   |  10 ++++
+ src/main/tamer.c          |   2 +
+ src/main/utils2.c         |   2 +
+ src/vs/vs_scene.c         |  20 +++----
+ 15 files changed, 373 insertions(+), 15 deletions(-)
+
+diff --git a/include/dw/enemy_bars.h b/include/dw/enemy_bars.h
+index 659fd6b5..3ed79d06 100644
+--- a/include/dw/enemy_bars.h
++++ b/include/dw/enemy_bars.h
+@@ -108,5 +108,8 @@ static void renderEnemyHeadHP(DigimonEntity *d, FighterData *fighter)
+ 	/* Four digits as the original (9999); five only past it, extending left. */
+ 	digits = (max > 9999 || hp > 9999) ? 5 : 4;
+ 	drawEntityText(0, digits, x + ENEMY_BAR_W - 22 - (digits - 4) * 9, y - 9, hp, 7);
++#ifdef ENEMY_BAR_NAME
++	ENEMY_BAR_NAME(d, x, y); /* MOD (departed partner) */
++#endif
+ }
+ #endif
+diff --git a/include/dw/vs.h b/include/dw/vs.h
+index 5aba0edf..aa8a609a 100644
+--- a/include/dw/vs.h
++++ b/include/dw/vs.h
+@@ -41,6 +41,31 @@ typedef struct {
+ 
+ #define REGISTERED_WIDE_TAG 0xD7
+ 
++/* MOD (departed partner): a partner that dies is kept as a registration (DOOA_keepDeparted,
++ * dooa.c), marked in the last byte of its name (the name ends at name[12] at the latest; a registration made by the
++ * player writes 0 there). The newest one also waits: the trigger is set, and the story's spirit in Overdell Cemetery
++ * fights as it (battle_main.c, BTL_CHALLENGE_ARMED = DEPARTED_ARMED) until it is beaten. */
++#define REGISTERED_SAVE_OFFSET	0x700 /* SAVE_FILE.saves[0].battleRegistrationData (main_menu.c checks it) */
++#define REGISTERED_COUNT	40
++#define REGISTERED_DEPARTED	0x80 /* name[13]: kept by the game when the partner died */
++#define REGISTERED_WAITING	0x40 /* name[13]: the one whose spirit waits */
++#define DEPARTED_TRIGGER	634 /* story/core/engine.dws departed_waits (0x200 + 122, a species with no raised flag) */
++#define DEPARTED_OUT_TRIGGER	635 /* departed_out: on a map load, set at night while one waits (the cemetery's setup tests it) */
++#define DEPARTED_ARMED		3
++/* Its life, for the memorial: days lived (7 bits), cups won (6) and battles won (10), kept in bits the registration
++ * does not use: the low 6 of name[13], discipline above its 7 bits and the two top bits of Offense, Defense, Speed and
++ * Brains (at most 9999). Every reader of a registration takes these fields through REGISTERED_STAT and
++ * REGISTERED_DISCIPLINE. The living partner's battles and cups count in a saved wide register (departedLifeCount). */
++#define REGISTERED_STAT(v)		((v) & 0x3FFF)
++#define REGISTERED_DISCIPLINE(v)	((v) & 0x7F)
++#define DEPARTED_LIFE_WREG	9  /* saved: battles won (low 10 bits) and cups won (high 6) of the partner's life */
++#define DEPARTED_SHOWN_WREG	60 /* not saved: 1 + the registration the text names ({partner}, {digimon 111}), 0 none */
++#define DEPARTED_HERE_WREG	59 /* not saved: the cemetery's NPC was loaded as the one that waits (npcSpeciesType) */
++#define DEPARTED_PSTAT		111 /* scratch, written by the routines: 1 a registration is shown; 112 its days, 113 its cups, 114 1 it has a name of its own, 115 its level, 116 its highest stat (0 offense, 1 defense, 2 brains, 3 speed, 4 HP, 5 MP) */
++#define DEPARTED_SCREEN		35 /* Overdell Cemetery */
++#define DEPARTED_NPC		37 /* the species of the story's NPC there (arcs/challenges/bakemon.py) */
++#define DEPARTED_NIGHT(h)	((h) >= 20 || (h) < 5)
++
+ /* MOD (wide registered species): the species a registered Digimon fights as; 0 for an empty slot */
+ static inline int32_t registeredSpecies(const RegisteredDigimon *r)
+ {
+@@ -51,6 +76,28 @@ static inline int32_t registeredSpecies(const RegisteredDigimon *r)
+ 	return r->digimonId;
+ }
+ 
++static inline uint32_t departedLife(const RegisteredDigimon *r)
++{
++	return ((uint8_t)r->name[13] & 0x3F) | (((uint16_t)r->discipline >> 7) << 6) | (((uint16_t)r->offense >> 14) << 15) |
++	       (((uint16_t)r->defense >> 14) << 17) | (((uint16_t)r->speed >> 14) << 19) | (((uint16_t)r->brains >> 14) << 21);
++}
++#define DEPARTED_DAYS(life)	((life) & 0x7F)
++#define DEPARTED_CUPS(life)	(((life) >> 7) & 0x3F)
++#define DEPARTED_WINS(life)	(((life) >> 13) & 0x3FF)
++
++RegisteredDigimon *departedWaiting(void); /* the registration whose spirit waits, NULL none (mod_species.c) */
++RegisteredDigimon *departedShown(void);
++/* A typed name is two bytes a letter and a species' name ASCII: a partner the player did not name was kept with its
++ * species' name, cut to the record's 12 bytes. It is shown with the species' whole name instead. */
++static inline int32_t departedNamed(const RegisteredDigimon *r)
++{
++	return ((uint8_t)r->name[0] & 0x80) != 0;
++}
++void departedShow(int32_t mode);
++int32_t departedGhost(int32_t type); /* this species, on this screen, is the spirit that waits: drawn half-transparent */
++#define DEPARTED_GHOST_ATTR	0x40000000 /* GsDOBJ2.attribute: semi-transparent, half the model and half what is behind */
++void departedLifeCount(int32_t cup);
++
+ typedef struct {
+ 	uint8_t fighters[2][5];
+ 	uint8_t stage;
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index f8c4ffea..82f9cea2 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -41,6 +41,7 @@ extern int32_t MEDAL_AWARD_PENDING; /* tamer.c */
+ #include <dw/level.h> /* MOD (wild evolution) */
+ #include <dw/fade.h> /* MOD (wild evolution) */
+ #include <dw/model.h> /* MOD (wild evolution) */
++#include <dw/vs.h> /* MOD (departed partner) */
+ 
+ #include "common.h"
+ 
+@@ -2684,7 +2685,7 @@ WeMoveSet BTL_WILD_EVOLVE_MOVES[BTL_WE_MOVE_ROWS] __attribute__((section(".data.
+ 
+ struct {
+ 	int8_t on; /* this battle is one where wild Digimon can evolve */
+-	int8_t challenge; /* set by modChallengeBattle: a resident challenge */
++	int8_t challenge; /* set by modChallengeBattle: 1 a resident challenge, 2 the departed partner's spirit */
+ 	int8_t evolved; /* an evolution started in this battle */
+ 	int8_t active; /* the enemy (1..3) evolving now, 0 none */
+ 	int8_t timer; /* the freeze's ticks left */
+@@ -2712,6 +2713,10 @@ struct {
+ 	uint8_t weights[4]; /* their weights */
+ 	int16_t effects[5]; /* and their effect slots, loaded with the model */
+ 	int8_t voice; /* the sound bank (5..7) that took the target's voices, 0 none */
++	RegisteredDigimon *departed; /* MOD (departed partner): the registration enemy 1 fights as, NULL none */
++	int8_t formed; /* it came to the battle in its form already */
++	int16_t nameW; /* its name's width in the text area, 0 not drawn */
++	uint8_t nameTick;
+ } BTL_WE __attribute__((section(".data.BTL_WE"))) = { 0 };
+ 
+ static DigimonEntity *weEnemy(int32_t i)
+@@ -2740,6 +2745,9 @@ static int32_t weTarget(int32_t i, int32_t up)
+ {
+ 	int32_t from = weEnemy(i)->entity.type, k, t, level;
+ 
++	if (BTL_WE.challenge == 2) { /* MOD (departed partner): the species it was, whatever its stage */
++		return i == 1 && BTL_WE.departed != NULL ? registeredSpecies(BTL_WE.departed) : -1;
++	}
+ 	for (k = 0; k < BTL_WE_ROWS && BTL_WILD_EVOLVE[k][0] >= 0; k++) {
+ 		if (BTL_WILD_EVOLVE[k][0] != from) continue;
+ 		t = BTL_WILD_EVOLVE[k][MOD_OPT_NEW_DIGIMON ? 1 : 2];
+@@ -3028,6 +3036,21 @@ static int32_t weMoves(int32_t t, uint8_t *moves, uint8_t *weights)
+ 		moves[k] = 0xff;
+ 		weights[k] = 0;
+ 	}
++	if (BTL_WE.challenge == 2 && BTL_WE.departed != NULL) { /* MOD (departed partner): the techniques it had, when one deals damage */
++		for (tech = k = 0; k < 3; k++) {
++			int32_t a = BTL_WE.departed->moves[k], id;
++
++			if (a < 0x2e || a >= 0x3e || (id = entityGetTechFromAnim(&probe, a)) == 0xff) continue;
++			if (modSpeciesMove(t, id)->power > 0) tech = 1;
++			moves[n] = a;
++			weights[n++] = 25;
++		}
++		if (tech) return n;
++		for (n = k = 0; k < 4; k++) {
++			moves[k] = 0xff;
++			weights[k] = 0;
++		}
++	}
+ 	for (m = BTL_WILD_EVOLVE_MOVES; m < BTL_WILD_EVOLVE_MOVES + BTL_WE_MOVE_ROWS && m->type >= 0; m++) {
+ 		if (m->type != t) continue;
+ 		for (k = 0; k < 4; k++) {
+@@ -3211,7 +3234,8 @@ static void weEvolve(int32_t i, int32_t t)
+ 	 * INITIAL_COMBAT_STATS takes the evolved field stats, so the rewards' stat gains follow them. Offense, Defense,
+ 	 * Speed and Brains stop at the enemy buff ceiling (BTL_buffStats: 1200 with NEW DIGIMON on, 999 off; a stat
+ 	 * already above it is kept) */
+-	pct = BTL_WILD_EVOLUTION[BTL_WE_STAT_CHAMPION + DIGI_PARA(t).level - LEVEL_CHAMPION];
++	/* MOD (departed partner): its stats are the registration's already (modChallengeBattle), and it comes whole */
++	pct = BTL_WE.challenge == 2 ? 100 : BTL_WILD_EVOLUTION[BTL_WE_STAT_CHAMPION + DIGI_PARA(t).level - LEVEL_CHAMPION];
+ 	field = &init->hp;
+ 	for (k = 0; k < 6; k++) { /* hp, mp, offense, defense, speed, brains */
+ 		lim = k < 2 ? HPMP_CAP : MOD_OPT_NEW_DIGIMON ? MEGA_STAT_CAP : OLD_STAT_CAP;
+@@ -3237,7 +3261,7 @@ static void weEvolve(int32_t i, int32_t t)
+ 	}
+ 	d->stats.base.hp = s.base.hp;
+ 	d->stats.base.mp = d->stats.current.currentMP = init->mp;
+-	v = s.base.hp * BTL_WILD_EVOLUTION[BTL_WE_NEW_HP] / 100;
++	v = BTL_WE.challenge == 2 ? s.base.hp : s.base.hp * BTL_WILD_EVOLUTION[BTL_WE_NEW_HP] / 100;
+ 	d->stats.current.currentHP = v < 1 ? 1 : v;
+ 	if (f->flags & FIGHTER_FLAG_POISONED) BTL_clearPoison(d, f);
+ 	if (f->flags & FIGHTER_FLAG_CONFUSED) BTL_clearConfusion(d, f);
+@@ -3355,6 +3379,12 @@ static void weInit(int32_t timeLimit)
+ 	BTL_WE.target = -1;
+ 	BTL_WE.mark = BTL_WE.lowRolled = BTL_WE.wait = 0;
+ 	for (i = 0; i < 4; i++) BTL_WE.enemy[i] = BTL_WE.held[i] = 0;
++	if (BTL_WE.challenge == 2) { /* MOD (departed partner): the spirit takes its form at the first calm tick, no roll */
++		BTL_WE.on = BTL_WE.departed != NULL && !BTL_WE.formed;
++		BTL_WE.lowRolled = 1;
++		if (BTL_WE.on) BTL_WE.enemy[1] = WE_ROLLED | WE_PENDING;
++		return;
++	}
+ 	/* the WILD EVOLVE option (save byte 6, mod_options.c) switches both off */
+ 	BTL_WE.on = MOD_OPT_WILD_EVO &&
+ 		    (((BTL_WILD_EVOLUTION[BTL_WE_CHANCE] > 0 || BTL_WILD_EVOLUTION[BTL_WE_CHANCE_FAR] > 0) && BTL_WILD_EVOLUTION[BTL_WE_HP] > 0) ||
+@@ -3448,9 +3478,83 @@ int32_t BTL_wildEvolved(int32_t i, int32_t *from)
+ 	if (!(BTL_WE.enemy[i] & WE_EVOLVED) || BTL_WE.who != i) return -1;
+ 	*from = BTL_WE.from;
+ 	weEnemy(i)->entity.type = BTL_WE.to;
++	if (BTL_WE.challenge == 2) return -1; /* MOD (departed partner): no line */
+ 	return BTL_WE.to;
+ }
+ 
++extern uint8_t SAVE_FILE[];
++
++/* MOD (departed partner, vs.h): a battle the script armed with DEPARTED_ARMED. Enemy 1 takes the stats of the
++ * registration that waits, as they were (with no bag, as in a challenge; NORMAL's late-game step is off as in a challenge), and wild
++ * evolution's machinery turns it into that species with its techniques at the first calm tick (weInit); the battle's
++ * end puts the spirit back (BTL_wildRevert). With no such registration it is a plain fight. */
++static int32_t modDepartedBattle(void)
++{
++	RegisteredDigimon *r;
++	DigimonEntity *e = (DigimonEntity *)ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[1]];
++	int32_t late, k;
++	uint8_t moves[4], weights[4];
++
++	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
++	BTL_WE.challenge = 2;
++	r = departedWaiting();
++	if (r == NULL) return 0x10000;
++	BTL_WE.departed = r;
++	MOD_CHALLENGE_NO_BAG = 1;
++	late = MOD_BATTLE[MOD_BT_NORMAL_FROM_HP];
++	MOD_BATTLE[MOD_BT_NORMAL_FROM_HP] = 0;
++	e->stats.base.hp = e->stats.current.currentHP = r->hp;
++	e->stats.base.mp = e->stats.current.currentMP = r->mp;
++	e->stats.base.off = REGISTERED_STAT(r->offense);
++	e->stats.base.def = REGISTERED_STAT(r->defense);
++	e->stats.base.speed = REGISTERED_STAT(r->speed);
++	e->stats.base.brain = REGISTERED_STAT(r->brains);
++	/* the field already shows it as it was (npcSpeciesType): its techniques now, before the battle loads their effects,
++	 * and no change of form later (weInit) */
++	if (e->entity.type == registeredSpecies(r) && weMoves(e->entity.type, moves, weights) > 0) {
++		for (k = 0; k < 4; k++) {
++			e->stats.base.moves[k] = moves[k];
++			e->stats.base.movesPrio[k] = weights[k];
++		}
++		BTL_WE.formed = 1;
++	}
++	return late;
++}
++
++/* MOD (departed partner): its name over its bar (ENEMY_BAR_NAME below). Written to a row of the text area no battle
++ * text uses, in a tick (the render pass cannot write VRAM), and again now and then: other code may clear the area. */
++#define DEPARTED_NAME_ROW 0x30
++static void departedNameTick(void)
++{
++	RECT area;
++	char name[20];
++	int32_t w;
++
++	if (BTL_WE.challenge != 2 || BTL_WE.departed == NULL || (BTL_WE.nameW != 0 && (++BTL_WE.nameTick & 31) != 0)) return;
++	if (departedNamed(BTL_WE.departed)) {
++		memcpy(name, BTL_WE.departed->name, 12);
++		name[12] = name[13] = '\0';
++	} else { /* never named: its species' whole name */
++		strncpy(name, DIGIMON_NAME(registeredSpecies(BTL_WE.departed)), sizeof(name) - 1);
++		name[sizeof(name) - 1] = '\0';
++	}
++	setRECT(&area, 0, DEPARTED_NAME_ROW, 0x90, 12);
++	clearTextSubArea(&area);
++	drawString(name, 0, DEPARTED_NAME_ROW);
++	w = measureStringMode(name, FIT_VANILLA);
++	BTL_WE.nameW = w < 1 ? 1 : w > 0x90 ? 0x90 : w;
++}
++
++static void departedNameRender(DigimonEntity *d, int32_t x, int32_t y)
++{
++	if (BTL_WE.nameW <= 0 || d != weEnemy(1)) return;
++	x += 25 - BTL_WE.nameW / 2;
++	if (x < -156 - MOD_EDGE) x = -156 - MOD_EDGE;
++	if (x + BTL_WE.nameW > 156 + MOD_EDGE) x = 156 + MOD_EDGE - BTL_WE.nameW;
++	renderString(0, x, y < -96 ? y + 9 : y - 22, BTL_WE.nameW, 12, 0, DEPARTED_NAME_ROW, 7, 1);
++}
++#define ENEMY_BAR_NAME(d, x, y) departedNameRender(d, x, y)
++
+ /* MOD (resident challenges, mod_rules.h): a battle the script armed as a challenge. Every foe of the row's species
+  * takes, for each stat, the larger of its own (the story gives the challenger its species sheet's) and the partner's
+  * times (100 + percent) / 100, at most 9999; the bag empties if the rule says so; with the no-late-step rule NORMAL's
+@@ -3464,8 +3568,12 @@ static int32_t modChallengeBattle(void)
+ 
+ 	MOD_CHALLENGE_NO_BAG = 0;
+ 	BTL_WE.challenge = 0;
++	BTL_WE.departed = NULL;
++	BTL_WE.formed = 0;
++	BTL_WE.nameW = 0;
+ 	if (BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED] < 0) return 0x10000;
+ 	k = readPStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED]); /* 1 or 2: the first or the second pool's challenger */
++	if (k == DEPARTED_ARMED) return modDepartedBattle();
+ 	if (k != 1 && k != 2) return 0x10000;
+ 	BTL_WE.challenge = 1; /* MOD (wild evolution): never in a challenge */
+ 	writePStat(BTL_CHALLENGE_FIGHT[BTL_CHALLENGE_ARMED], 0);
+@@ -3570,6 +3678,7 @@ int32_t BTL_battleMain(void)
+ 		}
+ 		if (BTL_OL.active && !BTL_onlineWaitTick()) break; /* MOD (online battles): this tick's pads */
+ 		weTick(); /* MOD (wild evolution): before the fighters, so a freeze holds them on this tick */
++		departedNameTick(); /* MOD (departed partner) */
+ 		BTL_tickPartnerAI();
+ 		BTL_tickEnemyAI();
+ 		BTL_tickFighterStates();
+diff --git a/src/dooa/dooa.c b/src/dooa/dooa.c
+index 00aeb0d6..52ba89ef 100644
+--- a/src/dooa/dooa.c
++++ b/src/dooa/dooa.c
+@@ -30,6 +30,12 @@
+ #include <dw/vecmath.h>
+ #include <dw/world_object.h>
+ #include <dw/mod_wide.h>
++#include <dw/vs.h> /* MOD (departed partner) */
++#include <dw/level.h>
++#include <dw/lang.h>
++#include <dw/chinese.h>
++#include <dw/sjis.h>
++#include <dw/mod_rules.h>
+ 
+ #define DOOA_MMD_BUFFER		EVO_MMD_ADDR
+ #define DOOA_SHARD_BUFFER	DOOA_SHARD_ADDR
+@@ -981,6 +987,57 @@ int32_t DOOA_renderIrisWindow(Entity *entity, int32_t startFrame, long endFrame,
+  * "vanilla_as" (Pabumon Punimon's, Pichimon and YukimiBotamon Botamon's, Nyokimon Yuramon's), the inherited share
+  * on top as for any egg.
+  */
++/* MOD (departed partner, vs.h): the partner that is about to be reborn is kept as a registration, as the VS menu's
++ * REGISTER writes it (registerBattleData), in the first empty slot; with none, over an older departed one; with none of
++ * those either, nothing is kept. Never the slot the VS unlock writes. It is the one that waits from now on, whatever
++ * its level. Here, in the rebirth overlay, so the resident heap pays nothing. */
++extern uint8_t SAVE_FILE[];
++static void DOOA_keepDeparted(void)
++{
++	RegisteredDigimon *recs = (RegisteredDigimon *)(SAVE_FILE + REGISTERED_SAVE_OFFSET), *rec = NULL, *old = NULL, *r;
++	BaseStats *base = &PARTNER_ENTITY.digimonEntity.stats.base;
++	int32_t i, type = PARTNER_ENTITY.digimonEntity.entity.type, end;
++	uint32_t life = SCRIPT_STATE_PTR->wregs[DEPARTED_LIFE_WREG], days = PARTNER_PARA.age;
++
++	SCRIPT_STATE_PTR->wregs[DEPARTED_LIFE_WREG] = 0; /* the next partner's life starts */
++	if (days > 0x7F) days = 0x7F;
++	life = days | ((life >> 10) << 7) | ((life & 0x3FF) << 13); /* vs.h departedLife: days, cups, battles */
++	if (!isValidDigimonType(type)) return;
++	for (i = 0; i < REGISTERED_COUNT; i++) {
++		r = &recs[i];
++		if (i == MOD_VS_UNLOCK[4]) continue;
++		if (r->digimonId == 0) {
++			if (rec == NULL) rec = r;
++		} else if ((uint8_t)r->name[13] & REGISTERED_DEPARTED) {
++			if (old == NULL || ((uint8_t)old->name[13] & REGISTERED_WAITING)) old = r;
++		}
++	}
++	if (rec == NULL && (rec = old) == NULL) return;
++	for (i = 0; i < REGISTERED_COUNT; i++) {
++		if (recs[i].digimonId != 0 && ((uint8_t)recs[i].name[13] & REGISTERED_DEPARTED)) recs[i].name[13] &= (char)~REGISTERED_WAITING;
++	}
++	rec->hp = base->hp;
++	rec->mp = base->mp;
++	rec->offense = REGISTERED_STAT(base->off) | (((life >> 15) & 3) << 14);
++	rec->defense = REGISTERED_STAT(base->def) | (((life >> 17) & 3) << 14);
++	rec->speed = REGISTERED_STAT(base->speed) | (((life >> 19) & 3) << 14);
++	rec->brains = REGISTERED_STAT(base->brain) | (((life >> 21) & 3) << 14);
++	rec->discipline = REGISTERED_DISCIPLINE(PARTNER_PARA.discipline) | (((life >> 6) & 0x1FF) << 7);
++	rec->digimonId = type < 256 ? type : getOriginalType(type);
++	rec->wideId = type;
++	rec->wideCheck = rec->digimonId;
++	rec->wideTag = REGISTERED_WIDE_TAG;
++	memcpy(rec->name, PARTNER_ENTITY.name, 0xe);
++	if (MOD_LANG_IS_ZH(MOD_LANG)) zhRegisterName(rec->name, type);
++	/* the name ends on a whole character in 12 bytes: the 14th is the mark */
++	for (end = 0; end < 12 && rec->name[end]; ) end += isAsciiEncoded(rec->name + end) ? 1 : 2;
++	rec->name[end > 12 ? 11 : end] = '\0';
++	rec->name[12] = '\0';
++	rec->name[13] = (char)(REGISTERED_DEPARTED | REGISTERED_WAITING | (life & 0x3F));
++	memcpy(rec->moves, base->moves, 3);
++	setTrigger(DEPARTED_TRIGGER);
++}
++
+ static void eggHatchStats(int32_t type)
+ {
+ 	ReincarnationStats *row;
+@@ -1085,6 +1142,7 @@ void DOOA_tickRebirth(int32_t instanceId)
+ 			while (seq->isModelLoading != 0) {
+ 				tickFileReadQueue(0);
+ 			}
++			DOOA_keepDeparted(); /* MOD (departed partner): while it still is the one that died */
+ 			reincarnatePartner((int32_t)ENTITY_TABLE[1], &PARTNER_ENTITY.digimonEntity.stats, &PARTNER_PARA, eggBabyType(seq->eggSlot));
+ 			eggHatchStats(eggBabyType(seq->eggSlot));
+ 			waitForSoundBufferLoading(3);
+diff --git a/src/main/anim.c b/src/main/anim.c
+index b8331bbf..4c1b6603 100644
+--- a/src/main/anim.c
++++ b/src/main/anim.c
+@@ -210,6 +210,11 @@ void startAnimation(entity, animId)
+ 		modWalkReal(1);
+ 	}
+ 	animTable = (uint32_t *)entity->animPtr;
++	/* MOD (departed partner): a slot past the table's end is no animation. The first animation starts where the table
++	 * ends; a talk-only model has fewer slots than the battle's start asks of everyone on the screen (0x21), and the
++	 * word read there was animation data taken for an offset */
++	if (animTable[0] != 0 && !(animTable[0] & COLD_ANIM_FLAG) && (uint32_t)animId * 4 >= animTable[0])
++		return;
+ 	if (animTable[animId] == 0)
+ 		return;
+ 
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index e126d40b..c37e3c4c 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -253,6 +253,8 @@ SAVE_LAYOUT_CHECK(extHead, sizeof(SaveExtHead) == 12);
+                          4 + TAMER_STATE_SIZE /* the tamer's look */ + 4 + MOD_LINE_RECORD /* the partner's line */ + \
+                          4 + 1 /* SAVE_TAG_TECHNIQUE_LAYOUT */ - (4 + 80) /* SAVE_TAG_REGISTERED, no longer written */)
+ SAVE_LAYOUT_CHECK(recordsFit, SAVE_RECORDS_MAX <= SAVE_INLINE_BYTES);
++SAVE_LAYOUT_CHECK(registeredOffset, __builtin_offsetof(SaveFile, saves[0].battleRegistrationData) == REGISTERED_SAVE_OFFSET &&
++                  sizeof(((SavegamePayload *)0)->battleRegistrationData) == REGISTERED_COUNT * sizeof(RegisteredDigimon)); /* MOD (departed partner) */
+ SAVE_LAYOUT_CHECK(inlinePadding, sizeof(((RegisteredDigimon *)0)->unk24) == 28 &&
+                   __builtin_offsetof(RegisteredDigimon, unk24) == 0x24 && sizeof(RegisteredDigimon) == 0x40);
+ 
+diff --git a/src/main/map.c b/src/main/map.c
+index fbaa7ea7..b5778d9d 100644
+--- a/src/main/map.c
++++ b/src/main/map.c
+@@ -30,6 +30,7 @@
+ #include <dw/utils.h>
+ #include <dw/vecmath.h>
+ #include <dw/version.h>
++#include <dw/vs.h>
+ 
+ int32_t modPacketFits(int32_t bytes); /* MOD (packet budget): dw/world_object.h */
+ #include <text/main/map.h>
+@@ -4234,6 +4235,9 @@ void loadMap(int16_t mapId)
+ 	setupOffset = *offsets++;
+ 	/* MOD (weather): what the setup tests to place the Digimon that come out with a weather */
+ 	writePStat(PSTAT_WEATHER, modWeatherAt(mapId));
++	/* MOD (departed partner): what the cemetery's setup tests to place the spirit, set at night while one waits */
++	if (DEPARTED_NIGHT(HOUR) && isTriggerSet(DEPARTED_TRIGGER)) setTrigger(DEPARTED_OUT_TRIGGER);
++	else unsetTrigger(DEPARTED_OUT_TRIGGER);
+ 	result = loadMapSetup((int32_t *)(GENERAL_BUFFER_PTR + setupOffset));
+ 	clearMapObjects(MAP_TILE_DATA.objects);
+ 
+diff --git a/src/main/mod_species.c b/src/main/mod_species.c
+index 62f91d2b..f129e96c 100644
+--- a/src/main/mod_species.c
++++ b/src/main/mod_species.c
+@@ -17,6 +17,8 @@
+ #include <dw/utils.h>
+ #include <dw/mod_options.h>
+ #include <dw/chinese.h>
++#include <dw/clock.h>
++#include <dw/vs.h>
+ 
+ #include "common.h"
+ 
+@@ -1577,6 +1579,91 @@ int32_t modAnimatedTextureWidth(int32_t type)
+ 	return 0;
+ }
+ 
++/* MOD (departed partner, vs.h) */
++extern uint8_t SAVE_FILE[];
++#define DEPARTED_RECS ((RegisteredDigimon *)(SAVE_FILE + REGISTERED_SAVE_OFFSET))
++
++static RegisteredDigimon *departedFrom(int32_t i, int32_t mark)
++{
++	RegisteredDigimon *r;
++
++	for (; i < REGISTERED_COUNT; i++) {
++		r = &DEPARTED_RECS[i];
++		if (r->digimonId != 0 && ((uint8_t)r->name[13] & mark) == mark && isValidDigimonType(registeredSpecies(r))) return r;
++	}
++	return NULL;
++}
++
++RegisteredDigimon *departedWaiting(void)
++{
++	return departedFrom(0, REGISTERED_DEPARTED | REGISTERED_WAITING);
++}
++
++RegisteredDigimon *departedShown(void)
++{
++	int32_t n = SCRIPT_STATE_PTR->wregs[DEPARTED_SHOWN_WREG];
++
++	return n >= 1 && n <= REGISTERED_COUNT ? &DEPARTED_RECS[n - 1] : NULL;
++}
++
++/* CALL_ROUTINE 4, 5 and 0x11 (mode 0, 1, 2): the next departed registration after the one shown; the one that waits, if
++ * the cemetery's NPC is it; none. The text then names it and the scratch pstats and {shopvar} hold its life. */
++void departedShow(int32_t mode)
++{
++	uint16_t *shown = &SCRIPT_STATE_PTR->wregs[DEPARTED_SHOWN_WREG];
++	RegisteredDigimon *r = NULL;
++	uint32_t life;
++
++	if (mode == 0) r = departedFrom(*shown <= REGISTERED_COUNT ? *shown : REGISTERED_COUNT, REGISTERED_DEPARTED);
++	else if (mode == 1 && SCRIPT_STATE_PTR->wregs[DEPARTED_HERE_WREG]) r = departedWaiting();
++	*shown = r != NULL ? r - DEPARTED_RECS + 1 : 0;
++	writePStat(DEPARTED_PSTAT, r != NULL);
++	if (r == NULL) return;
++	life = departedLife(r);
++	writePStat(DEPARTED_PSTAT + 1, DEPARTED_DAYS(life));
++	writePStat(DEPARTED_PSTAT + 2, DEPARTED_CUPS(life));
++	writePStat(DEPARTED_PSTAT + 3, departedNamed(r));
++	{
++		/* what its spirit leaves: its level, and which stat was its highest (offense, defense, brains, speed, HP, MP; the
++		 * order of the chips, items 23 to 28). HP and MP count a tenth */
++		int32_t v[6], i, best = 0;
++
++		v[0] = r->offense & 0x3FFF;
++		v[1] = r->defense & 0x3FFF;
++		v[2] = r->brains & 0x3FFF;
++		v[3] = r->speed & 0x3FFF;
++		v[4] = r->hp / 10;
++		v[5] = r->mp / 10;
++		for (i = 1; i < 6; i++) {
++			if (v[i] > v[best]) best = i;
++		}
++		writePStat(DEPARTED_PSTAT + 4, DIGI_PARA(registeredSpecies(r)).level);
++		writePStat(DEPARTED_PSTAT + 5, best);
++	}
++	SHOP_VARIABLE = DEPARTED_WINS(life);
++}
++
++/* a battle won (cup 0) or a cup won (cup 1) by the living partner */
++void departedLifeCount(int32_t cup)
++{
++	uint16_t *w = &SCRIPT_STATE_PTR->wregs[DEPARTED_LIFE_WREG];
++
++	if (cup) {
++		if ((*w >> 10) < 0x3F) *w += 1 << 10;
++	} else if ((*w & 0x3FF) < 0x3FF) {
++		(*w)++;
++	}
++}
++
++int32_t departedGhost(int32_t type)
++{
++	RegisteredDigimon *r;
++
++	if (CURRENT_SCREEN != DEPARTED_SCREEN || !SCRIPT_STATE_PTR->wregs[DEPARTED_HERE_WREG]) return 0;
++	r = departedWaiting();
++	return r != NULL && registeredSpecies(r) == type;
++}
++
+ /* Keep script/map identities stable while field NPCs use the disc originals.
+  * Battle/tournament requests retain their type; partner loading bypasses it. */
+ int32_t npcSpeciesType(int32_t type, int32_t reverse)
+@@ -1589,6 +1676,13 @@ int32_t npcSpeciesType(int32_t type, int32_t reverse)
+     /* MOD (Chaos Generals): with NEW DIGIMON off the three rematch bosses are the original Machinedramon */
+     if (!MOD_OPT_NEW_DIGIMON && type >= 478 && type <= 480) return 115;
+     if (!reverse && GAME_STATE != 0) return type;
++    /* MOD (departed partner): at night the cemetery's NPC is the partner that waits, as it was */
++    if (!reverse && type == DEPARTED_NPC && CURRENT_SCREEN == DEPARTED_SCREEN) {
++        RegisteredDigimon *r = DEPARTED_NIGHT(HOUR) && isTriggerSet(DEPARTED_TRIGGER) ? departedWaiting() : NULL;
++
++        SCRIPT_STATE_PTR->wregs[DEPARTED_HERE_WREG] = r != NULL;
++        if (r != NULL) return registeredSpecies(r);
++    }
+     for (i = 0; i < 7; i++) {
+         if (twins[i][reverse != 0] == type) return twins[i][reverse == 0];
+     }
+diff --git a/src/main/model.c b/src/main/model.c
+index 5c7371f2..a1430760 100644
+--- a/src/main/model.c
++++ b/src/main/model.c
+@@ -21,6 +21,7 @@
+ #include <dw/species.h>
+ #include <dw/version.h>
+ #include <dw/world_object.h>
++#include <dw/vs.h>
+ #include <dw/mod_rules.h>
+ 
+ uint8_t *trimNpcModel(int32_t type, uint8_t *mmd, int32_t size); /* MOD (memreclaim) */
+@@ -2959,6 +2960,7 @@ void renderDigimon(instanceId)
+ 	int32_t wire = 0x10;
+ 	int32_t wireMin = 0;
+ 	int32_t scaled;
++	int32_t ghost;
+ 	VECTOR fxScale;
+ 
+ 	if (ENTITY_TABLE[instanceId]->isOnMap != 2) {
+@@ -2984,6 +2986,7 @@ void renderDigimon(instanceId)
+ 			wire = PARTNER_WIREFRAME_TOTAL;
+ 		}
+ 	}
++	ghost = instanceId > 2 && departedGhost(ENTITY_TABLE[instanceId]->type);
+ 	scaled = fxScale.vx != 0x1000 || fxScale.vy != 0x1000;
+ 	if (scaled) {
+ 		rootSave = pos->posMatrix.coord;
+@@ -3047,6 +3050,10 @@ void renderDigimon(instanceId)
+ 			GsSortObject4(&pos->obj, ACTIVE_ORDERING_TABLE, 2, getScratchAddr(0));
+ 			continue;
+ 		}
++		/* MOD (departed partner): the spirit is drawn half-transparent; the bones are the slot's, so the bit is
++		 * taken off again for whoever stands there next */
++		if (ghost) pos->obj.attribute |= DEPARTED_GHOST_ATTR;
++		else pos->obj.attribute &= ~0x70000000;
+ 		GsSortObject4(&pos->obj, ACTIVE_ORDERING_TABLE, 2, getScratchAddr(0));
+ 	}
+ 	/* >=: a body drawn from one bone spreads over 0 px and must still replace what the last partner measured */
+@@ -3471,6 +3478,16 @@ void loadDigimonTexture(int32_t digiType, char *path,
+ 	buffer = walkSwapping ? PARTNER_MODEL_BUFFER : malloc3(0x4800);
+ 
+ 	readFileSectors(file, buffer, sector, sectors);
++	/* MOD (departed partner): a textured face is see-through only where its colour has the top bit, so the spirit's
++	 * palette (an NPC's: column 2 onwards) gets it on every colour but the transparent one (renderDigimon) */
++	if ((component->clutPage & 0x3F) >= 2 && departedGhost(digiType) && (((uint32_t *)buffer)[1] & 8)) {
++		uint16_t *c = (uint16_t *)buffer + 10;
++		int32_t n = c[-2] * c[-1];
++
++		for (; n > 0; n--, c++) {
++			if (*c != 0) *c |= 0x8000;
++		}
++	}
+ 	uploadModelTexture(buffer, component);
+ 
+ 	if (!walkSwapping) {
+diff --git a/src/main/script_interp.c b/src/main/script_interp.c
+index 3aaf02c7..73f36deb 100644
+--- a/src/main/script_interp.c
++++ b/src/main/script_interp.c
+@@ -35,6 +35,7 @@ int32_t modWalkBattleGate(void); /* MOD (walk form), model.c */
+ #include <dw/utils.h>
+ #include <dw/version.h>
+ #include <dw/screen.h>
++#include <dw/vs.h> /* MOD (departed partner) */
+ 
+ extern int16_t CURRENT_SEQ_FONT;
+ extern int16_t CURRENT_SEQ_TRACK;
+@@ -1718,9 +1719,10 @@ void scriptInstruction64to7E(op)
+ 			ACTIVE_INSTRUCTION = SCRIPT_OP_CALL_ROUTINE;
+ 			SCRIPT_TEXTBOX_MODE = 0;
+ 			longjmp(SCRIPT_JMP_BUF, 2);
+-		case 0x04:
++		case 0x04: /* MOD (departed partner): departed_next, departed_spirit, departed_close */
+ 		case 0x05:
+ 		case 0x11:
++			departedShow(byteArg1 == 0x11 ? 2 : byteArg1 - 4);
+ 			break;
+ 		case 0x0c:
+ 			byteArg1 = readPStat(0xfe);
+diff --git a/src/main/script_textbox.c b/src/main/script_textbox.c
+index 01cba45f..0cdf985f 100644
+--- a/src/main/script_textbox.c
++++ b/src/main/script_textbox.c
+@@ -15,6 +15,7 @@
+ #include <dw/tamer.h>
+ #include <dw/ui.h>
+ #include <dw/version.h>
++#include <dw/vs.h> /* MOD (departed partner) */
+ 
+ extern uint8_t TEXTBOX_OPEN_TIMER;
+ extern GsOT *ACTIVE_ORDERING_TABLE;
+@@ -1428,7 +1429,9 @@ top: {
+ 		case 7:
+ 			ctrl = *SCRIPT_POINTER++;
+ 			{
+-				const char *name = (const char *)&DIGI_PARA(pstatSpecies(ctrl));
++				/* MOD (departed partner): {digimon 111} is the species of the registration the routine shows */
++				const char *name = (const char *)&DIGI_PARA(ctrl == DEPARTED_PSTAT && departedShown() != NULL ?
++										    registeredSpecies(departedShown()) : pstatSpecies(ctrl));
+ 
+ 				strcpy(out, name);
+ 				lines = strlen(name);
+diff --git a/src/main/script_value.c b/src/main/script_value.c
+index cdb75189..4e92a653 100644
+--- a/src/main/script_value.c
++++ b/src/main/script_value.c
+@@ -8,6 +8,7 @@
+ #include <dw/script.h>
+ #include <dw/ui.h>
+ #include <dw/version.h>
++#include <dw/vs.h> /* MOD (departed partner) */
+ #include <text/main/script_value.h>
+ 
+ typedef struct {
+@@ -78,6 +79,15 @@ int32_t getSpeakerName(speakerId, buf)
+ 	}
+ 
+ 	if (speakerId == 0xfc) {
++		if (departedShown() != NULL) { /* MOD (departed partner): {partner} is the registration the routine shows */
++			if (!departedNamed(departedShown())) {
++				type = registeredSpecies(departedShown());
++				goto digimon;
++			}
++			memcpy(buf, departedShown()->name, 12);
++			buf[12] = buf[13] = 0;
++			return strlen((char *)buf);
++		}
+ 		strcpy((char *)buf, PARTNER_ENTITY.name);
+ 
+ 		return strlen(PARTNER_ENTITY.name);
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index 8495dec9..9ebe6f28 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -43,6 +43,7 @@
+ #include <dw/screen.h>
+ #include <text/main/tamer.h>
+ #include <dw/mod_wide.h>
++#include <dw/vs.h> /* MOD (departed partner) */
+ 
+ RECT ITEM_PICKUP_TEXT_AREA = {0, 12, 256, 200};
+ 
+@@ -955,6 +956,7 @@ int8_t startBattle(int16_t instanceId)
+ 		PARTNER_PARA.happiness += careAmt(MOD_CARE_WON_HAPPY);
+ 		handlePostBattleTiredness();
+ 		++PARTNER_PARA.battles;
++		departedLifeCount(0); /* MOD (departed partner) */
+ 		SKIP_DAYTIME_TRANSITION = 0;
+ 	}
+ 
+diff --git a/src/main/utils2.c b/src/main/utils2.c
+index 4a88027d..5449e7af 100644
+--- a/src/main/utils2.c
++++ b/src/main/utils2.c
+@@ -27,6 +27,7 @@
+ #include <dw/ui.h>
+ #include <dw/utils.h>
+ #include <dw/version.h>
++#include <dw/vs.h> /* MOD (departed partner) */
+ 
+ int32_t modPacketFits(int32_t bytes); /* MOD (packet budget): dw/world_object.h */
+ #include <text/main/utils2.h>
+@@ -855,6 +856,7 @@ void startTournament(void)
+ 	}
+ 	if (result == expected) {
+ 		TOURNAMENTS_WON++;
++		departedLifeCount(1); /* MOD (departed partner) */
+ 		TOURNAMENTS_WON = enforceStatsLimits(0x11, TOURNAMENTS_WON);
+ 		if (modCupWonTrigger(id) >= 0) {
+ 			setTrigger(modCupWonTrigger(id));
+diff --git a/src/vs/vs_scene.c b/src/vs/vs_scene.c
+index 795788db..77bb744d 100644
+--- a/src/vs/vs_scene.c
++++ b/src/vs/vs_scene.c
+@@ -1222,15 +1222,15 @@ void VS_loadFighterEntities(uint8_t slot)
+ 
+ 	stats = &PARTNER_ENTITY.digimonEntity.stats;
+ 	stats->current.chargeMode = 0;
+-	stats->base.off = fighter1->offense;
+-	stats->base.def = fighter1->defense;
+-	stats->base.speed = fighter1->speed;
+-	stats->base.brain = fighter1->brains;
++	stats->base.off = REGISTERED_STAT(fighter1->offense);
++	stats->base.def = REGISTERED_STAT(fighter1->defense);
++	stats->base.speed = REGISTERED_STAT(fighter1->speed);
++	stats->base.brain = REGISTERED_STAT(fighter1->brains);
+ 	stats->base.hp = fighter1->hp;
+ 	stats->base.mp = fighter1->mp;
+ 	stats->current.currentHP = fighter1->hp;
+ 	stats->current.currentMP = fighter1->mp;
+-	VS_DISCIPLINE[0] = fighter1->discipline;
++	VS_DISCIPLINE[0] = REGISTERED_DISCIPLINE(fighter1->discipline);
+ 	stats->base.moves[0] = fighter1->moves[0];
+ 	stats->base.moves[1] = fighter1->moves[1];
+ 	stats->base.moves[2] = fighter1->moves[2];
+@@ -1238,15 +1238,15 @@ void VS_loadFighterEntities(uint8_t slot)
+ 
+ 	stats = &NPC_ENTITIES[0].digimonEntity.stats;
+ 	stats->current.chargeMode = 0;
+-	stats->base.off = fighter2->offense;
+-	stats->base.def = fighter2->defense;
+-	stats->base.speed = fighter2->speed;
+-	stats->base.brain = fighter2->brains;
++	stats->base.off = REGISTERED_STAT(fighter2->offense);
++	stats->base.def = REGISTERED_STAT(fighter2->defense);
++	stats->base.speed = REGISTERED_STAT(fighter2->speed);
++	stats->base.brain = REGISTERED_STAT(fighter2->brains);
+ 	stats->base.hp = fighter2->hp;
+ 	stats->base.mp = fighter2->mp;
+ 	stats->current.currentHP = fighter2->hp;
+ 	stats->current.currentMP = fighter2->mp;
+-	VS_DISCIPLINE[1] = fighter2->discipline;
++	VS_DISCIPLINE[1] = REGISTERED_DISCIPLINE(fighter2->discipline);
+ 	stats->base.moves[0] = fighter2->moves[0];
+ 	stats->base.moves[1] = fighter2->moves[1];
+ 	stats->base.moves[2] = fighter2->moves[2];
+-- 
+2.55.0
+

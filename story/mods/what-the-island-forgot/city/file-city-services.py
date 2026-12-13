@@ -62,3 +62,11 @@ def remodel():
             say(t5.u8)
             tamer.say(t5.u9)
             say(t5.u10)
+
+
+# Resident challenges (content/tables/resident-challenges.json): the day Kokatorimon is out waiting at its old
+# spot, it is not here.
+@city_168.on_enter(when=engine.game_beaten)
+def challenger_out_kokatorimon():
+    if challenger == CH_KOKATORIMON:
+        kokatorimon.leave()
