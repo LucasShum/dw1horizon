@@ -53,7 +53,9 @@ def the_ambush():
     partner.run(50, -1950)
     partner.face(slot5)
     wait(250)
-    fight(slot5, escape=False)            # a lost battle wakes the tamer in Jijimon's house: the ambush comes again
+    # a lost battle wakes the tamer in Jijimon's house with flag 354 already clear: the ambush returns only when the
+    # library (gate.py, script 210 step 0) opens the entrance again
+    fight(slot5, escape=False)
     tamer.face(slot5)
     slot5.face(tamer)
     partner.face(slot5)
