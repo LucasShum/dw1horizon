@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Card duels: what each collectible card is worth in a duel, and the decks.
+
+  python3 tools/card_duel.py generate   write content/cards/duel.json and duel-decks.json from the species
+  python3 tools/card_duel.py check      the committed files cover every card and every deck is legal
+  python3 tools/card_duel.py encode OUT write the table the game reads (CARD/DUELTAB.BIN)
+
+`generate` gives every card a first value from its species (level, specialties, wild stats, rarity).
+The json files are then the source: edit a row there to tune a card, `generate` is only for new cards
+(`--all` rewrites every row). Rules: docs/mods/card-duels.md, engine: src/duel/duel_rules.c.
+"""
+import argparse
+import hashlib
+import json
+import struct
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DUEL = ROOT / 'content/cards/duel.json'
+DECKS = ROOT / 'content/cards/duel-decks.json'
+
+LEVELS = ['rookie', 'champion', 'ultimate', 'mega']
+COLOURS = ['fire', 'ice', 'nature', 'dark', 'rare']
+EFFECTS = ['none', 'counter-circle', 'counter-triangle', 'counter-cross', 'zero-circle', 'zero-triangle',
+           'zero-cross', 'first', 'drain', 'crash', 'jam', 'triple-fire', 'triple-ice', 'triple-nature',
+           'triple-dark', 'triple-rare']
+SUPPORTS = ['none', 'power', 'power-circle', 'power-triangle', 'power-cross', 'weaken', 'heal', 'zero-circle',
+            'zero-triangle', 'zero-cross', 'first', 'double-low', 'hand', 'silence', 'double-vs', 'underdog',
+            'points', 'same-colour']
+DECK_SIZE = 30
+COPIES_MAX = 4
+ROW = struct.Struct('<12B')
+
+# the duel colours a specialty can stand for; Battle is every fighter's, so it takes whichever is short of cards
+COLOURS_OF = {
+    'fire': ['fire'], 'battle': ['fire', 'dark', 'rare'],
+    'ice': ['ice'], 'water': ['ice'],
+    'nature': ['nature'], 'air': ['nature'], 'earth': ['nature'],
+    'dark': ['dark'], 'filth': ['dark'],
+    'mech': ['rare'], 'light': ['rare'], 'weapon': ['rare'],
+}
+
+# level band: HP low/high, circle low/high, evolution cost choices, points given when fed
+BANDS = {
+    'baby': (400, 550, 120, 200, (0,), (30,)),
+    'rookie': (700, 950, 260, 360, (0,), (20,)),
+    'champion': (1100, 1450, 400, 540, (10, 20, 20, 30), (10, 20)),
+    'ultimate': (1600, 2000, 560, 720, (30, 30, 40), (20,)),
+    'mega': (2100, 2500, 700, 860, (40, 50), (20,)),
+}
+
+# cross effects by colour, with their weight
+CROSS = {
+    'fire': [('counter-circle', 3), ('triple-nature', 2), ('crash', 2), ('first', 2), ('zero-triangle', 1),
+             ('drain', 1), ('jam', 1)],
+    'ice': [('zero-circle', 3), ('counter-triangle', 2), ('triple-fire', 2), ('jam', 2), ('first', 1),
+            ('drain', 1), ('counter-cross', 1)],
+    'nature': [('first', 3), ('drain', 2), ('triple-ice', 2), ('zero-cross', 2), ('counter-circle', 1),
+               ('jam', 1), ('crash', 1)],
+    'dark': [('drain', 3), ('jam', 3), ('crash', 2), ('triple-rare', 2), ('counter-cross', 1),
+             ('zero-triangle', 1)],
+    'rare': [('counter-triangle', 2), ('counter-cross', 2), ('zero-circle', 2), ('triple-dark', 2),
+             ('first', 1), ('jam', 1), ('crash', 1)],
+}
+# the cross attack's own power, as a share of the circle's
+CROSS_POWER = {'counter': 0, 'zero': 0.35, 'first': 0.5, 'drain': 0.45, 'crash': 0, 'jam': 0.5, 'triple': 0.4}
+
+# support effects by level: (effect, amounts, weight); 'colour' = a colour for the amount
+SUPPORT = {
+    'baby': [('points', (20, 30), 3), ('heal', (300, 400), 2), ('power', (200, 300), 2), ('first', (0,), 1),
+             ('zero-circle', (0,), 1)],
+    'rookie': [('power', (100, 150, 200), 3), ('power-circle', (200, 300), 2), ('power-triangle', (300, 400), 2),
+               ('heal', (200, 300), 2), ('weaken', (100, 200), 2), ('same-colour', (300,), 2),
+               ('hand', (50, 100), 1), ('underdog', (0,), 1), ('points', (10, 20), 1)],
+    'champion': [('power', (200,), 2), ('power-cross', (300, 400), 2), ('weaken', (200, 300), 2),
+                 ('zero-triangle', (0,), 1), ('zero-cross', (0,), 1), ('double-vs', 'colour', 2),
+                 ('double-low', (0,), 1), ('silence', (0,), 2), ('first', (0,), 1), ('same-colour', (400,), 2)],
+    'ultimate': [('weaken', (300,), 2), ('zero-circle', (0,), 1), ('double-low', (0,), 2),
+                 ('double-vs', 'colour', 2), ('silence', (0,), 2), ('power', (300,), 2), ('heal', (500,), 2)],
+    'mega': [('zero-circle', (0,), 1), ('power', (400,), 2), ('heal', (600,), 2), ('silence', (0,), 2),
+             ('double-vs', 'colour', 2), ('weaken', (400,), 2)],
+}
+
+
+def card_list():
+    """Every collectible card: (number, key, species row, rarity)."""
+    species = {}
+    for path in (ROOT / 'content/species').glob('*.json'):
+        row = json.loads(path.read_text())
+        species[row['id']] = row
+    cards = []
+    originals = json.loads((ROOT / 'content/tables/cards.json').read_text())['cards']
+    for number, row in enumerate(originals):
+        if 1 <= number <= 64:
+            cards.append((number, species[row['species']]['name'].lower(), species[row['species']], row['rarity']))
+    for row in json.loads((ROOT / 'content/cards/new.json').read_text())['cards']:
+        cards.append((row['number'], row['key'], species[row['species']], row['rarity']))
+    return sorted(cards, key=lambda card: card[0])
+
+
+class Dice:
+    """Repeatable choices for one card: the same key always gives the same card."""
+
+    def __init__(self, key):
+        self.key = key
+        self.count = 0
+
+    def unit(self):
+        digest = hashlib.sha256(f'{self.key}/{self.count}'.encode()).digest()
+        self.count += 1
+        return int.from_bytes(digest[:6], 'big') / 2 ** 48
+
+    def pick(self, options):
+        return options[int(self.unit() * len(options))]
+
+    def weighted(self, options):
+        total = sum(option[-1] for option in options)
+        at = self.unit() * total
+        for option in options:
+            at -= option[-1]
+            if at < 0:
+                return option
+        return options[-1]
+
+
+def tens(value):
+    return int(round(value / 10.0)) * 10
+
+
+def make_card(number, key, species, rarity, colour):
+    dice = Dice(key)
+    baby = species['level'] in ('fresh', 'in-training')
+    band = BANDS['baby' if baby else species['level']]
+    # how much of the card is attack and how much is body
+    lean = dice.unit()
+    wild = species.get('wild')
+    if wild and wild['off'] + wild['def'] > 0:
+        lean = 0.5 * lean + 0.5 * min(1.0, max(0.0, 0.5 + 1.2 * (wild['off'] - wild['def']) / (wild['off'] + wild['def'])))
+    budget = 0.3 + 0.4 * dice.unit() + 0.05 * (4 - rarity)
+    body = min(1.0, max(0.0, budget + (0.5 - lean) * 0.6))
+    attack = min(1.0, max(0.0, budget + (lean - 0.5) * 0.6))
+    hp = tens(band[0] + (band[1] - band[0]) * body)
+    circle = tens(band[2] + (band[3] - band[2]) * attack)
+    triangle = tens(circle * (0.62 + 0.16 * dice.unit()))
+    effect = dice.weighted(CROSS[colour])[0]
+    cross = tens(circle * CROSS_POWER[effect.split('-')[0]])
+    name, amounts, _ = dice.weighted(SUPPORT['baby' if baby else species['level']])
+    amount = dice.pick([c for c in COLOURS if c != colour]) if amounts == 'colour' else dice.pick(amounts)
+    return {
+        'number': number, 'key': key, 'name': species['name'],
+        'level': 'rookie' if baby else species['level'], 'colour': colour,
+        'hp': hp, 'circle': circle, 'triangle': triangle, 'cross': cross, 'effect': effect,
+        'cost': dice.pick(band[4]), 'plus': dice.pick(band[5]),
+        'support': name, 'amount': amount,
+    }
+
+
+def duel_level(species):
+    return 'rookie' if species['level'] in ('fresh', 'in-training') else species['level']
+
+
+def colour_choices(species):
+    choices = []
+    for specialty in species.get('specialties') or []:
+        choices += [colour for colour in COLOURS_OF.get(specialty, []) if colour not in choices]
+    return choices or list(COLOURS)
+
+
+def assign_colours(cards, old):
+    """One of each card's own specialties as its colour, so that every colour has cards of every level.
+
+    Cards with one choice go first; the rest take the colour with the fewest cards of their level so far.
+    Rows already written keep their colour.
+    """
+    count = {}
+    colour = {}
+    for number, key, species, _ in cards:
+        if key in old:
+            colour[key] = old[key]['colour']
+            count[duel_level(species), colour[key]] = count.get((duel_level(species), colour[key]), 0) + 1
+    for number, key, species, _ in sorted(cards, key=lambda card: (len(colour_choices(card[2])), card[0])):
+        if key in colour:
+            continue
+        choices = colour_choices(species)
+        level = duel_level(species)
+        colour[key] = min(choices, key=lambda c: (count.get((level, c), 0), choices.index(c)))
+        count[level, colour[key]] = count.get((level, colour[key]), 0) + 1
+    return colour
+
+
+def load():
+    return json.loads(DUEL.read_text())['cards']
+
+
+def dump(path, top, rows):
+    lines = ',\n'.join('    ' + json.dumps(row, ensure_ascii=False) for row in rows)
+    path.write_text('{\n  "%s": [\n%s\n  ]\n}\n' % (top, lines))
+
+
+def encode(rows):
+    """The table the game reads: one 12-byte row per card number, zeros where there is no card."""
+    table = bytearray(ROW.size * (max(row['number'] for row in rows) + 1))
+    for row in rows:
+        amount = row['amount']
+        arg = COLOURS.index(amount) if isinstance(amount, str) else amount // 10
+        values = (LEVELS.index(row['level']), COLOURS.index(row['colour']), row['hp'] // 10, row['circle'] // 10,
+                  row['triangle'] // 10, row['cross'] // 10, row['cost'] // 10, row['plus'] // 10,
+                  EFFECTS.index(row['effect']), SUPPORTS.index(row['support']), arg, 1)
+        ROW.pack_into(table, ROW.size * row['number'], *values)
+    return bytes(table)
+
+
+def build_deck(rows, colours, seed, strength):
+    """A playable deck of the given colours: a line to evolve along, and enough Rookies to always have a fighter.
+
+    strength 0..2 picks from the weaker, the middle or the stronger cards of each level.
+    """
+    dice = Dice(f'deck/{seed}')
+    shape = {'rookie': 15, 'champion': 9, 'ultimate': 4, 'mega': 2}
+    deck = []
+    for level, count in shape.items():
+        every = [row for row in rows if row['level'] == level and row['colour'] in colours]
+        every.sort(key=lambda row: row['hp'] + 2 * row['circle'])
+        third = max(4, len(every) // 3)
+        pool = every[:third] if strength == 0 else every[-third:] if strength == 2 else every
+        if len(pool) * COPIES_MAX < count:
+            pool = every
+        if len(pool) * COPIES_MAX < count:
+            raise ValueError(f'deck {seed}: not enough {level} cards')
+        limit = min(COPIES_MAX, max(2, -(-count // len(pool))))
+        copies = {}
+        while count:
+            row = dice.pick(pool)
+            if copies.get(row['key'], 0) >= limit:
+                continue
+            copies[row['key']] = copies.get(row['key'], 0) + 1
+            count -= 1
+        deck += [{'card': key, 'copies': n} for key, n in sorted(copies.items())]
+    return deck
+
+
+def deck_numbers(deck, rows):
+    number = {row['key']: row['number'] for row in rows}
+    return [number[entry['card']] for entry in deck for _ in range(entry['copies'])]
+
+
+def generate(rewrite):
+    old = {row['key']: row for row in load()} if DUEL.exists() and not rewrite else {}
+    cards = card_list()
+    colour = assign_colours(cards, old)
+    rows = [old.get(key) or make_card(number, key, species, rarity, colour[key])
+            for number, key, species, rarity in cards]
+    dump(DUEL, 'cards', rows)
+    if rewrite or not DECKS.exists():
+        decks = []
+        for strength, tier in enumerate(('easy', 'normal', 'hard')):
+            for colour in COLOURS:
+                decks.append({'key': f'{colour}-{tier}', 'skill': strength,
+                              'cards': build_deck(rows, [colour], f'{colour}-{tier}', strength)})
+        decks.insert(0, {'key': 'starter', 'skill': 1, 'cards': build_deck(rows, ['fire'], 'starter', 0)})
+        DECKS.write_text(json.dumps({'decks': decks}, indent=1, ensure_ascii=False) + '\n')
+    print(f'{len(rows)} cards, {len(json.loads(DECKS.read_text())["decks"])} decks')
+
+
+def check():
+    rows = load()
+    wanted = {number: key for number, key, _, _ in card_list()}
+    have = {row['number']: row['key'] for row in rows}
+    errors = []
+    if wanted != have:
+        errors.append(f'cards differ from the album: {sorted(set(wanted.items()) ^ set(have.items()))[:6]}')
+    for row in rows:
+        for field in ('hp', 'circle', 'triangle', 'cross', 'cost', 'plus'):
+            if row[field] % 10 or not 0 <= row[field] <= 2550:
+                errors.append(f'{row["key"]}: {field} {row[field]} is not a multiple of 10 up to 2550')
+        if row['level'] not in LEVELS or row['colour'] not in COLOURS or row['effect'] not in EFFECTS[1:] \
+                or row['support'] not in SUPPORTS[1:]:
+            errors.append(f'{row["key"]}: unknown level, colour, effect or support')
+        if (row['cost'] == 0) != (row['level'] == 'rookie'):
+            errors.append(f'{row["key"]}: only Rookies cost nothing')
+    for deck in json.loads(DECKS.read_text())['decks']:
+        numbers = deck_numbers(deck['cards'], rows)
+        if len(numbers) != DECK_SIZE or any(entry['copies'] > COPIES_MAX for entry in deck['cards']):
+            errors.append(f'deck {deck["key"]}: {len(numbers)} cards or too many copies')
+        if not any(row['level'] == 'rookie' for row in rows if row['number'] in numbers):
+            errors.append(f'deck {deck["key"]}: no Rookie')
+    for error in errors:
+        print('error:', error)
+    return 1 if errors else 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest='command', required=True)
+    sub.add_parser('generate').add_argument('--all', action='store_true', help='rewrite every card and deck')
+    sub.add_parser('check')
+    sub.add_parser('encode').add_argument('out', type=Path)
+    args = parser.parse_args()
+    if args.command == 'generate':
+        generate(args.all)
+    elif args.command == 'check':
+        return check()
+    else:
+        args.out.write_bytes(encode(load()))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
