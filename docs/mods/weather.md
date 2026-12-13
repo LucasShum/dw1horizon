@@ -52,9 +52,9 @@ The story has five, one per weather, each a wild Digimon a little stronger than 
 
 | Weather | Screen | Digimon |
 |---|---|---|
-| rain | Tropical Jungle (11) | Gekomon |
+| rain | Tropical Jungle (11) | Crabmon |
 | storm | Mt. Panorama Plains (19) | Thundermon |
-| sandstorm | Great Canyon Top Area (37) | Golemon |
+| sandstorm | Great Canyon Top Area (37) | Ankylomon |
 | blizzard | Freezeland (89) | Sorcermon |
 | mist | Mt. Panorama Spore Area (21) | Soulmon |
 
@@ -68,8 +68,8 @@ does 20 % more damage and one of the element it hinders 20 % less, for the partn
 |---|---|---|
 | rain | Water | Fire |
 | storm | Air | Mech |
-| blizzard | Ice | Fire |
-| mist | Darkness | Light |
+| blizzard | Ice | Nature |
+| mist | Darkness and Light | nothing |
 | sandstorm | Earth | Air |
 
 Tournament and versus fights are indoors and have none; an online fight ignores it. Nothing on screen says so yet.
