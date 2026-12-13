@@ -198,6 +198,12 @@ def step0():    # section 51
                             say(tamer, text("s219.sec51.u76"));
                         }
                     }
+                    // ours: every rival beaten gives medal 29, Card Master, with the base's medal line
+                    if (card_duel_progress >= 9 && !engine.medal_card_master) {
+                        engine.medal_card_master = true;
+                        sound(0, 7);
+                        say(narrator, text("s162.sec254.u3"));
+                    }
                 } else if (card_duel_result == 2) {
                     say(tamer, text("s219.sec51.u72"));
                     if (card_duel_rival == 16) { say(narrator, text("s219.sec51.u80")); }
