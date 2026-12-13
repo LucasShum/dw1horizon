@@ -7,6 +7,8 @@ their whites and turn orange and red to yellow; the teeth (row 3) and the skull 
 Pixels, polygons and clip programs are untouched.
 """
 import colorsys
+import math
+import random
 
 from mmd import Tim4
 
@@ -75,24 +77,33 @@ DARK = {0: 0.08, 1: 0.16}                # palette row 6 entries 0 and 1 (shadin
 
 
 def _blur(a, sigma):
-    import numpy as np
+    """`a` (rows of floats) blurred with a wrapped Gaussian, rows then columns (standard library only)."""
     k = int(sigma * 3)
-    xs = np.arange(-k, k + 1)
-    w = np.exp(-xs ** 2 / (2 * sigma * sigma))
-    w /= w.sum()
-    a = np.pad(a, k, mode='wrap')
-    a = np.apply_along_axis(lambda r: np.convolve(r, w, 'valid'), 1, a)
-    return np.apply_along_axis(lambda r: np.convolve(r, w, 'valid'), 0, a)
+    w = [math.exp(-x * x / (2 * sigma * sigma)) for x in range(-k, k + 1)]
+    total = sum(w)
+    w = [x / total for x in w]
+    h, n = len(a), len(a[0])
+    rows = [[sum(w[j] * r[(x + j - k) % n] for j in range(2 * k + 1)) for x in range(n)] for r in a]
+    return [[sum(w[j] * rows[(y + j - k) % h][x] for j in range(2 * k + 1)) for x in range(n)] for y in range(h)]
+
+
+def _quantile(values, q):
+    """The q-quantile of `values`, interpolated linearly."""
+    v = sorted(values)
+    pos = q * (len(v) - 1)
+    lo = int(pos)
+    return v[lo] + (v[min(lo + 1, len(v) - 1)] - v[lo]) * (pos - lo)
 
 
 def _pattern(tim):
-    """Which jeans entry each pixel of the 256x128 texture gets."""
-    import numpy as np
-    rng = np.random.RandomState(SEED)
-    f = _blur(rng.rand(128, 256), 2.2) + 0.5 * _blur(rng.rand(128, 256), 1.2)
-    f = (f - f.min()) / (f.max() - f.min())
-    q = np.quantile(f, [0.2, 0.4, 0.8])
-    return np.where(f < q[0], 0, np.where(f < q[1], 2, np.where(f < q[2], 1, 4)))
+    """Which jeans entry each pixel of the 256x128 texture gets: [row][column] of 0, 2, 1 or 4."""
+    rng = random.Random(SEED)
+    noise = [[[rng.random() for _ in range(256)] for _ in range(128)] for _ in range(2)]
+    big, small = _blur(noise[0], 2.2), _blur(noise[1], 1.2)
+    f = [[big[y][x] + 0.5 * small[y][x] for x in range(256)] for y in range(128)]
+    flat = [v for r in f for v in r]
+    q = [_quantile(flat, x) for x in (0.2, 0.4, 0.8)]
+    return [[0 if v < q[0] else 2 if v < q[1] else 1 if v < q[2] else 4 for v in r] for r in f]
 
 
 def camouflage(model, tim):
@@ -116,7 +127,7 @@ def camouflage(model, tim):
                 for y in range(min(vs), max(vs) + 1):
                     for x in range(min(us), max(us) + 1):
                         if tim.idx[y * 256 + x] in JEANS:
-                            tim.idx[y * 256 + x] = int(pick[y, x])
+                            tim.idx[y * 256 + x] = pick[y][x]
 
 
 def make(model, texture):

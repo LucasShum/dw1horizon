@@ -81,7 +81,8 @@ def check(sp, kids, table):
         accessible.add(t)
         todo.extend(kids.get(t, []))
     # Numemon's fallback and other documented special raises are partners too.
-    checked = accessible | {t for t, s in sp.items() if 'partner' in s and s['level'] in ('rookie', 'in-training')}
+    checked = accessible | {t for t, s in sp.items() if 'partner' in s and s['level'] in ('rookie', 'in-training')
+                         and not s.get('off_chart')}
     for p in sorted(checked):
         level = sp[p]['level']
         target_level, count = {'champion': ('ultimate', 2), 'rookie': ('champion', 4),

@@ -3,159 +3,34 @@
   "name": "BlackAgumon",
   "_source": "Agumon (3) with a black body: the donor's model, rig, clips and data, a recoloured palette (tools/models/blackagumon.py); outside the evolution chart",
   "level": "rookie",
+  "vanilla_as": 3,
   "attribute": "vaccine",
-  "specialties": [
-    "fire",
-    "dark",
-    null
-  ],
-  "fields": [
-    "nature-spirits",
-    "deep-savers",
-    "nightmare-soldiers",
-    "metal-empire",
-    "virus-busters",
-    "dragons-roar",
-    "unknown"
-  ],
-  "techniques": [
-    "Spit Fire",
-    "Fire Tower",
-    "Magma Bomb",
-    "Heat Laser",
-    "Red Inferno",
-    "Sonic Jab",
-    "Muscle Charge",
-    "Pepper Breath"
-  ],
-  "drop": {
-    "item": "sm.recovery",
-    "percent": 50
-  },
+  "specialties": ["fire", "dark", null],
+  "fields": ["nature-spirits", "deep-savers", "nightmare-soldiers", "metal-empire", "virus-busters", "dragons-roar",
+             "unknown"],
+  "techniques": ["Spit Fire", "Fire Tower", "Magma Bomb", "Heat Laser", "Red Inferno", "Sonic Jab", "Muscle Charge",
+                 "Pepper Breath"],
+  "drop": {"item": "sm.recovery", "percent": 50},
   "effects_like": 3,
   "model": {
     "file": "build/imported-models/482.MMD",
     "radius": 120,
     "height": 250,
-    "skeleton": [
-      [
-        -1,
-        -1
-      ],
-      [
-        -1,
-        0
-      ],
-      [
-        0,
-        1
-      ],
-      [
-        1,
-        2
-      ],
-      [
-        2,
-        3
-      ],
-      [
-        -1,
-        2
-      ],
-      [
-        4,
-        5
-      ],
-      [
-        5,
-        6
-      ],
-      [
-        6,
-        7
-      ],
-      [
-        -1,
-        2
-      ],
-      [
-        7,
-        9
-      ],
-      [
-        8,
-        10
-      ],
-      [
-        9,
-        11
-      ],
-      [
-        3,
-        1
-      ],
-      [
-        -1,
-        13
-      ],
-      [
-        10,
-        14
-      ],
-      [
-        11,
-        15
-      ],
-      [
-        12,
-        16
-      ],
-      [
-        -1,
-        13
-      ],
-      [
-        13,
-        18
-      ],
-      [
-        14,
-        19
-      ],
-      [
-        15,
-        20
-      ]
-    ]
+    "skeleton": [[-1, -1], [-1, 0], [0, 1], [1, 2], [2, 3], [-1, 2], [4, 5], [5, 6], [6, 7], [-1, 2], [7, 9],
+                 [8, 10], [9, 11], [3, 1], [-1, 13], [10, 14], [11, 15], [12, 16], [-1, 13],
+                 [13, 18], [14, 19], [15, 20]]
   },
-  "texture": {
-    "file": "build/imported-models/482.TIM",
-    "entry": 0
-  },
+  "texture": {"file": "build/imported-models/482.TIM", "entry": 0},
   "voice": 3,
   "battle_music": "normal-battle",
   "new_game_technique": "Spit Fire",
   "boosted_technique": "Spit Fire",
   "trait": "Hardy",
-  "wild": {
-    "hp": 1100,
-    "mp": 2300,
-    "off": 390,
-    "def": 190,
-    "speed": 80,
-    "brain": 150,
-    "bits": 400
-  },
+  "wild": {"hp": 1100, "mp": 2300, "off": 390, "def": 190, "speed": 80, "brain": 150, "bits": 400},
+  "off_chart": true,
   "partner": {
     "voice": 1,
-    "hunger_hours": [
-      1,
-      5,
-      9,
-      13,
-      17,
-      21
-    ],
+    "hunger_hours": [1, 5, 9, 13, 17, 21],
     "energy_max": 40,
     "energy_fed": 20,
     "energy_per_hour": 5,
@@ -166,16 +41,9 @@
     "favored_region": 0,
     "training_type": "even",
     "birth_weight": 15,
-    "status_screen_position": [
-      -81,
-      172,
-      -643
-    ],
+    "status_screen_position": [-81, 172, -643],
     "item_distance": 10,
-    "training": {
-      "animation": 51,
-      "hit_tick": 12
-    }
+    "training": {"animation": 51, "hit_tick": 12}
   },
   "evolution": {
     "from": [],
@@ -196,13 +64,6 @@
       "techs": -1,
       "flags": 0
     },
-    "gains": {
-      "hp": 0,
-      "mp": 0,
-      "offense": 0,
-      "defense": 0,
-      "speed": 0,
-      "brains": 0
-    }
+    "gains": {"hp": 0, "mp": 0, "offense": 0, "defense": 0, "speed": 0, "brains": 0}
   }
 }
