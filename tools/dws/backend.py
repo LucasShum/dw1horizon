@@ -742,15 +742,28 @@ def place_digimon(comp, mh, report):
         e = m.digimon[slot]; old = e['type']
         e['type'] = dig
         set_moves(e, dig, ln)
+        still = stats.pop('still', None)
         for k, v in stats.items():
             e[k] = v
             if k in ('hp', 'mp'): e['current' + k.upper()] = v
-        if 'posX' in stats:                                 # it appears at its first waypoint
+        if still:                                           # stands where it is put: no path, it runs back to its spot
+            if 'posX' not in stats: raise BackendError(f'screen {screen} slot {slot}: `still` needs `at`', ln)
+            e['aiSections'] = [0, -1, -1, -1, -1, -1, -1, -1]; e['waypoints'] = [[60, 0, 0]]
+            e['fleeX'], e['fleeZ'] = stats['posX'], stats['posZ']
+        elif 'posX' in stats:                               # it appears at its first waypoint
             dx, dz = stats['posX'] - e['waypoints'][0][0], stats['posZ'] - e['waypoints'][0][2]
             e['waypoints'] = [[w[0] + dx, w[1], w[2] + dz] for w in e['waypoints']]
         # MAPHEAD: SET_DIGIMON old, slot, x  ->  new type; load its model in the same block
         pat = re.compile(rf'^(\s*SET_DIGIMON\s+){old}(,\s*{slot},.*)$', re.M)
-        if not pat.search(body):
+        if any(r[0] == slot for r in (pres.get(screen) or {}).get('npcs', [])):
+            # a taken-over slot with a presence rule of its own (take_over(..., when=)): the base's placements of the slot go
+            # and the rule places it, as a new slot's (its condition, its autotalk), right after SET_SCRIPT
+            body = re.sub(rf'^\s*SET_DIGIMON\s+\d+,\s*{slot},[^\n]*\n', '', body, flags=re.M)
+            ins = spawn_lines(screen, slot, dig, ln)
+            body, n = re.subn(r'(^\s*SET_SCRIPT\b.*\n)', lambda q: q.group(1) + ins, body, count=1, flags=re.M)
+            if not n: raise BackendError(f'MAPHEAD screen {screen} has no SET_SCRIPT', ln)
+            report.append(f'screen {screen} slot {slot}: placed by its presence rule instead of the base\'s setup')
+        elif not pat.search(body):
             if re.search(rf'^\s*SET_DIGIMON\s+\d+,\s*{slot},', body, re.M):
                 raise BackendError(f'MAPHEAD screen {screen} spawns slot {slot} as another type than {DIGI_DATA[old]["name"]}', ln)
             # a slot of the .MAP that MAPHEAD never spawns (Jijimon's house has one): spawn it unconditionally, like a new slot

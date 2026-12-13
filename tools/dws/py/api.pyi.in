@@ -200,11 +200,15 @@ def new_screen(n: int, *, map: str | None = None) -> ScreenRef:
     """A screen of the mod's own (a file of its own; one script): `hollow = new_screen(239, map="build/<mod>/maps/X.MAP")`."""
 def take_over(npc: NPC, *, species: 'Species | None' = None, at: tuple[int, int] | None = None, hp: int | None = None,
               mp: int | None = None, offense: int | None = None, defense: int | None = None, speed: int | None = None,
-              brain: int | None = None, bits: int | None = None) -> NPC:
+              brain: int | None = None, bits: int | None = None, still: bool = False, when: Cond | ClockTest = ...,
+              autotalk: bool = False, flees: bool = False) -> NPC:
     """The mod owns an NPC of the base: `jiji = take_over(jijimon)`; its talk is then this mod's `@jiji.on_talk` handlers
     (give it at least one): the base's talk runs only where one ends `return jijimon.talk()` (a line of yours, then the
     game's own talk). `species=`, `at=` and the stats change what stands in
-    the slot (a species swap: write its words too, the base's would not match). When it is there stays the base's rule.
+    the slot (a species swap: write its words too, the base's would not match); `still=True` keeps it at `at=`. When it is
+    there stays the base's rule, unless `when=` says it as a new NPC's does: then the base's placements of the slot go and
+    it stands there whenever `when=` holds (`autotalk=`, `flees=` as on a new NPC; a screen with no free slot can give
+    one of its NPCs' places to a weather visitor this way).
     To add to the base's talk instead, import the NPC and write `@jijimon.on_talk(when=...)`."""
 def script(n: int) -> ScreenRef: """A script no screen loads (the libraries other scripts jump to)."""
 def hook(n: int) -> Callable[[_F], _F]: """A global section of MAPHEAD the engine calls (1220-1253)."""

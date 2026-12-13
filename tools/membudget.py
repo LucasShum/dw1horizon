@@ -636,7 +636,20 @@ def _eval_cond(cond, hour_var, hour, known=None):
         if o is None: val = x
         elif o == 'and': val = False if (val is False or x is False) else (True if (val and x) else None)
         else: val = True if (val is True or x is True) else (False if (val is False and x is False) else None)
+    if val is None and known and all(o in (None, 'and') for o, _ in _atoms(cond)):
+        parts = {p for _, p in _atoms(cond)}
+        for key, held in known.items():        # a conjunction that denies every member of a disjunction this path took
+            if held is True and key.startswith('any:') and all(_negation(d) in parts for d in key[4:].split('|')):
+                return False
     return val
+
+
+def _negation(part):
+    """The atom that says the opposite of `part`: 'not X' for X, X for 'not X', != for ==."""
+    if part.startswith('not '): return part[4:]
+    m = re.fullmatch(r'(p\d+)\s*(==|!=)\s*(-?\d+)', part)
+    if m: return f'{m.group(1)} {"!=" if m.group(2) == "==" else "=="} {m.group(3)}'
+    return 'not ' + part
 
 
 def _assume(cond, known, value):
@@ -649,6 +662,8 @@ def _assume(cond, known, value):
             else: k[part] = True
             m = re.fullmatch(r'(p\d+)\s*==\s*(-?\d+)', part)
             if m: k[m.group(1)] = int(m.group(2))            # a saved var equal to a number: every later test of it is known
+    elif value and all(o in (None, 'or') for o, _ in at):
+        k['any:' + '|'.join(p for _, p in at)] = True       # one of them holds: a later conjunction denying all is false
     elif not value and len(at) == 1:
         part = at[0][1]
         if part.startswith('not '): k[part[4:]] = True

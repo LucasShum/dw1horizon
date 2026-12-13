@@ -3,7 +3,7 @@
 
 Every four game hours each climate draws its weather from the date alone, so the forecast of any day is known here
 without running the game. An outdoor screen (one with a day and night cycle) has the climate of its area; a screen
-without one never has weather.
+without one never has weather, except Overdell Cemetery (area 19), outdoors with no day and night: it has its climate.
 
 Usage:
   weather.py forecast CLIMATE [--year Y] [--day D] [--days N]   the six draws of each day
@@ -14,7 +14,7 @@ Usage:
 import argparse, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PATCH = os.path.join(ROOT, 'mods', 'patches', 'Weather-rain-storm-blizzard-mist-and-sandstorm-on-th.patch')
+PATCHES = os.path.join(ROOT, 'mods', 'patches')      # the tables as the last patch of the series to write them has them
 
 WEATHERS = ('clear', 'rain', 'storm', 'blizzard', 'mist', 'sandstorm')
 CLIMATES = ('temperate', 'jungle', 'mountain', 'desert', 'savanna', 'cold', 'misty', 'wasteland')   # from 1, as tools/screens.py
@@ -24,7 +24,7 @@ DAYS_PER_YEAR = 30
 
 # the climate of each original area (MapEntry.loadingName, the names of docs/reference/world.md)
 AREA_CLIMATE = {
-    0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 9: 3, 10: 3, 11: 3, 18: 3, 20: 4, 21: 4, 22: 4, 23: 4, 24: 4, 30: 5,
+    0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 9: 3, 10: 3, 11: 3, 18: 3, 19: 8, 20: 4, 21: 4, 22: 4, 23: 4, 24: 4, 30: 5,
     31: 2, 32: 1, 33: 3, 34: 6, 36: 1, 38: 7, 39: 4, 40: 6, 41: 2, 42: 1, 43: 1, 50: 1, 56: 8, 58: 2, 68: 1, 69: 1,
 }
 
@@ -48,10 +48,20 @@ def area_table():
 
 
 def check():
-    text = open(PATCH, encoding='utf-8').read()
+    series = [l.strip() for l in open(os.path.join(PATCHES, 'series'), encoding='utf-8') if l.strip() and not l.startswith('#')]
+    texts = [open(os.path.join(PATCHES, n), encoding='utf-8').read() for n in series]
     def table(name):
-        body = re.search(r'\+static const \w+ ' + name + r'\[\d+\] = \{(.*?)\n\+\};', text, re.S).group(1)
-        return [int(x, 16) for x in re.findall(r'0x[0-9A-Fa-f]+', re.sub(r'/\*.*?\*/', '', body))]
+        # the patch that adds the table, then each later patch's changed rows (a `-` row of it replaced by the `+` rows after)
+        first = next((k for k, t in enumerate(texts) if re.search(r'^\+static const \w+ ' + name + r'\[', t, re.M)), None)
+        if first is None: raise SystemExit(f'{name}: no patch of the series writes it')
+        body = re.search(r'^\+static const \w+ ' + name + r'\[\d+\] = \{\n(.*?)\n\+\};', texts[first], re.S | re.M).group(1)
+        rows = [l[1:] for l in body.split('\n')]
+        for text in texts[first + 1:]:
+            for old, new in re.findall(r'((?:^-(?!--).*\n)+)((?:^\+(?!\+\+).*\n)+)', text, re.M):     # a block of rows and its new rows
+                old = [l[1:] for l in old.splitlines()]; new = [l[1:] for l in new.splitlines()]
+                for o, n in zip(old, new):
+                    if o in rows: rows[rows.index(o)] = n
+        return [int(x, 16) for x in re.findall(r'0x[0-9A-Fa-f]+', re.sub(r'/\*.*?\*/', '', '\n'.join(rows)))]
     bad = []
     if table('MOD_CLIMATE_DRAWS') != list(DRAWS): bad.append('MOD_CLIMATE_DRAWS')
     if table('MOD_AREA_CLIMATE') != area_table(): bad.append('MOD_AREA_CLIMATE')

@@ -2801,6 +2801,40 @@ class PythonMods(unittest.TestCase):
         root, (p,) = self.mod({'a.py': self.HOUSE + 'g = house.npc(Species.Bakemon, at=(-450, -650), behaves_like=tokomon, when=weather.hail)\n'})
         self.assertIn('weather.clear, weather.rain, weather.storm, weather.blizzard, weather.mist, weather.sandstorm', errors_of_py(p))
 
+    def test_take_over_with_presence(self):
+        """take_over(npc, when=...) makes the slot's presence the mod's: the base's placements of that slot (Overdell Cemetery's
+        third Soulmon, placed in one branch of a random draw) go, and the rule places the new species after SET_SCRIPT, with
+        its autotalk (flees: 2) and still at its spot; the other Soulmon and their model stay."""
+        src = ('from dw import *\nfrom dw.base.overdell_cemetery import soulmon6\n'
+               'k = take_over(soulmon6, species=Species.Bakemon, at=(2300, 1900), hp=1500, autotalk=True, flees=True, still=True, '
+               'when=weather.mist)\n@k.on_talk\ndef t():\n    fight()\n')
+        root, (p,) = self.mod({'a.py': src})
+        self.assertEqual(errors_of_py(p), '')
+        self.assertIn('npc species(37) slot 6 autotalk flees when pstat(127) == 4;', self.lowered(p))
+        prog = B.compile_sources([p]); rep, run = B.assemble(prog, os.path.join(tempfile.mkdtemp(dir=TMP), 'DG.SCN'))
+        mh = open(os.path.join(run, 'scn', 'maphead', 'maphead.scn.txt'), encoding='utf-8').read()
+        sec = re.search(r'^sec35:.*?(?=^sec\d+:|\Z)', mh, re.S | re.M).group(0)
+        self.assertRegex(sec, r'SET_SCRIPT 35, 35[^\n]*\n\s+IF p127 == 4, else dws_presence_35_6[^\n]*\n\s+LOAD_DIGIMON 37[^\n]*\n'
+                              r'\s+SET_DIGIMON 37, 6, 2')
+        self.assertNotRegex(sec, r'SET_DIGIMON 107, 6,')
+        self.assertRegex(sec, r'LOAD_DIGIMON 107[^\n]*\n\s+SET_DIGIMON 107, 4, 1[^\n]*\n\s+SET_DIGIMON 107, 5, 1')
+        self.assertIn('screen 35 slot 6: placed by its presence rule instead of the base\'s setup', '\n'.join(rep))
+        root, (p,) = self.mod({'a.py': src.replace(', when=weather.mist', '')})
+        self.assertIn('autotalk= and flees= go with when=', errors_of_py(p))
+
+    def test_heap_paths_exclusive_presence(self):
+        """The heap check follows a disjunction one presence test took into a later test that denies each of its members:
+        Overdell Cemetery's waiting Bakemon (`trigger 635, or p15 == 36`) and the mist Kyukimon (`not trigger 635, and
+        p15 != 36`) never load together."""
+        import membudget
+        mh = ('sec35:\n    SET_SCRIPT 35, 35\n    IF trigger 635, or p15 == 36, else a\n    LOAD_DIGIMON 37\n    SET_DIGIMON 37, 7, 0\n'
+              'a:\n    IF p127 == 4, and not trigger 635, and p15 != 36, else b\n    LOAD_DIGIMON 322\n    SET_DIGIMON 322, 6, 2\n'
+              'b:\n    END_SECTION\n')
+        loads = {p[0] for p in membudget.setup_paths(mh, 35)}
+        self.assertEqual(loads, {(), (37,), (322,)})
+        loads = {p[0] for p in membudget.setup_paths(mh.replace('and p15 != 36', 'and p15 != 7'), 35)}
+        self.assertIn((37, 322), loads)                 # a member not denied: both may load
+
     def test_maphead_end_jumps(self):
         """A jump to a label that only ends the section is written as END_SECTION (2 bytes less in the resident MAPHEAD); a jump to
         code, or to a label defined twice, stays."""
