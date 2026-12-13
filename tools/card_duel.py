@@ -160,32 +160,55 @@ def duel_level(species):
     return 'rookie' if species['level'] in ('fresh', 'in-training') else species['level']
 
 
+# cards whose colour is known from the card game and that their specialties would get wrong
+COLOUR_PIN = {'gabumon': 'ice'}
+
+# the fewest cards a colour may have at each level, so that a deck of one colour can be built
+COLOUR_MIN = {'rookie': 10, 'champion': 14, 'ultimate': 10, 'mega': 8}
+
+
 def colour_choices(species):
+    """The colours a card may take, best first: its specialties in order, then what Battle allows."""
+    specialties = [s for s in species.get('specialties') or [] if s]
     choices = []
-    for specialty in species.get('specialties') or []:
-        choices += [colour for colour in COLOURS_OF.get(specialty, []) if colour not in choices]
-    return choices or list(COLOURS)
+    for specialty in specialties:
+        if specialty != 'battle':
+            choices += [colour for colour in COLOURS_OF.get(specialty, []) if colour not in choices]
+    own = len(choices)
+    if 'battle' in specialties:
+        choices += [colour for colour in COLOURS_OF['battle'] if colour not in choices]
+    return (choices, own) if choices else (list(COLOURS), 0)
 
 
 def assign_colours(cards, old):
-    """One of each card's own specialties as its colour, so that every colour has cards of every level.
-
-    Cards with one choice go first; the rest take the colour with the fewest cards of their level so far.
-    Rows already written keep their colour.
+    """Each card takes the colour of its first specialty; where a colour is left short of cards at a level,
+    cards whose other specialties allow it move over from the fullest colours. Rows already written keep theirs.
     """
-    count = {}
     colour = {}
+    level = {}
     for number, key, species, _ in cards:
-        if key in old:
-            colour[key] = old[key]['colour']
-            count[duel_level(species), colour[key]] = count.get((duel_level(species), colour[key]), 0) + 1
-    for number, key, species, _ in sorted(cards, key=lambda card: (len(colour_choices(card[2])), card[0])):
-        if key in colour:
-            continue
-        choices = colour_choices(species)
-        level = duel_level(species)
-        colour[key] = min(choices, key=lambda c: (count.get((level, c), 0), choices.index(c)))
-        count[level, colour[key]] = count.get((level, colour[key]), 0) + 1
+        level[key] = duel_level(species)
+        colour[key] = old[key]['colour'] if key in old else COLOUR_PIN.get(key) or colour_choices(species)[0][0]
+    species_of = {key: species for _, key, species, _ in cards}
+    for wanted, least in COLOUR_MIN.items():
+        while True:
+            count = {c: 0 for c in COLOURS}
+            for key in colour:
+                if level[key] == wanted:
+                    count[colour[key]] += 1
+            short = min(COLOURS, key=lambda c: count[c])
+            if count[short] >= least:
+                break
+            moves = []
+            for key in colour:
+                choices, own = colour_choices(species_of[key])
+                if level[key] == wanted and key not in old and key not in COLOUR_PIN and colour[key] != short and short in choices \
+                        and count[colour[key]] > least:
+                    at = choices.index(short)
+                    moves.append((at + (3 if at >= own else 0), -count[colour[key]], key))
+            if not moves:
+                raise ValueError(f'no {wanted} card can become {short}')
+            colour[min(moves)[2]] = short
     return colour
 
 

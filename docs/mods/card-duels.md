@@ -61,9 +61,9 @@ then the blows.
 
 - **Level**: the species' level; Fresh and In-Training cards are weak Rookies that give 30 points when
   fed and carry the best supports.
-- **Colour** (fire, ice, nature, dark, rare): one of the species' own specialties (Fire → fire;
+- **Colour** (fire, ice, nature, dark, rare): the species' first specialty (Fire → fire;
   Ice, Water → ice; Nature, Air, Earth → nature; Dark, Filth → dark; Mech, Light, Weapon → rare;
-  Battle → fire, dark or rare), chosen so that every colour has cards of every level.
+  Battle → its next specialty, or fire); where a colour would be short of cards at a level, cards whose other specialties allow it move over.
 - **HP and attacks** come from the level's range, leaning to attack or to body with the species' wild
   offence and defence; a rarer card gets a little more.
 - A row of `duel.json` is the source once written: tune a card there. `generate` only adds rows for

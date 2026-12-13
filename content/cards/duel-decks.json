@@ -13,55 +13,55 @@
      "copies": 4
     },
     {
-     "card": "redotamamon",
-     "copies": 3
-    },
-    {
-     "card": "tokomon",
+     "card": "koromon",
      "copies": 4
     },
     {
-     "card": "aquilamon",
-     "copies": 2
+     "card": "psychemon",
+     "copies": 3
     },
     {
-     "card": "baronmon",
+     "card": "darktyrannomon",
      "copies": 1
+    },
+    {
+     "card": "exveemon",
+     "copies": 2
     },
     {
      "card": "flarerizamon",
      "copies": 2
     },
     {
-     "card": "lighdramon",
-     "copies": 1
-    },
-    {
-     "card": "lynxmon",
-     "copies": 1
-    },
-    {
-     "card": "monochromon",
+     "card": "kyubimon",
      "copies": 2
+    },
+    {
+     "card": "meramon",
+     "copies": 1
+    },
+    {
+     "card": "tuskmon",
+     "copies": 1
     },
     {
      "card": "digitamamon",
-     "copies": 1
-    },
-    {
-     "card": "etemon",
-     "copies": 1
-    },
-    {
-     "card": "virusgreymon",
      "copies": 2
     },
     {
-     "card": "jijimon",
+     "card": "garudamon",
      "copies": 1
     },
     {
-     "card": "magnadramon",
+     "card": "taomon",
+     "copies": 1
+    },
+    {
+     "card": "armageddemon",
+     "copies": 1
+    },
+    {
+     "card": "jijimon",
      "copies": 1
     }
    ]
@@ -79,51 +79,51 @@
      "copies": 4
     },
     {
-     "card": "redotamamon",
-     "copies": 3
-    },
-    {
-     "card": "tokomon",
+     "card": "koromon",
      "copies": 4
     },
     {
-     "card": "baronmon",
+     "card": "psychemon",
+     "copies": 3
+    },
+    {
+     "card": "darktyrannomon",
      "copies": 2
     },
     {
-     "card": "flarerizamon",
+     "card": "exveemon",
+     "copies": 2
+    },
+    {
+     "card": "kyubimon",
      "copies": 1
     },
     {
-     "card": "lighdramon",
+     "card": "lynxmon",
      "copies": 2
     },
     {
-     "card": "monochromon",
+     "card": "tuskmon",
      "copies": 2
     },
     {
-     "card": "redvegiemon",
-     "copies": 2
-    },
-    {
-     "card": "etemon",
+     "card": "digitamamon",
      "copies": 1
     },
     {
-     "card": "metalmamemon",
-     "copies": 2
+     "card": "extyrannomon",
+     "copies": 1
     },
     {
-     "card": "virusgreymon",
-     "copies": 1
+     "card": "garudamon",
+     "copies": 2
     },
     {
      "card": "jijimon",
      "copies": 1
     },
     {
-     "card": "saberleomon",
+     "card": "neocrimson",
      "copies": 1
     }
    ]
@@ -133,63 +133,59 @@
    "skill": 0,
    "cards": [
     {
+     "card": "betamon",
+     "copies": 4
+    },
+    {
      "card": "bukamon",
      "copies": 4
+    },
+    {
+     "card": "gabumon",
+     "copies": 3
     },
     {
      "card": "pichimon",
      "copies": 4
     },
     {
-     "card": "tanemon",
-     "copies": 3
-    },
-    {
-     "card": "tsunomon",
-     "copies": 4
-    },
-    {
      "card": "dolphmon",
-     "copies": 1
-    },
-    {
-     "card": "frigimon",
      "copies": 2
     },
     {
-     "card": "gururumon",
+     "card": "frigimon",
      "copies": 1
+    },
+    {
+     "card": "gururumon",
+     "copies": 2
     },
     {
      "card": "hyogamon",
      "copies": 2
     },
     {
-     "card": "mojyamon",
+     "card": "octomon",
      "copies": 2
-    },
-    {
-     "card": "shellnumemon",
-     "copies": 1
     },
     {
      "card": "iceleomon",
      "copies": 1
     },
     {
-     "card": "megadramon",
+     "card": "tinmon",
      "copies": 2
     },
     {
-     "card": "megaseadramon",
+     "card": "waruseadramon",
      "copies": 1
     },
     {
-     "card": "metalgarurumon",
+     "card": "pukumon",
      "copies": 1
     },
     {
-     "card": "plesiomon",
+     "card": "suijinmon",
      "copies": 1
     }
    ]
@@ -199,43 +195,63 @@
    "skill": 0,
    "cards": [
     {
-     "card": "nyaromon",
-     "copies": 4
-    },
-    {
      "card": "pabumon",
-     "copies": 4
+     "copies": 2
     },
     {
      "card": "poyomon",
-     "copies": 4
+     "copies": 2
+    },
+    {
+     "card": "punimon",
+     "copies": 2
+    },
+    {
+     "card": "tanemon",
+     "copies": 2
+    },
+    {
+     "card": "tsunomon",
+     "copies": 2
+    },
+    {
+     "card": "yokomon",
+     "copies": 2
+    },
+    {
+     "card": "yukimibotamon",
+     "copies": 2
     },
     {
      "card": "yuramon",
-     "copies": 3
-    },
-    {
-     "card": "halsemon",
      "copies": 1
     },
     {
-     "card": "roachmon",
-     "copies": 2
-    },
-    {
-     "card": "stingmon",
+     "card": "kiwimon",
      "copies": 1
     },
     {
-     "card": "unimon",
+     "card": "togemon",
      "copies": 2
+    },
+    {
+     "card": "tortomon",
+     "copies": 1
+    },
+    {
+     "card": "vegiemon",
+     "copies": 1
     },
     {
      "card": "weedmon",
-     "copies": 1
+     "copies": 2
     },
     {
      "card": "wizardmon",
+     "copies": 2
+    },
+    {
+     "card": "antylamon",
      "copies": 2
     },
     {
@@ -243,20 +259,16 @@
      "copies": 1
     },
     {
-     "card": "datamon",
+     "card": "triceramon",
      "copies": 1
     },
     {
-     "card": "garudamon",
+     "card": "metaletemon",
      "copies": 1
     },
     {
-     "card": "waruseadramon",
+     "card": "raijinmon",
      "copies": 1
-    },
-    {
-     "card": "armageddemon",
-     "copies": 2
     }
    ]
   },
@@ -269,59 +281,51 @@
      "copies": 4
     },
     {
-     "card": "psychemon",
+     "card": "bearmon",
+     "copies": 4
+    },
+    {
+     "card": "demidevimon",
      "copies": 3
     },
     {
-     "card": "toyagumon",
+     "card": "tsukaimon",
      "copies": 4
     },
     {
-     "card": "wormmon",
-     "copies": 4
-    },
-    {
-     "card": "ankylomon",
-     "copies": 2
+     "card": "devimon",
+     "copies": 1
     },
     {
      "card": "geremon",
-     "copies": 1
+     "copies": 3
     },
     {
-     "card": "kyubimon",
-     "copies": 1
-    },
-    {
-     "card": "minotarumon",
+     "card": "shellnumemon",
      "copies": 2
     },
     {
-     "card": "nisedrimogemon",
+     "card": "soulmon",
+     "copies": 3
+    },
+    {
+     "card": "kingsukamon",
+     "copies": 1
+    },
+    {
+     "card": "marinedevimon",
+     "copies": 1
+    },
+    {
+     "card": "skullsatamon",
      "copies": 2
-    },
-    {
-     "card": "togemon",
-     "copies": 1
-    },
-    {
-     "card": "bluemeramon",
-     "copies": 2
-    },
-    {
-     "card": "mastertyrannomon",
-     "copies": 1
-    },
-    {
-     "card": "warumonzaemon",
-     "copies": 1
     },
     {
      "card": "blackkingnumemon",
      "copies": 1
     },
     {
-     "card": "blackwargreymon",
+     "card": "venommyotismon",
      "copies": 1
     }
    ]
@@ -335,39 +339,35 @@
      "copies": 4
     },
     {
-     "card": "elecmon",
+     "card": "motimon",
      "copies": 3
     },
     {
-     "card": "koromon",
+     "card": "nyaromon",
      "copies": 4
     },
     {
-     "card": "motimon",
+     "card": "tokomon",
      "copies": 4
     },
     {
-     "card": "digmon",
+     "card": "centarumon",
      "copies": 2
     },
     {
-     "card": "golemon",
+     "card": "dinohyumon",
      "copies": 1
     },
     {
-     "card": "meramon",
-     "copies": 1
+     "card": "guardromon",
+     "copies": 2
     },
     {
-     "card": "mudfrigimon",
-     "copies": 1
+     "card": "leomon",
+     "copies": 2
     },
     {
      "card": "snimon",
-     "copies": 2
-    },
-    {
-     "card": "tortomon",
      "copies": 2
     },
     {
@@ -375,12 +375,16 @@
      "copies": 1
     },
     {
-     "card": "giromon",
+     "card": "datamon",
      "copies": 1
     },
     {
-     "card": "metaltyrannomon",
-     "copies": 2
+     "card": "megadramon",
+     "copies": 1
+    },
+    {
+     "card": "virusgreymon",
+     "copies": 1
     },
     {
      "card": "boltmon",
@@ -397,75 +401,55 @@
    "skill": 1,
    "cards": [
     {
-     "card": "bearmon",
-     "copies": 1
-    },
-    {
      "card": "botamon",
      "copies": 1
     },
     {
-     "card": "gabumon",
+     "card": "demimeramon",
      "copies": 2
-    },
-    {
-     "card": "gazimon",
-     "copies": 1
     },
     {
      "card": "guilmon",
      "copies": 2
     },
     {
-     "card": "mushroomon",
-     "copies": 1
+     "card": "koromon",
+     "copies": 2
     },
     {
-     "card": "patamon",
-     "copies": 2
+     "card": "psychemon",
+     "copies": 1
     },
     {
      "card": "redotamamon",
      "copies": 1
     },
     {
-     "card": "sandyanmamon",
-     "copies": 1
+     "card": "renamon",
+     "copies": 2
     },
     {
      "card": "solarmon",
      "copies": 2
     },
     {
-     "card": "tokomon",
-     "copies": 1
-    },
-    {
-     "card": "airdramon",
-     "copies": 1
-    },
-    {
-     "card": "birdramon",
-     "copies": 1
-    },
-    {
-     "card": "flarerizamon",
-     "copies": 1
-    },
-    {
-     "card": "gargoylemon",
-     "copies": 1
-    },
-    {
-     "card": "kabuterimon",
-     "copies": 1
-    },
-    {
-     "card": "lighdramon",
+     "card": "toyagumon",
      "copies": 2
     },
     {
-     "card": "nanimon",
+     "card": "apemon",
+     "copies": 1
+    },
+    {
+     "card": "cyclonemon",
+     "copies": 1
+    },
+    {
+     "card": "darktyrannomon",
+     "copies": 2
+    },
+    {
+     "card": "ogremon",
      "copies": 1
     },
     {
@@ -473,7 +457,15 @@
      "copies": 1
     },
     {
-     "card": "antylamon",
+     "card": "shadramon",
+     "copies": 1
+    },
+    {
+     "card": "starmon",
+     "copies": 1
+    },
+    {
+     "card": "veedramon",
      "copies": 1
     },
     {
@@ -485,15 +477,15 @@
      "copies": 1
     },
     {
-     "card": "triceramon",
+     "card": "taomon",
+     "copies": 2
+    },
+    {
+     "card": "armageddemon",
      "copies": 1
     },
     {
-     "card": "magnadramon",
-     "copies": 1
-    },
-    {
-     "card": "saberleomon",
+     "card": "jijimon",
      "copies": 1
     }
    ]
@@ -503,16 +495,20 @@
    "skill": 1,
    "cards": [
     {
-     "card": "aruraumon",
-     "copies": 2
-    },
-    {
      "card": "betamon",
-     "copies": 1
+     "copies": 2
     },
     {
      "card": "bukamon",
      "copies": 1
+    },
+    {
+     "card": "crabmon",
+     "copies": 1
+    },
+    {
+     "card": "gabumon",
+     "copies": 2
     },
     {
      "card": "gizamon",
@@ -520,26 +516,22 @@
     },
     {
      "card": "gomamon",
-     "copies": 1
+     "copies": 2
     },
     {
-     "card": "palmon",
+     "card": "modokibetamon",
+     "copies": 2
+    },
+    {
+     "card": "otamamon",
      "copies": 1
     },
     {
      "card": "penguinmon",
-     "copies": 2
+     "copies": 1
     },
     {
-     "card": "snowgoblimon",
-     "copies": 2
-    },
-    {
-     "card": "tanemon",
-     "copies": 2
-    },
-    {
-     "card": "tsunomon",
+     "card": "snowagumon",
      "copies": 2
     },
     {
@@ -551,15 +543,7 @@
      "copies": 1
     },
     {
-     "card": "gekomon",
-     "copies": 1
-    },
-    {
      "card": "gururumon",
-     "copies": 1
-    },
-    {
-     "card": "hookmon",
      "copies": 1
     },
     {
@@ -567,7 +551,7 @@
      "copies": 1
     },
     {
-     "card": "morishellmon",
+     "card": "icemon",
      "copies": 1
     },
     {
@@ -579,19 +563,27 @@
      "copies": 1
     },
     {
-     "card": "marinedevimon",
+     "card": "submarimon",
+     "copies": 1
+    },
+    {
+     "card": "tylomon",
+     "copies": 1
+    },
+    {
+     "card": "bluemeramon",
+     "copies": 1
+    },
+    {
+     "card": "megaseadramon",
      "copies": 2
     },
     {
-     "card": "megadramon",
+     "card": "tinmon",
      "copies": 1
     },
     {
-     "card": "shogungekomon",
-     "copies": 1
-    },
-    {
-     "card": "skullmammothmon",
+     "card": "plesiomon",
      "copies": 1
     },
     {
@@ -605,67 +597,59 @@
    "skill": 1,
    "cards": [
     {
-     "card": "armadillomon",
+     "card": "muchomon",
      "copies": 2
-    },
-    {
-     "card": "dokunemon",
-     "copies": 1
-    },
-    {
-     "card": "floramon",
-     "copies": 1
-    },
-    {
-     "card": "kunemon",
-     "copies": 2
-    },
-    {
-     "card": "nyaromon",
-     "copies": 1
     },
     {
      "card": "pabumon",
      "copies": 1
     },
     {
-     "card": "poyomon",
+     "card": "sandyanmamon",
+     "copies": 2
+    },
+    {
+     "card": "tanemon",
+     "copies": 2
+    },
+    {
+     "card": "tapirmon",
+     "copies": 1
+    },
+    {
+     "card": "tentomon",
+     "copies": 1
+    },
+    {
+     "card": "tsunomon",
      "copies": 2
     },
     {
      "card": "violetelecmon",
-     "copies": 1
-    },
-    {
-     "card": "yokomon",
      "copies": 2
     },
     {
-     "card": "yukimibotamon",
+     "card": "wormmon",
      "copies": 2
     },
     {
-     "card": "akatorimon",
+     "card": "flymon",
      "copies": 1
     },
     {
-     "card": "dokugumon",
+     "card": "gargoylemon",
      "copies": 1
     },
     {
-     "card": "gatomon",
+     "card": "kiwimon",
      "copies": 1
     },
     {
-     "card": "kuwagamon",
+     "card": "monochromon",
      "copies": 1
     },
     {
-     "card": "shimaunimon",
-     "copies": 1
-    },
-    {
-     "card": "sorcermon",
+     "card": "roachmon",
      "copies": 1
     },
     {
@@ -677,31 +661,31 @@
      "copies": 1
     },
     {
-     "card": "vegiemon",
+     "card": "yanmamon",
+     "copies": 2
+    },
+    {
+     "card": "bastemon",
      "copies": 1
     },
     {
-     "card": "cherrymon",
+     "card": "etemon",
      "copies": 1
     },
     {
-     "card": "monzaemon",
+     "card": "grapleomon",
      "copies": 1
     },
     {
-     "card": "myotismon",
+     "card": "lillymon",
      "copies": 1
     },
     {
-     "card": "silphymon",
+     "card": "gryphonmon",
      "copies": 1
     },
     {
      "card": "puppetmon",
-     "copies": 1
-    },
-    {
-     "card": "rosemon",
      "copies": 1
     }
    ]
@@ -715,87 +699,79 @@
      "copies": 2
     },
     {
+     "card": "armadillomon",
+     "copies": 2
+    },
+    {
+     "card": "bearmon",
+     "copies": 2
+    },
+    {
      "card": "candlemon",
      "copies": 2
     },
     {
-     "card": "demidevimon",
-     "copies": 1
+     "card": "darklizardmon",
+     "copies": 2
+    },
+    {
+     "card": "gazimon",
+     "copies": 2
     },
     {
      "card": "goblimon",
      "copies": 2
     },
     {
-     "card": "gotsumon",
-     "copies": 2
-    },
-    {
-     "card": "muchomon",
-     "copies": 1
-    },
-    {
-     "card": "renamon",
-     "copies": 2
-    },
-    {
-     "card": "snowagumon",
-     "copies": 2
-    },
-    {
-     "card": "tapirmon",
+     "card": "shamamon",
      "copies": 1
     },
     {
      "card": "bakemon",
-     "copies": 1
-    },
-    {
-     "card": "bombernanimon",
-     "copies": 1
-    },
-    {
-     "card": "fugamon",
-     "copies": 1
-    },
-    {
-     "card": "kiwimon",
-     "copies": 1
-    },
-    {
-     "card": "kyubimon",
-     "copies": 1
-    },
-    {
-     "card": "leomon",
-     "copies": 1
-    },
-    {
-     "card": "sukamon",
      "copies": 2
     },
     {
-     "card": "tuskmon",
+     "card": "blackgatomon",
      "copies": 1
     },
     {
-     "card": "paildramon",
+     "card": "devimon",
      "copies": 1
     },
     {
-     "card": "phantomon",
+     "card": "dokugumon",
+     "copies": 1
+    },
+    {
+     "card": "numemon",
+     "copies": 1
+    },
+    {
+     "card": "raremon",
      "copies": 2
     },
     {
-     "card": "skullsatamon",
+     "card": "vilemon",
      "copies": 1
     },
     {
-     "card": "baihumon",
+     "card": "arukenimon",
+     "copies": 2
+    },
+    {
+     "card": "myotismon",
      "copies": 1
     },
     {
-     "card": "creepymon",
+     "card": "skullgreymon",
+     "copies": 1
+    },
+    {
+     "card": "blackwargreymon",
+     "copies": 1
+    },
+    {
+     "card": "venommyotismon",
      "copies": 1
     }
    ]
@@ -809,27 +785,11 @@
      "copies": 1
     },
     {
-     "card": "elecmon",
-     "copies": 2
-    },
-    {
      "card": "hagurumon",
-     "copies": 1
-    },
-    {
-     "card": "hawkmon",
      "copies": 2
-    },
-    {
-     "card": "kokuwamon",
-     "copies": 1
     },
     {
      "card": "kotemon",
-     "copies": 1
-    },
-    {
-     "card": "monmon",
      "copies": 2
     },
     {
@@ -837,27 +797,51 @@
      "copies": 2
     },
     {
-     "card": "salamon",
+     "card": "nyaromon",
      "copies": 1
+    },
+    {
+     "card": "patamon",
+     "copies": 1
+    },
+    {
+     "card": "salamon",
+     "copies": 2
+    },
+    {
+     "card": "tokomon",
+     "copies": 2
     },
     {
      "card": "vemmon",
      "copies": 2
     },
     {
-     "card": "angemon",
-     "copies": 1
-    },
-    {
      "card": "clockmon",
-     "copies": 1
-    },
-    {
-     "card": "kokatorimon",
      "copies": 2
     },
     {
+     "card": "dinohyumon",
+     "copies": 1
+    },
+    {
+     "card": "hookmon",
+     "copies": 1
+    },
+    {
+     "card": "leomon",
+     "copies": 1
+    },
+    {
      "card": "nefertimon",
+     "copies": 1
+    },
+    {
+     "card": "pegasusmon",
+     "copies": 1
+    },
+    {
+     "card": "shurimon",
      "copies": 1
     },
     {
@@ -865,15 +849,11 @@
      "copies": 1
     },
     {
-     "card": "starmon",
+     "card": "angewomon",
      "copies": 1
     },
     {
-     "card": "tortomon",
-     "copies": 2
-    },
-    {
-     "card": "knightmon",
+     "card": "assaultmon",
      "copies": 1
     },
     {
@@ -881,19 +861,15 @@
      "copies": 1
     },
     {
-     "card": "magnaangemon",
-     "copies": 1
-    },
-    {
      "card": "tekkamon",
      "copies": 1
     },
     {
-     "card": "beelzemon",
+     "card": "baihumon",
      "copies": 1
     },
     {
-     "card": "slashangemon",
+     "card": "princemamemon",
      "copies": 1
     }
    ]
@@ -904,11 +880,11 @@
    "cards": [
     {
      "card": "guilmon",
-     "copies": 3
+     "copies": 4
     },
     {
-     "card": "shamamon",
-     "copies": 4
+     "card": "renamon",
+     "copies": 3
     },
     {
      "card": "solarmon",
@@ -919,47 +895,47 @@
      "copies": 4
     },
     {
-     "card": "airdramon",
-     "copies": 1
+     "card": "apemon",
+     "copies": 2
     },
     {
      "card": "birdramon",
      "copies": 2
     },
     {
-     "card": "blackgatomon",
-     "copies": 1
-    },
-    {
      "card": "deltamon",
-     "copies": 2
-    },
-    {
-     "card": "maildramon",
      "copies": 1
     },
     {
-     "card": "nanimon",
+     "card": "flamedramon",
      "copies": 1
     },
     {
-     "card": "thundermon",
+     "card": "greymon",
      "copies": 1
     },
     {
-     "card": "megakabuterimon",
+     "card": "starmon",
+     "copies": 1
+    },
+    {
+     "card": "veedramon",
+     "copies": 1
+    },
+    {
+     "card": "superstarmon",
      "copies": 2
     },
     {
-     "card": "pumpkinmon",
+     "card": "weregarurumon",
      "copies": 2
+    },
+    {
+     "card": "imperialdramon",
+     "copies": 1
     },
     {
      "card": "marsmon",
-     "copies": 1
-    },
-    {
-     "card": "princemamemon",
      "copies": 1
     }
    ]
@@ -969,20 +945,20 @@
    "skill": 2,
    "cards": [
     {
-     "card": "aruraumon",
-     "copies": 4
-    },
-    {
      "card": "modokibetamon",
      "copies": 4
     },
     {
-     "card": "otamamon",
-     "copies": 4
+     "card": "snowagumon",
+     "copies": 3
     },
     {
      "card": "snowgoblimon",
-     "copies": 3
+     "copies": 4
+    },
+    {
+     "card": "syakomon",
+     "copies": 4
     },
     {
      "card": "gesomon",
@@ -994,11 +970,11 @@
     },
     {
      "card": "seadramon",
-     "copies": 2
+     "copies": 1
     },
     {
      "card": "shellmon",
-     "copies": 1
+     "copies": 2
     },
     {
      "card": "submarimon",
@@ -1006,19 +982,23 @@
     },
     {
      "card": "divermon",
-     "copies": 2
-    },
-    {
-     "card": "skullgreymon",
      "copies": 1
     },
     {
-     "card": "zudomon",
+     "card": "dragomon",
+     "copies": 2
+    },
+    {
+     "card": "whamon",
      "copies": 1
     },
     {
      "card": "omnimon",
-     "copies": 2
+     "copies": 1
+    },
+    {
+     "card": "vikemon",
+     "copies": 1
     }
    ]
   },
@@ -1027,59 +1007,71 @@
    "skill": 2,
    "cards": [
     {
-     "card": "armadillomon",
-     "copies": 3
+     "card": "aruraumon",
+     "copies": 2
     },
     {
      "card": "dokunemon",
-     "copies": 4
+     "copies": 2
+    },
+    {
+     "card": "hawkmon",
+     "copies": 2
+    },
+    {
+     "card": "monmon",
+     "copies": 2
+    },
+    {
+     "card": "muchomon",
+     "copies": 2
+    },
+    {
+     "card": "palmon",
+     "copies": 2
+    },
+    {
+     "card": "tapirmon",
+     "copies": 2
     },
     {
      "card": "tentomon",
-     "copies": 4
-    },
-    {
-     "card": "violetelecmon",
-     "copies": 4
-    },
-    {
-     "card": "flymon",
-     "copies": 2
-    },
-    {
-     "card": "gatomon",
      "copies": 1
     },
     {
-     "card": "greymon",
+     "card": "gargoylemon",
+     "copies": 1
+    },
+    {
+     "card": "kabuterimon",
      "copies": 2
+    },
+    {
+     "card": "kokatorimon",
+     "copies": 1
     },
     {
      "card": "kuwagamon",
-     "copies": 1
-    },
-    {
-     "card": "quetzalmon",
-     "copies": 1
-    },
-    {
-     "card": "sorcermon",
-     "copies": 1
-    },
-    {
-     "card": "woodmon",
-     "copies": 1
-    },
-    {
-     "card": "andromon",
-     "copies": 1
-    },
-    {
-     "card": "lillymon",
      "copies": 2
     },
     {
-     "card": "myotismon",
+     "card": "maildramon",
+     "copies": 1
+    },
+    {
+     "card": "thundermon",
+     "copies": 2
+    },
+    {
+     "card": "bastemon",
+     "copies": 2
+    },
+    {
+     "card": "brachiomon",
+     "copies": 1
+    },
+    {
+     "card": "okuwamon",
      "copies": 1
     },
     {
@@ -1087,7 +1079,7 @@
      "copies": 1
     },
     {
-     "card": "raidenmon",
+     "card": "valkyrimon",
      "copies": 1
     }
    ]
@@ -1097,19 +1089,19 @@
    "skill": 2,
    "cards": [
     {
+     "card": "armadillomon",
+     "copies": 4
+    },
+    {
+     "card": "darklizardmon",
+     "copies": 4
+    },
+    {
      "card": "goblimon",
-     "copies": 4
-    },
-    {
-     "card": "muchomon",
-     "copies": 4
-    },
-    {
-     "card": "syakomon",
      "copies": 3
     },
     {
-     "card": "tapirmon",
+     "card": "shamamon",
      "copies": 4
     },
     {
@@ -1117,19 +1109,15 @@
      "copies": 1
     },
     {
-     "card": "musyamon",
-     "copies": 2
+     "card": "blackgatomon",
+     "copies": 3
     },
     {
-     "card": "numemon",
-     "copies": 2
+     "card": "platinumsukamon",
+     "copies": 3
     },
     {
-     "card": "raremon",
-     "copies": 2
-    },
-    {
-     "card": "sukamon",
+     "card": "vilemon",
      "copies": 2
     },
     {
@@ -1138,18 +1126,18 @@
     },
     {
      "card": "phantomon",
-     "copies": 1
-    },
-    {
-     "card": "skullmeramon",
      "copies": 2
     },
     {
-     "card": "piedmon",
+     "card": "skullgreymon",
      "copies": 1
     },
     {
-     "card": "zanbamon",
+     "card": "beelzemon",
+     "copies": 1
+    },
+    {
+     "card": "creepymon",
      "copies": 1
     }
    ]
@@ -1159,16 +1147,16 @@
    "skill": 2,
    "cards": [
     {
-     "card": "hawkmon",
+     "card": "hagurumon",
      "copies": 4
     },
     {
-     "card": "monmon",
-     "copies": 3
+     "card": "kotemon",
+     "copies": 4
     },
     {
      "card": "salamon",
-     "copies": 4
+     "copies": 3
     },
     {
      "card": "vemmon",
@@ -1179,11 +1167,15 @@
      "copies": 1
     },
     {
-     "card": "flamedramon",
+     "card": "gatomon",
      "copies": 2
     },
     {
-     "card": "kokatorimon",
+     "card": "hookmon",
+     "copies": 2
+    },
+    {
+     "card": "ninjamon",
      "copies": 2
     },
     {
@@ -1191,24 +1183,24 @@
      "copies": 2
     },
     {
-     "card": "starmon",
-     "copies": 2
-    },
-    {
-     "card": "grapleomon",
+     "card": "andromon",
      "copies": 1
     },
     {
-     "card": "okuwamon",
+     "card": "magnamon",
+     "copies": 2
+    },
+    {
+     "card": "paildramon",
      "copies": 1
     },
     {
-     "card": "vademon",
-     "copies": 2
+     "card": "baihumon",
+     "copies": 1
     },
     {
-     "card": "seraphimon",
-     "copies": 2
+     "card": "chaoslord",
+     "copies": 1
     }
    ]
   }
