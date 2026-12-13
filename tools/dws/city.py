@@ -338,7 +338,7 @@ def to_dws(spec, header=True):
                 L.append(f'            let {name} = {PR.cond_text(f)};')
             for slot, sp, talk, cond in sc['npcs']:
                 w = '' if cond == ('true',) else ' when ' + PR.cond_text(cond)
-                L.append(f'            npc {species_text(sp)} slot {slot}{" autotalk" if talk else ""}{w};')
+                L.append(f'            npc {species_text(sp)} slot {slot}{" autotalk" if talk else ""}{" flees" if talk == 2 else ""}{w};')
             for slot, cond in sc.get('alone', []):
                 L.append(f'            alone slot {slot} when {PR.cond_text(cond)};')
             L.append('        }')
@@ -509,6 +509,7 @@ def parse_city(p, c):
                         p.i += 1; p.expect('slot'); slot = num(); p.expect('when'); alone.append((slot, pcond())); p.expect(';'); continue
                     p.expect('npc'); sp = species(); p.expect('slot'); slot = num(); talk = 0
                     if p.at('autotalk'): p.i += 1; talk = 1
+                    if talk and p.at('flees'): p.i += 1; talk = 2        # autotalk 2: runs from a wild battle it did not start
                     cnd = ('true',)
                     if p.at('when'): p.i += 1; cnd = pcond()
                     p.expect(';'); rules.append((slot, sp, talk, cnd))

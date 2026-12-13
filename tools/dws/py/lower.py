@@ -470,6 +470,15 @@ class Module:
             return inv[a.attr]
         return self.int_const(a)
 
+    def flees(self, kw, at):
+        """`flees=True`: the NPC (autotalk 2) talks on touch but runs from a wild battle another Digimon started (btl.c)."""
+        f = kw.get('flees')
+        if f is None: return False
+        if not (isinstance(f, ast.Constant) and isinstance(f.value, bool)): raise self.err(f, 'flees= takes True or False')
+        if f.value and not at:
+            raise self.err(f, 'flees=True is for an NPC that talks on touch', 'drop autotalk=False, or flees=')
+        return f.value
+
     def int_const(self, a):
         if isinstance(a, ast.Constant) and isinstance(a.value, int) and not isinstance(a.value, bool): return a.value
         if isinstance(a, ast.UnaryOp) and isinstance(a.op, ast.USub): return -self.int_const(a.operand)
@@ -962,11 +971,13 @@ class Module:
             if scr.get('map'): args.append(f'map: "{scr["map"]}"')
             at_py = f'    // @py {d["node"].lineno}'                 # (the source map: an error of the compiler points at the npc() line)
             out.append(f'place({", ".join(args)});{at_py}')
-            if 'when' in kw or 'autotalk' in kw:
+            if 'when' in kw or 'autotalk' in kw or 'flees' in kw:
                 at = isinstance(kw.get('autotalk'), ast.Constant) and kw['autotalk'].value is True
+                if 'flees' in kw and 'autotalk' not in kw: at = True             # (a new NPC talks on touch by default)
+                fl = self.flees(kw, at)
                 cond = self.presence(kw['when']) if 'when' in kw else 'always'
                 for one in on:
-                    pres.setdefault(one, []).append((f'npc species({d["species"]}) slot {d["slot"]}{" autotalk" if at else ""} when {cond};', at_py))
+                    pres.setdefault(one, []).append((f'npc species({d["species"]}) slot {d["slot"]}{" autotalk" if at else ""}{" flees" if fl else ""} when {cond};', at_py))
             if 'alone' in kw:                           # while it holds, the screen's ordinary wild Digimon are not placed (tools/dws/recruit_screens.py)
                 cond = self.presence(kw['alone'])
                 for one in on:
@@ -2017,6 +2028,7 @@ class Body:
         if name == 'load': return [f'{I}load_digimon({self.val(c.args[0])});']
         if name == 'spawn':
             at = 1 if isinstance(kw.get('autotalk'), ast.Constant) and kw['autotalk'].value is True else 0
+            if m.flees(kw, at): at = 2                  # talks on touch, runs from the other wild battles (btl.c)
             return [f'{I}set_digimon({self.val(c.args[0])}, {m.int_const(kw["slot"])}, {at});']
         if name == 'music': return [f'{I}music({self.val(c.args[0])});']
         if name == 'use_script': return [f'{I}set_script({self.val(c.args[0])}, {self.val(c.args[1])});']

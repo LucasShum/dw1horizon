@@ -70,9 +70,10 @@ the saved number Mushroomon and Pumpkinmon use: `(day + 1) * 8 + marks` (1 Mushr
 visitor), because the eight saved counters of the original engine are all taken. Saves from before this change misread
 the number for at most one day. The visitors keep the stats the story first gave them.
 
-**Touch.** The visitors keep `autotalk=True`: the game starts a talk by touch only for those (`checkMapInteraction`,
-`tamer.c`; a Digimon without it needs the button), so an NPC that is not `autotalk` would only be fought by pressing
-the button facing it. Taking it off, so that the visitors stay out of unrelated field battles, needs a change in C.
+**Touch.** Each visitor is met on its own: touching it starts its talk and its fight, but a wild battle started by touching another
+Digimon of the screen does not pull it in. It gets the flee bubble and runs off, like a Digimon left out of a full
+battle, and is back the next time the player enters the screen in that weather (`flees=True`, autotalk 2, in the story
+language).
 
 ## In battle
 

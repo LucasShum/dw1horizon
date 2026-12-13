@@ -659,7 +659,7 @@ A wild Digimon weaker than the partner can evolve once in a fight. The rules are
 JSON has none). The state is `BTL_WE`, also in the overlay: the main executable gains no byte.
 
 - **Which fights** (`weInit`, after `BTL_initializeCombat`): the first enemy is a touch NPC
-  (`autotalk == 1`, the ones DANGER ALERT marks), and the fight is none of: a boss (`FLEE_DISABLED[0]`,
+  (`autotalk` 1 or 2, the ones DANGER ALERT marks), and the fight is none of: a boss (`FLEE_DISABLED[0]`,
   trigger 1), predefined (`IS_PREDEFINED_BATTLE`), tamerless, timed (`PSTAT_BATTLE_TIME_LIMIT`), online
   or a resident challenge. Tournaments (STD) and VS (VS overlay) never run this code.
 - **The option**: OPTIONS row WILD EVOLUTION (`MOD_OPT_WILD_EVO`, OFF/ON, ON by default and for older

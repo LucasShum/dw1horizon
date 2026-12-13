@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 13 Dec 2026 11:33:37 +0000
+Subject: [PATCH] Weather visitors talk on touch but run from a fight they did
+ not start
+
+A new autotalk value, 2: the NPC talks when touched, like 1, but a wild battle started by touching another Digimon
+does not pull it in: it gets the flee bubble and runs off (btl.c). Touch talk, the walk-collision talk, DANGER ALERT
+and wild evolution treat 2 like 1 (the original data has only 0 and 1).
+---
+ src/btl/battle_main.c | 2 +-
+ src/main/btl.c        | 5 +++--
+ src/main/overworld.c  | 4 ++--
+ src/main/tamer.c      | 6 +++---
+ 4 files changed, 9 insertions(+), 8 deletions(-)
+
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index 00ac78cc..fcbd48bb 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -3391,7 +3391,7 @@ static void weInit(int32_t timeLimit)
+ 		     (BTL_WILD_EVOLUTION[BTL_WE_LOW_CHANCE] > 0 && BTL_WILD_EVOLUTION[BTL_WE_LOW_HP] > 0)) &&
+ 		    timeLimit <= 0 && !BTL_OL.active && !BTL_WE.challenge && !FLEE_DISABLED[0] &&
+ 		    IS_PREDEFINED_BATTLE != 1 && !IS_TAMERLESS_BATTLE &&
+-		    NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[1] - 2].autotalk == 1;
++		    NPC_ENTITIES[COMBAT_DATA_PTR->player.entityIds[1] - 2].autotalk != 0; /* MOD: 2 too (btl.c) */
+ }
+ 
+ static void weTick(void)
+diff --git a/src/main/btl.c b/src/main/btl.c
+index 31eaba8f..55a92432 100644
+--- a/src/main/btl.c
++++ b/src/main/btl.c
+@@ -287,7 +287,8 @@ int32_t handleBattleStart(id)
+ 		if (NPC_ENTITIES[i - 2].autotalk == 0) {
+ 			continue;
+ 		}
+-		if (count == 3) {
++		/* MOD: autotalk 2 talks on touch like 1, but runs from a fight it did not start (a weather visitor) */
++		if (count == 3 || NPC_ENTITIES[i - 2].autotalk == 2) {
+ 			setFleeBubble(i, 1);
+ 			continue;
+ 		}
+@@ -916,7 +917,7 @@ void modStrengthMarks(void)
+ 		if (ENTITY_TABLE[i] == NULL || ENTITY_TABLE[i]->isOnMap == 0 || ENTITY_TABLE[i]->isOnScreen == 0) continue;
+ 		npc = &NPC_ENTITIES[i - 2];
+ 		d = &npc->digimonEntity;
+-		if (npc->autotalk != 1 || d->stats.base.hp <= 0 || d->stats.base.moves[0] == 0xff || isInvisible(&d->entity) || !strengthFights(npc)) continue;
++		if (npc->autotalk == 0 || d->stats.base.hp <= 0 || d->stats.base.moves[0] == 0xff || isInvisible(&d->entity) || !strengthFights(npc)) continue;
+ 		wild = strengthScore(&d->stats);
+ 		if (partner > wild / 100 * BM(STRENGTH_STRONGER)) continue;
+ 		world.vx = d->entity.posData->location.vx;
+diff --git a/src/main/overworld.c b/src/main/overworld.c
+index 5987fbfd..71a44645 100644
+--- a/src/main/overworld.c
++++ b/src/main/overworld.c
+@@ -1701,7 +1701,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+ 			if (NPC_COLLISION_STATE[instanceId - 2] == 0 &&
+ 			    tamerGetState() == 0) {
+ 				entity->anim.animFlag |= 2;
+-				if (NPC_ENTITIES[instanceId - 2].autotalk == 1 &&
++				if (NPC_ENTITIES[instanceId - 2].autotalk != 0 /* MOD: 2 too (btl.c) */ &&
+ 				    IS_SCRIPT_PAUSED == 1) {
+ 					removeTriangleMenu();
+ 					closeInventoryBoxes();
+@@ -1715,7 +1715,7 @@ void NPCEntityTickOverworld(int32_t instanceId, MapDigimonEntity *mapDigimon)
+ #else
+ 			if (NPC_COLLISION_STATE[instanceId - 2] == 0 &&
+ 			    tamerGetState() == 0 &&
+-			    NPC_ENTITIES[instanceId - 2].autotalk == 1) {
++			    NPC_ENTITIES[instanceId - 2].autotalk != 0 /* MOD: 2 too (btl.c) */) {
+ 				entity->anim.animFlag |= 2;
+ 				if (IS_SCRIPT_PAUSED == 1) {
+ 					removeTriangleMenu();
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index 9ebe6f28..f5635ef0 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -660,9 +660,9 @@ void checkMapInteraction(void)
+ 	                                 &TAMER_ENTITY.entity, 0, 0);
+ 	if ((collision >= 2) && (collision < 10)) {
+ 		TAMER_ENTITY.entity.anim.animFlag |= 2;
+-		if (((NPC_ENTITIES[collision - 2].autotalk == 1) ||
+-		     ((NPC_ENTITIES[collision - 2].autotalk == 0) &&
+-		      ((CHANGED_INPUT & CONFIRM_BUTTON) != 0))) &&
++		/* MOD: autotalk 2 (touch talk, runs from other fights, btl.c) talks on touch like 1 */
++		if (((NPC_ENTITIES[collision - 2].autotalk != 0) ||
++		     ((CHANGED_INPUT & CONFIRM_BUTTON) != 0)) &&
+ 		    (IS_SCRIPT_PAUSED == 1)) {
+ 			TALKED_TO_ENTITY = collision;
+ 			removeTriangleMenu();
+-- 
+2.55.0
+

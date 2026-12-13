@@ -52,7 +52,13 @@ int main(void){
  assert(handleBattleStart(2)==3);
  assert(combat.player.entityIds[1]==2);
  if(BEFORE){assert(combat.player.entityIds[2]==3);assert(combat.player.entityIds[3]==4);}
- else{assert(combat.player.entityIds[2]==4);assert(combat.player.entityIds[3]==5);assert(bubbles[3]==1);}
+ else{assert(combat.player.entityIds[2]==4);assert(combat.player.entityIds[3]==5);assert(bubbles[3]==-1);}
+ /* autotalk 2 (a weather visitor): talks on touch, but runs from a fight it did not start */
+ reset();NPC_ENTITIES[1].autotalk=2;
+ if(BEFORE)assert(handleBattleStart(2)==3&&combat.player.entityIds[2]==3);
+ else{assert(handleBattleStart(2)==3);assert(combat.player.entityIds[2]==4&&combat.player.entityIds[3]==5);assert(bubbles[3]==1);}
+ reset();NPC_ENTITIES[0].autotalk=2;NPC_ENTITIES[1].autotalk=2;
+ if(!BEFORE){assert(handleBattleStart(2)==3&&combat.player.entityIds[1]==2&&bubbles[2]==0&&bubbles[3]==1);}
  reset();for(int i=1;i<8;i++)NPC_ENTITIES[i].autotalk=0;
  assert(handleBattleStart(2)==(BEFORE?3:1));
  reset();NPC_ENTITIES[0].autotalk=0;
@@ -68,4 +74,4 @@ with tempfile.TemporaryDirectory(dir=ROOT/'build') as d:
  p=Path(d);(p/'test.c').write_text('#define BEFORE '+str(int(before))+'\n'+h+func+t)
  subprocess.run(['cc','-std=c99','-Wno-implicit-function-declaration',str(p/'test.c'),'-o',str(p/'test')],check=True)
  subprocess.run([str(p/'test')],check=True)
-print('pass: wild groups, passive bystanders, primary opponent, explicit groups, absent entities')
+print('pass: wild groups, passive bystanders, runaway visitors (autotalk 2), primary opponent, explicit groups, absent entities')
