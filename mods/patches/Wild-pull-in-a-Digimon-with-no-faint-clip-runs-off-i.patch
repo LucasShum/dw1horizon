@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sun, 13 Dec 2026 20:12:50 +0000
+Subject: [PATCH] Wild pull-in: a Digimon with no faint clip runs off instead
+ of joining a fight it could never end
+
+---
+ include/dw/btl.h       | 1 +
+ src/btl/battle_setup.c | 2 +-
+ src/main/btl.c         | 5 +++--
+ 3 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/include/dw/btl.h b/include/dw/btl.h
+index 420bf0b1..d198d419 100644
+--- a/include/dw/btl.h
++++ b/include/dw/btl.h
+@@ -107,6 +107,7 @@ extern int32_t FLEE_DISABLED[2];
+ extern uint8_t BTL_SAVED_CHARGE_MODE;
+ extern long BTL_FINISHER_AURA_ID;
+ extern int32_t BTL_FINISHER_TIMER;
++extern int32_t BTL_hasAnimation(Entity *entity, uint32_t id); /* MOD: the model has that animation (battle_setup.c) */
+ extern int8_t BTL_COMMAND_MENU_ACTIVE;
+ extern StatsGains INITIAL_COMBAT_STATS[];
+ extern int8_t GAME_STATE;
+diff --git a/src/btl/battle_setup.c b/src/btl/battle_setup.c
+index 74338fbd..9bedcd49 100644
+--- a/src/btl/battle_setup.c
++++ b/src/btl/battle_setup.c
+@@ -330,7 +330,7 @@ void BTL_restoreBystanders(void)
+ 
+ /* A model's animation table has (smallest offset) / 4 slots. The talking Digimon's end before the battle ones, and
+  * reading past the end hangs the game */
+-static int32_t BTL_hasAnimation(Entity *entity, uint32_t id)
++int32_t BTL_hasAnimation(Entity *entity, uint32_t id)
+ {
+ 	uint32_t *table = (uint32_t *)entity->animPtr;
+ 	uint32_t i;
+diff --git a/src/main/btl.c b/src/main/btl.c
+index 55a92432..5f7d8302 100644
+--- a/src/main/btl.c
++++ b/src/main/btl.c
+@@ -287,8 +287,9 @@ int32_t handleBattleStart(id)
+ 		if (NPC_ENTITIES[i - 2].autotalk == 0) {
+ 			continue;
+ 		}
+-		/* MOD: autotalk 2 talks on touch like 1, but runs from a fight it did not start (a weather visitor) */
+-		if (count == 3 || NPC_ENTITIES[i - 2].autotalk == 2) {
++		/* MOD: autotalk 2 talks on touch like 1, but runs from a fight it did not start (a weather visitor).
++		 * A model without the faint clip (Bakemon) can never be knocked out, so the battle would never end: it runs too */
++		if (count == 3 || NPC_ENTITIES[i - 2].autotalk == 2 || !BTL_hasAnimation(ENTITY_TABLE[i], 0x2b)) {
+ 			setFleeBubble(i, 1);
+ 			continue;
+ 		}
+-- 
+2.55.0
+

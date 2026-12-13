@@ -65,6 +65,10 @@ game and can be recruited in every weather. Kyukimon stays away while the depart
 challenger Bakemon waits there: that meeting is one against one, and the screen's heap has no room for both models (the
 heap check knows the two presence tests exclude each other).
 
+In the open battle, a Digimon of the screen that did not start it can be pulled in as a second enemy. Bakemon, who waits
+there in the mist, has no faint clip, so the battle could never end. The pull-in now skips every NPC whose model has no
+faint clip (slot 0x2b): it runs off like a visitor does (patch `Wild-pull-in-a-Digimon-with-no-faint-clip-runs-off-i`).
+
 **Reward.** After a win over Crabmon (Power Fruit), Thundermon (Speed Leaf), Ankylomon (Muscle Yam) or Sorcermon
 (Power Ice), a 15 % roll gives that item, with
 the narrator's "Received" line. It is one item a day for all the visitors together: the roll is only made while the
