@@ -1,4 +1,4 @@
-From f83efdac89c599c58ad42aa01d78ad5458846a2f Mon Sep 17 00:00:00 2001
+From bcc8b119a6508c51d3e4f91e2577152d57eedd53 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 17:34:47 +0000
 Subject: [PATCH] Traits: a passive per species, inherited along the line
@@ -99,7 +99,7 @@ index 25726c90..fe09d78a 100644
  #endif
 diff --git a/include/dw/traits.h b/include/dw/traits.h
 new file mode 100644
-index 00000000..47e66008
+index 00000000..36789d1e
 --- /dev/null
 +++ b/include/dw/traits.h
 @@ -0,0 +1,92 @@
@@ -120,7 +120,7 @@ index 00000000..47e66008
 +	/* raising */
 +	TRAIT_LIGHT_EATER,   /* a meal fills 30 % more */
 +	TRAIT_TIRELESS,      /* training tires an eighth less */
-+	TRAIT_HARDY,         /* half the chance of getting sick or injured */
++	TRAIT_HARDY,         /* cannot get sick or injured (the daily roll, spoiled food, a battle) */
 +	TRAIT_NIGHT_OWL,     /* gets sleepy two hours later */
 +	TRAIT_QUICK_LEARNER, /* 10 points more to learn a technique it can learn */
 +	TRAIT_TIDY,          /* the toilet timer is 30 % longer */
@@ -369,7 +369,7 @@ index 1a9d4cff..1daa12e5 100644
  	}
  	modPartnerLinePush(oldType);
 diff --git a/src/main/battle_ui.c b/src/main/battle_ui.c
-index d3ab5f47..3386a720 100644
+index d3ab5f47..b3b0f15e 100644
 --- a/src/main/battle_ui.c
 +++ b/src/main/battle_ui.c
 @@ -1,3 +1,4 @@
@@ -381,7 +381,7 @@ index d3ab5f47..3386a720 100644
  
  	hpRatio = (100 * PARTNER_ENTITY.digimonEntity.stats.current.currentHP) / PARTNER_ENTITY.digimonEntity.stats.base.hp;
  	chance = PARTNER_PARA.tiredness - hpRatio;
-+	if (MOD_TRAIT(TRAIT_HARDY)) chance >>= 1; /* MOD (traits) */
++	if (MOD_TRAIT(TRAIT_HARDY)) chance = 0; /* MOD (traits) */
  	roll = randomLimit(100);
  	if (roll < chance && PARTNER_ENTITY.digimonEntity.entity.type != MOD_CARE_FREE_SPECIES) { /* MOD (care-free partner) */
  		PARTNER_PARA.condition |= 0x20;
@@ -601,7 +601,7 @@ index f24df521..10673202 100644
  
  int32_t isUIBoxAvailable(int32_t id)
 diff --git a/src/main/item.c b/src/main/item.c
-index bee9732e..57135f0e 100644
+index bee9732e..8c44ef12 100644
 --- a/src/main/item.c
 +++ b/src/main/item.c
 @@ -1,3 +1,4 @@
@@ -621,7 +621,7 @@ index bee9732e..57135f0e 100644
  
  	r = randomLimit(careDie(MOD_CARE_FOOD_SICK_DIE));
  	isSick = PARTNER_PARA.condition & CONDITION_SICK;
-+	if (MOD_TRAIT(TRAIT_HARDY)) chance >>= 1; /* MOD (traits) */
++	if (MOD_TRAIT(TRAIT_HARDY)) chance = 0; /* MOD (traits) */
  	if ((r < chance) && (!isSick)) {
  		PARTNER_PARA.condition |= CONDITION_SICK;
  		PARTNER_PARA.timesBeingSick++;
@@ -2358,7 +2358,7 @@ index 40fe8dc2..62f91d2b 100644
  		value = mv->power;
  		if (boosted) value += value / 8 + 30;
 diff --git a/src/main/partner_impl.c b/src/main/partner_impl.c
-index 5ce6854c..075e8eb6 100644
+index 5ce6854c..43452d0e 100644
 --- a/src/main/partner_impl.c
 +++ b/src/main/partner_impl.c
 @@ -1,3 +1,4 @@
@@ -2464,7 +2464,7 @@ index 5ce6854c..075e8eb6 100644
  		PARTNER_PARA.sicknessTries++;
  		chance = (PARTNER_PARA.sicknessTries - careAmt(MOD_CARE_SICK_FREE_TRIES)) * careAmt(MOD_CARE_SICK_PER_TRY) +
  			 (PARTNER_PARA.tiredness - careAmt(MOD_CARE_SICK_REST_TIRED));
-+		if (MOD_TRAIT(TRAIT_HARDY)) chance >>= 1; /* MOD (traits) */
++		if (MOD_TRAIT(TRAIT_HARDY)) chance = 0; /* MOD (traits) */
  		roll = randomLimit(100);
  		if (roll < chance) {
  			PARTNER_PARA.condition |= 0x40;

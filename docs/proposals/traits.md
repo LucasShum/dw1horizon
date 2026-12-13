@@ -32,7 +32,7 @@ Raising traits (Rookies):
 |---|---|
 | Light Eater | a meal fills 30 % more |
 | Tireless | training tires it an eighth less |
-| Hardy | falls sick or injured half as often |
+| Hardy | cannot fall sick or be injured |
 | Night Owl | goes to sleep 2 hours later |
 | Quick Learner | +10 points to learn a technique |
 | Tidy | the toilet need comes 30 % slower |
