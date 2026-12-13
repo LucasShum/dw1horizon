@@ -6661,6 +6661,10 @@
  "s219.sec51.m0.o1": "Ara no",
  "s219.sec51.m1.o0": "Un altre cop",
  "s219.sec51.m1.o1": "Ja n'hi ha prou",
+ "s219.sec51.m2.o0": "Jugar un duel",
+ "s219.sec51.m3.o0": "Fàcil",
+ "s219.sec51.m3.o1": "Normal",
+ "s219.sec51.m3.o2": "Difícil",
  "s219.sec51.u0": [
   [
    "És una màquina de cartes",
@@ -6678,6 +6682,10 @@
  "s219.sec51.u4": "Uau! Una carta de MegaSeadramon!",
  "s219.sec51.u5": "Uau! Una carta de ShogunGekomon!",
  "s219.sec51.u6": "Uau! Una carta de Myotismon!",
+ "s219.sec51.u70": "La màquina també juga duels de cartes. Quina baralla farà servir?",
+ "s219.sec51.u71": "He guanyat el duel!",
+ "s219.sec51.u72": "He perdut el duel...",
+ "s219.sec51.u73": "El duel ha acabat en empat.",
  "s219.sec51.u7": "Una carta de VirusGreymon!",
  "s219.sec51.u8": "Una carta de Mamemon!",
  "s219.sec51.u9": "Una carta de Monzaemon!",

@@ -6848,6 +6848,10 @@
  "s219.sec51.m0.o1": "Pas maintenant",
  "s219.sec51.m1.o0": "Encore un essai",
  "s219.sec51.m1.o1": "Ça suffit",
+ "s219.sec51.m2.o0": "Jouer un duel",
+ "s219.sec51.m3.o0": "Facile",
+ "s219.sec51.m3.o1": "Normal",
+ "s219.sec51.m3.o2": "Difficile",
  "s219.sec51.u0": [
   [
    "Un distributeur de cartes",
@@ -6865,6 +6869,10 @@
  "s219.sec51.u4": "Ouah ! Une carte de MegaSeadramon !",
  "s219.sec51.u5": "Ouah ! Une carte de ShogunGekomon !",
  "s219.sec51.u6": "Ouah ! Une carte de Myotismon !",
+ "s219.sec51.u70": "Le distributeur joue aussi aux duels de cartes. Quel deck va-t-il utiliser ?",
+ "s219.sec51.u71": "J'ai gagné le duel !",
+ "s219.sec51.u72": "J'ai perdu le duel...",
+ "s219.sec51.u73": "Le duel se termine par un match nul.",
  "s219.sec51.u7": "Une carte de VirusGreymon!",
  "s219.sec51.u8": "Une carte de Mamemon!",
  "s219.sec51.u9": "Une carte de Monzaemon!",

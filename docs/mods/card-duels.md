@@ -72,7 +72,9 @@ then the blows.
 - A row of `duel.json` is the source once written: tune a card there. `generate` only adds rows for
   new cards (`--all` rewrites everything, hand tuning included).
 
-Rewards are cards, never bits or stats.
+Rewards are cards, never bits or stats: a win gives one card rolled with the packs' rarity marks, the
+rarest of one roll against an easy deck, two against a normal one and three against a hard one
+(`duelPrize`). The table names it on the result line.
 
 ## The screen
 
@@ -86,3 +88,15 @@ Rewards are cards, never bits or stats.
 - Packets: boxes (`GsSortBoxFill`) and the card sprites both take their memory from the work area, so the
   boxes of one pass are all sorted before the sprites' base is read. Mixing them links one packet twice and
   the console hangs on the drawing list.
+- The routine returns at once and the duel runs from the tick, so the script waits with `await entity(213);`
+  right after `call_digimon_routine(20);`. Without it the script goes on under the table and its next box is lost.
+- The talk box that was open when the routine ran is closed by the duel (`closeBox(0)`); closing it wipes rows
+  of the text area, so the table waits a few frames before it writes its text, and again if a box shows up later.
+
+## Where to play
+
+The card dispenser at the item shop (`story/base/zones/libraries/s219/script.py`, section 51) offers
+"Play a duel" with three levels; each picks one of five rival decks at random (1-5 easy, 6-10 normal,
+11-15 hard).
+
+The screen's words are `duel.DUEL_STR_*` rows of `text/<language>/names.json`.
