@@ -1,0 +1,100 @@
+From 8380dd199df41eb78a858216443754a2933eec3f Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Sat, 12 Dec 2026 12:14:30 +0000
+Subject: [PATCH] Medal 28, Last Farewell: giving a departed partner its rest
+
+The cemetery scene gives it the first time a departed partner's spirit is
+beaten (trigger 638, kept by New Game Plus) with the base's medal line. It has
+no MOD_MEDALS row: the story alone awards it.
+---
+ include/dw/ids.h         | 2 +-
+ include/dw/tournament.h  | 3 ++-
+ src/main/game_menu.c     | 3 +++
+ src/main/main_menu.c     | 2 +-
+ text/main/game_menu.yaml | 9 +++++++++
+ 5 files changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/include/dw/ids.h b/include/dw/ids.h
+index c1e0d964..ab70f5d0 100644
+--- a/include/dw/ids.h
++++ b/include/dw/ids.h
+@@ -200,7 +200,7 @@ typedef uint16_t CardId;
+ #define TRIGGER_RAISED_BASE	0x200	/* + Digimon type */
+ /* MOD (technique medals): medal m is trigger 0x16C + m up to medal 19 (0x180 is the shop stock); medal 20 is trigger 641;
+  * medals 21..26 are 643..648 (642 is New Game Plus, 649 Myotismon raised); medal 27 is 637 (0x200 + 125, a type with no
+- * raised flag); 638 and 639 are free for medals 28 and 29: a medal past 29 needs another free block */
++ * raised flag) and medal 28 is 638; 639 is free for medal 29: a medal past 29 needs another free block */
+ #define MEDAL_TRIGGER(m)	((m) < 20 ? (m) + 0x16c : (m) == 20 ? 641 : (m) < 27 ? (m) - 21 + 643 : (m) - 27 + 637)
+ 
+ /*
+diff --git a/include/dw/tournament.h b/include/dw/tournament.h
+index ccb33e30..62dc0224 100644
+--- a/include/dw/tournament.h
++++ b/include/dw/tournament.h
+@@ -39,7 +39,8 @@ int32_t checkTournamentMedalConditions(void);
+ #define MOD_ORIGINAL_RESIDENTS_END	59
+ #define MOD_MEDAL_HARD_CLEAR	26 /* awarded by BTL_battleMain; no MOD_MEDALS row */
+ #define MOD_MEDAL_CHAOS_BREAKER	27 /* the story gives it (NeoCrimson beaten, trigger 637); its MOD_MEDALS row only hides it */
+-#define MOD_MEDAL_COUNT		28 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21..26 are 643.., 27 is 637 (MEDAL_TRIGGER) */
++#define MOD_MEDAL_LAST_FAREWELL	28 /* the story gives it (a departed partner's spirit beaten, trigger 638); it has no MOD_MEDALS row */
++#define MOD_MEDAL_COUNT		29 /* medals 0..19 are the triggers 0x16C.., medal 20 is trigger 641, 21..26 are 643.., 27 and 28 are 637 and 638 (MEDAL_TRIGGER) */
+ enum {
+ 	MOD_MEDAL_ALL_TRIGGERS = 1, /* a = first trigger, b = how many: all set */
+ 	MOD_MEDAL_WINS,             /* tournament wins >= a */
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 10673202..0f1db239 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -1903,6 +1903,7 @@ char *MEDAL_NAMES[MOD_MEDAL_COUNT] = {
+ 	STR_MEDAL_NAME_SPECIALTY_CUPS,
+ 	STR_MEDAL_NAME_HARD_CLEAR,
+ 	STR_MEDAL_NAME_CHAOS_BREAKER, /* MOD (Chaos Breaker medal) */
++	STR_MEDAL_NAME_LAST_FAREWELL, /* MOD (Last Farewell medal) */
+ };
+ 
+ #if !VERSION_IS(US)
+@@ -2012,6 +2013,8 @@ char *MEDAL_DESCRIPTIONS[MOD_MEDAL_COUNT * 2] = {
+ 	STR_MEDAL_DESCRIPTION_HARD_CLEAR_2,
+ 	STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_1, /* MOD (Chaos Breaker medal) */
+ 	STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_2,
++	STR_MEDAL_DESCRIPTION_LAST_FAREWELL_1, /* MOD (Last Farewell medal) */
++	STR_MEDAL_DESCRIPTION_LAST_FAREWELL_2,
+ };
+ #endif
+ 
+diff --git a/src/main/main_menu.c b/src/main/main_menu.c
+index c37e3c4c..c80196db 100644
+--- a/src/main/main_menu.c
++++ b/src/main/main_menu.c
+@@ -4397,7 +4397,7 @@ extern int32_t MOD_CHEATS_TRANSITION;
+ #define NG_PLUS_UNLOCKED 642 /* the island was saved in an earlier run: the save machine keeps the option */
+ #define NG_PLUS_KEPT(t) (((t) >= 15 && (t) <= 36) || ((t) >= 364 && (t) <= 383) || ((t) >= 512 && (t) <= 574) || \
+ 			 (t) == 582 || ((t) >= 641 && (t) <= 648) || (t) == TRIGGER_RAISED_MYOTISMON || NG_PLUS_NEW_CUP(t) || \
+-			 (t) == MEDAL_TRIGGER(27) /* Chaos Breaker */)
++			 (t) == MEDAL_TRIGGER(27) /* Chaos Breaker */ || (t) == MEDAL_TRIGGER(28) /* Last Farewell */)
+ /* MOD (cup win triggers): the Field cups and the new specialty cups (utils2.c) */
+ #define NG_PLUS_NEW_CUP(t) ((t) == 57 || (t) == 62 || (t) == 63 || (t) == 85 || (t) == 99 || (t) == 102 || \
+ 			    (t) == 119 || (t) == 138 || ((t) >= 314 && (t) <= 318) || \
+diff --git a/text/main/game_menu.yaml b/text/main/game_menu.yaml
+index eb2f611b..ec89b97b 100644
+--- a/text/main/game_menu.yaml
++++ b/text/main/game_menu.yaml
+@@ -454,6 +454,15 @@ CHART_TEXT:
+     STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_2:
+       en_us: "Chaos Lord"
+       ja: "Chaos Lord"
++    STR_MEDAL_NAME_LAST_FAREWELL:
++      en_us: "Last Farewell"
++      ja: "Last Farewell"
++    STR_MEDAL_DESCRIPTION_LAST_FAREWELL_1:
++      en_us: "Gave a departed"
++      ja: "Gave a departed"
++    STR_MEDAL_DESCRIPTION_LAST_FAREWELL_2:
++      en_us: "partner its rest"
++      ja: "partner its rest"
+     STR_MEDAL_EARNED:
+       en_us: "Earned"
+       ja: "Earned"
+-- 
+2.55.0
+

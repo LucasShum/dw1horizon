@@ -98,7 +98,8 @@ class ResidentChallenges(unittest.TestCase):
             var = 'new_challenger' if r['pool'] == 'new' else 'challenger'
             self.assertIn(f'{const} = {i}\n', state, r['name'])
             src = (MOD / r['story']).read_text()
-            self.assertIn(f'alone={var} == {const}', src, r['name'])
+            # (Bakemon's NPC is also the departed partner's spirit at night: its condition has that case first)
+            self.assertRegex(src, rf'alone=(.* or )?{var} == {const}\b', r['name'])
             self.assertIn(f'{var}.add(CHALLENGE_BEATEN)', src, r['name'])
             self.assertIn(f"pstat(CHALLENGE_ARMED).set({2 if r['pool'] == 'new' else 1})", src, r['name'])
             self.assertIn(f"at=({r['site']['at'][0]}, {r['site']['at'][1]})", src, r['name'])

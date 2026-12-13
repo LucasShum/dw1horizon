@@ -50,7 +50,7 @@ class Registry(unittest.TestCase):
     def test_every_baby_is_registered_with_its_own_builder(self):
         registry = json.loads((ROOT / 'content/models/imports/models.json').read_text())
         records = babies.records()
-        self.assertEqual(sorted(records), BABY_IDS)
+        self.assertEqual(sorted(records), BABY_IDS + [481])   # 481 Chicomon: a baby outside the evolution chart (f84a17683)
         for sid, record in records.items():
             module = registry[str(sid)]['builder']
             self.assertEqual(module, 'tools.models.babies.' + record['name'].lower())

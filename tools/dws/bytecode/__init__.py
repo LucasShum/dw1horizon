@@ -1545,7 +1545,7 @@ def cmd_check(paths):
 C_TRIGGERS = (set(range(0, 5)) | set(range(5, 15)) | set(range(15, 42)) | {44, 45, 46, 47, 48, 49, 50} |
               set(range(200, 313)) | set(range(364, 383)) | set(range(384, 512)) | set(range(512, 575)) |
               {350, 640} | set(range(650, 717)) |
-              {57, 62, 63, 85, 99, 102, 119, 138} | set(range(314, 319)) | set(range(645, 649)) | {637})  # cup wins, medals 23-27
+              {57, 62, 63, 85, 99, 102, 119, 138} | set(range(314, 319)) | set(range(645, 649)) | {637, 638})  # cup wins, medals 23-28
 C_PSTATS = {0, 1, 2, 3, 4, 5, 6, 28, 29, 30, 31, 121, 122, 200} | set(range(243, 256))
 
 

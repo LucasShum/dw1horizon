@@ -1694,6 +1694,8 @@ class Routine(IntEnum):
     merit_shop = 1
     mojyamon_trade = 2
     farm_counter = 3
+    departed_next = 4
+    departed_spirit = 5
     start_tournament = 6
     training = 7
     shop = 8
@@ -1705,6 +1707,7 @@ class Routine(IntEnum):
     card_shop = 14
     show_bits_box = 15
     close_box2 = 16
+    departed_close = 17
     tournament_calendar = 18
     dirt_cart_model = 19
     dirt_pile_shrink = 20
@@ -1814,6 +1817,8 @@ class _engine:
     result: Var    # var 255: result of a battle or tournament (won = 1, lost = 255, fled = 0)
     vending_happy_sold: Flag    # flag 798
     vending_ice_sold: Flag    # flag 799
+    departed_waits: Flag    # flag 634: set by C when a partner dies and is kept as a VS registration; the story clears it when its spirit is beaten
+    departed_out: Flag    # flag 635: set by C on every map load: it is night (20:00 to 5:00) and a departed partner waits
     item_did_not_fit: Flag    # flag 0
     no_escape: Flag    # flag 1
     picker_mode: Flag    # flag 3: item picker: sell/discard mode
@@ -1824,6 +1829,7 @@ class _engine:
     new_game_plus_unlocked: Flag    # flag 642: set by a New Game Plus: the save machine keeps the option in the new run
     medal_new_beginning: Flag    # flag 643: medal 21, New Beginning: set by every New Game Plus
     medal_second_journey: Flag    # flag 644: medal 22, Second Journey: the island saved in a New Game Plus run
+    medal_last_farewell: Flag    # flag 638: medal 28, Last Farewell: a departed partner's spirit beaten in Overdell Cemetery (kept by New Game Plus)
     medal_chaos_breaker: Flag    # flag 637: medal 27, Chaos Breaker: NeoCrimson beaten on the summit (kept by New Game Plus)
     machine_new_explained: Flag    # flag 648: Jijimon told what the save machine gained with the island saved (kept by New Game Plus)
 engine: _engine
