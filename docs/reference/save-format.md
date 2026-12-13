@@ -114,6 +114,9 @@ A file written by earlier Horizon builds is two blocks (0x4000): the v1 file unc
 0x1000-byte extension per payload copy, copy 0's at file offset 0x2000 and copy 1's at 0x3000. Every offset of the v1
 part is pinned by compile-time `SAVE_LAYOUT_CHECK`s, so the original executable and the VS mode see an ordinary v1 file.
 
+- **Card duel deck.** Payload bytes 0x4E9..0x4FA (18 bytes after the version word, in the range the checksum skips,
+  zero in every older save) hold the player's duel deck as one number ([card duels](../mods/card-duels.md)); a
+  value that is not a deck the player may use plays the starter deck. 0x4FB is the last unused byte of the range.
 - **Version word.** Payload bytes 0x4E4..0x4E7 hold `"DW2\0"` and 0x4E8 the layout version of the extension, inside the
   range the checksum skips. Zero (an original save) is version 0. 2 is the older fixed-struct extension (still read),
   4 is the legacy tagged list; 5 is the inline tagged list written today. A version the build does not know gives "Data Error" (card menu error 2) rather

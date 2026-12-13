@@ -6951,6 +6951,8 @@
  "s219.sec51.m3.o0": "Leicht",
  "s219.sec51.m3.o1": "Normal",
  "s219.sec51.m3.o2": "Schwer",
+ "s219.sec51.m4.o0": "Gegner suchen",
+ "s219.sec51.m4.o1": "Mein Deck",
  "s219.sec51.u0": [
   [
    "Ein Digimon-Kartenautomat.",
@@ -6972,6 +6974,7 @@
  "s219.sec51.u71": "Ich habe das Duell gewonnen!",
  "s219.sec51.u72": "Ich habe das Duell verloren...",
  "s219.sec51.u73": "Das Duell endet unentschieden.",
+ "s219.sec51.u74": "Was nun?",
  "s219.sec51.u7": "Eine VirusGreymon-Karte!",
  "s219.sec51.u8": "Eine Mamemon-Karte!",
  "s219.sec51.u9": "Eine Monzaemon-Karte!",

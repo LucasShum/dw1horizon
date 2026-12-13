@@ -33,6 +33,18 @@ def step0():    # section 51
             }
             // ours: a duel with the cards against one of the dispenser's decks (pstat 138 the deck, 139 the result)
             text("s219.sec51.m2.o0") => {
+                say(tamer, text("s219.sec51.u74"));
+                choice {
+                    text("s219.sec51.m4.o0") => {}
+                    // the editor of the deck the duels are played with (rival 255; the result stays 0)
+                    text("s219.sec51.m4.o1") => {
+                        card_duel_rival = 255;
+                        call_digimon_routine(20);
+                        await entity(213);
+                        return;
+                    }
+                    cancel => { return; }
+                }
                 say(tamer, text("s219.sec51.u70"));
                 choice {
                     text("s219.sec51.m3.o0") => {

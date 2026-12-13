@@ -6852,6 +6852,8 @@
  "s219.sec51.m3.o0": "Facile",
  "s219.sec51.m3.o1": "Normal",
  "s219.sec51.m3.o2": "Difficile",
+ "s219.sec51.m4.o0": "Chercher un rival",
+ "s219.sec51.m4.o1": "Mon deck",
  "s219.sec51.u0": [
   [
    "Un distributeur de cartes",
@@ -6873,6 +6875,7 @@
  "s219.sec51.u71": "J'ai gagné le duel !",
  "s219.sec51.u72": "J'ai perdu le duel...",
  "s219.sec51.u73": "Le duel se termine par un match nul.",
+ "s219.sec51.u74": "Que faire ?",
  "s219.sec51.u7": "Une carte de VirusGreymon!",
  "s219.sec51.u8": "Une carte de Mamemon!",
  "s219.sec51.u9": "Une carte de Monzaemon!",
