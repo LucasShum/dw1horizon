@@ -142,7 +142,7 @@ def the_chaos_lord():
                 tamer.say("He turned into... a Digimon?!")
                 # his name in red ({color 3}, the original's "Warning" header), not the yellow the engine gives a speaker
                 narrator.say(page("{color 3}NeoCrimson {color 1}", "Not a Digimon. Not a human. Something greater!"))
-                narrator.say(page("{color 3}NeoCrimson {color 1}", "With the power of Chaos I will destroy the Net world once and for all!"))
+                narrator.say(page("{color 3}NeoCrimson {color 1}", "With the power of Chaos I will destroy the Net World!"))
                 tamer.say("One more time, {partner}! For everyone in the city!")
                 if fight(slot0, escape=False) == "won":
                     slot0.play(43, wait=True)

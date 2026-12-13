@@ -37,7 +37,6 @@ def station():
     # paid and nothing changed: the portal still leads here, for the next visit with another partner
     if partner.species == Species.Chaosdramon:
         chaosgreymon.say("That data... The Chaos Lord itself.", "I do not raise my blade against my own lord.")
-        tamer.say("{partner}? It knows you?")
         chaosgreymon.say("Go home, human. Bring me a true enemy, and we will fight.")
         wait(1000)
         if recruited(Species.Angemon) or recruited(Species.Monzaemon) or engine.prosperity >= 50:

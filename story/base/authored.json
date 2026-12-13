@@ -128,7 +128,7 @@
     },
     "zones/treasure-hunt/s169-209/script.py": {
       "original_sha256": "e29ef8223c6302b57ba28d3bd79fdf64b1a3d9144fc4e5b84ded559fea072a7e",
-      "authored_sha256": "c91313d8a3e90d613d160db5c2e067aa7b212a30e7ef9f6c4b58a5c9a195a678",
+      "authored_sha256": "00f9695b483371b705b1281224ab380e90546bc40068b1e78fbc5d24e3d090d1",
       "reason": "Treasure hunts of one and three days, with their own prize tables and Gabumon's extra item"
     },
     "zones/libraries/s205/script.py": {

@@ -28,7 +28,7 @@ in [the proposal](../proposals/traits.md); this page says what is built and wher
 | 8 | Guts | +30 % damage below a quarter of its HP |
 | 9 | First Strike | +50 % damage until its first technique of the battle hits (every target of that hit gets it; Counter and finishers neither get nor spend it) |
 | 10 | Sharp Eye | critical hits 25 % of the time (10 %); in the versus mode, which has no critical hits, +5 % damage |
-| 11 | Afflicter | the stun, confusion and flatten chances of its techniques x1.25; poison is not touched |
+| 11 | Afflicter | +10 points on the stun, confusion and flatten chances of its techniques that already have one (max 100 %); poison is not touched |
 | 12 | Brawler | melee techniques +30 % |
 | 13 | Marksman | ranged techniques +12 % |
 | 14 | Sweeper | area techniques +12 % |
