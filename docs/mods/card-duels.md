@@ -167,6 +167,12 @@ rarest of one roll against an easy deck, two against a normal one and three agai
 - The talk box that was open when the routine ran is closed by the duel (`closeBox(0)`); closing it wipes rows
   of the text area, so the table waits a few frames before it writes its text, and again if a box shows up later.
 
+## Cards kept for later
+
+`KEPT` in `tools/card_duel.py` names the cards the story keeps for later. Their row carries flag bit 1
+(`DUEL_CARD_KEPT`): no rival deck is built with them and no duel gives one as its prize. A player who owns one may
+still put it in the deck.
+
 ## The player's deck
 
 - Deck 0 of `duel-decks.json` is the starter deck. The editor ("My deck" at the dispenser) lists every card that
