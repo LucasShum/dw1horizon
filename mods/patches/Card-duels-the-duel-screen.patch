@@ -1,4 +1,4 @@
-From b1f5492863f4930d8e22d48a430ab09796e4010a Mon Sep 17 00:00:00 2001
+From 19808a5f201944ec7ed440f307b37da176dbe8f0 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Fri, 11 Dec 2026 21:17:46 +0000
 Subject: [PATCH] Card duels: the duel screen
@@ -12,13 +12,13 @@ An overlay (DUEL_REL.BIN) with the table of a duel: both fighters with their car
  include/dw/pstat.h       |    5 +
  include/dw/utils.h       |    1 +
  mk/version/us.mk         |    9 +
- src/duel/duel.c          | 1550 ++++++++++++++++++++++++++++++++++++++
+ src/duel/duel.c          | 1914 ++++++++++++++++++++++++++++++++++++++
  src/main/file_table_us.c |    2 +
  src/main/main_menu.c     |    8 +-
  src/main/partner.c       |    7 +
  src/main/utils2.c        |    9 +-
- text/duel/duel.yaml      |  326 ++++++++
- 13 files changed, 1962 insertions(+), 3 deletions(-)
+ text/duel/duel.yaml      |  326 +++++++
+ 13 files changed, 2326 insertions(+), 3 deletions(-)
  create mode 100644 include/dw/duel_game.h
  create mode 100644 src/duel/duel.c
  create mode 100644 text/duel/duel.yaml
@@ -160,10 +160,10 @@ index 58b27850..134916b4 100644
  
 diff --git a/src/duel/duel.c b/src/duel/duel.c
 new file mode 100644
-index 00000000..8cade672
+index 00000000..83d90f75
 --- /dev/null
 +++ b/src/duel/duel.c
-@@ -0,0 +1,1550 @@
+@@ -0,0 +1,1914 @@
 +/*
 + * MOD (card duels, docs/mods/card-duels.md): the duel's screen. The rules are duel_rules.c's; this file shows the
 + * table, takes the player's choices, lets the computer's player make its own and plays each exchange back.
@@ -171,7 +171,8 @@ index 00000000..8cade672
 + * The overlay is read by callDigimonRoutine's routine 20 over the curling overlay's place and stays there, with
 + * the map still loaded, until the duel ends; the script that called it changes screen afterwards. It brings no
 + * pictures of its own: a card's picture is read from the collection's files, made smaller in memory (its colours
-+ * averaged) and sent to the video memory the field leaves free.
++ * averaged) and sent to the video memory the field leaves free. The table itself (panels, frames, bars, buttons) is
++ * drawn from flat and shaded boxes, with the frame of the game's own menus around the hand and the editor's list.
 + */
 +#include <stdlib.h>
 +#include <stdio.h>
@@ -252,7 +253,7 @@ index 00000000..8cade672
 +};
 +
 +enum {
-+	C_TURN, C_PHASE, C_NAME0, C_NAME1, C_HP0, C_HP1, C_EP0, C_EP1, C_KO0, C_KO1, C_DECK0, C_DECK1,
++	C_TURN, C_NAME0, C_NAME1, C_HP0, C_HP1, C_EP0, C_EP1, C_KO0, C_KO1, C_DECK0, C_DECK1,
 +	C_ATK0, C_ATK1, C_ATK2, C_FX, C_OPT0, C_OPT1, C_MSG, C_INFO0, C_INFO1, C_INFO2, C_INFO3, C_INFO4, C_INFO5,
 +	C_COUNT
 +};
@@ -260,38 +261,74 @@ index 00000000..8cade672
 +typedef struct DuelCellDef {
 +	uint8_t row;   /* of the text area, 13 pixels each */
 +	uint8_t u;
-+	uint16_t w;
++	uint16_t w;    /* with CELL_CENTRE or CELL_RIGHT: where the text stands in the cell */
 +	int16_t x, y;  /* on the screen, from its top left */
 +} DuelCellDef;
 +
++#define CELL_CENTRE 0x4000
++#define CELL_RIGHT 0x8000
++#define CELL_W(def) ((def)->w & 0x1ff)
++
++/* The table, top to bottom: the two fighters' panels (the player's left), the line that says what is happening, the
++ * fighter's three attacks, and the tray with the choices, the hand and the card under the cursor. */
++#define PANEL_X0 6
++#define PANEL_X1 164
++#define PANEL_Y 3
++#define PANEL_W 150
++#define PANEL_H 117
++#define ART_X0 (PANEL_X0 + 7)
++#define ART_X1 (PANEL_X1 + 68)
++#define ART_Y 23
++#define STAT_X0 (PANEL_X0 + 88)
++#define STAT_X1 (PANEL_X1 + 6)
++#define BANNER_Y 122
++#define ATTACK_Y 140
++#define TRAY_Y 157
++#define TRAY_H 82
++#define HAND_X 8
++#define HAND_Y 185
++#define HAND_STEP 41
++#define INFO_X 177
++
 +static const DuelCellDef DUEL_CELLS[C_COUNT] = {
-+	{ 0, 0, 64, 8, 4 },     { 0, 64, 188, 80, 4 },
-+	{ 1, 0, 128, 8, 20 },   { 1, 128, 124, 188, 20 },
-+	{ 2, 0, 64, 88, 38 },   { 2, 64, 64, 172, 38 },
-+	{ 2, 128, 64, 88, 62 }, { 2, 192, 60, 172, 62 },
-+	{ 3, 0, 64, 88, 76 },   { 3, 64, 64, 172, 76 },
-+	{ 3, 128, 64, 88, 90 }, { 3, 192, 60, 172, 90 },
-+	{ 4, 0, 80, 8, 143 },   { 4, 80, 80, 88, 143 },  { 4, 160, 80, 168, 143 },
-+	{ 5, 0, 128, 8, 156 },  { 6, 0, 88, 144, 156 },  { 6, 88, 88, 232, 156 },
-+	{ 7, 0, 252, 8, 128 },
-+	{ 8, 0, 144, 178, 172 },  { 9, 0, 144, 178, 183 },  { 10, 0, 144, 178, 194 },
-+	{ 11, 0, 144, 178, 205 }, { 12, 0, 144, 178, 216 }, { 13, 0, 144, 178, 227 },
++	{ 0, 0, 56 | CELL_CENTRE, 6, BANNER_Y + 2 },
++	{ 1, 0, 116, PANEL_X0 + 5, 6 },   { 1, 128, 116 | CELL_RIGHT, PANEL_X1 + 29, 6 },
++	{ 2, 0, 60, STAT_X0, 24 },        { 2, 64, 60, STAT_X1, 24 },
++	{ 2, 128, 60, STAT_X0, 52 },      { 2, 192, 60, STAT_X1, 52 },
++	{ 3, 0, 28, STAT_X0, 68 },        { 3, 64, 28, STAT_X1, 68 },
++	{ 3, 128, 60, STAT_X0, 84 },      { 3, 192, 60, STAT_X1, 84 },
++	{ 4, 0, 52 | CELL_CENTRE, 8, ATTACK_Y + 1 },   { 4, 64, 52 | CELL_CENTRE, 66, ATTACK_Y + 1 },
++	{ 4, 128, 52 | CELL_CENTRE, 124, ATTACK_Y + 1 },
++	{ 5, 0, 128, 184, ATTACK_Y + 1 },
++	{ 6, 0, 80 | CELL_CENTRE, 7, TRAY_Y + 6 },     { 6, 88, 80 | CELL_CENTRE, 90, TRAY_Y + 6 },
++	{ 7, 0, 244 | CELL_CENTRE, 68, BANNER_Y + 2 },
++	{ 8, 0, 136, INFO_X, TRAY_Y + 5 },   { 9, 0, 136, INFO_X, TRAY_Y + 20 },  { 10, 0, 136, INFO_X, TRAY_Y + 31 },
++	{ 11, 0, 136, INFO_X, TRAY_Y + 42 }, { 12, 0, 136, INFO_X, TRAY_Y + 53 }, { 13, 0, 136, INFO_X, TRAY_Y + 64 },
 +};
 +
-+/* The deck editor's cells: the title, the help (its second half beside the first line about a card), the list and the same
-+ * six lines about a card. */
++/* The deck editor's cells: the title, the two helps at the foot (the first is also the warning), the list, how many
++ * cards of each colour the deck holds, and the same six lines about a card. */
 +#define ED_ROWS 7
-+enum { E_TITLE, E_HELP, E_ROW0, E_HELP2 = E_ROW0 + ED_ROWS };
++#define ED_LIST_Y 25
++#define ED_INFO_Y 130
++#define ED_CHART_X 168
++#define ED_FOOT_Y 214
++enum { E_TITLE, E_HELP, E_ROW0, E_HELP2 = E_ROW0 + ED_ROWS, E_COUNT0 };
 +
 +static const DuelCellDef DUEL_EDIT_CELLS[C_COUNT] = {
-+	{ 0, 0, 104, 8, 4 },    { 0, 104, 148, 116, 4 },
-+	{ 1, 0, 168, 8, 24 },   { 2, 0, 168, 8, 38 },   { 3, 0, 168, 8, 52 },   { 4, 0, 168, 8, 66 },
-+	{ 5, 0, 168, 8, 80 },   { 6, 0, 168, 8, 94 },   { 7, 0, 168, 8, 108 },
-+	{ 8, 144, 104, 216, 4 }, { 0, 0, 0, 0, 0 },     { 0, 0, 0, 0, 0 },      { 0, 0, 0, 0, 0 },
-+	{ 0, 0, 0, 0, 0 },      { 0, 0, 0, 0, 0 },      { 0, 0, 0, 0, 0 },      { 0, 0, 0, 0, 0 },
-+	{ 0, 0, 0, 0, 0 },      { 0, 0, 0, 0, 0 },
-+	{ 8, 0, 144, 8, 150 },  { 9, 0, 144, 8, 162 },  { 10, 0, 144, 8, 174 },
-+	{ 11, 0, 144, 8, 186 }, { 12, 0, 144, 8, 198 }, { 13, 0, 144, 8, 210 },
++	{ 0, 0, 104, 9, 5 },    { 0, 104, 148, 10, ED_FOOT_Y + 2 },
++	{ 1, 0, 132, 15, ED_LIST_Y + 1 },      { 2, 0, 132, 15, ED_LIST_Y + 15 }, { 3, 0, 132, 15, ED_LIST_Y + 29 },
++	{ 4, 0, 132, 15, ED_LIST_Y + 43 },     { 5, 0, 132, 15, ED_LIST_Y + 57 }, { 6, 0, 132, 15, ED_LIST_Y + 71 },
++	{ 7, 0, 132, 15, ED_LIST_Y + 85 },
++	{ 8, 144, 104 | CELL_RIGHT, 206, ED_FOOT_Y + 2 },
++	{ 1, 136, 24 | CELL_CENTRE, ED_CHART_X - 1, ED_INFO_Y + 64 },
++	{ 2, 136, 24 | CELL_CENTRE, ED_CHART_X + 28, ED_INFO_Y + 64 },
++	{ 3, 136, 24 | CELL_CENTRE, ED_CHART_X + 57, ED_INFO_Y + 64 },
++	{ 4, 136, 24 | CELL_CENTRE, ED_CHART_X + 86, ED_INFO_Y + 64 },
++	{ 5, 136, 24 | CELL_CENTRE, ED_CHART_X + 115, ED_INFO_Y + 64 },
++	{ 0, 0, 0, 0, 0 },      { 0, 0, 0, 0, 0 },      { 0, 0, 0, 0, 0 },
++	{ 8, 0, 140, 9, ED_INFO_Y + 3 },   { 9, 0, 140, 9, ED_INFO_Y + 19 },  { 10, 0, 140, 9, ED_INFO_Y + 30 },
++	{ 11, 0, 140, 9, ED_INFO_Y + 41 }, { 12, 0, 140, 9, ED_INFO_Y + 52 }, { 13, 0, 140, 9, ED_INFO_Y + 63 },
 +};
 +
 +enum { UI_PLAY, UI_PLAYBACK, UI_OVER, UI_DONE };
@@ -300,6 +337,7 @@ index 00000000..8cade672
 +
 +#define COL_WHITE 1
 +#define COL_RED 3
++#define COL_BLUE 6
 +#define COL_TITLE 7
 +#define COL_GREY 9
 +
@@ -320,6 +358,10 @@ index 00000000..8cade672
 +	uint8_t optionCount;
 +	uint8_t ready;
 +	uint8_t msgColour;
++	uint8_t msgTimer; /* ticks the message stays on the line before the phase's words come back */
++	uint8_t anim;     /* frames drawn: the cursor's glow */
++	uint8_t infoWho;  /* whose card the six lines describe: 0 the hand's, 1 the player's fighter, 2 the rival's */
++	uint16_t infoId;  /* that card, or DUEL_CARD_NONE when there are no lines */
 +	int16_t timer;
 +	uint16_t shownActive[2];
 +	uint16_t shownHand[DUEL_HAND_SIZE];
@@ -337,6 +379,9 @@ index 00000000..8cade672
 +	uint16_t artHave[SLOT_COUNT];
 +	uint32_t cellHash[C_COUNT];
 +	uint32_t cellShown; /* one bit per cell */
++	uint8_t cellW[C_COUNT]; /* each text's width, for the cells that centre it */
++	uint8_t *pkt;     /* drawing: the next packet's place, and the last packet linked */
++	void *tail;
 +	char msg[64];
 +} DuelScreen;
 +
@@ -353,6 +398,7 @@ index 00000000..8cade672
 +	int16_t total;
 +	uint8_t hold;
 +	uint8_t warn;
++	uint8_t colours[DUEL_COLOURS]; /* the deck's cards of each colour */
 +	uint8_t leaving; /* done: waits for the buttons to be let go, or START would pause the world */
 +} DuelEditor;
 +
@@ -458,7 +504,7 @@ index 00000000..8cade672
 +	const DuelCellDef *def = &DS.cells[cell];
 +	const uint8_t *s;
 +	uint32_t hash = 0x811C9DC5 ^ (uint32_t)colour;
-+	int32_t saved;
++	int32_t saved, w, mode;
 +	RECT area;
 +
 +	for (s = (const uint8_t *)str; *s != 0; s++) {
@@ -470,13 +516,20 @@ index 00000000..8cade672
 +		return;
 +	}
 +	DS.cellHash[cell] = hash;
-+	setRECT(&area, def->u, def->row * 13, def->w, 13);
++	setRECT(&area, def->u, def->row * 13, CELL_W(def), 13);
 +	clearTextSubArea(&area);
 +	setTextColor(colour);
 +	saved = MOD_OPT_BUTTONS; /* the three attacks are the pad's own buttons, whatever confirms in the menus */
 +	MOD_OPT_BUTTONS = 0;
-+	drawString((char *)str, def->u, def->row * 13);
++	mode = fitStringMode((char *)str, CELL_W(def)); /* a text too long for its cell is drawn tighter where the font can */
++	if (mode == FIT_VANILLA) {
++		drawString((char *)str, def->u, def->row * 13);
++		w = measureStringMode((char *)str, FIT_VANILLA);
++	} else {
++		w = drawStringMode((char *)str, def->u, def->row * 13, mode);
++	}
 +	MOD_OPT_BUTTONS = saved;
++	DS.cellW[cell] = w > CELL_W(def) ? CELL_W(def) : w < 0 ? 0 : w;
 +}
 +
 +static void duelMessage(const char *str, int32_t colour)
@@ -484,6 +537,7 @@ index 00000000..8cade672
 +	strncpy(DS.msg, (char *)str, sizeof DS.msg - 1);
 +	DS.msg[sizeof DS.msg - 1] = 0;
 +	DS.msgColour = colour;
++	DS.msgTimer = 80;
 +}
 +
 +/* ---- card pictures ---- */
@@ -644,10 +698,12 @@ index 00000000..8cade672
 +	const DuelCard *c = duelCard(&DS.duel, id);
 +	char line[64];
 +
++	DS.infoId = DUEL_CARD_NONE;
 +	if (!(c->flags & DUEL_CARD_REAL)) {
 +		return;
 +	}
-+	duelCell(C_INFO0, duelName(id), COL_TITLE);
++	DS.infoId = id;
++	duelCell(C_INFO0, duelName(id), COL_WHITE);
 +	sprintf(line, DUEL_STR_INFO_COST, DUEL_LEVEL_NAMES[c->level < DUEL_LEVELS ? c->level : 0],
 +	        DUEL_COLOUR_NAMES[c->colour < DUEL_COLOURS ? c->colour : 0]);
 +	duelCell(C_INFO1, line, COL_WHITE);
@@ -676,6 +732,8 @@ index 00000000..8cade672
 +	DS.cellShown = 0;
 +	duelOptions();
 +
++	DS.infoId = DUEL_CARD_NONE;
++	DS.infoWho = 0;
 +	sprintf(line, DUEL_STR_TURN, DS.shownTurn + 1);
 +	duelCell(C_TURN, line, COL_WHITE);
 +	phase = DUEL_STR_PH_BATTLE;
@@ -692,7 +750,12 @@ index 00000000..8cade672
 +			phase = DUEL_STR_PH_EVOLVE;
 +		}
 +	}
-+	duelCell(C_PHASE, phase, COL_TITLE);
++	/* one line says what is happening: what was just done for a moment, then what the player is to do */
++	if (DS.msg[0] != 0 && (DS.ui != UI_PLAY || DS.msgTimer != 0)) {
++		duelCell(C_MSG, DS.msg, DS.msgColour);
++	} else {
++		duelCell(C_MSG, phase, COL_TITLE);
++	}
 +
 +	for (p = 0; p < 2; p++) {
 +		DS.artWant[SLOT_FIGHTER0 + p] = DS.shownActive[p];
@@ -704,8 +767,16 @@ index 00000000..8cade672
 +			duelCell(C_HP0 + p, line, DS.barHp[p] * 4 <= duelShownMaxHp(p) ? COL_RED : COL_WHITE);
 +		}
 +		sprintf(line, DUEL_STR_EP, d->side[p].points * 10);
-+		duelCell(C_EP0 + p, line, COL_WHITE);
-+		sprintf(line, DUEL_STR_KOS, DS.shownKos[p]);
++		duelCell(C_EP0 + p, line, COL_BLUE);
++		/* the knock-outs are three lamps beside the word: the text up to its number */
++		strncpy(line, DUEL_STR_KOS, 15);
++		line[15] = 0;
++		for (i = 0; line[i] != 0 && line[i] != '%'; i++) {
++		}
++		while (i > 0 && line[i - 1] == ' ') {
++			i--;
++		}
++		line[i] = 0;
 +		duelCell(C_KO0 + p, line, COL_WHITE);
 +		sprintf(line, DUEL_STR_DECK, d->side[p].deckCount);
 +		duelCell(C_DECK0 + p, line, COL_GREY);
@@ -747,9 +818,6 @@ index 00000000..8cade672
 +		}
 +		duelCell(C_OPT0 + i, name, COL_WHITE);
 +	}
-+	if (DS.msg[0] != 0) {
-+		duelCell(C_MSG, DS.msg, DS.msgColour);
-+	}
 +
 +	/* the bottom: the hand and the card under the cursor, or the exchange's support cards */
 +	for (i = 0; i < DUEL_HAND_SIZE; i++) {
@@ -776,8 +844,10 @@ index 00000000..8cade672
 +		id = DS.shownHand[DS.cursor];
 +		if ((POLLED_INPUT & 0x80) != 0) {
 +			id = DS.shownActive[1]; /* SQUARE held: the rival's fighter */
++			DS.infoWho = 2;
 +		} else if (DS.row != 0 || (DS.ui == UI_PLAY && d->phase == DUEL_PHASE_ATTACK)) {
 +			id = DS.shownActive[0];
++			DS.infoWho = 1;
 +		}
 +		duelInfo(id);
 +	}
@@ -1291,6 +1361,18 @@ index 00000000..8cade672
 +	int32_t i, id;
 +
 +	DS.cellShown = 0;
++	DS.infoId = DUEL_CARD_NONE;
++	memset(ED.colours, 0, sizeof ED.colours);
++	for (i = 0; i < ED.count; i++) {
++		id = DS.cards[ED.list[i]].colour;
++		if (id < DUEL_COLOURS) {
++			ED.colours[id] += ED.inDeck[ED.list[i]];
++		}
++	}
++	for (i = 0; i < DUEL_COLOURS; i++) {
++		sprintf(line, "%d", ED.colours[i]);
++		duelCell(E_COUNT0 + i, line, ED.colours[i] != 0 ? COL_WHITE : COL_GREY);
++	}
 +	sprintf(line, DUEL_STR_ED_TITLE, ED.total, DUEL_DECK_SIZE);
 +	duelCell(E_TITLE, line, ED.total == DUEL_DECK_SIZE ? COL_TITLE : COL_RED);
 +	if (ED.warn) {
@@ -1440,6 +1522,9 @@ index 00000000..8cade672
 +		return;
 +	}
 +	duelArtTick();
++	if (DS.msgTimer != 0) {
++		DS.msgTimer--;
++	}
 +	for (p = 0; p < 2; p++) { /* the HP shown runs to the HP held */
 +		step = (DS.shownHp[p] - DS.barHp[p]) / 6;
 +		if (step == 0) {
@@ -1510,43 +1595,167 @@ index 00000000..8cade672
 +
 +/* ---- drawing ---- */
 +
-+static void duelBox(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t rgb, int32_t layer)
-+{
-+	GsBOXF box;
++/*
++ * The table is one chain of packets in the order they are painted: each new one is linked after the last, so what
++ * is drawn later lies on top. The chain hangs from one place of the ordering table, behind the texts and the menus'
++ * frame. Nothing else may take packets (GsSortBoxFill, drawLine2P, renderString, renderUIBoxBorder) between
++ * duelBegin and duelEnd: they would be written over.
++ */
++#define LAYER_TEXT 4
++#define LAYER_FRAME 7
++#define LAYER_TABLE 8
 +
-+	box.attribute = 0;
-+	box.r = rgb >> 16;
-+	box.g = rgb >> 8;
-+	box.b = rgb;
-+	box.x = x - 160;
-+	box.y = y - 120;
-+	setWH(&box, w, h);
-+	GsSortBoxFill(&box, ACTIVE_ORDERING_TABLE, layer);
++#define RGB_DARK(c) (((c) >> 1) & 0x7f7f7f)
++#define RGB_LIGHT(c) ((c) + ((((c) ^ 0xffffff) >> 1) & 0x7f7f7f))
++#define RGB_INK 0x020202
++#define RGB_EDGE 0x4868a0
++#define RGB_NOTYPE 0x3a4660
++#define RGB_LAMP 0xffe060
++#define OWNER_RGB(p) ((p) == 0 ? 0x3c8cf0 : 0xe85040)
++
++static void duelLink(void *prim, int32_t size)
++{
++	if (DS.tail == NULL) {
++		AddPrim(ACTIVE_ORDERING_TABLE->org + LAYER_TABLE, prim);
++	} else {
++		AddPrim(DS.tail, prim);
++	}
++	DS.tail = prim;
++	DS.pkt = (uint8_t *)prim + size;
 +}
 +
-+#define LAYER_TEXT 4
-+#define LAYER_CURSOR 5
-+#define LAYER_CARD 6
-+#define LAYER_PANEL 7
-+#define LAYER_BACK 8
++/* the cards' page of video memory for the sprites, and whether the shaded boxes are dithered */
++static void duelMode(int32_t dither)
++{
++	DR_TPAGE *p = (DR_TPAGE *)DS.pkt;
 +
-+/* a card of slot's picture at (x, y), or its back while the picture is not there */
-+static SPRT *duelCardSprite(SPRT *p, int32_t slot, int32_t x, int32_t y)
++	setDrawTPage(p, 1, dither, getTPage(2, 0, DUEL_VRAM_X, DUEL_VRAM_Y));
++	duelLink(p, sizeof *p);
++}
++
++static void duelFill(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t rgb)
++{
++	TILE *p = (TILE *)DS.pkt;
++
++	if (w <= 0 || h <= 0) {
++		return;
++	}
++	setTile(p);
++	setRGB0(p, rgb >> 16, rgb >> 8, rgb);
++	setXY0(p, x - 160, y - 120);
++	setWH(p, w, h);
++	duelLink(p, sizeof *p);
++}
++
++/* a box shaded from its top colour to its bottom colour */
++static void duelGrad(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t top, uint32_t bottom)
++{
++	POLY_G4 *p = (POLY_G4 *)DS.pkt;
++
++	if (w <= 0 || h <= 0) {
++		return;
++	}
++	setPolyG4(p);
++	setRGB0(p, top >> 16, top >> 8, top);
++	setRGB1(p, top >> 16, top >> 8, top);
++	setRGB2(p, bottom >> 16, bottom >> 8, bottom);
++	setRGB3(p, bottom >> 16, bottom >> 8, bottom);
++	setXYWH(p, x - 160, y - 120, w, h);
++	duelLink(p, sizeof *p);
++}
++
++/* a line one pixel thick around a box: its top and left in one colour, its bottom and right in the other */
++static void duelBevel(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t light, uint32_t dark)
++{
++	duelFill(x, y, w, 1, light);
++	duelFill(x, y, 1, h, light);
++	duelFill(x, y + h - 1, w, 1, dark);
++	duelFill(x + w - 1, y, 1, h, dark);
++}
++
++static void duelBegin(void)
++{
++	DS.pkt = (uint8_t *)GsGetWorkBase();
++	DS.tail = NULL;
++	duelMode(1);
++	duelGrad(0, 0, 320, 240, 0x0c2038, 0x040810); /* the table's cloth: it hides the map behind */
++}
++
++static void duelEnd(void)
++{
++	duelMode(0);
++	GsSetWorkBase((PACKET *)DS.pkt);
++}
++
++/* the cursor's colour: gold that brightens and dims */
++static uint32_t duelGlow(void)
++{
++	int32_t t = DS.anim & 31;
++
++	if (t > 15) {
++		t = 31 - t;
++	}
++	return 0xf0c020 + ((t * 3) << 8) + t * 8;
++}
++
++/* a panel: an ink line, a line of the edge's colour, a shaded inside */
++static void duelPanel(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t edge)
++{
++	duelFill(x, y, w, h, RGB_INK);
++	duelFill(x + 1, y + 1, w - 2, h - 2, edge);
++	duelGrad(x + 2, y + 2, w - 4, h - 4, 0x1e2c50, 0x101830);
++}
++
++/* the strip a name stands on, in the card's colour */
++static void duelHeader(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t rgb)
++{
++	duelGrad(x, y, w, h, rgb, RGB_DARK(rgb));
++	duelFill(x, y, w, 1, RGB_LIGHT(rgb));
++	duelFill(x, y + h, w, 1, RGB_INK);
++}
++
++/* a card's level: one to four lamps */
++static void duelPips(int32_t x, int32_t y, int32_t lit)
++{
++	int32_t i;
++
++	for (i = 0; i < DUEL_LEVELS; i++) {
++		duelFill(x + i * 6, y, 5, 5, RGB_INK);
++		duelFill(x + i * 6 + 1, y + 1, 3, 3, i < lit ? RGB_LAMP : 0x283048);
++	}
++}
++
++/* a card's frame around a picture of w by h at (x, y): a shadow, an ink line and `thick` pixels of its colour */
++static void duelCardFrame(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t rgb, int32_t thick)
++{
++	int32_t o = thick + 1;
++
++	duelFill(x - o + 2, y - o + 2, w + o * 2, h + o * 2, 0x04060c);
++	duelFill(x - o, y - o, w + o * 2, h + o * 2, RGB_INK);
++	duelFill(x - thick, y - thick, w + thick * 2, h + thick * 2, rgb);
++	duelFill(x - thick, y - thick, w + thick * 2, 1, RGB_LIGHT(rgb));
++	duelFill(x - thick, y - thick, 1, h + thick * 2, RGB_LIGHT(rgb));
++}
++
++/* a place where no card lies */
++static void duelSlot(int32_t x, int32_t y, int32_t w, int32_t h)
++{
++	duelFill(x - 2, y - 2, w + 4, h + 4, 0x26324e);
++	duelGrad(x - 1, y - 1, w + 2, h + 2, 0x080c18, 0x10182c);
++	duelBevel(x + 4, y + 4, w - 8, h - 8, 0x1c2640, 0x1c2640);
++}
++
++/* a slot's picture at (x, y), or a card's back while the picture is on its way */
++static void duelArt(int32_t slot, int32_t x, int32_t y)
 +{
 +	int32_t big = slot < SLOT_HAND;
 +	int32_t w = big ? DUEL_BIG_W : DUEL_SMALL_W, h = big ? DUEL_BIG_H : DUEL_SMALL_H;
++	SPRT *p = (SPRT *)DS.pkt;
 +
-+	if (DS.artWant[slot] == DUEL_CARD_NONE) {
-+		return p;
-+	}
-+	if (DS.artHave[slot] != DS.artWant[slot]) {
-+		if (p == NULL) { /* the pass of the boxes: they take their packets from the same work area */
-+			duelBox(x, y, w, h, 0x304878, LAYER_CARD);
-+		}
-+		return p;
-+	}
-+	if (p == NULL) {
-+		return p;
++	if (DS.artHave[slot] != DS.artWant[slot] || DS.artWant[slot] == DUEL_CARD_NONE) {
++		duelGrad(x, y, w, h, 0x304878, 0x182848);
++		duelBevel(x + 3, y + 3, w - 6, h - 6, 0x4868a0, 0x4868a0);
++		return;
 +	}
 +	setSprt(p);
 +	setRGB0(p, 0x80, 0x80, 0x80);
@@ -1554,112 +1763,267 @@ index 00000000..8cade672
 +	setUV0(p, DUEL_SLOT_UV[slot][0], DUEL_SLOT_UV[slot][1]);
 +	setWH(p, w, h);
 +	p->clut = 0;
-+	AddPrim(ACTIVE_ORDERING_TABLE->org + LAYER_CARD, p);
-+	return p + 1;
++	duelLink(p, sizeof *p);
++}
++
++/* a button or an attack's plate: 0 at rest, 1 under the cursor, 2 chosen */
++static void duelChip(int32_t x, int32_t y, int32_t w, int32_t h, int32_t state)
++{
++	duelFill(x, y, w, h, RGB_INK);
++	if (state != 0) {
++		duelFill(x + 1, y + 1, w - 2, h - 2, state == 1 ? duelGlow() : 0xf0c830);
++		duelGrad(x + 2, y + 2, w - 4, h - 4, 0x3c64d0, 0x1c3080);
++	} else {
++		duelBevel(x + 1, y + 1, w - 2, h - 2, 0x4a5c88, 0x141c30);
++		duelGrad(x + 2, y + 2, w - 4, h - 4, 0x222e50, 0x141c34);
++	}
++}
++
++/* an HP bar: green, yellow at half, red at a quarter */
++static void duelBar(int32_t x, int32_t y, int32_t w, int32_t value, int32_t max)
++{
++	uint32_t rgb = value * 2 > max ? 0x40d848 : value * 4 > max ? 0xf0d030 : 0xf04830;
++	int32_t n = value * (w - 2) / max;
++
++	if (n > w - 2) {
++		n = w - 2;
++	}
++	if (n <= 0 && value > 0) {
++		n = 1;
++	}
++	duelFill(x, y, w, 9, RGB_INK);
++	duelGrad(x + 1, y + 1, w - 2, 7, 0x1a2030, 0x0c0e18);
++	duelGrad(x + 1, y + 1, n, 7, rgb, RGB_DARK(rgb));
++	duelFill(x + 1, y + 1, n, 1, RGB_LIGHT(rgb));
++}
++
++static uint32_t duelCardRgb(const DuelCard *c)
++{
++	return (c->flags & DUEL_CARD_REAL) ? DUEL_COLOUR_RGB[c->colour < DUEL_COLOURS ? c->colour : 0] : RGB_NOTYPE;
++}
++
++/* one player's panel: the name on its colour, the card, HP, and the knock-outs scored as lamps */
++static void duelDrawFighter(int32_t p)
++{
++	const DuelCard *c = duelCard(&DS.duel, DS.shownActive[p]);
++	int32_t real = DS.shownActive[p] != DUEL_CARD_NONE && (c->flags & DUEL_CARD_REAL) != 0;
++	int32_t x = p == 0 ? PANEL_X0 : PANEL_X1, ax = p == 0 ? ART_X0 : ART_X1, sx = p == 0 ? STAT_X0 : STAT_X1;
++	uint32_t rgb = real ? duelCardRgb(c) : RGB_NOTYPE;
++	int32_t i;
++
++	duelPanel(x, PANEL_Y, PANEL_W, PANEL_H, OWNER_RGB(p));
++	duelHeader(x + 2, PANEL_Y + 2, PANEL_W - 4, 13, rgb);
++	if (real) {
++		duelPips(p == 0 ? x + PANEL_W - 29 : x + 6, PANEL_Y + 6, c->level + 1);
++		duelCardFrame(ax, ART_Y, DUEL_BIG_W, DUEL_BIG_H, rgb, 2);
++		if (DS.infoWho == p + 1 && DS.infoId != DUEL_CARD_NONE) { /* the lines below are about this card */
++			duelBevel(ax - 3, ART_Y - 3, DUEL_BIG_W + 6, DUEL_BIG_H + 6, 0xffffff, 0xffffff);
++		}
++		duelArt(SLOT_FIGHTER0 + p, ax, ART_Y);
++		duelBar(sx, 38, 60, DS.barHp[p], duelShownMaxHp(p));
++	} else {
++		duelSlot(ax, ART_Y, DUEL_BIG_W, DUEL_BIG_H);
++	}
++	for (i = 0; i < DUEL_KOS_TO_WIN; i++) {
++		duelFill(sx + 30 + i * 10, 69, 9, 9, RGB_INK);
++		if (i < DS.shownKos[p]) {
++			duelGrad(sx + 31 + i * 10, 70, 7, 7, RGB_LAMP, 0xc08010);
++		} else {
++			duelGrad(sx + 31 + i * 10, 70, 7, 7, 0x1a2440, 0x101828);
++		}
++	}
++}
++
++static void duelDrawTable(void)
++{
++	const Duel *d = &DS.duel;
++	int32_t i, p, x, y, chosen = DUEL_NO_BUTTON, choosing = 0, active = 0;
++
++	duelDrawFighter(0);
++	duelDrawFighter(1);
++
++	/* the line that says what is happening, the turn at its left */
++	duelFill(4, BANNER_Y, 312, 16, RGB_INK);
++	duelGrad(5, BANNER_Y + 1, 310, 14, 0x2c4078, 0x141e40);
++	duelFill(5, BANNER_Y + 1, 310, 1, 0x6484c0);
++	duelFill(5, BANNER_Y + 1, 58, 14, 0x0c1224);
++	duelFill(63, BANNER_Y + 1, 1, 14, 0x6484c0);
++
++	/* the fighter's three attacks: lit while one is to be chosen, the chosen one after */
++	if (DS.ui == UI_PLAYBACK) {
++		chosen = DS.ex.strike[DS.ex.strike[0].by == 0 ? 0 : 1].button;
++	} else if (DS.ui == UI_PLAY && d->phase == DUEL_PHASE_ATTACK) {
++		choosing = d->side[0].button == DUEL_NO_BUTTON;
++	} else if (DS.ui == UI_PLAY && d->phase == DUEL_PHASE_SUPPORT) {
++		chosen = d->side[0].button;
++	}
++	for (i = 0; i < DUEL_BUTTONS; i++) {
++		duelChip(6 + i * 58, ATTACK_Y, 56, 15, choosing ? 1 : chosen == i ? 2 : 0);
++	}
++
++	/* the tray: the choices over the hand, the card's lines at the right */
++	duelGrad(5, TRAY_Y + 3, 310, TRAY_H - 6, 0x243866, 0x0e1830);
++	duelGrad(5, TRAY_Y + 3, 166, 17, 0x080c18, 0x121c38);
++	duelFill(5, TRAY_Y + 20, 166, 1, RGB_INK);
++	duelFill(171, TRAY_Y + 3, 1, TRAY_H - 6, RGB_INK);
++	duelFill(172, TRAY_Y + 3, 1, TRAY_H - 6, 0x7a6a3a);
++	for (i = 0; i < DS.optionCount; i++) {
++		duelChip(6 + i * 83, TRAY_Y + 5, 82, 14, DS.row != 0 && DS.opt == i);
++	}
++	if (DS.supports) { /* the exchange's two support cards, each over its player's colour */
++		for (p = 0; p < 2; p++) {
++			x = p == 0 ? 30 : 104;
++			duelFill(x - 2, HAND_Y + DUEL_SMALL_H + 3, DUEL_SMALL_W + 4, 2, OWNER_RGB(p));
++			if (DS.shownSupport[p] == DUEL_CARD_NONE) {
++				duelSlot(x, HAND_Y, DUEL_SMALL_W, DUEL_SMALL_H);
++				continue;
++			}
++			duelCardFrame(x, HAND_Y, DUEL_SMALL_W, DUEL_SMALL_H, duelCardRgb(duelCard(d, DS.shownSupport[p])), 1);
++			duelArt(SLOT_SUPPORT0 + p, x, HAND_Y);
++			duelHeader(173, p == 0 ? TRAY_Y + 3 : TRAY_Y + 41, 142, p == 0 ? 14 : 12, RGB_DARK(OWNER_RGB(p)));
++		}
++		return;
++	}
++	if (DS.ui == UI_PLAY) {
++		active = (d->phase == DUEL_PHASE_PLACE || d->phase == DUEL_PHASE_EVOLVE)
++		             ? d->turn == 0
++		             : (d->phase == DUEL_PHASE_SUPPORT && duelSupportTurn(d) == 0);
++	}
++	for (i = 0; i < DUEL_HAND_SIZE; i++) {
++		int32_t cur = DS.row == 0 && DS.cursor == i;
++
++		x = HAND_X + i * HAND_STEP;
++		y = HAND_Y;
++		if (DS.shownHand[i] == DUEL_CARD_NONE) {
++			duelSlot(x, y, DUEL_SMALL_W, DUEL_SMALL_H);
++		} else if (cur && active) { /* the cursor's card stands out of the row in a gold frame */
++			y -= 4;
++			duelCardFrame(x, y, DUEL_SMALL_W, DUEL_SMALL_H, duelGlow(), 2);
++			duelArt(SLOT_HAND + i, x, y);
++		} else {
++			duelCardFrame(x, y, DUEL_SMALL_W, DUEL_SMALL_H,
++			              cur && DS.infoWho == 0 ? 0xe0e8ff : duelCardRgb(duelCard(d, DS.shownHand[i])), 1);
++			duelArt(SLOT_HAND + i, x, y);
++		}
++	}
++	duelHeader(173, TRAY_Y + 3, 142, 14, duelCardRgb(duelCard(d, DS.infoId)));
++	if (DS.infoId != DUEL_CARD_NONE) {
++		duelPips(291, TRAY_Y + 8, duelCard(d, DS.infoId)->level + 1);
++	}
++}
++
++static void duelDrawEditor(void)
++{
++	const DuelCard *c = duelCard(&DS.duel, DS.infoId);
++	uint32_t rgb = duelCardRgb(c);
++	int32_t i, k, id, y, h;
++
++	/* the title and the deck's thirty places */
++	duelFill(4, 3, 312, 16, RGB_INK);
++	duelGrad(5, 4, 310, 14, 0x2c4078, 0x141e40);
++	duelFill(5, 4, 310, 1, 0x6484c0);
++	duelFill(188, 6, 123, 10, RGB_INK);
++	for (i = 0; i < DUEL_DECK_SIZE; i++) {
++		duelFill(190 + i * 4, 8, 3, 6, i >= ED.total ? 0x1a2440 : ED.total == DUEL_DECK_SIZE ? 0xf0c830 : 0xe85040);
++	}
++
++	/* the list */
++	duelGrad(5, ED_LIST_Y - 1, 184, 100, 0x1c2a50, 0x101830);
++	for (i = 0; i < ED_ROWS && ED.top + i < ED.count; i++) {
++		id = ED.list[ED.top + i];
++		y = ED_LIST_Y + i * 14;
++		if (ED.top + i == ED.cursor) {
++			duelFill(6, y, 177, 14, duelGlow());
++			duelGrad(7, y + 1, 175, 12, 0x3c64d0, 0x1c3080);
++		} else if (i & 1) {
++			duelFill(6, y, 177, 14, 0x18243e);
++		}
++		duelFill(8, y + 2, 4, 10, duelCardRgb(duelCard(&DS.duel, id)));
++		for (k = 0; k < ED.avail[id] && k < DUEL_COPIES_MAX; k++) { /* the copies: in the deck, or only owned */
++			duelFill(152 + k * 8, y + 4, 6, 6, RGB_INK);
++			duelFill(153 + k * 8, y + 5, 4, 4, k < ED.inDeck[id] ? RGB_LAMP : 0x34446c);
++		}
++	}
++	if (ED.count > ED_ROWS) { /* where the list stands */
++		h = ED_ROWS * 14 * ED_ROWS / ED.count;
++		if (h < 8) {
++			h = 8;
++		}
++		duelFill(184, ED_LIST_Y, 3, ED_ROWS * 14, 0x080c18);
++		duelFill(184, ED_LIST_Y + ED.top * (ED_ROWS * 14 - h) / (ED.count - ED_ROWS), 3, h, 0xf0c830);
++	}
++
++	/* the card under the cursor */
++	duelPanel(196, 21, 120, 106, RGB_EDGE);
++	if (DS.infoId != DUEL_CARD_NONE) {
++		duelCardFrame(218, 29, DUEL_BIG_W, DUEL_BIG_H, rgb, 2);
++		duelArt(SLOT_FIGHTER1, 218, 29);
++	} else {
++		duelSlot(218, 29, DUEL_BIG_W, DUEL_BIG_H);
++	}
++	duelPanel(4, ED_INFO_Y, 152, 80, RGB_EDGE);
++	duelHeader(6, ED_INFO_Y + 2, 148, 14, rgb);
++	if (DS.infoId != DUEL_CARD_NONE) {
++		duelPips(127, ED_INFO_Y + 7, c->level + 1);
++	}
++
++	/* the deck's cards by colour */
++	duelPanel(160, ED_INFO_Y, 156, 80, RGB_EDGE);
++	for (i = 0; i < DUEL_COLOURS; i++) {
++		h = ED.colours[i] * 52 / DUEL_DECK_SIZE;
++		duelFill(ED_CHART_X + i * 29, ED_INFO_Y + 8, 22, 54, 0x0a0e1c);
++		duelGrad(ED_CHART_X + i * 29 + 1, ED_INFO_Y + 61 - h, 20, h, DUEL_COLOUR_RGB[i], RGB_DARK(DUEL_COLOUR_RGB[i]));
++		duelFill(ED_CHART_X + i * 29 + 1, ED_INFO_Y + 61, 20, 1, DUEL_COLOUR_RGB[i]);
++	}
++
++	/* the foot: what START and SELECT do */
++	duelFill(4, ED_FOOT_Y, 312, 16, RGB_INK);
++	duelFill(5, ED_FOOT_Y + 1, 310, 14, 0x0c1224);
 +}
 +
 +static void duelRender(int32_t instanceId)
 +{
-+	const Duel *d = &DS.duel;
-+	SPRT *p;
-+	DR_TPAGE *tp;
-+	int32_t i, x, max, w;
++	RECT frame;
++	int32_t i, x, w;
 +
 +	(void)instanceId;
 +	if (!DS.ready || DS.ui == UI_DONE) {
 +		return;
 +	}
-+	if (DS.boot != 0) {
-+		duelBox(0, 0, 320, 240, 0x0c1428, LAYER_BACK);
-+		return;
-+	}
-+	for (i = 0; i < C_COUNT; i++) {
-+		const DuelCellDef *def = &DS.cells[i];
++	DS.anim++;
++	if (DS.boot == 0) {
++		for (i = 0; i < C_COUNT; i++) {
++			const DuelCellDef *def = &DS.cells[i];
 +
-+		if (DS.cellShown & (1u << i)) {
-+			renderString(0, def->x - 160, def->y - 120, def->w, 12, def->u, def->row * 13, LAYER_TEXT, 1);
-+		}
-+	}
-+	if (DS.editor) {
-+		duelBox(4, 23 + (ED.cursor - ED.top) * 14, 176, 14, 0x3050b0, LAYER_PANEL);
-+		if (ED.count > ED_ROWS) { /* where the list stands */
-+			duelBox(184, 24 + ED.top * (ED_ROWS * 14 - 12) / (ED.count - ED_ROWS), 3, 12, 0xf0d040, LAYER_CARD);
-+			duelBox(184, 24, 3, ED_ROWS * 14, 0x101018, LAYER_PANEL);
-+		}
-+		p = duelCardSprite(NULL, SLOT_FIGHTER1, 222, 34);
-+		p = duelCardSprite((SPRT *)GsGetWorkBase(), SLOT_FIGHTER1, 222, 34);
-+		tp = (DR_TPAGE *)p;
-+		setDrawTPage(tp, 1, 0, getTPage(2, 0, DUEL_VRAM_X, DUEL_VRAM_Y));
-+		AddPrim(ACTIVE_ORDERING_TABLE->org + LAYER_CARD, tp++);
-+		GsSetWorkBase((PACKET *)tp);
-+		if (ED.count > 0) {
-+			const DuelCard *c = duelCard(d, ED.list[ED.cursor]);
-+
-+			duelBox(220, 32, DUEL_BIG_W + 4, DUEL_BIG_H + 4, DUEL_COLOUR_RGB[c->colour < DUEL_COLOURS ? c->colour : 0],
-+			        LAYER_PANEL);
-+		}
-+		duelBox(0, 0, 320, 17, 0x182848, LAYER_PANEL);
-+		duelBox(0, 144, 320, 96, 0x1c2c50, LAYER_PANEL);
-+		duelBox(0, 0, 320, 240, 0x0c1428, LAYER_BACK);
-+		return;
-+	}
-+	/* the cursor */
-+	if (DS.ui == UI_PLAY && !DS.supports) {
-+		if (DS.row != 0 && DS.optionCount > 0) {
-+			const DuelCellDef *def = &DUEL_CELLS[C_OPT0 + DS.opt];
-+
-+			duelBox(def->x - 4, def->y - 1, def->w + 4, 14, 0x3050b0, LAYER_PANEL);
-+		} else if ((d->phase == DUEL_PHASE_PLACE || d->phase == DUEL_PHASE_EVOLVE) ? d->turn == 0
-+		                                                                             : (d->phase == DUEL_PHASE_SUPPORT &&
-+		                                                                                duelSupportTurn(d) == 0)) {
-+			if (d->side[0].hand[DS.cursor] != DUEL_CARD_NONE) {
-+				duelBox(8 + DS.cursor * 42 - 2, 176 - 2, DUEL_SMALL_W + 4, DUEL_SMALL_H + 4, 0xf0d040, LAYER_PANEL);
++			if (!(DS.cellShown & (1u << i))) {
++				continue;
 +			}
-+		}
-+	}
-+
-+	for (p = NULL, i = 0; i < 2; i++) { /* first the boxes of the cards still loading, then the sprites */
-+		if (i == 1) {
-+			p = (SPRT *)GsGetWorkBase();
-+		}
-+		p = duelCardSprite(p, SLOT_FIGHTER0, 8, 34);
-+		p = duelCardSprite(p, SLOT_FIGHTER1, 237, 34);
-+		for (x = 0; x < DUEL_HAND_SIZE; x++) {
-+			p = duelCardSprite(p, SLOT_HAND + x, 8 + x * 42, DS.row == 0 && DS.cursor == x ? 176 : 180);
-+		}
-+		p = duelCardSprite(p, SLOT_SUPPORT0, 8, 180);
-+		p = duelCardSprite(p, SLOT_SUPPORT1, 92, 180);
-+	}
-+	tp = (DR_TPAGE *)p;
-+	setDrawTPage(tp, 1, 0, getTPage(2, 0, DUEL_VRAM_X, DUEL_VRAM_Y));
-+	AddPrim(ACTIVE_ORDERING_TABLE->org + LAYER_CARD, tp++);
-+	GsSetWorkBase((PACKET *)tp);
-+
-+	/* each fighter's frame in its colour, and its HP bar */
-+	for (i = 0; i < 2; i++) {
-+		const DuelCard *c = duelCard(d, DS.shownActive[i]);
-+
-+		x = i == 0 ? 8 : 237;
-+		duelBox(x - 2, 32, DUEL_BIG_W + 4, DUEL_BIG_H + 4,
-+		        (c->flags & DUEL_CARD_REAL) ? DUEL_COLOUR_RGB[c->colour < DUEL_COLOURS ? c->colour : 0] : 0x283048, LAYER_PANEL);
-+		if ((c->flags & DUEL_CARD_REAL)) {
-+			x = i == 0 ? 88 : 172;
-+			max = duelShownMaxHp(i);
-+			w = DS.barHp[i] * 56 / max;
-+			if (w > 56) {
-+				w = 56;
++			w = CELL_W(def);
++			x = def->x;
++			if (def->w & CELL_CENTRE) {
++				x += (w - DS.cellW[i]) / 2;
++			} else if (def->w & CELL_RIGHT) {
++				x += w - DS.cellW[i];
 +			}
-+			if (w > 0) {
-+				duelBox(x, 53, w, 5, DS.barHp[i] * 4 <= max ? 0xd03020 : 0x30c040, LAYER_CARD);
-+			}
-+			duelBox(x - 1, 52, 58, 7, 0x101018, LAYER_PANEL);
++			renderString(0, x - 160, def->y - 120, w, 12, def->u, def->row * 13, LAYER_TEXT, 1);
++		}
++		/* the frame of the game's menus around what the player moves in: the tray, the editor's list */
++		if (DS.editor) {
++			setRECT(&frame, 2 - 160, ED_LIST_Y - 4 - 120, 190, 106);
++		} else {
++			setRECT(&frame, 2 - 160, TRAY_Y - 120, 316, TRAY_H);
++		}
++		renderUIBoxBorder(&frame, LAYER_FRAME);
++	}
++	duelBegin();
++	if (DS.boot == 0) {
++		if (DS.editor) {
++			duelDrawEditor();
++		} else {
++			duelDrawTable();
 +		}
 +	}
-+	/* the table: the bar at the top, the strip of choices, the hand's panel */
-+	duelBox(0, 0, 320, 17, 0x182848, LAYER_PANEL);
-+	duelBox(0, 125, 320, 46, 0x141c30, LAYER_PANEL);
-+	duelBox(0, 171, 320, 69, 0x1c2c50, LAYER_PANEL);
-+	duelBox(0, 0, 320, 240, 0x0c1428, LAYER_BACK);
++	duelEnd();
 +}
 +
 +/* ---- start ---- */

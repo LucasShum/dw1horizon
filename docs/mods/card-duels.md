@@ -86,9 +86,23 @@ rarest of one roll against an easy deck, two against a normal one and three agai
   for points. The attack is chosen with its own button (circle, triangle, cross).
 - Card art comes from the album's picture of the card (`CARD/Cnnn.TIM`), shrunk to 75x90 for the fighters and
   37x45 for the hand into one 16-bit page of video memory at (576,256).
-- Packets: boxes (`GsSortBoxFill`) and the card sprites both take their memory from the work area, so the
-  boxes of one pass are all sorted before the sprites' base is read. Mixing them links one packet twice and
-  the console hangs on the drawing list.
+- The table, top to bottom: the two fighters' panels (the player's at the left with a blue edge, the rival's at
+  the right with a red one; each has the name on a strip of the card's colour, lamps for its level, the card, the HP
+  bar, the evolution points, three lamps for the knock-outs scored and the cards left in the deck), one line that
+  says what just happened and then what the player is to do, the fighter's three attacks as plates (they glow while
+  one is to be chosen; the chosen one stays lit), and the tray in the frame of the game's menus: the choices over
+  the hand at the left, the six lines about the card under the cursor at the right. A white line goes around the
+  card the six lines describe when it is not the cursor's.
+- The editor: the title with the deck's thirty places as a gauge, the list in the menus' frame (a tab of the card's
+  colour, the copies in the deck over the copies that may go in, and a lamp for each), the card's picture, its six
+  lines, the deck's cards counted by colour as five bars, and what START and SELECT do at the foot.
+- Drawing: everything but the texts and the menus' frame is one chain of packets (`duelBegin` ... `duelEnd`:
+  flat tiles, shaded boxes, the card sprites) linked in the order it is painted, hung from one place of the ordering
+  table; the first box is the table's cloth, which covers the map. The shaded boxes are dithered. Nothing else may
+  take packets from the work area (`GsSortBoxFill`, `drawLine2P`, `renderString`, `renderUIBoxBorder`) while the
+  chain is open: one packet would be linked twice and the console hangs on the drawing list.
+- A text cell (`DuelCellDef`) may centre its text or push it to the right (`CELL_CENTRE`, `CELL_RIGHT` in its
+  width); a text too wide for its cell is drawn tighter where the font can.
 - The routine returns at once and the duel runs from the tick, so the script waits with `await entity(213);`
   right after `call_digimon_routine(20);`. Without it the script goes on under the table and its next box is lost.
 - The talk box that was open when the routine ran is closed by the duel (`closeBox(0)`); closing it wipes rows
