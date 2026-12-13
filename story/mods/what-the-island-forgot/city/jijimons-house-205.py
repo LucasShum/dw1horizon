@@ -23,7 +23,7 @@ def the_bones_came_back():
 def angemon_came_home():
     jijimon.say("Mm, mm... Angemon came back this morning, my child.",
                 "The ice has all run down, he says. A wall of water needs no door.")
-    recruit(Species.Angemon, prosperity=3)
+    recruit(Species.Angemon, prosperity=2)
 
 @house.on_enter(when=memory_news)
 def what_the_city_remembers():
