@@ -9,7 +9,9 @@ lets no program run code it wrote. The core sits in Frameworks/ as a dylib, load
 tools/patcher/ipa.py puts the player's disc inside this template. Standard library only.
 """
 import argparse
+import json
 import os
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -20,6 +22,8 @@ PLAYER = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(PLAYER))
 sys.path.insert(0, PLAYER)
 import build as player_build  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, 'tools', 'patcher', 'app'))
+import make_icons  # noqa: E402
 
 DEPLOY = '14.0'
 IOS_FLAGS = ['-DCMAKE_SYSTEM_NAME=iOS', '-DCMAKE_OSX_SYSROOT=iphoneos', '-DCMAKE_OSX_ARCHITECTURES=arm64',
@@ -62,6 +66,30 @@ def scene_free_sdk(program):
                           '-output', program, program])
 
 
+def add_icon(app, work):
+    """The home screen icon (the one of every platform, make_icons.py), compiled into the app by Xcode's actool."""
+    icons = os.path.join(work, 'icons')
+    shutil.rmtree(icons, ignore_errors=True)
+    iconset = os.path.join(icons, 'Assets.xcassets', 'AppIcon.appiconset')
+    os.makedirs(iconset)
+    with open(os.path.join(iconset, 'icon.png'), 'wb') as f:
+        f.write(make_icons.png(1024, square=True))
+    with open(os.path.join(iconset, 'Contents.json'), 'w') as f:
+        json.dump({'images': [{'filename': 'icon.png', 'idiom': 'universal', 'platform': 'ios', 'size': '1024x1024'}],
+                   'info': {'author': 'xcode', 'version': 1}}, f)
+    partial = os.path.join(icons, 'icon.plist')
+    player_build.run(['xcrun', 'actool', os.path.join(icons, 'Assets.xcassets'), '--compile', app, '--platform', 'iphoneos',
+                      '--minimum-deployment-target', DEPLOY, '--target-device', 'iphone', '--target-device', 'ipad',
+                      '--app-icon', 'AppIcon', '--output-partial-info-plist', partial])
+    info = os.path.join(app, 'Info.plist')
+    with open(info, 'rb') as f:
+        plist = plistlib.load(f)
+    with open(partial, 'rb') as f:
+        plist.update(plistlib.load(f))
+    with open(info, 'wb') as f:
+        plistlib.dump(plist, f)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', default=os.path.join(REPO, 'build', 'player', 'Horizon-Play-iOS.ipa'))
@@ -99,6 +127,7 @@ def main():
     app = os.path.join(stage, 'Payload', 'Horizon Play.app')
     shutil.copytree(app_src, app, symlinks=True)
     scene_free_sdk(os.path.join(app, 'horizon-play'))
+    add_icon(app, work)
     os.makedirs(os.path.join(app, 'Frameworks'), exist_ok=True)
     shutil.copy2(core, os.path.join(app, 'Frameworks', 'swanstation_libretro.dylib'))
     os.makedirs(os.path.join(app, 'system'), exist_ok=True)

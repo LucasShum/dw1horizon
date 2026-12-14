@@ -31,9 +31,9 @@ def _rounded(x, y, x0, y0, x1, y1, r):
     return (x - cx) ** 2 + (y - cy) ** 2 <= r * r
 
 
-def _sample(x, y):
+def _sample(x, y, square=False):
     """(r, g, b, a) at a point of the 32-unit box."""
-    if not _rounded(x, y, 0, 0, 32, 32, 8):
+    if not square and not _rounded(x, y, 0, 0, 32, 32, 8):
         return None
     if _rounded(x, y, 5, 21.5, 27, 23.5, 1):
         return BAR
@@ -42,8 +42,8 @@ def _sample(x, y):
     return _sky(y / 32)
 
 
-def pixels(size):
-    """RGBA bytes, size x size, supersampled."""
+def pixels(size, square=False):
+    """RGBA bytes, size x size, supersampled. square: the sky to the corners, all opaque (iOS rounds them itself)."""
     ss = 4 if size <= 64 else 2 if size <= 256 else 1
     out = bytearray()
     step = 32 / (size * ss)
@@ -52,7 +52,7 @@ def pixels(size):
             acc, n = [0.0, 0.0, 0.0], 0
             for sy in range(ss):
                 for sx in range(ss):
-                    c = _sample((px * ss + sx + 0.5) * step, (py * ss + sy + 0.5) * step)
+                    c = _sample((px * ss + sx + 0.5) * step, (py * ss + sy + 0.5) * step, square)
                     if c is not None:
                         n += 1
                         for i in range(3): acc[i] += c[i]
@@ -63,8 +63,8 @@ def pixels(size):
     return bytes(out)
 
 
-def png(size):
-    return encode_png(pixels(size), size)
+def png(size, square=False):
+    return encode_png(pixels(size, square), size)
 
 
 def encode_png(raw, size):
