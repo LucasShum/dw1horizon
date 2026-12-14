@@ -179,7 +179,8 @@ def system_language():
 
 # what the make buttons make, in their order: the disc image first, then the installers with it inside
 # (kind, name, file type); a logo each (tools/patcher/app/platform-logos/<kind>.png)
-MAKERS = (('disc', 'PlayStation', '.bin / .cue'), ('apk', 'Android', '.apk'), ('setup', 'Windows', '.exe'),
+MAKERS = (('disc', 'PlayStation', '.bin / .cue'), ('apk', 'Android', '.apk'), ('ipa', 'iPhone', '.ipa'),
+          ('setup', 'Windows', '.exe'),
           ('mac', 'Mac', '.dmg' if sys.platform == 'darwin' else '.zip'), ('linux', 'Linux', '.run'))
 
 
@@ -794,7 +795,7 @@ class App:
     def _on_made(self, path):
         self.progress['value'] = 1000
         key = 'app.macZipDone' if path.endswith('.zip') else 'app.{}Done'.format(
-            next(k for k, ext in (('apk', '.apk'), ('setup', '.exe'), ('mac', '.dmg'), ('linux', '.run'))
+            next(k for k, ext in (('apk', '.apk'), ('ipa', '.ipa'), ('setup', '.exe'), ('mac', '.dmg'), ('linux', '.run'))
                  if path.endswith(ext)))
         self._finish_buttons(os.path.dirname(path), None)
         # "Mac app ready: {file}. Open it on a Mac...": the title in green, the steps in plain text below it
@@ -841,7 +842,7 @@ class App:
     def _job_make(self, kind, cue, version=None, out_dir=None):
         """An installer with the built disc inside, into out_dir: the template comes from the release of the
         package it was built with."""
-        names = dict(apk='app.makingApk', setup='app.makingSetup', mac='app.makingMac', linux='app.makingLinux')
+        names = dict(apk='app.makingApk', ipa='app.makingIpa', setup='app.makingSetup', mac='app.makingMac', linux='app.makingLinux')
         version = version or (self.package or {}).get('version') or ''
         tag = 'v' + version.lstrip('v')
 
