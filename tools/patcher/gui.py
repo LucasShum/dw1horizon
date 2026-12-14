@@ -352,7 +352,7 @@ class App:
             self.root.update_idletasks()
             need = self.outer.winfo_reqheight()
             room = self.root.winfo_screenheight() - 120          # (the title bar, the task bar or the menu bar)
-            if int(self.canvas.cget('height')) != min(need, room):
+            if self.canvas.winfo_pixels(self.canvas.cget('height')) != min(need, room):   # (Tk 9 gives it in its units)
                 self.canvas.configure(height=min(need, room))
             self.canvas.configure(scrollregion=(0, 0, 0, need))
             if need > self.canvas.winfo_height() + 1:
