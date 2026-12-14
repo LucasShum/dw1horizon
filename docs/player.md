@@ -463,6 +463,10 @@ it was made, the date and time, and the version.
   (asks). The cards are not reachable during an update or an error screen, nor before the game has started.
 - A slot loads as a snapshot only on the disc (SHA-1, worked out after the start and cached in `quicksaves/disc-id.txt`
   by size and time) and the program build it was made with, and it comes back exactly.
+  The build id is the core's hash, the picture width and the snapshot size. WIDE AUTO measures the screen once and keeps
+  the width in `settings.txt` (`wide_auto N`) until the shape is chosen again, because the size a phone or a desktop
+  reports can differ between starts and a slot only fits the width the game was started with. A slot that does not match
+  logs both build ids in `horizon-play.log`; the menu does not call a slot old before the disc id is worked out.
 - The game's own copy: the game keeps a mailbox in its memory (`MOD_QS`, patch "Quick saves in Horizon Play"). A save asks
   it for a fresh save image, which the game builds with its card-save code, but only when the player is free (no battle,
   no dialogue, no menu); otherwise the slot keeps the last image the player took in such a moment (asked every minute or so
@@ -471,7 +475,7 @@ it was made, the date and time, and the version.
   card-load code, which brings the map, the tamer's place, the partner, the money and the stats back as that version
   stores them (what this version no longer has is dropped). If the game is not free then (a battle, a dialogue), the
   screen says NOT NOW and nothing changes. A slot with no image still says THIS QUICK SAVE IS FROM AN OLDER VERSION.
-- Tests: `test_quicksave.py EXE` (format round trip, mismatch, delete, overwrite, damaged files); `--qs-script
+- Tests: `test_quicksave.py EXE` (format round trip, mismatch, delete, overwrite, damaged files); `test_quicksave_restart.py EXE CORE DISC.cue` (a save loads in the next run under another reported screen size); `--qs-script
   "frame:save|load|delete:N,frame:dump:FILE,frame:shot:FILE,frame:poke:ADDR=VALUE,frame:mailbox:x"` and `--qs-disc-id SHA1` drive a real run headless
   (`--frames N --press ...` to reach the menu); a RAM dump after a load is byte-equal to the dump at save time.
 
