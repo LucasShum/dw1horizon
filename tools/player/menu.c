@@ -1090,9 +1090,11 @@ void menu_draw(int ww, int wh) {
       frame_box(cx, cy, w, h, (on ? 0.012f : 0.006f) * s, on ? 0.95f : 0.35f);
       float bright = on ? 1.1f : 0.8f, left = cx - w / 2 + h * 0.2f, right = cx + w / 2 - h * 0.3f;
       float isz = h * 0.7f, ix = left + isz / 2;
-      if (c[i].icon > T__FIRST) overlay_word(c[i].icon, ix, cy, isz * 0.34f, isz, bright, 1);
+      bool has_icon = c[i].action != A_LANGUAGE;   /* (the language's card is its own name: the value says it) */
+      if (!has_icon) {}
+      else if (c[i].icon > T__FIRST) overlay_word(c[i].icon, ix, cy, isz * 0.34f, isz, bright, 1);
       else if (c[i].icon >= 0) overlay_quad(c[i].icon, ix, cy, isz, isz, bright, 1);
-      float lx = left + isz + h * 0.25f, vw = 0;
+      float lx = left + (has_icon ? isz + h * 0.25f : 0), vw = 0;
       int v = row_value(c[i].action);
       float vgh = gh * 0.95f;
       if (v >= 0) {
