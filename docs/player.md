@@ -26,13 +26,15 @@ The program carries no game data. It plays the disc that the patcher builds from
   installs the game with one of them, or plays the disc image in an emulator).
 - **Linux:** `Horizon-Play-Linux-x86_64.tar.gz` (`player.yml`), built on Ubuntu 22.04. Run
   `./horizon-play DISC.cue` once. With no argument it opens the last disc it played.
-- **iPhone and iPad (in progress, untested on a device):** `tools/player/ios`, built on a Mac by `ios.yml` into an
+- **iPhone and iPad (in progress; boots and runs on an iPhone with iOS 26):** `tools/player/ios`, built on a Mac by `ios.yml` into an
   unsigned template, `Horizon-Play-iOS.ipa`; `tools/patcher/ipa.py` puts the disc inside it
   (`Digimon World Horizon.bin/.cue` in the app, found as on macOS). iOS runs only apps signed for the device, so the
-  player signs it with AltStore, SideStore or Sideloadly (a free Apple ID: refresh every 7 days; the bundle id
+  player signs it with AltStore, SideStore, Sideloadly or Xcode (a free Apple ID: refresh every 7 days; the bundle id
   `com.dw1horizon.play` keeps the saves). The core is the same SwanStation with the cached interpreter
   (`swanstation-ios.patch`, and `CPUExecutionMode=CachedInterpreter` set by the host): iOS lets no program run code it
-  wrote, so there is no recompiler; the 250 % CPU setting has to be measured on a device. The card lives in the app's
+  wrote, so there is no recompiler; with the 250 % CPU setting the first measure on that phone, just after the start, was 60 fps (5.5 ms of core time a frame).
+  Built with the 27 SDK, the program is marked as 26 (`build_ipa.py`): without it iOS kills an app with no UIScene life
+  cycle at launch, and SDL 2 has none. The card lives in the app's
   Documents folder, shown by the Files app (`UIFileSharingEnabled`): EXPORT has it written there, IMPORT takes an
   `import.mcd` put there. The disc can also stay out of the IPA (small, quick to refresh): copy `Digimon World Horizon.cue` and
   `.bin` into that same folder with the Files app, Finder or AirDrop, and the app plays them. No in-place update: the notice only names the new release.

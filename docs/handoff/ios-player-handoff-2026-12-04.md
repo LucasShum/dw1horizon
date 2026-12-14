@@ -1,5 +1,19 @@
 # Horizon Play for iPhone and iPad: handoff (2026-12-04)
 
+## Update 2026-12-14: it runs on a device
+A recent iPhone, iOS 26, built on a Mac, disc 0.0.12 in the app's Documents folder. The sections below this one are
+the notes from before (draft PR #926 is now #1118).
+
+- **Fixed:** `card_import.c` was missing from the iOS sources (link error); iOS's sandbox refuses `shm_open` (the core
+  maps an unlinked temporary file); the screen is SDL's own framebuffer, not 0; with the 27 SDK the program is marked as
+  linked with 26, or iOS kills it at launch for having no UIScene life cycle.
+- **Speed:** one 600-frame measure just after the start: 60 fps, core 5.5 ms a frame (worst 8.4) at CPU 250 %, scale 2.
+  Measure again in longer play before deciding on the CPU option.
+- **Install:** Xcode's automatic signing works. Sign with the full `<team>.com.dw1horizon.play` as
+  `application-identifier`, not the team profile's `<team>.*`: iOS refuses an upgrade that changes it. The disc was copied with `xcrun devicectl device copy to --domain-type appDataContainer`.
+- **Not checked yet:** the picture and the sound by eye and ear, touch pad, rotation, saves and quick saves, card import and export, online, a disc inside the IPA.
+- **Later:** SDL with UIScene (or SDL 3) instead of the SDK mark; CI (`macos-15`) not seen green yet.
+
 Branch `ios-player`, draft PR #926. Written on Linux with no Xcode, so **nothing here has been compiled for iOS or run
 on a device yet**. The first job is to get it building on the Mac and running on an iPhone.
 
