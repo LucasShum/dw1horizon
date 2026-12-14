@@ -171,8 +171,9 @@ less than 8 inside menus.
 `SCRIPT_STATE` is 668 bytes: 212 bytes of shop stock and Item Keeper counts, 66 card nibbles, 800 trigger bits, 256 pstat
 bytes and an 8-entry call stack. The save copies its first 0x17C bytes: every trigger, and only pstats 0-34. Addresses are
 in [ram-map.md](ram-map.md); the original executable and the GCC build order the buffers differently. In the GCC build the
-order is `SCRIPT_STATE`, `MAP_SCRIPT_BUFFER` (0x4000), `SCRIPT_OFFSET_TABLE`, `MAPHEAD_SCRIPT_BUFFER`, so a script over
-16 KB overwrites the offset table, not the state.
+order is `SCRIPT_STATE`, `MAP_SCRIPT_BUFFER` (0x3800 since the DANGER ALERT patch, `MAP_SCRIPT_MAX`), `SCRIPT_OFFSET_TABLE`,
+`MAPHEAD_SCRIPT_BUFFER`, so a script over 14 KB (eight sectors) overwrites the offset table, not the state, and the next
+screen's script is read at offset 0 forever.
 
 | State | Size | Saved | Notes |
 |---|---|---|---|

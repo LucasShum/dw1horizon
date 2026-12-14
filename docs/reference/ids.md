@@ -474,7 +474,7 @@ glyph branch of `showTextbox`).
 
 Other script-level ids:
 - **DG.SCN** script ids are u16; there are 222 entries and the offset table is one sector (room for 511). A script
-  must fit `MAP_SCRIPT_BUFFER` (0x4000, no check in `getScript`). DG.SCN is read through `CdSearchFile`.
+  must fit `MAP_SCRIPT_BUFFER` (0x4000 in the original, 0x3800 in the mod executable; no check in `getScript`). DG.SCN is read through `CdSearchFile`.
 - **Entity/speaker ids** are u8 per-screen handles, not species: 0xFD = tamer, 0xFC = partner, 0xC8–0xD6 special in
   `WAIT_FOR_ENTITY`; NPC script ids and battle enemies (p251–p253) are handles too, so u8 suffices.
 
@@ -576,7 +576,7 @@ mod's executable; the memory map is in [memory.md](memory.md)):
 | Partner model (`PARTNER_MODEL_BUFFER`) | 0x18800 | `PARTNER_MMD_MAX`, 0x20000 by default, sized to the disc by the build (patch 0064); the loaders refuse a larger model | ETEM.MMD 0x17E14 |
 | Tamer model | 0xE000 (two arrays) | one array (patch 0002) | BOYS.MMD 0xDECC |
 | `MAPHEAD_SCRIPT_BUFFER` | 0x61A8 | 0x6800 (patch 0004), 0x8000 (patch 0091) | 0x606E |
-| `MAP_SCRIPT_BUFFER` | 0x4000, unchecked | — | 0x3800 |
+| `MAP_SCRIPT_BUFFER` | 0x4000, unchecked | 0x3800 (`MAP_SCRIPT_MAX`, checked by the assembler) | 0x3800 |
 | `SCRIPT_OFFSET_TABLE` | 0x2000 | — | 222 entries |
 | `SEQ_BUFFER` | 0x5800, unchecked copy | — | 0x55F8 |
 | `MAP_COLLISION_DATA` | 100 × 100 | — | 100 × 100 |

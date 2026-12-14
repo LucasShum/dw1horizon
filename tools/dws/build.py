@@ -314,7 +314,7 @@ def asm_where(msg, work):
 
 
 def script_too_big(sid, size, work):
-    """A script past MAP_SCRIPT_BUFFER (16 384 bytes: the engine loads a screen's script there, and past 65 535 the assembler's
+    """A script past MAP_SCRIPT_BUFFER (14 336 bytes, bytecode.MAP_SCRIPT_MAX: the engine loads a screen's script there, and past 65 535 the assembler's
     offsets do not even fit), said in the writer's terms: which screen, how big, the limit, who adds to it, the way out."""
     from dws import bytecode
     from .py import naming as N

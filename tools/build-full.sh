@@ -234,10 +234,11 @@ done
 
 # MAP_SCRIPT_BUFFER holds one DG.SCN entry (whole sectors): a bigger script of any language would overwrite what follows it
 MS_MAX=$(sed -n 's/^#define[[:space:]]*MAP_SCRIPT_MAX[[:space:]]*\(0x[0-9A-Fa-f]*\).*/\1/p' "$W/include/dw/memmap.h" 2>/dev/null)
-$PY - "$((${MS_MAX:-0x4000}))" "$O" <<'PYEOF'
+# (every copy: each language's, its CLASSIC font copy in orig/, EXTENDED STORY's original story in base/ and base/orig/)
+$PY - "$((${MS_MAX:-0x3800}))" "$O" <<'PYEOF'
 import glob, struct, sys
 limit, out = int(sys.argv[1]), sys.argv[2]
-for f in sorted(glob.glob(out + '/DG.SCN') + glob.glob(out + '/*/DG.SCN')):
+for f in sorted(sum((glob.glob(out + '/*' * n + '/DG.SCN') for n in range(4)), [])):
     d = open(f, 'rb').read(); o = struct.unpack_from('<512I', d, 0)
     big = max((o[i + 1] - o[i] for i in range(1, 511) if 0 < o[i + 1] - o[i] <= 0x10000 and o[i + 1] <= len(d)), default=0)
     if big > limit:

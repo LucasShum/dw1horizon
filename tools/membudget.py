@@ -51,7 +51,7 @@ MC = 0x1C                               # sizeof(ModelComponent)
 # fixed buffer capacities of the original executable (the patch series' ids work)
 CAP = {'PARTNER_MODEL_BUFFER': 0x18800,     # PARTNER_MMD_MAX=0x20000 for the scale build (memmap.h): configure()
        'TAMER_MODEL_BUFFER': 0xE000, 'MAPHEAD_SCRIPT_BUFFER': 0x61A8,
-       'MAP_SCRIPT_BUFFER': 0x4000, 'SEQ_BUFFER': 0x5800, 'TFS': 0x78800, 'EFE_HEAP': 0x41000}
+       'MAP_SCRIPT_BUFFER': 0x3800, 'SEQ_BUFFER': 0x5800, 'TFS': 0x78800, 'EFE_HEAP': 0x41000}
 
 # SPU banks (sound.c VHB_SOUNDBUFFER_START, VHB_HEADER_*); bank 8 ends where the reverb starts
 SPU_BANKS = [('SS', 'VHB_HEADER_SS', 0x1000), ('SL', 'VHB_HEADER_SL', 0x1000),

@@ -40,8 +40,9 @@ DG.SCN is found by ISO name, but moving later files requires rewriting the
 executable's absolute file table. The disc builder handles this automatically;
 see [disc layout](../reference/disc.md).
 
-Each nonzero script entry is limited to **0x4000 bytes** by the assembler,
-including on a target with a larger runtime buffer. MAPHEAD is limited to
+Each nonzero script entry is limited to **0x3800 bytes** (seven sectors) by the
+assembler: the mod executable's `MAP_SCRIPT_BUFFER` (`MAP_SCRIPT_MAX`) is 0x3800,
+and `getScript` reads whole sectors over the `SCRIPT_OFFSET_TABLE` that follows it. MAPHEAD is limited to
 **25,000 bytes** on the original executable and **0x8000 bytes** on the mod
 targets; the compiler checks the selected target's limit. Container growth does
 not enlarge these RAM buffers. Builds must fit the original PlayStation's 2 MB.

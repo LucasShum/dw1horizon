@@ -24,7 +24,8 @@ def sweep():
 @andromon.on_talk(when=recruited(Species.Andromon))
 def remodel():
     # as the Guardromon's (arcs/factory/remodelling.py): a change of form, one per life, 3000 bits, 40 in 100 MetalMamemon
-    # and 10 in 100 Giromon
+    # and 10 in 100 Giromon; the remodel itself is in the dispenser's library (script 219 section 54,
+    # city/andromon-remodel.py: script 162 has no room for it)
     if partner.species != Species.Mamemon:
         say(text.s162.sec7.u0)
         # card rival 6 (deck 22), until it is beaten: the offer, in the dispenser's library (script 219 section 53,
@@ -33,41 +34,8 @@ def remodel():
             pstat(138).set(22)
             jump_to_script(219, 53)
         return
-    raw.set_wreg(w61, 27)    # MetalMamemon
-    engine.arg.set(0)
-    raw.call_digimon_routine(DigimonRoutine.remodel)        # only asks
-    if engine.arg == 2:
-        say(t("remodel.once"))
-        return
-    say(t("remodel.fee3000"))
-    match choose(a=t5.m0.o0, b=t5.m0.o1):
-        case "a":
-            if bits < 3000:
-                say(t5.u2)
-                return
-            take(bits=3000)
-            say(t5.u3)
-            roll = random.roll(99)
-            if roll <= 9:
-                say(t5.u4)
-                hide_hud()
-                raw.set_wreg(w61, 41)    # Giromon
-                engine.arg.set(1)
-                raw.call_digimon_routine(DigimonRoutine.remodel)
-                wait(28500)
-                tamer.say(t5.u5)
-                return
-            if roll <= 49:
-                say(t5.u6)
-                hide_hud()
-                engine.arg.set(1)
-                raw.call_digimon_routine(DigimonRoutine.remodel)
-                wait(28500)
-                tamer.say(t5.u7)
-                return
-            say(t5.u8)
-            tamer.say(t5.u9)
-            say(t5.u10)
+    engine.arg.set(13)      # the library's argument: a Mamemon partner
+    jump_to_script(219, 54)
 
 
 # Resident challenges (content/tables/resident-challenges.json): the day Kokatorimon is out waiting at its old
