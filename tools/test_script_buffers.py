@@ -85,6 +85,20 @@ class ScriptBuffers(unittest.TestCase):
             self.assertEqual(sb.main([str(good)]), 0)
             self.assertEqual(sb.main([str(bad)]), 1)
 
+    def test_other_script_copies_on_a_disc_are_audited(self):
+        """v0.0.13: the oversize entry was in LE003.SCN (Spanish CLASSIC copy), not in DG.SCN; a MAPHEAD copy is audited too."""
+        with tempfile.TemporaryDirectory() as tmp:
+            good, bad, bad_mh = (pathlib.Path(tmp) / n for n in ('good.bin', 'bad.bin', 'badmh.bin'))
+            fits = dg_scn(sb.MAP_SCRIPT_MAX)
+            image(good, [('DG.SCN', fits), ('LE000.SCN', fits), ('LE001.SCN', bytes(5000)), ('LE003.SCN', fits)])
+            image(bad, [('DG.SCN', fits), ('LE003.SCN', dg_scn(sb.MAP_SCRIPT_MAX + S))])
+            image(bad_mh, [('DG.SCN', fits), ('LE004.SCN', bytes(sb.MAPHEAD_SCRIPT_MAX + 1))])
+            self.assertEqual(sb.audit([str(good)]), (4, []))
+            for img, name in ((bad, 'LE003.SCN'), (bad_mh, 'LE004.SCN')):
+                seen, problems = sb.audit([str(img)])
+                self.assertEqual((seen, len(problems)), (2, 1))
+                self.assertIn(name, problems[0])
+
     def test_nothing_found_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             seen, problems = sb.audit([tmp])

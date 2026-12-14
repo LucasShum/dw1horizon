@@ -17,6 +17,9 @@ import isolist
 MAP_SCRIPT_MAX = 0x3800       # tools/test_map_script_max.py pins this to the patched executable's value
 MAPHEAD_SCRIPT_MAX = 0x6800   # tools/build-full.sh default; the build's derived/exe-facts.json has the real one
 NAMES = ('DG.SCN', 'MAPHEAD.SCN')
+# Every *.SCN on a disc is a script container: a DG copy (DG.SCN, DGORIG.SCN, LE000/LE003.SCN per language and font,
+# _E000.SCN the original story) is far bigger than DG_MIN, a MAPHEAD copy (MAPHEAD.SCN, MHORIG.SCN, LE001, _E001) is not.
+DG_MIN = 0x20000
 
 
 def largest_entry(d):
@@ -28,11 +31,11 @@ def largest_entry(d):
 def check(name, data, map_script_max=MAP_SCRIPT_MAX, maphead_max=MAPHEAD_SCRIPT_MAX):
     """Problems (strings) of one file; [] when it fits."""
     base = os.path.basename(name.replace(':', '/')).upper()
-    if base == 'DG.SCN':
+    if base == 'DG.SCN' or (base.endswith('.SCN') and len(data) > DG_MIN):
         big = largest_entry(data)
         if big > map_script_max:
             return [f'{name}: a script of {big:#x} bytes, the executable\'s MAP_SCRIPT_BUFFER holds {map_script_max:#x}']
-    elif base == 'MAPHEAD.SCN' and len(data) > maphead_max:
+    elif base.endswith('.SCN') and len(data) > maphead_max:
         return [f'{name}: {len(data)} bytes, the executable\'s MAPHEAD_SCRIPT_BUFFER holds {maphead_max:#x}']
     return []
 
@@ -47,7 +50,7 @@ def disc_files(image):
     isolist.walk(img, extent, length, '', found)
     try:
         for f in found:
-            if os.path.basename(f['path']).upper() in NAMES:
+            if f['path'].upper().endswith('.SCN'):
                 data = b''.join(img.data(f['lba'] + k) for k in range(f['sectors']))
                 yield f'{os.path.basename(image)}:{f["path"]}', data[:f['size']]
     finally:
