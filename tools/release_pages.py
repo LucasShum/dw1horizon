@@ -369,6 +369,27 @@ def build(a):
     print(json.dumps(metadata))
 
 
+def update_gate(a):
+    """Publication gate: the cut's horizon-update.txt must update every disc of the previous version to this release
+    (tools/update/release_discs.py). Only --allow-missing-update-edges lets a failure through, and it is recorded."""
+    from tools.update import release_discs
+    cache = (a.release_discs or release_discs.default_cache()).expanduser().resolve()
+    manifest = a.update / 'horizon-update.txt' if a.update else None
+    problems, warnings, version = release_discs.gate_release(manifest, a.package / 'manifest.json', cache)
+    if not a.update:
+        problems.insert(0, 'no --update folder: the release would carry no player updates')
+    for line in warnings:
+        print('update edges warning: ' + line, file=sys.stderr)
+    record = dict(version=version, passed=not problems, problems=problems, warnings=warnings,
+                  allow_missing_update_edges=bool(a.allow_missing_update_edges))
+    if problems and not a.allow_missing_update_edges:
+        raise SystemExit('update edges gate failed (players of these discs would get "No update is available"):\n'
+                         + '\n'.join(problems) + '\n(--allow-missing-update-edges publishes without them, recorded)')
+    if problems:
+        print('!! --allow-missing-update-edges: preparing WITHOUT these update edges:\n' + '\n'.join(problems), file=sys.stderr)
+    return record
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
@@ -377,6 +398,11 @@ def main():
     prepare.add_argument('--package', type=Path, required=True)
     prepare.add_argument('--engine', type=Path, required=True)
     prepare.add_argument('--out', type=Path, required=True)
+    prepare.add_argument('--update', type=Path, metavar='DIR',
+                         help="the cut's update folder (horizon-update.txt and update-*.zst); required, gated and copied")
+    prepare.add_argument('--release-discs', type=Path, metavar='CACHE', help='disc cache (tools/update/release_discs.py)')
+    prepare.add_argument('--allow-missing-update-edges', action='store_true',
+                         help='prepare even when the update edges gate fails (recorded in OUT/update-edges.json)')
     site = sub.add_parser('build', help='validate prepared assets and assemble Pages')
     site.add_argument('tag')
     site.add_argument('--inputs', type=Path, required=True)
@@ -394,7 +420,13 @@ def main():
         package, engine = files(a.package), files(a.engine)
         validate(package, engine, info)
         require(not a.out.exists(), 'prepare output must be a new directory')
+        record = update_gate(a)
         a.out.mkdir(parents=True)
+        (a.out / 'update-edges.json').write_text(json.dumps(record, indent=1) + '\n')
+        if a.update:
+            for p in [a.update / 'horizon-update.txt', *sorted(a.update.glob('update-*.zst'))]:
+                if p.is_file():
+                    shutil.copy2(p, a.out / p.name)
         write_archive(a.out / PACKAGE, package)
         write_archive(a.out / ENGINE, engine)
         (a.out / 'horizon-checksums.json').write_text(json.dumps({

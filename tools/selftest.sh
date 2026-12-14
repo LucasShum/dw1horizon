@@ -96,6 +96,7 @@ if [ -n "${DW_SELFTEST_DERIVE:-}" ] && [ -f "${DW_SELFTEST_DERIVE}/derived/exe-f
 else
     skip script-buffers-built "needs a derived build (DW_SELFTEST_DERIVE)"
 fi
+run update-edges-tests $PY -m unittest tools.update.test_release_discs tools.update.test_make_update   # disc cache + update edges gate
 run lang-slot-verify-tests $PY tools/test_lang_slot_verify.py
 if [ -f "$PATCHED/src/main/main_menu.c" ]; then
     run training-bonus-host $PY tools/dev/playtest/training_bonus_host.py "$PATCHED"

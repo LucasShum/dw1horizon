@@ -127,6 +127,19 @@ class MakeUpdate(unittest.TestCase):
         self.assertEqual(lines[0], 'horizon-update 1')
         self.assertEqual(lines[1], 'latest 0.0.2')
 
+    def test_check_skips_an_earlier_releases_edge_kept_elsewhere(self):
+        # the next cut's folder holds only its own deltas; the previous release's edge lives in that release
+        self.add(0, 1, '0.0.2')
+        nxt = self.tmp / 'next'
+        argv = ['add', '--from-disc', str(self.paths[1]), '--to-disc', str(self.paths[2]), '--to-version', '0.0.3',
+                '--out', str(nxt), '--prev-manifest', str(self.out / mu.MANIFEST_NAME)]
+        self.assertEqual(mu.main(argv), 0)
+        self.assertEqual(mu.check(nxt / mu.MANIFEST_NAME, nxt, [self.discs]), [])
+        # an edge of this release that is missing is still a failure
+        m = mu.Manifest.load(nxt / mu.MANIFEST_NAME)
+        (nxt / m.edges[-1]['asset']).unlink()
+        self.assertEqual(len(mu.check(nxt / mu.MANIFEST_NAME, nxt, [self.discs])), 1)
+
     def test_corrupted_patch_refused(self):
         m = self.add(0, 1, '0.0.2')
         patch = self.out / m.edges[0]['asset']
