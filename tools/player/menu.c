@@ -1071,7 +1071,13 @@ void menu_draw(int ww, int wh) {
     overlay_text(c[i].word, cx, cy + size * 0.53f + 0.03f * s + gh / 2, gh, size * label_w, on ? 1.1f : 0.8f, 1);
   }
   if (screen == S_WIDE && menu_wide != wide_running)   /* the game reads its width at its start */
-    overlay_text(T_NEXT_START, ww / 2.0f, wh - 0.08f * s, 0.04f * s, ww * 0.9f, 1.1f, 1);
+    overlay_text(
+#ifdef __ANDROID__
+      T_NEXT_START
+#else
+      T_RESTARTING
+#endif
+      , ww / 2.0f, wh - 0.08f * s, 0.04f * s, ww * 0.9f, 1.1f, 1);
   if (screen == S_MAIN) {   /* the version, small, at the bottom, and a newer release above it */
     overlay_text(T_VERSION, ww / 2.0f, wh - 0.04f * s, 0.022f * s, ww * 0.9f, 0.7f, 0.8f);
     overlay_draw_new_version(ww / 2.0f, wh - 0.1f * s, 0.026f * s, 1);
