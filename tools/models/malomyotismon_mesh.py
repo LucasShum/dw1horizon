@@ -44,7 +44,8 @@ def proportions(model, bones):
     and cover, arms about the upper end of the upper arm. Joint offsets follow,
     and an arm keeps its own anchor when the shoulder it hangs from grows.
     """
-    import numpy as np
+    # Plain Python (the player's patcher has no NumPy). Bones keep a 3x3
+    # linear part and a translation; sums run in index order.
     import mmd
     from tools.models.mesh_cleanup import transform_piece, translate_bone
     transform_piece(model, 15, scale=(HEAD_SCALE,)*3)
@@ -57,39 +58,52 @@ def proportions(model, bones):
     player = mmd.AnimPlayer(model.anims.anims[model.anims.table[0]], len(bones), 0)
     player.tick(stop_at_infinite_loop=True)
     pose = [list(v) for v in player.pose]
-    world = {0: np.identity(4)}
+    R3 = range(3)
+    world = {0: ([[float(i == j) for j in R3] for i in R3], [0.]*3)}
 
     def get(bone):
         if bone not in world:
             v = pose[bone]
-            local = np.identity(4)
-            local[:3, :3] = np.array(mmd.rot_matrix(*v[3:6]))*np.array(v[:3])/4096
-            local[:3, 3] = v[6:9]
-            world[bone] = get(bones[bone][1])@local
+            rot = mmd.rot_matrix(*v[3:6])
+            lin = [[rot[i][j]*v[j]/4096 for j in R3] for i in R3]
+            plin, pt = get(bones[bone][1])
+            world[bone] = ([[plin[i][0]*lin[0][j]+plin[i][1]*lin[1][j]+plin[i][2]*lin[2][j]
+                             for j in R3] for i in R3],
+                           [plin[i][0]*v[6]+plin[i][1]*v[7]+plin[i][2]*v[8]+pt[i] for i in R3])
         return world[bone]
 
     def points(bone):
-        verts = np.array([v[:3] for v in model.tmd.obj_verts(bones[bone][0])])
-        return verts@get(bone)[:3, :3].T+get(bone)[:3, 3]
+        lin, t = get(bone)
+        return [[p[0]*lin[i][0]+p[1]*lin[i][1]+p[2]*lin[i][2]+t[i] for i in R3]
+                for p in model.tmd.obj_verts(bones[bone][0])]
+
+    def mean(rows):
+        total = [0.]*3
+        for p in rows:
+            total = [total[i]+p[i] for i in R3]
+        return [total[i]/len(rows) for i in R3]
 
     anchors = {}
     for group in SHOULDERS:
-        anchors[group] = np.concatenate([points(b) for b in group]).mean(0)
+        anchors[group] = mean([p for b in group for p in points(b)])
     for group in ARMS:
-        top = np.array(sorted(points(group[0]), key=lambda p: p[1]))
-        anchors[group] = top[:len(top)//4].mean(0)
+        top = sorted(points(group[0]), key=lambda p: p[1])
+        anchors[group] = mean(top[:len(top)//4])
     moved = {}
     for group in SHOULDERS+ARMS:
         k = SHOULDER_SCALE if group in SHOULDERS else ARM_SCALE
         root = group[0]
         parent = bones[root][1]
-        joint = get(root)[:3, 3]
-        shift = (anchors[group]+k*(joint-anchors[group])) - joint
+        joint = get(root)[1]
+        anchor = anchors[group]
+        shift = [(anchor[i]+k*(joint[i]-anchor[i])) - joint[i] for i in R3]
         moved[root] = shift
-        local = get(parent)[:3, :3].T@(shift-moved.get(parent, 0))
+        plin = get(parent)[0]
+        d = [shift[i]-moved.get(parent, (0, 0, 0))[i] for i in R3]
+        local = [plin[0][i]*d[0]+plin[1][i]*d[1]+plin[2][i]*d[2] for i in R3]
         offsets = {root: local}
         for bone in group[1:]:
-            offsets[bone] = (k-1)*np.array(pose[bone][6:9])
+            offsets[bone] = [(k-1)*c for c in pose[bone][6:9]]
         for bone, offset in offsets.items():
             for axis in range(3):
                 if round(offset[axis]):
