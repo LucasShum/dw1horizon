@@ -25,6 +25,7 @@ take the tools, the patches and the story from the same commit. Mixing commits i
 | v0.0.10 | `83f99c5` | 563 patches, through `Partner-rewind-the-save-machine-gives-the-partner-its-earlier-form-back.patch` | version 5, inline tagged, technique layout 3 | `original` |
 | v0.0.11 | `83f99c5` | 596 patches, through `A-technique-effect-without-a-3D-model-no-longer-writ.patch` | version 5, inline tagged, technique layout 3 | `original` |
 | v0.0.12 | `83f99c5` | 632 patches, through `Online-battles-each-player-fights-with-their-own-par.patch` | version 5, inline tagged, technique layout 3 | `original` |
+| v0.0.13 | `83f99c5` | 707 patches, through `New-game-the-partner-page-s-state-lies-after-SHOP_RE.patch` | version 5, inline tagged, technique layout 3 | `original` |
 
 The patch ranges are the numbers the files had until 2026-11-04 (`mods/patches/index.md`, column **was**). Later
 rows name the last patch of `mods/patches/series` and the number of patches. Add a row for each release. A save from
