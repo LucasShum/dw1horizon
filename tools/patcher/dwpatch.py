@@ -1445,6 +1445,42 @@ def release_derive(root, recipe, facts, cache=None, slot=None, record=False, job
     return man, os.path.join(root, relative)
 
 
+def available_memory_mib():
+    """Memory this computer can give new processes, in MiB, or None when it cannot be told (the caller then trusts the CPU count)."""
+    try:
+        if os.name == 'nt':
+            import ctypes
+            class Status(ctypes.Structure):
+                _fields_ = [('length', ctypes.c_ulong), ('load', ctypes.c_ulong), ('phys', ctypes.c_ulonglong),
+                            ('availphys', ctypes.c_ulonglong), ('pagefile', ctypes.c_ulonglong), ('availpage', ctypes.c_ulonglong),
+                            ('virt', ctypes.c_ulonglong), ('availvirt', ctypes.c_ulonglong), ('ext', ctypes.c_ulonglong)]
+            st = Status(); st.length = ctypes.sizeof(st)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)):
+                return int(min(st.availphys, st.availpage) // 2**20)
+            return None
+        with open('/proc/meminfo') as f:
+            for line in f:
+                if line.startswith('MemAvailable:'):
+                    return int(line.split()[1]) // 1024
+    except Exception:
+        pass
+    return None
+
+
+DERIVE_WORKER_MIB = 1024   # what one derive worker can need (measured: 3 GB of RAM at 16 workers is killed, 5 GB passes)
+
+
+def derive_jobs(jobs=None):
+    """How many derive worker processes to run: the CPU count (or `jobs`), lowered so that DERIVE_WORKER_MIB each fits the free memory.
+    Fewer workers only make the build slower; too many on a small computer make the system end it with no message."""
+    n = jobs or os.cpu_count() or 1
+    free = available_memory_mib()
+    if free is not None:
+        n = min(n, max(1, free // DERIVE_WORKER_MIB))
+    return n
+
+
+
 def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_discs=None, release_env=None, measure_worker=False, worker_label='derive'):
     """tools/derive of `root` builds the recipe into root/build/NAME (the recipe's NAME: the build's own paths, so the
     same bytes) -> (its manifest, the folder). Its output goes to `log` (a file) and, while apply's screen runs, to the
@@ -1453,7 +1489,7 @@ def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_di
         rec = json.load(source)
     out = os.path.join(root, 'build', rec['environment']['NAME'])
     argv = [sys.executable, '-m', 'tools.derive', 'build', '--recipe', recipe, '--out', out, '--facts', facts]
-    argv += ['--record'] if record else ['--jobs', str(jobs or os.cpu_count() or 1)]
+    argv += ['--record'] if record else ['--jobs', str(derive_jobs(jobs))]
     for source in source_discs or []:
         argv += ['--source-disc', source]
     # (PYTHONDONTWRITEBYTECODE: every module's source is opened, the record sees it; unbuffered: its lines as they come;
@@ -1521,10 +1557,16 @@ def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_di
         if lf: lf.close()
     if code:
         tail = ''.join(lines)[-3000:]
+        shown = f'exit code {code & 0xFFFFFFFF:#x}' if code < 0 or code > 255 else f'exit code {code}'
+        silent = ('\nIt stopped without an error message of its own: the computer or an antivirus probably ended it '
+                  '(out of memory is the usual cause). Close other programs, pause the antivirus for this folder and try again; '
+                  'if it repeats, send the log file next to your disc.')
         if SCREEN is not None and not SCREEN.verbose:
-            message='building the files from your disc failed. Its last lines:\n'+''.join(lines[-12:]).rstrip('\n')
+            message=f'building the files from your disc failed ({shown}). Its last lines:\n'+''.join(lines[-12:]).rstrip('\n')
         else:
-            say(tail);message='building the files from your disc failed (the message above says why).'
+            say(tail);message=f'building the files from your disc failed ({shown}; the message above says why).'
+        if not any(l.startswith(('Traceback', 'derive:', 'unit ')) or 'rror' in l for l in lines[-40:]):
+            message += silent
         error=PatchError(message);error.code=code;error.command=argv
         raise error
     say(f'   tools/derive: {time.time() - t0:.0f} s')
