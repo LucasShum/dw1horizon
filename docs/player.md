@@ -129,7 +129,7 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   - a `.zip` with any of those.
 
   Anything else is refused with a message that says why (a save state is not a memory card: save inside the game).
-- ⚙ settings. **Resolution**: the 3D's internal resolution, 1X (the console's own, 240 lines) to 4X (8X on a
+- ⚙ settings, in four sections (each a screen of cards, the back arrow returns to the sections): DISPLAY (resolution, aspect ratio, auto resolution, PGXP, texture filter), GAME AND SOUND (game speed, volume, auto pause), TOUCH (only with a touch screen: button size, opacity, edit layout, movement) and SYSTEM (language, auto update, screenshot, diagnostics). **Resolution**: the 3D's internal resolution, 1X (the console's own, 240 lines) to 4X (8X on a
   computer). It changes at once and goes to `settings.txt` in the saves folder (`scale N`); with no choice the program
   takes the screen's height / 240 (2X-3X on Android, 2X-8X on a computer: 4X is too much for some handheld GPUs while
   the game loads: one tested drops to 41 fps there, 59 at 3X). `--scale N` and `options.txt` still win
