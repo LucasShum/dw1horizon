@@ -11,7 +11,11 @@ the notes from before (draft PR #926 is now #1118).
   Measure again in longer play before deciding on the CPU option.
 - **Install:** Xcode's automatic signing works. Sign with the full `<team>.com.dw1horizon.play` as
   `application-identifier`, not the team profile's `<team>.*`: iOS refuses an upgrade that changes it. The disc was copied with `xcrun devicectl device copy to --domain-type appDataContainer`.
-- **Not checked yet:** the picture and the sound by eye and ear, touch pad, rotation, saves and quick saves, card import and export, online, a disc inside the IPA.
+- **Since then:** a disc inside the IPA (`ipa.py`) installs and boots; the app has its icon; the desktop and web patchers
+  have an iPhone (.ipa) button; `desktop.yml` builds the template and attaches it to a release.
+- **Not checked yet:** the picture and the sound by eye and ear, touch pad, rotation, saves and quick saves, card import
+  and export, online; an unsigned IPA given to Sideloadly, AltStore or SideStore (installs so far were signed here with
+  `codesign`); the new CI job on a release tag.
 - **Later:** SDL with UIScene (or SDL 3) instead of the SDK mark; CI (`macos-15`) not seen green yet.
 
 Branch `ios-player`, draft PR #926. Written on Linux with no Xcode, so **nothing here has been compiled for iOS or run
