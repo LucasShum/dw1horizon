@@ -52,6 +52,16 @@ def checkout_core(work):
     return where
 
 
+def scene_free_sdk(program):
+    """iOS kills at launch a program linked with the 27 SDK or later that has no UIScene life cycle, and SDL 2 has none:
+    say it was linked with the 26 SDK. An older SDK's mark is left as it is."""
+    sdk = subprocess.run(['xcrun', '--sdk', 'iphoneos', '--show-sdk-version'], capture_output=True, text=True,
+                         check=True).stdout.strip()
+    if int(sdk.split('.')[0]) >= 27:
+        player_build.run(['xcrun', 'vtool', '-set-build-version', 'ios', DEPLOY, '26.0', '-replace',
+                          '-output', program, program])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', default=os.path.join(REPO, 'build', 'player', 'Horizon-Play-iOS.ipa'))
@@ -88,6 +98,7 @@ def main():
     shutil.rmtree(stage, ignore_errors=True)
     app = os.path.join(stage, 'Payload', 'Horizon Play.app')
     shutil.copytree(app_src, app, symlinks=True)
+    scene_free_sdk(os.path.join(app, 'horizon-play'))
     os.makedirs(os.path.join(app, 'Frameworks'), exist_ok=True)
     shutil.copy2(core, os.path.join(app, 'Frameworks', 'swanstation_libretro.dylib'))
     os.makedirs(os.path.join(app, 'system'), exist_ok=True)
