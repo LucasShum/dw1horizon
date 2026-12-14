@@ -99,6 +99,14 @@ class ScriptBuffers(unittest.TestCase):
                 self.assertEqual((seen, len(problems)), (2, 1))
                 self.assertIn(name, problems[0])
 
+    def test_build_intermediate_is_not_audited(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            (tmp / 'es' / 'with-new-screens').mkdir(parents=True)
+            (tmp / 'es' / 'MAPHEAD.SCN').write_bytes(bytes(5000))
+            (tmp / 'es' / 'with-new-screens' / 'MAPHEAD.SCN').write_bytes(bytes(sb.MAPHEAD_SCRIPT_MAX + 4096))
+            self.assertEqual(sb.audit([str(tmp)]), (1, []))
+
     def test_nothing_found_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             seen, problems = sb.audit([tmp])

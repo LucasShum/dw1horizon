@@ -64,6 +64,8 @@ def collect(path):
         for n in range(4):
             for name in NAMES:
                 for f in sorted(glob.glob(os.path.join(path, *['*'] * n, name))):
+                    if 'with-new-screens' in f.split(os.sep):
+                        continue    # the build's intermediate MAPHEAD (every new screen, before the disc's is made), never on a disc
                     with open(f, 'rb') as fh:
                         yield f, fh.read()
     elif path.lower().endswith('.bin'):
