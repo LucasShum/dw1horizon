@@ -607,17 +607,23 @@ static void layout(int ww, int wh) {
   if (W < s0) s0 = W;      /* (a portrait window: size by the narrower side) */
   unit = s0;
   float s = s0 * overlay_touch_size / 100.0f;   /* sizes follow BUTTON SIZE; the corners they sit in do not move */
+  if (ww < wh) s *= 1.15f;   /* upright there is room below the picture: a larger pad */
   float b = 0.16f * s, off = 0.11f * s, fx = W - 0.21f * s0, fy = wh - 0.30f * s0;
   /* a portrait window: the picture is on top (overlay_pic_bottom), every control sits in the space below it, the
    * shoulder buttons at its top corners and the cross and the buttons lower, clear of SELECT and START at the bottom */
   float zone = ww < wh ? (overlay_pic_bottom > 0 ? overlay_pic_bottom : overlay_safe_top + W * 0.75f) : 0, sh_y = 0.04f * s0;
+  float dx = 0.21f * s0, menu_y = 0.07f * s0, low = wh - overlay_safe_bottom - 0.06f * s0;   /* low: SELECT and START */
   if (ww < wh) {
-    float free_h = wh - overlay_safe_bottom - zone;
-    sh_y = zone + 0.03f * s0;
-    fy = zone + free_h * 0.55f;
-    if (fy > wh - overlay_safe_bottom - 0.22f * s0) fy = wh - overlay_safe_bottom - 0.22f * s0;
+    float half = off + b / 2;   /* from the four buttons' centre to their edge */
+    sh_y = zone + 0.06f * s0;   /* (a margin under the picture) */
+    menu_y = sh_y + 0.04f * s;
+    fx = W - half - 0.03f * s0; dx = 0.17f * s + 0.05f * s0;
+    fy = zone + (wh - overlay_safe_bottom - zone) * 0.45f;
+    if (fy < sh_y + 0.18f * s + 0.04f * s0 + half) fy = sh_y + 0.18f * s + 0.04f * s0 + half;   /* under L1 and R1 */
+    if (fy > low - half - 0.08f * s0) fy = low - half - 0.08f * s0;
+    if (low > fy + half + 0.2f * s0) low = fy + half + 0.2f * s0;   /* SELECT and START near the pad, not at the foot */
   }
-  dpad_x = 0.21f * s0; dpad_y = fy; dpad_r = 0.17f * s;
+  dpad_x = dx; dpad_y = fy; dpad_r = 0.17f * s;
   float pw = 0.19f * s, ph = 0.08f * s, row2 = sh_y + ph + 0.02f * s0;
   Control c[] = {
     {I_TRI, RETRO_DEVICE_ID_JOYPAD_X, fx, fy - off, b, b}, {I_CROSS, RETRO_DEVICE_ID_JOYPAD_B, fx, fy + off, b, b},
@@ -626,9 +632,9 @@ static void layout(int ww, int wh) {
     {I_L1, RETRO_DEVICE_ID_JOYPAD_L, 0.03f * s0 + pw / 2, row2 + ph / 2, pw, ph},
     {I_R2, RETRO_DEVICE_ID_JOYPAD_R2, W - 0.03f * s0 - pw / 2, sh_y + ph / 2, pw, ph},
     {I_R1, RETRO_DEVICE_ID_JOYPAD_R, W - 0.03f * s0 - pw / 2, row2 + ph / 2, pw, ph},
-    {I_SELECT, RETRO_DEVICE_ID_JOYPAD_SELECT, W / 2 - 0.12f * s0, wh - overlay_safe_bottom - 0.06f * s0, pw * 0.85f, ph * 0.85f},
-    {I_START, RETRO_DEVICE_ID_JOYPAD_START, W / 2 + 0.12f * s0, wh - overlay_safe_bottom - 0.06f * s0, pw * 0.85f, ph * 0.85f},
-    {I_MENU, -1, W / 2, ww < wh ? sh_y + ph / 2 : 0.07f * s0, 0.1f * s, 0.1f * s},   /* Horizon Play's menu: always last, never moved */
+    {I_SELECT, RETRO_DEVICE_ID_JOYPAD_SELECT, W / 2 - 0.12f * s0, low, pw * 0.85f, ph * 0.85f},
+    {I_START, RETRO_DEVICE_ID_JOYPAD_START, W / 2 + 0.12f * s0, low, pw * 0.85f, ph * 0.85f},
+    {I_MENU, -1, W / 2, menu_y, 0.1f * s, 0.1f * s},   /* Horizon Play's menu: always last, never moved */
   };
   ncontrols = (int)(sizeof c / sizeof *c);
   memcpy(controls, c, sizeof c);
