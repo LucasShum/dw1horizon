@@ -107,7 +107,10 @@ are private and must never enter publication archives.
 
 The isolated bundle verification initially runs from scratch with only the allowed
 disc files. Output pins, standalone replays, browser verification and the literal
-gate remain required. Recovery may reuse a completed gate only after checking its
+gate remain required. The script-buffer gate (`tools/script_buffers.py`, step `script-buffers`, also run on every standalone image) opens
+the finished discs in `reconstructed/` and fails the cut if any DG.SCN entry exceeds the executable's MAP_SCRIPT_BUFFER or a MAPHEAD.SCN its
+MAPHEAD_SCRIPT_BUFFER (an oversize script hangs the next screen change); the selftest repeats it on the build's own files of every language
+(`script-buffers-built`, which runs with `DW_SELFTEST_DERIVE`). Recovery may reuse a completed gate only after checking its
 input fingerprint and all recorded output hashes. `--no-derive-cache` disables recording, derive and delta caches;
 `--base-jobs 1 --no-derive-cache` is available for focused debugging. Scheduler
 and recorder tests compare sequential and parallel bytes on small inputs. The

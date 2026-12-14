@@ -22,6 +22,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import patch_series  # noqa: E402
+from tools import script_buffers  # noqa: E402
 FAST = ('test_version', 'test_savecompat', 'test_pysum', 'test_derive_units',
         'test_patchbundle', 'test_patcher_reloc', 'test_release', 'test_release_reuse', 'test_release_workers',
         'test_engine_record', 'test_web_engine_plan', 'test_sign_units', 'test_record_groups', 'test_release_steps')
@@ -551,6 +552,7 @@ def pipeline(a, r):
                 expected = manifest['variants'][manifest['default']]['outputs'][key]['sha1']
                 if len(images) != 1 or sha1(images[0]) != expected:
                     raise RuntimeError(f'{key}: standalone image differs from package manifest')
+                audit_script_buffers(images, build)
                 r.sums['standalone-' + key] = expected
                 shutil.rmtree(dest)
             shutil.rmtree(player_env)
@@ -637,6 +639,17 @@ def online_update(r, a, info, name, build, w, env, check):
         print(f'plan: online-server -install {pkg}; drop -allow-dev; min-version {version}; restart; {shlex.join(verify)}')
         return
     ro.install(version, pkg, verify, lambda argv: r.cmd(argv, None), cfg)
+
+
+def audit_script_buffers(paths, build):
+    """Gate: no DG.SCN entry of a finished disc image (or folder of them) is bigger than the executable's MAP_SCRIPT_BUFFER,
+    no MAPHEAD.SCN than its MAPHEAD_SCRIPT_BUFFER (tools/script_buffers.py; an oversize one hangs the next screen change)."""
+    facts = Path(build) / 'derived/exe-facts.json'
+    maphead = (json.loads(facts.read_text()).get('maphead_script_max') if facts.exists() else None) or script_buffers.MAPHEAD_SCRIPT_MAX
+    seen, problems = script_buffers.audit([str(p) for p in paths], maphead_max=maphead)
+    if problems:
+        raise RuntimeError('script buffer gate failed:\n' + '\n'.join(problems))
+    print(f'script buffers: {seen} files within MAP_SCRIPT_BUFFER and MAPHEAD_SCRIPT_BUFFER', flush=True)
 
 
 def update_assets(r, a, out, version, new=None):

@@ -187,7 +187,11 @@ def run_step(name,context):
         manifest=json.loads((package/'manifest.json').read_text());images=list(dest.glob('*.bin'))
         expected=manifest['variants'][manifest['default']]['outputs'][key]['sha1']
         if len(images)!=1 or release.sha1(images[0])!=expected:raise RuntimeError('standalone output pin differs: '+key)
+        release.audit_script_buffers(images,build)
         steps.atomic(dest/'verified.json',steps.encoded({'sha1':expected}))
+    elif name=='script-buffers':
+        release.audit_script_buffers([out/'reconstructed'],build)
+        steps.atomic(out/'script-buffers.json',steps.encoded({'audited':True}))
     elif name=='engine':
         alias=out/'base-discs';alias.mkdir(exist_ok=True)
         names={'us':'Digimon World (USA)','jp1':'DigimonWorld (Japan) (Rev 1)'}
@@ -272,6 +276,7 @@ def declared_outputs(name,context):
     if name=='selftest':return [out/'selftest',out/'selftest-steps.jsonl',out/'logs/selftest.log']
     if name=='fixtures':return [out/'fixtures.json',*[ROOT/path for path in json.loads((out/'fixtures.json').read_text())['files']]]
     if name=='package':return [out/'package',out/'reconstructed']
+    if name=='script-buffers':return [out/'script-buffers.json']
     if name=='update':return [out/'update']
     if name in ('published-save','journey','ending'):return [out/name]
     if name.startswith('standalone/'):return [out/('standalone-'+name.split('/',1)[1])]
@@ -471,13 +476,14 @@ def locked_driver(a):
         if a.save_check_emu:
             for name in ('published-save','journey'):add(name,safe,[ROOT/'tools/dev',Path(str(build)+'.bin'),build/'exe/SLUS_010.32'])
         if a.ending_card:add('ending',safe,[ROOT/'tools/dev',a.ending_card,Path(str(build)+'.bin'),build/'exe/SLUS_010.32'])
+        add('script-buffers',['package'],lambda:[ROOT/'tools/script_buffers.py',ROOT/'tools/isolist.py',out/'reconstructed'],values=context['identity']['commit'])
         for key in ('us','jp1','eu+dw3-us'):add('standalone/'+key,['package','player-python'],lambda key=key:[package,*source_inputs,Path(context['bases'][key.split('+')[0]])])
         add('engine',['package'],lambda:[package,ROOT/'web/enginebuild',ROOT/'web/build-engine.sh',*base_inputs,*source_inputs,
                                                         *([ROOT/'build/pyodide-314.0.7'] if (ROOT/'build/pyodide-314.0.7').exists() else [])])
         if a.record_save:add('record-save',safe,[a.record_save,ROOT/'tools/dev/saves',Path(str(build)+'.bin')])
         if not a.skip_browser:add('browser',['engine','package'],lambda:[engine,package,*web_inputs],values=a.browser_timeout)
         if a.update_from:add('update',['package'],lambda:[ROOT/'tools/update',out/'reconstructed'],values=a.player_assets and str(a.player_assets))
-        add('archive',['package','engine'],lambda:[package,engine])
+        add('archive',['package','engine','script-buffers'],lambda:[package,engine])
         prior=[step.name for step in plan]
         add('checkout',['identity'],values=context['identity'],reuse=False,after=prior)
         add('complete',[step.name for step in plan],values=context['identity'])
