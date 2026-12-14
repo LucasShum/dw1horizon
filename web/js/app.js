@@ -1150,11 +1150,13 @@ function renderBuild() {
 // the site serves (engine/current.json `players`, tools/release_pages.py players): a release without one has no tile.
 // One at a time, under the build lock (no build or copy of a remembered disc meanwhile); the last one made is kept
 // until the page is left (tidyStorage) or another is made.
-const MAKERS = [['apk', 'Android', '.apk', 'android'], ['setup', 'Windows', '.exe', 'windows'],
+const MAKERS = [['apk', 'Android', '.apk', 'android'], ['ipa', 'iPhone', '.ipa', 'iphone'],
+                ['setup', 'Windows', '.exe', 'windows'],
                 ['mac', 'Mac', '.zip', 'macos'], ['linux', 'Linux', '.run', 'linux']];
-const MADE_NAME = { apk: '.apk', setup: '-Setup.exe', mac: '-Mac.zip', linux: '-Linux.run' };
+const MADE_NAME = { apk: '.apk', ipa: '.ipa', setup: '-Setup.exe', mac: '-Mac.zip', linux: '-Linux.run' };
 const MAKE_ICON = {
-  // Android's robot head (drawn here); the others are js/desktop.js's
+  // Android's robot head and a phone (drawn here); the others are js/desktop.js's
+  iphone: 'M7 1.5h10A2.5 2.5 0 0 1 19.5 4v16a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 20V4A2.5 2.5 0 0 1 7 1.5zM7 4.1v14.4h10V4.1zM10.2 20.3a.9.9 0 0 0 0 1.8h3.6a.9.9 0 0 0 0-1.8z',
   android: 'M7.2 4.3 5.8 1.9a.5.5 0 0 1 .87-.5l1.43 2.47A9.9 9.9 0 0 1 12 3.1c1.4 0 2.72.28 3.9.77L17.33 1.4a.5.5 0 0 1 .87.5l-1.4 2.4C19.6 5.88 21.5 8.7 21.75 12H2.25C2.5 8.7 4.4 5.88 7.2 4.3zM7.5 9.1a1.15 1.15 0 1 0 0-2.3 1.15 1.15 0 0 0 0 2.3zm9 0a1.15 1.15 0 1 0 0-2.3 1.15 1.15 0 0 0 0 2.3zM2.25 13.6h19.5v6.9a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5z',
 };
 let players = null;                 // engine/current.json `players` (urls relative to the site's root)
