@@ -943,7 +943,7 @@
       36
     ],
     "method": "Invite it to be the city’s lookout.",
-    "when": "After Birdramon has joined the city and Shellmon has told the news of the lone lookout on the canyon ledge.",
+    "when": "05:00–07:59; after Birdramon has joined the city and Shellmon has told the news of the lone lookout on the canyon ledge.",
     "service": "Birdra Transport",
     "npc_source": [
       "story/mods/what-the-island-forgot/arcs/residents/hawkmon.py",

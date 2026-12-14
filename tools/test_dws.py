@@ -1388,6 +1388,32 @@ class StoryPlacementFeatures(unittest.TestCase):
             prog = B.compile_sources([source], 'story-state', profile='extended-save')
             self.assertEqual(prog.b.placements[0][3]['map'], stale)
 
+    @unittest.skipUnless(HAVE_EXTRACTED, 'needs extracted/')
+    def test_a_like_screen_gets_the_placed_digimon_of_its_model(self):
+        # screen 367 (the stone bridge) runs screen 36's setup ("like": 36); its map is the recipe's copy of GCAN01, so
+        # the Hawkmon the story adds to 36 must be in its map too, or the copied setup spawns a slot its map lacks
+        import dwmap
+        from dws import backend as BE
+        folder = tempfile.mkdtemp(prefix='like-', dir=TMP)
+        src = os.path.join(ROOT, 'extracted/MAP/MAP3/GCAN01.MAP')
+        own = os.path.join(folder, 'GCANT1.MAP'); shutil.copyfile(src, own)
+        with open(os.path.join(folder, '990-like-test.json'), 'w') as f:
+            json.dump({'id': 990, 'file': 'GCANT1', 'tims8': 3, 'tims4': 0, 'sound_bank': 6, 'day_night': True, 'reads_digimon': True,
+                       'doors': 0, 'toilet': 0, 'caption': 'Great Canyon Entrance', 'maphead': {'like': 36, 'script': 36}}, f)
+        p = self.src('place(species("Hawkmon"), screen: 36, slot: 4, at: (1200, -450), hp: 580);\n')
+        before = len(dwmap.MapFile(open(src, 'rb').read()).digimon)
+        try:
+            BE.configure(screen_dirs=[folder])
+            d, prog = dws_bytes([p], 'story-state', profile='extended-save')
+        finally:
+            BE.configure()
+        base = dwmap.MapFile(d['MAP/MAP3/GCAN01.MAP']).digimon
+        copied = dwmap.MapFile(open(own, 'rb').read()).digimon
+        self.assertEqual(len(base), before + 1)
+        self.assertEqual(copied, base)                                         # slot 4 is the Hawkmon on both
+        self.assertEqual(copied[4]['type'], 184)
+        self.assertTrue(os.path.isfile(own + '.orig'))                         # the next compile starts again from the recipe's map
+
     def test_a_pinned_variable_of_an_enum_declared_in_the_same_file(self):
         self.assertEqual(errors_of('enum E { A, B }\npersistent var s: E = 900;\nscript 178 { on enter { s = E.B; } }', exe='story-state', profile='extended-save'), [])
 
