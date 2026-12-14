@@ -638,6 +638,33 @@ def keep_orig(own):
         if os.path.exists(tmp): os.remove(tmp)
 
 
+def mirror_like_screens(maps, inplace_maps, screen_rel, report):
+    """A new screen made "like" an original one (its file's "maphead": {"like": N}, tools/screens.py) gets screen N's MAPHEAD
+    section as the story leaves it, the spawns this program adds included; its .MAP (beside its screen file) is the recipe's
+    copy of N's map, so it takes N's placed-Digimon list as placed here, or a slot the copied section spawns is missing there
+    (screen 367, the stone-bridge copy of 36: its Hawkmon and the post-game challenger never stood on it)."""
+    import copy, dwmap
+    for i, x in sorted(NEW_SCREENS.items()):
+        like = (x.get('maphead') or {}).get('like')
+        if like not in screen_rel or not x.get('file') or not x.get('_path'): continue
+        name = x['file']
+        if glob.glob(os.path.join(ROOT, f'extracted/MAP/*/{name}.MAP')): continue     # a disc map, not a copy of N's
+        own = os.path.join(os.path.dirname(x['_path']), f'{name}.MAP')
+        if not os.path.isfile(own):
+            raise BackendError(f'screen {i} copies screen {like}\'s setup ("like": {like}) but {own} is missing: its placed '
+                               f'Digimon must follow screen {like}\'s')
+        if not MAP_FLAGS.get(i, 0) & 0x80:
+            report.append(f'note: screen {i} ("like": {like}) does not read its placed-Digimon list; its map is left as it is')
+            continue
+        rel = f'MAP/NEW/{name}.MAP'
+        if rel in maps: raise BackendError(f'screen {i}: its map {name}.MAP is placed on directly and copies screen {like}\'s')
+        if not os.path.isfile(own + '.orig'): keep_orig(own)
+        m = dwmap.MapFile(open(own + '.orig', 'rb').read())
+        m.digimon = copy.deepcopy(maps[screen_rel[like]].digimon); m.digimon_count = len(m.digimon)
+        maps[rel] = m; inplace_maps[rel] = own
+        report.append(f'screen {i}: placed Digimon of screen {like} ({len(m.digimon)}), as its copied setup spawns them')
+
+
 def place_digimon(comp, mh, report):
     """`place "X" on screen N slot K ...`: the screen's .MAP gets the new type and
     battle stats in placed-Digimon slot K (AI, waypoints and flee point are kept),
@@ -649,7 +676,7 @@ def place_digimon(comp, mh, report):
     when the script has none (the engine runs that section on touching it; a
     missing one would run from a NULL pointer)."""
     import dwmap
-    maps = {}; pending = []; inplace_maps = {}
+    maps = {}; pending = []; inplace_maps = {}; screen_rel = {}
     pres = (comp.city or {}).get('presence') or {}
     used_rules = set()
 
@@ -702,7 +729,7 @@ def place_digimon(comp, mh, report):
                 if not own and os.path.exists(rp):
                     r = dwmap.MapFile(open(rp, 'rb').read()); r.digimon = m.digimon; m = r; break
             maps[rel] = m
-        m = maps[rel]
+        m = maps[rel]; screen_rel[screen] = rel
         mh = ensure_screen_section(mh, screen)
         sec = re.search(rf'^sec{screen}:.*?(?=^sec\d+:|\Z)', mh, re.S | re.M)
         if not sec: raise BackendError(f'no MAPHEAD section for screen {screen}', ln)
@@ -780,6 +807,7 @@ def place_digimon(comp, mh, report):
         pending.append((screen, dig, ln))
         mh = mh[:sec.start()] + body + mh[sec.end():]
         report.append(f'screen {screen} slot {slot}: {DIGI_DATA[old]["name"]} -> {DIGI_DATA[dig]["name"]} {stats or ""}')
+    mirror_like_screens(maps, inplace_maps, screen_rel, report)
     for screen, sc in pres.items():
         for slot, sp, talk, cnd in sc.get('npcs', []):
             if (screen, slot) not in used_rules:
