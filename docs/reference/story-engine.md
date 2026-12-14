@@ -36,7 +36,7 @@ The numbers below (counts of instructions, sections, uses) are measured on the U
 | Pstats used | scripts | 64 of 256 |
 | Library scripts (no screen loads them; reached with `JUMP_TO_FILE`) | 199-221 | 23 scripts, 54 call links |
 | Shared scripts | one script may serve several screens: script 5 serves 8; scripts 162/163 serve every File City variant | 254 screens use 197 scripts |
-| Largest | script 18 (Amida Forest) by instructions (1 057); script 214 by bytes (12 642) | limit 16 384 bytes per script |
+| Largest | script 18 (Amida Forest) by instructions (1 057); script 214 by bytes (12 642) | limit 16 384 bytes per script in the original, 14 336 (0x3800) in the mod executable |
 
 Fourteen opcodes are implemented but never used by the original scripts: `JUMP_TO_FILE_AND_LINK`, `REDUCE_PSTAT`,
 `STORE_MAP_ID`, `COMPARE_DATE`, `SET_MERIT`, `ADD_MERIT`, `REDUCE_MERIT`, `ADD_MINUTES_TO_DATE_AT_2`,
