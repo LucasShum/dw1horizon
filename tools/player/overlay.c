@@ -597,7 +597,7 @@ static float stick_dx, stick_dy;   /* the knob's place from the base, in fractio
 #define NITEMS 11
 typedef struct { bool set; float x, y, scale; } Item;
 static Item items[2][NITEMS];
-float overlay_pic_bottom;
+float overlay_pic_bottom, overlay_safe_top, overlay_safe_bottom;
 bool overlay_edit, overlay_edit_ended;
 static int sel = -1;
 static float item_scale(const Item *it) { return it->scale > 0 ? it->scale : 1; }
@@ -610,12 +610,12 @@ static void layout(int ww, int wh) {
   float b = 0.16f * s, off = 0.11f * s, fx = W - 0.21f * s0, fy = wh - 0.30f * s0;
   /* a portrait window: the picture is on top (overlay_pic_bottom), every control sits in the space below it, the
    * shoulder buttons at its top corners and the cross and the buttons lower, clear of SELECT and START at the bottom */
-  float zone = ww < wh ? (overlay_pic_bottom > 0 ? overlay_pic_bottom : W * 0.75f) : 0, sh_y = 0.04f * s0;
+  float zone = ww < wh ? (overlay_pic_bottom > 0 ? overlay_pic_bottom : overlay_safe_top + W * 0.75f) : 0, sh_y = 0.04f * s0;
   if (ww < wh) {
-    float free_h = wh - zone;
+    float free_h = wh - overlay_safe_bottom - zone;
     sh_y = zone + 0.03f * s0;
     fy = zone + free_h * 0.55f;
-    if (fy > wh - 0.22f * s0) fy = wh - 0.22f * s0;
+    if (fy > wh - overlay_safe_bottom - 0.22f * s0) fy = wh - overlay_safe_bottom - 0.22f * s0;
   }
   dpad_x = 0.21f * s0; dpad_y = fy; dpad_r = 0.17f * s;
   float pw = 0.19f * s, ph = 0.08f * s, row2 = sh_y + ph + 0.02f * s0;
@@ -626,9 +626,9 @@ static void layout(int ww, int wh) {
     {I_L1, RETRO_DEVICE_ID_JOYPAD_L, 0.03f * s0 + pw / 2, row2 + ph / 2, pw, ph},
     {I_R2, RETRO_DEVICE_ID_JOYPAD_R2, W - 0.03f * s0 - pw / 2, sh_y + ph / 2, pw, ph},
     {I_R1, RETRO_DEVICE_ID_JOYPAD_R, W - 0.03f * s0 - pw / 2, row2 + ph / 2, pw, ph},
-    {I_SELECT, RETRO_DEVICE_ID_JOYPAD_SELECT, W / 2 - 0.12f * s0, wh - 0.06f * s0, pw * 0.85f, ph * 0.85f},
-    {I_START, RETRO_DEVICE_ID_JOYPAD_START, W / 2 + 0.12f * s0, wh - 0.06f * s0, pw * 0.85f, ph * 0.85f},
-    {I_MENU, -1, W / 2, 0.07f * s0, 0.1f * s, 0.1f * s},   /* Horizon Play's menu: always last, never moved */
+    {I_SELECT, RETRO_DEVICE_ID_JOYPAD_SELECT, W / 2 - 0.12f * s0, wh - overlay_safe_bottom - 0.06f * s0, pw * 0.85f, ph * 0.85f},
+    {I_START, RETRO_DEVICE_ID_JOYPAD_START, W / 2 + 0.12f * s0, wh - overlay_safe_bottom - 0.06f * s0, pw * 0.85f, ph * 0.85f},
+    {I_MENU, -1, W / 2, ww < wh ? sh_y + ph / 2 : 0.07f * s0, 0.1f * s, 0.1f * s},   /* Horizon Play's menu: always last, never moved */
   };
   ncontrols = (int)(sizeof c / sizeof *c);
   memcpy(controls, c, sizeof c);

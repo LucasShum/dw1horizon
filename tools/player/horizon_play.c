@@ -20,6 +20,8 @@
 #endif
 #ifdef HORIZON_IOS
 #include <SDL_syswm.h>
+#include <objc/message.h>
+#include <objc/runtime.h>
 #endif
 #ifdef HORIZON_GLES
 #include <SDL_opengles2.h>
@@ -322,10 +324,23 @@ static GLuint screen_fbo;
 #ifdef HORIZON_IOS
 static Uint64 shown_sum; static int shown_n;   /* the time present() took: drawing the screen and the swap */
 static GLuint screen_rbo;
+static id screen_window;
+/* what the Dynamic Island (or notch) and the home indicator cover of a portrait screen, in the picture's pixels:
+ * UIWindow's safeAreaInsets (UIEdgeInsets: top, left, bottom, right, in points) */
+static void screen_insets(int wh) {
+  typedef struct { double top, left, bottom, right; } Insets;   /* (CGFloat is a double on arm64) */
+  overlay_safe_top = overlay_safe_bottom = 0;
+  int pw, ph; SDL_GetWindowSize(window, &pw, &ph);
+  if (!screen_window || pw <= 0 || ph <= pw) return;   /* (landscape: nothing moves) */
+  Insets in = ((Insets (*)(id, SEL))objc_msgSend)(screen_window, sel_registerName("safeAreaInsets"));
+  double scale = (double)wh / ph;
+  overlay_safe_top = (float)(in.top * scale); overlay_safe_bottom = (float)(in.bottom * scale);
+}
 static void screen_find(void) {
   SDL_SysWMinfo wm; SDL_VERSION(&wm.version);
   if (!SDL_GetWindowWMInfo(window, &wm)) { SDL_Log("screen: no window info: %s", SDL_GetError()); return; }
   screen_fbo = wm.info.uikit.framebuffer; screen_rbo = wm.info.uikit.colorbuffer;
+  screen_window = (id)wm.info.uikit.window;
   SDL_Log("screen: framebuffer %u, renderbuffer %u", screen_fbo, screen_rbo);
 }
 #endif
@@ -534,16 +549,25 @@ static void present(bool last) {
   gl.ClearColor(0, 0, 0, 1); gl.Clear(GL_COLOR_BUFFER_BIT);
   if (have_frame && frame_w && frame_h && !booting) {   /* (the BIOS's own start, its cube, is never shown) */
     float aspect = av.geometry.aspect_ratio > 0 ? av.geometry.aspect_ratio : (float)frame_w / frame_h;
+    int sx = 0, sw = (int)frame_w;   /* the part of the frame shown: all of it */
+#ifdef HORIZON_PHONE
+    if (ww < wh && aspect > 4.0f / 3) {   /* a phone upright: the wide picture's 4:3 middle, so it is not a thin strip */
+      sw = (int)(frame_w * (4.0f / 3) / aspect + 0.5f); sx = ((int)frame_w - sw) / 2; aspect = 4.0f / 3;
+    }
+#endif
     int dw = ww, dh = (int)(ww / aspect + 0.5f);
     if (dh > wh) { dh = wh; dw = (int)(wh * aspect + 0.5f); }
     int dx = (ww - dw) / 2, dy = (wh - dh) / 2;
-    if (ww < wh) dy = wh - dh;   /* a portrait window: the picture on top, the controls below it */
-    overlay_pic_bottom = ww < wh ? (float)dh : 0;
+#ifdef HORIZON_IOS
+    screen_insets(wh);
+#endif
+    if (ww < wh) dy = wh - dh - (int)overlay_safe_top;   /* a portrait window: the picture on top, the controls below it */
+    overlay_pic_bottom = ww < wh ? overlay_safe_top + (float)dh : 0;
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
     if (frame_is_hw && hw.bottom_left_origin)
-      gl.BlitFramebuffer(0, 0, frame_w, frame_h, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+      gl.BlitFramebuffer(sx, 0, sx + sw, frame_h, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else   /* top-left origin: flip */
-      gl.BlitFramebuffer(0, 0, frame_w, frame_h, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+      gl.BlitFramebuffer(sx, 0, sx + sw, frame_h, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
     static int checked;
     if (!checked++) { GLenum e = gl.GetError(); if (e) SDL_Log("first frame: GL error 0x%x", e); }
