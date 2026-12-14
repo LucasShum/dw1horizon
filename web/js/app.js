@@ -1150,12 +1150,16 @@ function renderBuild() {
 // the site serves (engine/current.json `players`, tools/release_pages.py players): a release without one has no tile.
 // One at a time, under the build lock (no build or copy of a remembered disc meanwhile); the last one made is kept
 // until the page is left (tidyStorage) or another is made.
-const MAKERS = [['apk', 'Android', '.apk', 'android'], ['ipa', 'iOS', '.ipa', 'macos'],
+const MAKERS = [['apk', 'Android', '.apk', 'android'], ['ipa', 'iOS', '.ipa', 'iphone'],
                 ['setup', 'Windows', '.exe', 'windows'],
-                ['mac', 'macOS', '.zip', 'macos'], ['linux', 'Linux', '.run', 'linux']];
+                ['mac', 'macOS', '.zip', 'laptop'], ['linux', 'Linux', '.run', 'linux']];
+const APPLE_AT = { iphone: 12.6, laptop: 10.8 };      // the apple's centre in the outline, from the top
 const MADE_NAME = { apk: '.apk', ipa: '.ipa', setup: '-Setup.exe', mac: '-Mac.zip', linux: '-Linux.run' };
 const MAKE_ICON = {
-  // Android's robot head (drawn here); the others are js/desktop.js's (iOS has the same apple as macOS)
+  // Android's robot head, and the outlines of an iPhone and a laptop (drawn here; APPLE_AT puts the apple inside them);
+  // the others are js/desktop.js's
+  iphone: 'M8.4 0h7.2a3.6 3.6 0 0 1 3.6 3.6v16.8a3.6 3.6 0 0 1-3.6 3.6H8.4a3.6 3.6 0 0 1-3.6-3.6V3.6A3.6 3.6 0 0 1 8.4 0zm.2 1.5a2.3 2.3 0 0 0-2.3 2.3v16.4a2.3 2.3 0 0 0 2.3 2.3h6.8a2.3 2.3 0 0 0 2.3-2.3V3.8a2.3 2.3 0 0 0-2.3-2.3zM10.4 2.5h3.2a.8.8 0 0 1 0 1.6h-3.2a.8.8 0 0 1 0-1.6z',
+  laptop: 'M4.2 3h15.6a1.8 1.8 0 0 1 1.8 1.8v12a1.8 1.8 0 0 1-1.8 1.8H4.2a1.8 1.8 0 0 1-1.8-1.8v-12A1.8 1.8 0 0 1 4.2 3zm.3 1.5a.6.6 0 0 0-.6.6v11.4a.6.6 0 0 0 .6.6h15a.6.6 0 0 0 .6-.6V5.1a.6.6 0 0 0-.6-.6zM.9 19.5h22.2a.9.9 0 0 1 0 1.8H.9a.9.9 0 0 1 0-1.8z',
   android: 'M7.2 4.3 5.8 1.9a.5.5 0 0 1 .87-.5l1.43 2.47A9.9 9.9 0 0 1 12 3.1c1.4 0 2.72.28 3.9.77L17.33 1.4a.5.5 0 0 1 .87.5l-1.4 2.4C19.6 5.88 21.5 8.7 21.75 12H2.25C2.5 8.7 4.4 5.88 7.2 4.3zM7.5 9.1a1.15 1.15 0 1 0 0-2.3 1.15 1.15 0 0 0 0 2.3zm9 0a1.15 1.15 0 1 0 0-2.3 1.15 1.15 0 0 0 0 2.3zM2.25 13.6h19.5v6.9a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5z',
 };
 let players = null;                 // engine/current.json `players` (urls relative to the site's root)
@@ -1173,6 +1177,12 @@ function makeTile([kind, name, ext, os]) {
   const path = document.createElementNS(NS, 'path');
   path.setAttribute('d', MAKE_ICON[os] || OS_ICON[os]);
   svg.append(path);
+  if (APPLE_AT[os]) {
+    const apple = document.createElementNS(NS, 'path');
+    apple.setAttribute('d', OS_ICON.macos);
+    apple.setAttribute('transform', `translate(12 ${APPLE_AT[os]}) scale(.37) translate(-12 -12)`);
+    svg.append(apple);
+  }
   const b = el('button', { type: 'button', className: 'make-tile' }, svg,
                el('span', { className: 'make-name', textContent: name }), el('small', { textContent: ext }));
   b.dataset.kind = kind;
