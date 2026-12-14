@@ -256,6 +256,58 @@ static int header(void) {
   return -1;
 }
 
+/* ---- list screens: SETTINGS and its sections (and the main menu in a tall window) are rows, each with its icon, its
+ * name and the value it has now, instead of a line of small cards; a yes/no row switches at a tap ---- */
+static bool is_list(int ww, int wh) {
+  return screen == S_SETTINGS || (screen >= S_SEC_DISPLAY && screen <= S_SEC_SYSTEM) || (screen == S_MAIN && ww < wh);
+}
+static int list_title(void) {
+  switch (screen) {
+  case S_SETTINGS: return T_SETTINGS;
+  case S_SEC_DISPLAY: return T_SEC_DISPLAY;
+  case S_SEC_GAME: return T_SEC_GAME;
+  case S_SEC_TOUCH: return T_TOUCH;
+  case S_SEC_SYSTEM: return T_SEC_SYSTEM;
+  }
+  return -1;
+}
+static bool is_toggle(int action) { return action == A_AUTOPAUSE || action == A_AUTORES || action == A_PGXP || action == A_AUTOUPD; }
+static int toggle_value(int action) {
+  return action == A_AUTOPAUSE ? menu_auto_pause : action == A_AUTORES ? menu_auto_res : action == A_PGXP ? menu_pgxp : menu_auto_update;
+}
+/* the word that says what a row is set to now (-1: none) */
+static int row_value(int action) {
+  switch (action) {
+  case A_RESOLUTION:
+    for (int i = 0; i < scale_count; i++) if (scale_cards[i].action == A_SCALE + scale_now) return scale_cards[i].icon;
+    return -1;
+  case A_ASPECT: return wide_cards[menu_wide].icon;
+  case A_SPEED: return menu_speed == 4 ? T_X4 : menu_speed == 2 ? T_X2 : T_X1;
+  case A_VOLUME: return menu_volume <= 0 ? T_MUTE : menu_volume < 38 ? T_V25 : menu_volume < 63 ? T_V50 : menu_volume < 88 ? T_V75 : T_V100;
+  case A_AUTOPAUSE: case A_AUTORES: case A_PGXP: case A_AUTOUPD: return toggle_value(action) ? T_YES : T_NO;
+  case A_XBR: return xbr_cards[menu_filter].word;
+  case A_TSIZE:
+    for (size_t i = 0; i < sizeof tsize_cards / sizeof *tsize_cards; i++) if (tsize_cards[i].action == A_SIZE + overlay_touch_size) return tsize_cards[i].word;
+    return -1;
+  case A_TALPHA:
+    for (size_t i = 0; i < sizeof talpha_cards / sizeof *talpha_cards; i++) if (talpha_cards[i].action == A_ALPHA + overlay_touch_alpha) return talpha_cards[i].word;
+    return -1;
+  case A_STICK: return overlay_touch_stick ? T_JOYSTICK : T_DPAD;
+  case A_LANGUAGE: return T_LN_EN + lang_current;
+  }
+  return -1;
+}
+/* a line under the list about the row in focus (-1: none) */
+static int row_hint(int action) {
+  switch (action) {
+  case A_AUTOPAUSE: return T_PAUSES_FOCUS;
+  case A_AUTORES: return T_LOWERS_SIZE;
+  case A_PGXP: return T_HINT_PGXP;
+  case A_XBR: return T_HINT_FILTER;
+  }
+  return -1;
+}
+
 /* the screens with a line of their own at the top instead of a picture */
 static bool has_banner(void) { return screen == S_UPDATE; }
 
@@ -445,6 +497,13 @@ static void card_rect(int i, int n, int ww, int wh, float *cx, float *cy, float 
     *cy = wh - 0.11f * s;
     return;
   }
+  if (is_list(ww, wh)) {   /* rows under the title */
+    float rgap = 0.018f * s, top = 0.3f * s, room = wh - top - 0.12f * s;
+    float rh = fminf(0.115f * s, (room - rgap * (n - 1)) / n);
+    *w = fminf(ww * 0.92f, 1.3f * s); *h = rh;
+    *cx = ww / 2.0f; *cy = top + i * (rh + rgap) + rh / 2;
+    return;
+  }
   float cs = fminf(0.36f * s, (ww - gap * (n + 1)) / n);
   if (use_grid(n, ww, wh)) {   /* too many for one row: a grid */
     int cols; float gs, top, pitch;
@@ -580,11 +639,11 @@ static int act(int i) {
   case A_TALPHA: go(S_TALPHA); return MENU_NONE;
   case A_STICK: go(S_STICK); return MENU_NONE;
   case A_EDIT: close_menu(); return MENU_EDIT;
-  case A_AUTOUPD: go(S_AUTOUPD); return MENU_NONE;
+  case A_AUTOUPD: menu_auto_update = !menu_auto_update; return MENU_AUTOUPDATE;
   case A_VOLUME: go(S_VOLUME); return MENU_NONE;
-  case A_AUTOPAUSE: go(S_AUTOPAUSE); return MENU_NONE;
-  case A_AUTORES: go(S_AUTORES); return MENU_NONE;
-  case A_PGXP: go(S_PGXP); return MENU_NONE;
+  case A_AUTOPAUSE: menu_auto_pause = !menu_auto_pause; return MENU_AUTOPAUSE;   /* a yes/no: it switches where it is */
+  case A_AUTORES: menu_auto_res = !menu_auto_res; return MENU_AUTORES;
+  case A_PGXP: menu_pgxp = !menu_pgxp; return MENU_GRAPHICS;
   case A_XBR: go(S_XBR); return MENU_NONE;
   case A_LANGUAGE: go(S_LANG); return MENU_NONE;
   case A_SHOT: file_from = A_SHOT; return MENU_SCREENSHOT;
@@ -1019,10 +1078,44 @@ void menu_draw(int ww, int wh) {
     overlay_text(T_LOWERS_SIZE, ww / 2.0f, wh - 0.1f * s, 0.03f * s, ww * 0.94f, 0.9f, 1);
   }
   int n; const Card *c = cards(&n);
-  if (header() >= 0 && !use_grid(n, ww, wh)) overlay_quad(header(), ww / 2.0f, wh * 0.24f, 0.22f * s, 0.22f * s, 1, 0.85f);
+  if (is_list(ww, wh)) {
+    if (header() >= 0) overlay_quad(header(), ww / 2.0f, 0.11f * s, 0.13f * s, 0.13f * s, 1, 0.85f);
+    if (list_title() >= 0) overlay_text(list_title(), ww / 2.0f, 0.215f * s, 0.045f * s, ww * 0.8f, 1.1f, 1);
+    float gh = 0.036f * s;
+    for (int i = 0; i < n; i++) {
+      float cx, cy, w, h;
+      card_rect(i, n, ww, wh, &cx, &cy, &w, &h);
+      bool on = i == focus;
+      overlay_quad(I_PANEL, cx, cy, w, h, 1, on ? 0.8f : 0.5f);
+      frame_box(cx, cy, w, h, (on ? 0.012f : 0.006f) * s, on ? 0.95f : 0.35f);
+      float bright = on ? 1.1f : 0.8f, left = cx - w / 2 + h * 0.2f, right = cx + w / 2 - h * 0.3f;
+      float isz = h * 0.7f, ix = left + isz / 2;
+      bool has_icon = c[i].action != A_LANGUAGE;   /* (the language's card is its own name: the value says it) */
+      if (!has_icon) {}
+      else if (c[i].icon > T__FIRST) overlay_word(c[i].icon, ix, cy, isz * 0.34f, isz, bright, 1);
+      else if (c[i].icon >= 0) overlay_quad(c[i].icon, ix, cy, isz, isz, bright, 1);
+      float lx = left + (has_icon ? isz + h * 0.25f : 0), vw = 0;
+      int v = row_value(c[i].action);
+      float vgh = gh * 0.95f;
+      if (v >= 0) {
+        vw = overlay_text_width(v, vgh);
+        if (vw > w * 0.4f) vw = w * 0.4f;
+        float vb = is_toggle(c[i].action) && !toggle_value(c[i].action) ? 0.7f : bright;
+        overlay_text(v, right - vw / 2, cy, vgh, w * 0.4f, vb, 1);
+      } else if (c[i].action >= A_SEC_DISPLAY && c[i].action <= A_SEC_SYSTEM)
+        overlay_quad(I_RIGHT, right - h * 0.15f, cy, h * 0.4f, h * 0.4f, bright, 0.8f);   /* opens a screen */
+      float room_w = right - vw - h * 0.3f - lx;
+      float lw = fminf(overlay_text_width(c[i].word, gh), room_w);
+      overlay_text(c[i].word, lx + lw / 2, cy, gh, room_w, bright, 1);
+    }
+    int hint = n && focus >= 0 && focus < n ? row_hint(c[focus].action) : -1;
+    if (hint >= 0) overlay_text(hint, ww / 2.0f, wh - 0.07f * s, 0.028f * s, ww * 0.94f, 0.9f, 1);
+  }
+  int nd = is_list(ww, wh) ? 0 : n;   /* (the cards below are not drawn on a list screen) */
+  if (!is_list(ww, wh) && header() >= 0 && !use_grid(n, ww, wh)) overlay_quad(header(), ww / 2.0f, wh * 0.24f, 0.22f * s, 0.22f * s, 1, 0.85f);
   /* the words under the cards: one size for all, the largest that keeps each within its card's width */
   float gh = 0.036f * s, label_w = use_grid(n, ww, wh) ? 1.08f : 0.95f, shrink = 1;   /* (a longer word narrows to 0.75, then wraps) */
-  for (int i = 0; i < n; i++) {
+  for (int i = 0; i < nd; i++) {
     float cx, cy, size, h, w;
     card_rect(i, n, ww, wh, &cx, &cy, &size, &h);
     w = overlay_text_width(c[i].word, gh);
@@ -1032,7 +1125,7 @@ void menu_draw(int ww, int wh) {
     if (ratio < shrink) shrink = ratio;
   }
   gh *= shrink;
-  for (int i = 0; i < n; i++) {
+  for (int i = 0; i < nd; i++) {
     float cx, cy, size, h;
     card_rect(i, n, ww, wh, &cx, &cy, &size, &h);
     bool on = i == focus;
