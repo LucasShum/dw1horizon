@@ -175,6 +175,9 @@ def check(manifest_path, folder, disc_dirs):
     problems, applied = [], 0
     for e in manifest.edges:
         patch = Path(folder) / e['asset']
+        if e['version'] != manifest.latest and not patch.is_file():
+            print(f'skip {e["asset"]}: an earlier release\'s edge, not in this folder')
+            continue
         if e['frm'] not in discs:
             print(f'skip {e["asset"]}: start disc not found')
             continue

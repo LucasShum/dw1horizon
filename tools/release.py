@@ -23,9 +23,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import patch_series  # noqa: E402
 from tools import script_buffers  # noqa: E402
+from tools.update import release_discs  # noqa: E402
 FAST = ('test_version', 'test_savecompat', 'test_pysum', 'test_derive_units',
         'test_patchbundle', 'test_patcher_reloc', 'test_release', 'test_release_reuse', 'test_release_workers',
-        'test_engine_record', 'test_web_engine_plan', 'test_sign_units', 'test_record_groups', 'test_release_steps')
+        'test_engine_record', 'test_web_engine_plan', 'test_sign_units', 'test_record_groups', 'test_release_steps',
+        'update/test_release_discs')
 
 
 ONLINE_STATUS = os.environ.get('ONLINE_STATUS_URL', 'http://127.0.0.1:8300/status')
@@ -481,7 +483,7 @@ def pipeline(a, r):
                 '--worker-memory-mib', str(a.worker_memory_mib), '--metrics', out / 'package-timing.json']
         if a.derive_cache:
             cmd += ['--derive-cache', a.derive_cache]
-        if a.update_from:   # every base's output disc (and each source-variant one), for the update step below
+        if a.update_from or a.tag:   # every base's output disc (and each source-variant one): update step, disc cache
             cmd += ['--keep-outputs', out / 'update-discs']
         testenv = offline_environment(recipe)
         testenv['DW_SELFTEST_DERIVE'] = str(build)
@@ -584,6 +586,13 @@ def pipeline(a, r):
     if a.update_from:
         with r.step('Player update deltas against the previous release discs, and their check'):
             assets = update_assets(r, a, out, info['version'])
+    if a.tag:
+        with r.step('Release discs kept for the next cut\'s updates'):
+            if not r.dry:
+                store_release_discs(a, out, out / 'update-discs')
+        with r.step('Update edges gate: every previous-version disc updates to this release'):
+            if not r.dry:
+                audit_update_edges(a, out)
     with r.step('Verify checkout still names the built commit'):
         if not r.dry and identity(a.tag) != info:
             raise RuntimeError('checkout or version changed during build')
@@ -596,6 +605,8 @@ def pipeline(a, r):
             r.cmd(['gh', 'release', 'create', a.tag, archive, *assets, '--verify-tag',
                    '--title', 'Digimon World Horizon ' + info['version'],
                    '--notes-file', a.notes_file])
+            if not r.dry:
+                keep_published_manifest(a, out)
         online_error = None
         with r.step('Online server: package, minimum version and restart for this release (after publishing)'):
             try:
@@ -652,10 +663,85 @@ def audit_script_buffers(paths, build):
     print(f'script buffers: {seen} files within MAP_SCRIPT_BUFFER and MAPHEAD_SCRIPT_BUFFER', flush=True)
 
 
+def release_discs_root(a):
+    return Path(getattr(a, 'release_discs', None) or release_discs.default_cache())
+
+
+def store_release_discs(a, out, discs):
+    """Keep this cut's 14 output discs in CACHE/<version>/ (tools/update/release_discs.py) for the next cut's update edges."""
+    version, _ = release_discs.package_outputs(out / 'package/manifest.json')
+    manifest = out / 'update/horizon-update.txt'
+    dest = release_discs.store(release_discs_root(a), version, discs, out / 'package/manifest.json',
+                               manifest if manifest.is_file() else None)
+    (out / 'release-discs.json').write_text(json.dumps({'version': version, 'cache': str(dest)}) + '\n')
+    print(f'release discs of {version} kept in {dest}', flush=True)
+
+
+def keep_published_manifest(a, out):
+    """After publishing: the disc cache keeps the manifest that went out, the one the next cut must extend."""
+    manifest = out / 'update/horizon-update.txt'
+    version, _ = release_discs.package_outputs(out / 'package/manifest.json')
+    dest = release_discs_root(a) / version
+    if manifest.is_file() and dest.is_dir():
+        shutil.copy2(manifest, dest / manifest.name)
+
+
+def audit_update_edges(a, out):
+    """Gate: the release manifest out/update/horizon-update.txt updates every disc of the previous version to this
+    release's disc of the same key, keeps every published edge and has the four player lines (release_discs.gate).
+    --allow-missing-update-edges turns a failure into a record in out/update-edges.json."""
+    manifest = out / 'update/horizon-update.txt'
+    prev_manifest = a.update_from / 'horizon-update.txt' if a.update_from else None
+    cache = release_discs_root(a)
+    prev_version = a.update_from.name if a.update_from and a.update_from.parent == cache else None
+    problems, warnings, version = release_discs.gate_release(
+        manifest if a.update_from else None, out / 'package/manifest.json', cache, prev_version,
+        player_dir=a.player_assets, prev_manifest=prev_manifest if prev_manifest and prev_manifest.is_file() else None,
+        prev_dir=a.update_from)
+    allowed = bool(getattr(a, 'allow_missing_update_edges', False))
+    for line in warnings:
+        print('update edges warning: ' + line, flush=True)
+    (out / 'update-edges.json').write_text(json.dumps(dict(version=version, passed=not problems, problems=problems,
+                                                           warnings=warnings, allow_missing_update_edges=allowed),
+                                                      indent=1) + '\n')
+    if problems and not allowed:
+        raise RuntimeError('update edges gate failed (players of these discs would get "No update is available"):\n'
+                           + '\n'.join(problems))
+    if problems:
+        print('!! --allow-missing-update-edges: publishing WITHOUT these update edges (recorded in update-edges.json):\n'
+              + '\n'.join(problems), flush=True)
+    else:
+        print(f'update edges: every disc of the previous version updates to {version}', flush=True)
+
+
+def older_direct_edges(a, out, manifest):
+    """[(version, key, disc)]: discs of versions before the previous one, kept in the disc cache, whose `plan` in MANIFEST
+    does not end on this cut's disc of the same key (a release that missed their edge): they get a direct edge.
+    Only when --update-from is the cache's own <previous version> folder."""
+    cache, prev = release_discs_root(a), a.update_from.name
+    if a.update_from.parent != cache or not manifest.is_file() or not (out / 'package/manifest.json').is_file():
+        return []
+    try:
+        release_discs.mu.vkey(prev)
+    except ValueError:
+        return []
+    _, new = release_discs.package_outputs(out / 'package/manifest.json')
+    m = release_discs.mu.Manifest.load(manifest)
+    found = []
+    for v in release_discs.cached_versions(cache):
+        if release_discs.mu.vkey(v) >= release_discs.mu.vkey(prev):
+            continue
+        for key, disc in sorted(release_discs.index(cache, v)['discs'].items()):
+            path = cache / v / (key + '.bin')
+            if key in new and path.is_file() and not release_discs.lands_on(m, disc['sha1'], new[key]):
+                found.append((v, key, path))
+    return found
+
+
 def update_assets(r, a, out, version, new=None):
     """Deltas from the previous release's discs (a.update_from/<key>.bin) to this cut's, then the check.
     <key> is the make-release output key: us, de, eu, ..., jp1 and <base>+<source variant>. Returns the files to upload.
-    The cache is refreshed only when the release is published.
+    The discs of a tagged cut go to the disc cache in their own step (store_release_discs).
     new: the folder make-release kept the output discs in (default out/update-discs)."""
     tool = ROOT / 'tools/update/make_update.py'
     new = new or out / 'update-discs'
@@ -678,16 +764,16 @@ def update_assets(r, a, out, version, new=None):
         elif prev.is_file():
             cmd += ['--prev-manifest', prev]
         r.cmd(cmd)
+    older = [] if r.dry else older_direct_edges(a, out, manifest)
+    for v, key, old in older:   # a disc of an older version with no path to this release's disc of its key
+        r.cmd([sys.executable, tool, 'add', '--from-disc', old, '--to-disc', new / ('everything-' + key + '.bin'),
+               '--to-version', version, '--out', dest, '--prev-manifest', manifest])
     if a.player_assets:
         r.cmd([sys.executable, tool, 'players', manifest, a.player_assets])
-    r.cmd([sys.executable, tool, 'check', manifest, dest, a.update_from, new])
+    r.cmd([sys.executable, tool, 'check', manifest, dest, a.update_from, new,
+           *sorted({str(Path(old).parent) for _, _, old in older})])
     if r.dry:
         return [manifest, dest / 'update-*.zst']
-    if a.publish:
-        a.update_from.mkdir(parents=True, exist_ok=True)
-        for key in keys:
-            shutil.copy2(new / ('everything-' + key + '.bin'), a.update_from / (key + '.bin'))
-        shutil.copy2(manifest, prev)
     return [manifest, *sorted(dest.glob('update-*.zst'))]
 
 
@@ -734,7 +820,13 @@ def main(argv=None):
                    help='with --publish: do not update the local online server (package, -allow-dev, min-version, restart)')
     p.add_argument('--publish', action='store_true', help='push tag and gh release create (off by default)')
     p.add_argument('--update-from', type=Path, metavar='DIR',
-                   help='optional: the previous release discs cached in DIR (<key>.bin); make player update deltas and attach them')
+                   help='the previous release discs in DIR (<key>.bin, horizon-update.txt); a tagged cut defaults to '
+                        'RELEASE_DISCS/<previous version> and fails at once when those discs are incomplete')
+    p.add_argument('--release-discs', type=Path, metavar='CACHE',
+                   help='disc cache: every tagged cut keeps its discs in CACHE/<version>/ (default $HORIZON_RELEASE_DISCS, '
+                        'else release-discs/cache beside the main checkout)')
+    p.add_argument('--allow-missing-update-edges', action='store_true',
+                   help='do not fail the cut when the update edges gate finds missing edges (recorded in update-edges.json)')
     p.add_argument('--player-assets', type=Path, metavar='DIR',
                    help='with --update-from: DIR holds the program archives the release carries (the four names in '
                         'tools/update/make_update.py PLAYER_FILES); their `player` lines go in the manifest')
@@ -770,8 +862,19 @@ def main(argv=None):
         p.error('--reuse-* inputs belong to --prepare-reuse')
     if a.reuse_from:
         a.reuse_from = a.reuse_from.expanduser().resolve()
+    a.release_discs = (a.release_discs or release_discs.default_cache()).expanduser().resolve()
     if a.update_from:
         a.update_from = a.update_from.expanduser().resolve()
+    elif a.tag and not a.dry_run and not a.resume and not a.prepare_reuse and not a.reuse_from:
+        prev = release_discs.previous_version(a.tag.lstrip('v'), a.release_discs)
+        if prev:
+            problems = release_discs.check_cache(a.release_discs, prev)
+            if not problems:
+                a.update_from = a.release_discs / prev
+            elif not a.allow_missing_update_edges:
+                p.error(f'the discs of the previous release v{prev} are not complete in {a.release_discs}:\n  '
+                        + '\n  '.join(problems) + '\n' + release_discs.rebuild_hint(a.release_discs, prev)
+                        + '\n(or --allow-missing-update-edges, recorded)')
     if a.player_assets:
         if not a.update_from:
             p.error('--player-assets goes with --update-from')

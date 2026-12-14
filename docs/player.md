@@ -550,13 +550,14 @@ Players move from one release to the next without the source discs, using a delt
   the previous release's disc of the same base to this one, about 5 MB for a 938 MB disc), and `horizon-update.txt`, the
   manifest listing every edge ever published (`edge` lines), the latest version and the per-platform program archives
   (`player` lines). Both go up as release assets.
-- **Where the previous discs are cached.** `python3 tools/release.py vX.Y.Z --update-from DIR` reads the previous
-  release's discs from `DIR/<base>.bin` (and the previous `DIR/horizon-update.txt`), makes the deltas, checks every one
-  (it must apply to the cached disc and give the recorded SHA-1) and attaches the files. The cut keeps the output disc
-  of every base and source variant (`dwpatch make-release --keep-outputs`), so `DIR` holds one `<key>.bin` per key
-  (`us`, `de`, `eu`, `jp1`, `eu+dw3-us`, ...). With `--publish` it then stores this cut's discs in `DIR` for the next
-  cut. A key with no cached disc, or a disc that did not change, gets no edge; every disc of the release still gets a
-  `current` line, so it is recognised as up to date. `--player-assets DIR` records the program archives
+- **Where the previous discs are cached.** Every tagged cut copies its 14 output discs to the disc cache,
+  `CACHE/<version>/<key>.bin` (`us`, `de`, `eu`, `jp1`, `eu+dw3-us`, ...; `tools/update/release_discs.py`), and the next
+  tagged cut reads them from `CACHE/<previous version>/` (or from `--update-from DIR`, `DIR/<key>.bin` and
+  `DIR/horizon-update.txt`), makes the deltas, checks every one (it must apply to the cached disc and give the recorded
+  SHA-1) and attaches the files. The cut keeps the output disc of every base and source variant (`dwpatch make-release
+  --keep-outputs`). A disc that did not change gets no edge; every disc of the release still gets a `current` line, so it
+  is recognised as up to date. The update edges gate (docs/release/releasing.md) fails the cut when any disc of the
+  previous version has no path to the new one. `--player-assets DIR` records the program archives
   (`Horizon-Play-Linux-x86_64.tar.gz`, `-Windows.zip`, `-macOS.zip`, `Horizon-Play.apk`) as `player` lines; the
   workflows build them after the tag, so download them from the release first (or add them later with
   `make_update.py players`) and upload the manifest last.
@@ -570,4 +571,4 @@ Players move from one release to the next without the source discs, using a delt
   python3 tools/update/make_update.py plan OUT/horizon-update.txt FROM_SHA1            # shortest path to the latest
   ```
 
-  Tests: `python3 -m unittest tools.update.test_make_update`.
+  Tests: `python3 -m unittest tools.update.test_make_update tools.update.test_release_discs`.
