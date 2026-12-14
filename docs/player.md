@@ -143,7 +143,7 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   - a `.zip` with any of those.
 
   Anything else is refused with a message that says why (a save state is not a memory card: save inside the game).
-- ⚙ settings. **Resolution**: the 3D's internal resolution, 1X (the console's own, 240 lines) to 4X (8X on a
+- ⚙ settings, in four sections (each a screen of cards, the back arrow returns to the sections): DISPLAY (resolution, aspect ratio, auto resolution, PGXP, texture filter), GAME AND SOUND (game speed, volume, auto pause), TOUCH (only with a touch screen: button size, opacity, edit layout, movement) and SYSTEM (language, auto update, screenshot, diagnostics). **Resolution**: the 3D's internal resolution, 1X (the console's own, 240 lines) to 4X (8X on a
   computer). It changes at once and goes to `settings.txt` in the saves folder (`scale N`); with no choice the program
   takes the screen's height / 240 (2X-3X on Android, 2X-8X on a computer: 4X is too much for some handheld GPUs while
   the game loads: one tested drops to 41 fps there, 59 at 3X). `--scale N` and `options.txt` still win
@@ -154,13 +154,13 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   face buttons, L2 with L1 and R2 with R1 move and grow together; SPLIT frees each one of a group (JOIN groups
   it again). RESET
   puts the chosen window shape's controls back, DONE (or Escape) returns to the menu. Landscape and portrait keep
-  separate layouts (`touch_item SHAPE CONTROL SET X Y SCALE`, one line per changed control, `touch_split SHAPE GROUP` per split group; `--edit-layout`
+  separate layouts (turn the phone upright and the picture goes on top with the controls below it; the shoulder buttons sit under the picture) (`touch_item SHAPE CONTROL SET X Y SCALE`, one line per changed control, `touch_split SHAPE GROUP` per split group; `--edit-layout`
   opens it at start, for tests). The menu button never moves.
   **Auto update** (where the update is offered, last card): YES (the default) or NO, kept as `auto_update 0|1` in
   `settings.txt`; see "Auto update" below.
   **Aspect ratio**: AUTO (the default: the screen's own shape, in landscape; with `--window WxH` the window's), 4:3
   (the original picture), 16:9, 16:10, 18:9 or 20:9. The game asks the core at its start how wide it may draw, so a
-  new choice is used from the next start, and the screen says so (FROM THE NEXT START). It goes to `settings.txt`
+  new choice needs a start: on a computer the screen says so (RESTARTING TO APPLY IT...) and the program starts again by itself after 2.5 seconds, with the same arguments (the memory card is saved first; progress since the last in-game save is not kept); on Android it says FROM THE NEXT START. It goes to `settings.txt`
   (`wide auto|off|16:9|16:10|18:9|20:9`). The width is round(240 x ratio), even, kept within 320-544; 328 or less is
   4:3, so AUTO on a 4:3 screen is the original picture. `swanstation_GPU_HorizonWide` and
   `swanstation_GPU_HorizonWideWidth` in `options.txt` or `--set` win over it. With the wide picture on, the scale is

@@ -17,6 +17,7 @@ void overlay_edit_stop(void);
 void overlay_layout_save(FILE *f);
 void overlay_layout_load(const char *line);
 extern int overlay_touch_stick;   /* the touch pad's movement control: 0 the D-pad, 1 a joystick */
+extern float overlay_pic_bottom;   /* a portrait window: where the game's picture ends, in pixels from the top (0: not known yet) */
 extern int overlay_touch_size, overlay_touch_alpha;   /* the touch pad: size and opacity in percent */
 extern Uint32 overlay_note_until;   /* AUTO RESOLUTION: until when the RESOLUTION LOWERED line is drawn (SDL ticks) */
 extern bool overlay_paused;         /* AUTO PAUSE: the game is paused (a PAUSED line is drawn) */
