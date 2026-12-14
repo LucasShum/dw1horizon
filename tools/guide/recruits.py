@@ -70,6 +70,11 @@ def load(files, species):
             calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)
                      and isinstance(n.func, ast.Attribute) and n.func.attr == 'npc'
                      and n.args and isinstance(n.args[0], ast.Attribute) and n.args[0].attr == member]
+            # A resident's own post-game challenger copy (only when=new_challenger == CH_...) is a
+            # fight at the same spot, not a second recruit placement.
+            calls = [n for n in calls if not any(
+                k.arg == 'when' and re.fullmatch(r'new_challenger == CH_\w+', ast.unparse(k.value))
+                for k in n.keywords)]
             if len(calls) != 1:
                 raise ValueError(f'Recruit {ident}: expected one {member} placement')
             attrs = {k.arg: k.value for k in calls[0].keywords}

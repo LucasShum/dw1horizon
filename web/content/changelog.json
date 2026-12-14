@@ -3,96 +3,366 @@
   "versions": [
     {
       "version": "0.0.13",
-      "date": "2026-12-06",
+      "date": "2026-12-13",
       "en": {
-        "new": [],
+        "new": [
+          "Weather: rain, storm, blizzard, mist and sandstorm now fall on outdoor screens, following each area's climate. A WEATHER switch in OPTIONS turns it off. Each weather brings one wild visitor that only fights when you walk into it and may leave a stat item (15 % chance, once a day), and in field battles it makes one element hit 20 % harder and another 20 % weaker.",
+          "Traits: every Digimon from Rookie to Mega has a passive trait, and your partner keeps the traits of the forms it has been. A new Traits tab in the status menu lists them.",
+          "Tamer perks: each tamer level now gives a perk (recovery while walking, a stronger fishing line, more battle Bits, easier technique learning, a longer life at birth). A Perks page in the Player view shows them.",
+          "Card duels: play Digital Card Battle-style duels at the card dispenser in the item shop. Eight named rivals with their own decks, twenty-two more duellists around the island and the city, training games at three levels and a practice duel; beating every rival earns the Card Master medal.",
+          "Departed partners: the spirit of a partner that died waits at night in Overdell Cemetery and fights with the stats and techniques it had. Beat it for Bits and chips; Jijimon keeps a book of the departed.",
+          "Wild evolution: a wild Digimon weaker than your partner can evolve one stage up in the middle of a fight. A WILD EVOLUTION switch in OPTIONS turns it off.",
+          "WALK AS ROOKIE (OPTIONS, off by default): your partner walks the field as the Rookie its line started from and changes into its real form for wild battles.",
+          "Damage numbers show type advantage: blue when the technique is strong against the target, red when it resists, with arrows beside the number. A DAMAGE COLORS switch in OPTIONS turns it off. Boosted techniques show their raised power and lowered MP cost in green.",
+          "Traditional Chinese (Hong Kong) is the eleventh language of the game, with its own fonts. Like Simplified Chinese it needs the 8 MB mode.",
+          "New game: Jijimon now asks whether you already have a Digimon in mind and, if so, lets you pick your partner from a carousel of 3D models. The starter quiz gives each of the 36 starters an answer of its own.",
+          "New medals: Master Tamer, the eight Field Cups, the twelve Specialty Cups, Hard Clear, Last Farewell and Card Master. A card can now be held up to 99 times, and Palmon and Vegiemon at the meat farm sell food in any amount.",
+          "Horizon Play: viewer effects for streamers (YouTube, Twitch and TikTok), a TEXTURE FILTER setting (OFF, JINC2 or XBR), a joystick option for the touch pad (MOVEMENT) and a memory card import that takes DexDrive, VGS and PSP cards and single saves."
+        ],
         "changed": [
           "New sizes and proportions after community feedback for Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon and Magnadramon. DarkTyrannomon has deeper blacks and blue eyes, MasterTyrannomon is dark grey instead of black, and Meteormon's stone is browner.",
           "ChaosPiedmon is a little easier: HP 11400 (was 12000) and Offense 1100 (was 1180) on NORMAL.",
-          "Arena cup list: Greymon's list now shows each cup once with its next day, the days of the month and a card with the rules and prize; cups you have won have a star, and L1/R1 shows only the ones left."
+          "Arena cup list: Greymon's list now shows each cup once with its next day, the days of the month and a card with the rules and prize; cups you have won have a star, and L1/R1 shows only the ones left.",
+          "More new sizes and proportions after community feedback: Assaultmon, Lynxmon, Scorpiomon, Lillymon, Rosemon, Cannondramon, Apemon, MaloMyotismon, GranKuwagamon, Okuwamon, Digmon, WaruMonzaemon, Renamon, Plesiomon and Halsemon. Seraphimon has new armour colours, and Starmon, SuperStarmon, Apemon and YukimiBotamon have new models and animations.",
+          "Stat ceilings: a raised partner's Offense, Defense, Speed and Brains stop at 999 (HP and MP at 9999) up to Ultimate, and at 1200 (12000) as a Mega, as in the original game. Enemy buffs stop at the same ceiling.",
+          "Afflicter now adds a flat 10 points to the stun, confusion and flatten chances of your techniques. Hardy makes the partner immune to sickness and injury.",
+          "Every imported Digimon now has cries of its own. The OPTIONS FONT row has two values, NEW and CLASSIC.",
+          "A Rookie that sleeps in the sewer under Factorial Town can wake up as Numemon, and a Numemon partner can wear the Monzaemon costume in Jijimon's house too.",
+          "The post-game has more to do after the ending, with new scenes, challenges and rewards. Evolution items no longer raise the tamer level."
         ],
-        "fixed": []
+        "fixed": [
+          "New Game Plus no longer hangs when started after a fight, and a wild fight beside Shellmon no longer hangs.",
+          "Clockmon's wind-on no longer leaves the tamer stuck in the evolving state.",
+          "Coelamon has its finisher back, and the 100 tournament matches medal is given as soon as you reach it.",
+          "The camera no longer leaves the tamer off screen after a map change, a talk or a fight, and Fishing stays selected after a fight on a lake screen.",
+          "Finishers now hit on every cast of a fight, not only the first, and Buster Dive connects for more Digimon. A wild Digimon with no faint animation now runs off instead of joining a fight it could never end.",
+          "Many battle and care animations were repaired (Starmon, Cannondramon, Cyclonemon, LadyDevimon, Dragomon, Gesomon, Pukumon, Gizamon, Armadillomon, Blossomon), and several characters were moved off routes and tables they were blocking."
+        ],
+        "upgrade": "Saves from v0.0.12 work, and the required discs have not changed. Back up your memory card, boot the new disc from a fresh start and load the memory-card save; emulator save states do not carry across versions."
       },
       "es": {
-        "new": [],
+        "new": [
+          "Clima: lluvia, tormenta, ventisca, niebla y tormenta de arena caen ahora en las pantallas exteriores según el clima de cada zona. Un interruptor WEATHER en OPTIONS lo desactiva. Cada clima trae un Digimon salvaje visitante que solo pelea si te acercas a él y puede dejar un objeto de estadística (15 % de probabilidad, una vez al día); además, en los combates de campo un elemento pega un 20 % más fuerte y otro un 20 % más débil.",
+          "Rasgos: cada Digimon de Novato a Mega tiene un rasgo pasivo, y tu compañero conserva los rasgos de las formas por las que ha pasado. Una pestaña nueva, Rasgos, en el menú de estado los lista.",
+          "Ventajas del domador: cada nivel de domador da ahora una ventaja (recuperación al caminar, sedal más resistente, más Bits en combate, aprender técnicas con más facilidad, vida más larga al nacer). Una página de Ventajas en la vista del Jugador las muestra.",
+          "Duelos de cartas: juega duelos al estilo Digital Card Battle en el dispensador de cartas de la tienda. Ocho rivales con nombre y su propio mazo, veintidós duelistas más por la isla y la ciudad, partidas de entrenamiento en tres niveles y un duelo de práctica; vencer a todos los rivales da la medalla Card Master.",
+          "Compañeros fallecidos: el espíritu de un compañero que murió espera de noche en el Cementerio de Overdell y pelea con las estadísticas y técnicas que tenía. Véncelo para ganar Bits y chips; Jijimon guarda un libro de los difuntos.",
+          "Evolución salvaje: un Digimon salvaje más débil que tu compañero puede evolucionar un nivel en mitad del combate. Un interruptor WILD EVOLUTION en OPTIONS lo desactiva.",
+          "WALK AS ROOKIE (OPTIONS, desactivado por defecto): tu compañero recorre el campo como el Novato del que parte su línea y se transforma en su forma real para los combates salvajes.",
+          "Los números de daño muestran la ventaja de tipo: azul si la técnica es fuerte contra el objetivo, rojo si resiste, con flechas junto al número. Un interruptor DAMAGE COLORS en OPTIONS lo desactiva. Las técnicas potenciadas muestran en verde su mayor potencia y su menor coste de MP.",
+          "El chino tradicional (Hong Kong) es el undécimo idioma del juego, con sus propias fuentes. Como el chino simplificado, necesita el modo de 8 MB.",
+          "Partida nueva: Jijimon pregunta ahora si ya tienes un Digimon en mente y, en ese caso, te deja elegir a tu compañero en un carrusel de modelos 3D. El cuestionario inicial da a cada uno de los 36 iniciales una respuesta propia.",
+          "Medallas nuevas: Maestro Domador, las ocho Copas de Campo, las doce Copas de Especialidad, Hard Clear, Last Farewell y Card Master. Ahora puedes tener hasta 99 copias de una carta, y Palmon y Vegiemon de la granja de carne venden comida en cualquier cantidad.",
+          "Horizon Play: efectos de espectadores para streamers (YouTube, Twitch y TikTok), un ajuste TEXTURE FILTER (OFF, JINC2 o XBR), una opción de joystick para el mando táctil (MOVEMENT) y una importación de tarjeta de memoria que acepta tarjetas DexDrive, VGS y PSP y partidas sueltas."
+        ],
         "changed": [
           "Nuevos tamaños y proporciones tras los comentarios de la comunidad para Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon y Magnadramon. DarkTyrannomon tiene negros más intensos y ojos azules, MasterTyrannomon es gris oscuro en vez de negro y la piedra de Meteormon es más marrón.",
           "ChaosPiedmon es algo más fácil: PS 11400 (antes 12000) y Ataque 1100 (antes 1180) en NORMAL.",
-          "Lista de copas de la Arena: la lista de Greymon muestra ahora cada copa una vez con su próximo día, los días del mes y una ficha con las reglas y el premio; las copas ganadas llevan una estrella, y con L1/R1 ves solo las que faltan."
+          "Lista de copas de la Arena: la lista de Greymon muestra ahora cada copa una vez con su próximo día, los días del mes y una ficha con las reglas y el premio; las copas ganadas llevan una estrella, y con L1/R1 ves solo las que faltan.",
+          "Más tamaños y proporciones nuevos tras los comentarios de la comunidad: Assaultmon, Lynxmon, Scorpiomon, Lillymon, Rosemon, Cannondramon, Apemon, MaloMyotismon, GranKuwagamon, Okuwamon, Digmon, WaruMonzaemon, Renamon, Plesiomon y Halsemon. Seraphimon tiene colores de armadura nuevos, y Starmon, SuperStarmon, Apemon y YukimiBotamon tienen modelos y animaciones nuevos.",
+          "Límites de estadísticas: Ataque, Defensa, Velocidad e Inteligencia de un compañero criado se detienen en 999 (PS y MP en 9999) hasta Definitivo, y en 1200 (12000) como Mega, como en el juego original. Las mejoras de los enemigos se detienen en el mismo límite.",
+          "Afflicter suma ahora 10 puntos fijos a las probabilidades de aturdir, confundir y aplastar de tus técnicas. Hardy hace al compañero inmune a la enfermedad y a las heridas.",
+          "Todos los Digimon importados tienen ahora gritos propios. La fila FONT de OPTIONS tiene dos valores, NEW y CLASSIC.",
+          "Un Novato que duerme en la alcantarilla bajo Factorial Town puede despertar como Numemon, y un compañero Numemon puede ponerse también el disfraz de Monzaemon en la casa de Jijimon.",
+          "El posjuego tiene más que hacer tras el final, con escenas, desafíos y recompensas nuevos. Los objetos de evolución ya no suben el nivel de domador."
         ],
-        "fixed": []
+        "fixed": [
+          "Nueva Partida+ ya no se cuelga si se empieza tras un combate, y un combate salvaje junto a Shellmon ya no se cuelga.",
+          "La evolución con Clockmon ya no deja al domador atascado en el estado de evolución.",
+          "Coelamon recupera su remate, y la medalla de 100 partidos de torneo se da en cuanto la alcanzas.",
+          "La cámara ya no deja al domador fuera de pantalla tras un cambio de mapa, una charla o un combate, y la pesca sigue seleccionada tras un combate en una pantalla de lago.",
+          "Los remates ahora golpean en cada lanzamiento de un combate, no solo en el primero, y Buster Dive acierta con más Digimon. Un Digimon salvaje sin animación de desmayo ahora huye en vez de unirse a un combate que nunca podría terminar.",
+          "Se repararon muchas animaciones de combate y cuidados (Starmon, Cannondramon, Cyclonemon, LadyDevimon, Dragomon, Gesomon, Pukumon, Gizamon, Armadillomon, Blossomon), y varios personajes se apartaron de rutas y mesas que bloqueaban."
+        ],
+        "upgrade": "Las partidas guardadas de la v0.0.12 funcionan, y los discos necesarios no han cambiado. Haz una copia de tu tarjeta de memoria, arranca el disco nuevo desde cero y carga la partida de la tarjeta; los estados de guardado del emulador no valen entre versiones."
       },
       "pt-br": {
-        "new": [],
+        "new": [
+          "Clima: chuva, tempestade, nevasca, neblina e tempestade de areia agora caem nas telas externas, conforme o clima de cada área. Uma chave WEATHER em OPTIONS desativa tudo. Cada clima traz um Digimon selvagem visitante que só luta se você for até ele e pode deixar um item de atributo (15% de chance, uma vez por dia); além disso, nas batalhas de campo um elemento bate 20% mais forte e outro 20% mais fraco.",
+          "Traços: todo Digimon de Rookie a Mega tem um traço passivo, e o parceiro mantém os traços das formas por que já passou. Uma nova aba Traços no menu de status os lista.",
+          "Vantagens do domador: cada nível de domador agora dá uma vantagem (recuperação ao andar, linha de pesca mais forte, mais Bits em batalha, aprender técnicas com mais facilidade, vida mais longa ao nascer). Uma página de Vantagens na tela do Jogador as mostra.",
+          "Duelos de cartas: jogue duelos no estilo Digital Card Battle no dispensador de cartas da loja de itens. Oito rivais com nome e baralho próprio, mais vinte e dois duelistas pela ilha e pela cidade, partidas de treino em três níveis e um duelo de prática; vencer todos os rivais dá a medalha Card Master.",
+          "Parceiros falecidos: o espírito de um parceiro que morreu espera à noite no Cemitério de Overdell e luta com os atributos e técnicas que tinha. Vença-o para ganhar Bits e chips; Jijimon guarda um livro dos falecidos.",
+          "Evolução selvagem: um Digimon selvagem mais fraco que o parceiro pode evoluir um estágio no meio da luta. Uma chave WILD EVOLUTION em OPTIONS desativa.",
+          "WALK AS ROOKIE (OPTIONS, desativado por padrão): o parceiro anda pelo campo como o Rookie de onde sua linha partiu e muda para a forma real nas batalhas selvagens.",
+          "Os números de dano mostram a vantagem de tipo: azul quando a técnica é forte contra o alvo, vermelho quando ele resiste, com setas ao lado do número. Uma chave DAMAGE COLORS em OPTIONS desativa. Técnicas reforçadas mostram em verde o poder maior e o custo de MP menor.",
+          "O chinês tradicional (Hong Kong) é o décimo primeiro idioma do jogo, com fontes próprias. Como o chinês simplificado, precisa do modo de 8 MB.",
+          "Novo jogo: Jijimon agora pergunta se você já tem um Digimon em mente e, se tiver, deixa você escolher o parceiro em um carrossel de modelos 3D. O questionário inicial dá a cada um dos 36 iniciais um resultado próprio.",
+          "Novas medalhas: Mestre Domador, as oito Copas de Campo, as doze Copas de Especialidade, Hard Clear, Last Farewell e Card Master. Agora dá para ter até 99 cópias de uma carta, e Palmon e Vegiemon na fazenda de carne vendem comida em qualquer quantidade.",
+          "Horizon Play: efeitos de espectadores para streamers (YouTube, Twitch e TikTok), um ajuste TEXTURE FILTER (OFF, JINC2 ou XBR), uma opção de joystick para o controle por toque (MOVEMENT) e uma importação de cartão de memória que aceita cartões DexDrive, VGS e PSP e saves individuais."
+        ],
         "changed": [
           "Novos tamanhos e proporções após o retorno da comunidade para Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon e Magnadramon. DarkTyrannomon tem pretos mais profundos e olhos azuis, MasterTyrannomon é cinza-escuro em vez de preto e a pedra de Meteormon é mais marrom.",
           "ChaosPiedmon ficou um pouco mais fácil: HP 11400 (antes 12000) e Ataque 1100 (antes 1180) em NORMAL.",
-          "Lista de copas da Arena: a lista do Greymon agora mostra cada copa uma vez com o próximo dia, os dias do mês e uma ficha com as regras e o prêmio; as copas vencidas têm uma estrela, e L1/R1 mostra só as que faltam."
+          "Lista de copas da Arena: a lista do Greymon agora mostra cada copa uma vez com o próximo dia, os dias do mês e uma ficha com as regras e o prêmio; as copas vencidas têm uma estrela, e L1/R1 mostra só as que faltam.",
+          "Mais tamanhos e proporções novos após o retorno da comunidade: Assaultmon, Lynxmon, Scorpiomon, Lillymon, Rosemon, Cannondramon, Apemon, MaloMyotismon, GranKuwagamon, Okuwamon, Digmon, WaruMonzaemon, Renamon, Plesiomon e Halsemon. Seraphimon tem novas cores de armadura, e Starmon, SuperStarmon, Apemon e YukimiBotamon têm novos modelos e animações.",
+          "Limites de atributos: Ataque, Defesa, Velocidade e Inteligência de um parceiro criado param em 999 (HP e MP em 9999) até Ultimate, e em 1200 (12000) como Mega, como no jogo original. Os reforços dos inimigos param no mesmo limite.",
+          "Afflicter agora soma 10 pontos fixos às chances de atordoar, confundir e achatar das suas técnicas. Hardy torna o parceiro imune a doenças e ferimentos.",
+          "Todo Digimon importado agora tem gritos próprios. A linha FONT de OPTIONS tem dois valores, NEW e CLASSIC.",
+          "Um Rookie que dorme no esgoto sob Factorial Town pode acordar como Numemon, e um parceiro Numemon também pode vestir a fantasia de Monzaemon na casa do Jijimon.",
+          "O pós-jogo tem mais o que fazer depois do final, com novas cenas, desafios e recompensas. Itens de evolução não aumentam mais o nível de domador."
         ],
-        "fixed": []
+        "fixed": [
+          "O New Game Plus não trava mais quando iniciado depois de uma luta, e uma luta selvagem ao lado de Shellmon não trava mais.",
+          "A evolução com Clockmon não deixa mais o domador preso no estado de evolução.",
+          "Coelamon recuperou o golpe final, e a medalha de 100 partidas de torneio é dada assim que você a alcança.",
+          "A câmera não deixa mais o domador fora da tela depois de uma troca de mapa, uma conversa ou uma luta, e a pesca continua selecionada depois de uma luta em uma tela de lago.",
+          "Os golpes finais agora acertam em todo lançamento de uma luta, não só no primeiro, e o Buster Dive acerta mais Digimon. Um Digimon selvagem sem animação de desmaio agora foge em vez de entrar numa luta que nunca poderia terminar.",
+          "Muitas animações de batalha e de cuidados foram corrigidas (Starmon, Cannondramon, Cyclonemon, LadyDevimon, Dragomon, Gesomon, Pukumon, Gizamon, Armadillomon, Blossomon), e vários personagens saíram de caminhos e mesas que bloqueavam."
+        ],
+        "upgrade": "Os saves da v0.0.12 funcionam, e os discos necessários não mudaram. Faça backup do seu cartão de memória, inicie o disco novo do zero e carregue o save do cartão; os estados salvos do emulador não valem entre versões."
       },
       "fr": {
-        "new": [],
+        "new": [
+          "Météo : pluie, orage, blizzard, brume et tempête de sable tombent désormais sur les écrans extérieurs, selon le climat de chaque zone. Un réglage WEATHER dans OPTIONS la désactive. Chaque météo amène un Digimon sauvage visiteur qui ne combat que si on va à sa rencontre et peut laisser un objet de statistique (15 % de chances, une fois par jour) ; de plus, dans les combats de terrain, un élément frappe 20 % plus fort et un autre 20 % moins fort.",
+          "Traits : chaque Digimon, de Rookie à Mega, a un trait passif, et votre partenaire garde les traits des formes qu'il a eues. Un nouvel onglet Traits dans le menu d'état les liste.",
+          "Avantages du dresseur : chaque niveau de dresseur donne désormais un avantage (récupération en marchant, ligne de pêche plus solide, plus de Bits en combat, apprentissage des techniques facilité, vie plus longue à la naissance). Une page Avantages dans la vue Joueur les affiche.",
+          "Duels de cartes : jouez des duels dans le style de Digital Card Battle au distributeur de cartes de la boutique. Huit rivaux nommés avec leur propre deck, vingt-deux autres duellistes sur l'île et en ville, des parties d'entraînement à trois niveaux et un duel d'initiation ; battre tous les rivaux donne la médaille Card Master.",
+          "Partenaires disparus : l'esprit d'un partenaire mort attend la nuit au Cimetière d'Overdell et se bat avec les statistiques et techniques qu'il avait. Battez-le pour des Bits et des puces ; Jijimon tient un livre des disparus.",
+          "Évolution sauvage : un Digimon sauvage plus faible que votre partenaire peut évoluer d'un niveau en plein combat. Un réglage WILD EVOLUTION dans OPTIONS la désactive.",
+          "WALK AS ROOKIE (OPTIONS, désactivé par défaut) : votre partenaire parcourt le terrain sous la forme du Rookie dont sa lignée est partie et prend sa vraie forme pour les combats sauvages.",
+          "Les chiffres de dégâts montrent l'avantage de type : bleu quand la technique est forte contre la cible, rouge quand elle résiste, avec des flèches à côté du chiffre. Un réglage DAMAGE COLORS dans OPTIONS le désactive. Les techniques renforcées affichent en vert leur puissance accrue et leur coût en MP réduit.",
+          "Le chinois traditionnel (Hong Kong) devient la onzième langue du jeu, avec ses propres polices. Comme le chinois simplifié, il demande le mode 8 Mo.",
+          "Nouvelle partie : Jijimon demande maintenant si vous avez déjà un Digimon en tête et, si oui, vous laisse choisir votre partenaire dans un carrousel de modèles 3D. Le quiz de départ donne à chacun des 36 starters un résultat bien à lui.",
+          "Nouvelles médailles : Maître Dresseur, les huit Coupes de terrain, les douze Coupes de spécialité, Hard Clear, Last Farewell et Card Master. On peut maintenant posséder jusqu'à 99 exemplaires d'une carte, et Palmon et Vegiemon à la ferme à viande vendent leur nourriture en toute quantité.",
+          "Horizon Play : effets de spectateurs pour les streamers (YouTube, Twitch et TikTok), un réglage TEXTURE FILTER (OFF, JINC2 ou XBR), une option joystick pour le pad tactile (MOVEMENT) et un import de carte mémoire qui accepte les cartes DexDrive, VGS et PSP et les sauvegardes isolées."
+        ],
         "changed": [
           "Nouvelles tailles et proportions suite aux retours de la communauté pour Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon et Magnadramon. DarkTyrannomon a des noirs plus profonds et des yeux bleus, MasterTyrannomon est gris foncé au lieu de noir et la pierre de Meteormon est plus brune.",
           "ChaosPiedmon est un peu plus facile : PV 11400 (contre 12000) et Attaque 1100 (contre 1180) en NORMAL.",
-          "Liste des coupes de l'Arène : la liste de Greymon montre désormais chaque coupe une fois avec son prochain jour, les jours du mois et une fiche avec les règles et le prix ; les coupes gagnées ont une étoile, et L1/R1 affiche seulement celles qui restent."
+          "Liste des coupes de l'Arène : la liste de Greymon montre désormais chaque coupe une fois avec son prochain jour, les jours du mois et une fiche avec les règles et le prix ; les coupes gagnées ont une étoile, et L1/R1 affiche seulement celles qui restent.",
+          "Encore de nouvelles tailles et proportions après les retours de la communauté : Assaultmon, Lynxmon, Scorpiomon, Lillymon, Rosemon, Cannondramon, Apemon, MaloMyotismon, GranKuwagamon, Okuwamon, Digmon, WaruMonzaemon, Renamon, Plesiomon et Halsemon. Seraphimon a de nouvelles couleurs d'armure, et Starmon, SuperStarmon, Apemon et YukimiBotamon ont de nouveaux modèles et animations.",
+          "Plafonds de statistiques : l'Attaque, la Défense, la Vitesse et l'Intelligence d'un partenaire élevé s'arrêtent à 999 (PV et PM à 9999) jusqu'à Ultimate, et à 1200 (12000) en Mega, comme dans le jeu d'origine. Les bonus des ennemis s'arrêtent au même plafond.",
+          "Afflicter ajoute désormais 10 points fixes aux chances d'étourdir, de troubler et d'aplatir de vos techniques. Hardy rend le partenaire insensible à la maladie et aux blessures.",
+          "Chaque Digimon importé a désormais ses propres cris. La ligne FONT d'OPTIONS a deux valeurs, NEW et CLASSIC.",
+          "Un Rookie qui dort dans l'égout sous Factorial Town peut se réveiller en Numemon, et un partenaire Numemon peut aussi enfiler le costume de Monzaemon dans la maison de Jijimon.",
+          "Le post-jeu offre plus à faire après la fin, avec de nouvelles scènes, défis et récompenses. Les objets d'évolution ne font plus monter le niveau de dresseur."
         ],
-        "fixed": []
+        "fixed": [
+          "New Game Plus ne se bloque plus lorsqu'on le lance après un combat, et un combat sauvage près de Shellmon ne se bloque plus.",
+          "L'évolution par Clockmon ne laisse plus le dresseur coincé dans l'état d'évolution.",
+          "Coelamon retrouve son attaque finale, et la médaille des 100 matchs de tournoi est donnée dès qu'on l'atteint.",
+          "La caméra ne laisse plus le dresseur hors de l'écran après un changement de carte, une discussion ou un combat, et la pêche reste sélectionnée après un combat sur un écran de lac.",
+          "Les attaques finales touchent désormais à chaque lancer d'un combat, pas seulement au premier, et Buster Dive touche plus de Digimon. Un Digimon sauvage sans animation de KO s'enfuit désormais au lieu de rejoindre un combat qui ne pourrait jamais finir.",
+          "De nombreuses animations de combat et de soin ont été réparées (Starmon, Cannondramon, Cyclonemon, LadyDevimon, Dragomon, Gesomon, Pukumon, Gizamon, Armadillomon, Blossomon), et plusieurs personnages ont été écartés de chemins et de tables qu'ils bloquaient."
+        ],
+        "upgrade": "Les sauvegardes de la v0.0.12 fonctionnent, et les disques requis n'ont pas changé. Sauvegardez votre carte mémoire, démarrez le nouveau disque à neuf et chargez la sauvegarde de la carte ; les états de sauvegarde de l'émulateur ne passent pas d'une version à l'autre."
       },
       "de": {
-        "new": [],
+        "new": [
+          "Wetter: Regen, Sturm, Blizzard, Nebel und Sandsturm ziehen jetzt über die Außenbildschirme, passend zum Klima jedes Gebiets. Ein WEATHER-Schalter in OPTIONS schaltet es ab. Jedes Wetter bringt einen wilden Besucher, der nur kämpft, wenn man ihn berührt, und einen Statuswert-Gegenstand hinterlassen kann (15 % Chance, einmal pro Tag); in Feldkämpfen trifft außerdem ein Element 20 % stärker und ein anderes 20 % schwächer.",
+          "Eigenschaften: Jedes Digimon von Rookie bis Mega hat eine passive Eigenschaft, und dein Partner behält die Eigenschaften der Formen, die er hatte. Ein neuer Reiter Eigenschaften im Statusmenü listet sie auf.",
+          "Tamer-Vorteile: Jede Tamer-Stufe gibt jetzt einen Vorteil (Erholung beim Gehen, stärkere Angelschnur, mehr Bits im Kampf, leichteres Techniklernen, längeres Leben bei der Geburt). Eine Seite Vorteile in der Spieleransicht zeigt sie.",
+          "Kartenduelle: Spiele Duelle im Stil von Digital Card Battle am Kartenautomaten im Itemshop. Acht benannte Rivalen mit eigenem Deck, zweiundzwanzig weitere Duellanten auf der Insel und in der Stadt, Trainingsspiele in drei Stufen und ein Übungsduell; wer alle Rivalen besiegt, erhält die Medaille Card Master.",
+          "Verstorbene Partner: Der Geist eines gestorbenen Partners wartet nachts auf dem Friedhof von Overdell und kämpft mit den Werten und Techniken, die er hatte. Besiege ihn für Bits und Chips; Jijimon führt ein Buch der Verstorbenen.",
+          "Wilde Evolution: Ein wildes Digimon, das schwächer als dein Partner ist, kann mitten im Kampf eine Stufe weiterentwickeln. Ein WILD EVOLUTION-Schalter in OPTIONS schaltet es ab.",
+          "WALK AS ROOKIE (OPTIONS, standardmäßig aus): Dein Partner läuft als der Rookie über das Feld, von dem seine Linie ausging, und wechselt für wilde Kämpfe in seine echte Form.",
+          "Schadenszahlen zeigen den Typvorteil: blau, wenn die Technik gegen das Ziel stark ist, rot, wenn es widersteht, mit Pfeilen neben der Zahl. Ein DAMAGE COLORS-Schalter in OPTIONS schaltet es ab. Verstärkte Techniken zeigen ihre höhere Stärke und ihre geringeren MP-Kosten grün.",
+          "Traditionelles Chinesisch (Hongkong) ist die elfte Sprache des Spiels, mit eigenen Schriftarten. Wie Vereinfachtes Chinesisch braucht es den 8-MB-Modus.",
+          "Neues Spiel: Jijimon fragt jetzt, ob du schon ein Digimon im Sinn hast, und lässt dich dann deinen Partner aus einem Karussell von 3D-Modellen wählen. Das Start-Quiz gibt jedem der 36 Starter ein eigenes Ergebnis.",
+          "Neue Medaillen: Meister-Tamer, die acht Feld-Pokale, die zwölf Spezial-Pokale, Hard Clear, Last Farewell und Card Master. Eine Karte kann jetzt bis zu 99 Mal vorhanden sein, und Palmon und Vegiemon auf der Fleischfarm verkaufen Futter in beliebiger Menge.",
+          "Horizon Play: Zuschauer-Effekte für Streamer (YouTube, Twitch und TikTok), eine Einstellung TEXTURE FILTER (OFF, JINC2 oder XBR), eine Joystick-Option für das Touch-Pad (MOVEMENT) und ein Memory-Card-Import, der DexDrive-, VGS- und PSP-Karten sowie einzelne Spielstände annimmt."
+        ],
         "changed": [
           "Neue Größen und Proportionen nach Rückmeldungen der Community für Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon und Magnadramon. DarkTyrannomon hat tiefere Schwarztöne und blaue Augen, MasterTyrannomon ist dunkelgrau statt schwarz und Meteormons Stein ist brauner.",
           "ChaosPiedmon ist etwas leichter: KP 11400 (vorher 12000) und Angriff 1100 (vorher 1180) auf NORMAL.",
-          "Cup-Liste der Arena: Greymons Liste zeigt jetzt jeden Cup einmal mit seinem nächsten Tag, den Tagen des Monats und einer Karte mit Regeln und Preis; gewonnene Cups haben einen Stern, und L1/R1 zeigt nur die noch offenen."
+          "Cup-Liste der Arena: Greymons Liste zeigt jetzt jeden Cup einmal mit seinem nächsten Tag, den Tagen des Monats und einer Karte mit Regeln und Preis; gewonnene Cups haben einen Stern, und L1/R1 zeigt nur die noch offenen.",
+          "Weitere neue Größen und Proportionen nach Community-Feedback: Assaultmon, Lynxmon, Scorpiomon, Lillymon, Rosemon, Cannondramon, Apemon, MaloMyotismon, GranKuwagamon, Okuwamon, Digmon, WaruMonzaemon, Renamon, Plesiomon und Halsemon. Seraphimon hat neue Rüstungsfarben, und Starmon, SuperStarmon, Apemon und YukimiBotamon haben neue Modelle und Animationen.",
+          "Wertegrenzen: Angriff, Verteidigung, Tempo und Köpfchen eines aufgezogenen Partners stoppen bei 999 (LP und MP bei 9999) bis Ultimate und bei 1200 (12000) als Mega, wie im Originalspiel. Verstärkungen von Gegnern stoppen an derselben Grenze.",
+          "Afflicter addiert jetzt pauschal 10 Punkte auf die Betäubungs-, Verwirrungs- und Plättchance deiner Techniken. Hardy macht den Partner immun gegen Krankheit und Verletzung.",
+          "Jedes importierte Digimon hat jetzt eigene Schreie. Die Zeile FONT in OPTIONS hat zwei Werte, NEW und CLASSIC.",
+          "Ein Rookie, der in der Kanalisation unter Factorial Town schläft, kann als Numemon aufwachen, und ein Numemon-Partner kann das Monzaemon-Kostüm auch in Jijimons Haus tragen.",
+          "Das Postgame bietet nach dem Ende mehr zu tun, mit neuen Szenen, Herausforderungen und Belohnungen. Evolutions-Items erhöhen die Tamer-Stufe nicht mehr."
         ],
-        "fixed": []
+        "fixed": [
+          "New Game Plus hängt nicht mehr, wenn es nach einem Kampf gestartet wird, und ein wilder Kampf neben Shellmon hängt nicht mehr.",
+          "Clockmons Weiterentwicklung lässt den Tamer nicht mehr im Evolutionszustand stecken.",
+          "Coelamon hat seinen Finisher zurück, und die Medaille für 100 Turnierspiele wird vergeben, sobald man sie erreicht.",
+          "Die Kamera lässt den Tamer nach einem Kartenwechsel, einem Gespräch oder einem Kampf nicht mehr außerhalb des Bildes, und Angeln bleibt nach einem Kampf auf einem Seebildschirm gewählt.",
+          "Finisher treffen jetzt bei jedem Einsatz in einem Kampf, nicht nur beim ersten, und Buster Dive trifft bei mehr Digimon. Ein wildes Digimon ohne Ohnmacht-Animation flieht jetzt, statt in einen Kampf zu geraten, der nie enden könnte.",
+          "Viele Kampf- und Pflegeanimationen wurden repariert (Starmon, Cannondramon, Cyclonemon, LadyDevimon, Dragomon, Gesomon, Pukumon, Gizamon, Armadillomon, Blossomon), und mehrere Figuren wurden von Wegen und Tischen entfernt, die sie blockierten."
+        ],
+        "upgrade": "Spielstände aus v0.0.12 funktionieren, und die benötigten Discs haben sich nicht geändert. Sichere deine Memory Card, starte die neue Disc von Grund auf und lade den Spielstand von der Memory Card; Emulator-Savestates gelten nicht zwischen Versionen."
       },
       "it": {
-        "new": [],
+        "new": [
+          "Meteo: pioggia, tempesta, bufera di neve, nebbia e tempesta di sabbia cadono ora sulle schermate all'aperto, secondo il clima di ogni zona. Un interruttore WEATHER in OPTIONS lo disattiva. Ogni meteo porta un Digimon selvatico visitatore che combatte solo se lo tocchi e può lasciare un oggetto per le statistiche (15% di probabilità, una volta al giorno); inoltre, nei combattimenti sul campo un elemento colpisce il 20% più forte e un altro il 20% più debole.",
+          "Tratti: ogni Digimon da Rookie a Mega ha un tratto passivo, e il tuo partner conserva i tratti delle forme che ha avuto. Una nuova scheda Tratti nel menu di stato li elenca.",
+          "Vantaggi del domatore: ogni livello di domatore dà ora un vantaggio (recupero camminando, lenza più resistente, più Bit in battaglia, apprendimento delle tecniche più facile, vita più lunga alla nascita). Una pagina Vantaggi nella vista Giocatore li mostra.",
+          "Duelli di carte: gioca duelli in stile Digital Card Battle al distributore di carte del negozio. Otto rivali con nome e mazzo proprio, altri ventidue duellanti per l'isola e la città, partite di allenamento a tre livelli e un duello di pratica; battere tutti i rivali dà la medaglia Card Master.",
+          "Partner scomparsi: lo spirito di un partner morto aspetta di notte nel Cimitero di Overdell e combatte con le statistiche e le tecniche che aveva. Sconfiggilo per Bit e chip; Jijimon tiene un libro dei defunti.",
+          "Evoluzione selvatica: un Digimon selvatico più debole del tuo partner può evolversi di uno stadio a metà combattimento. Un interruttore WILD EVOLUTION in OPTIONS la disattiva.",
+          "WALK AS ROOKIE (OPTIONS, disattivato di default): il partner percorre il campo come il Rookie da cui parte la sua linea e prende la forma vera per i combattimenti selvatici.",
+          "I numeri del danno mostrano il vantaggio di tipo: blu quando la tecnica è forte contro il bersaglio, rosso quando resiste, con frecce accanto al numero. Un interruttore DAMAGE COLORS in OPTIONS lo disattiva. Le tecniche potenziate mostrano in verde la potenza aumentata e il costo in MP ridotto.",
+          "Il cinese tradizionale (Hong Kong) è l'undicesima lingua del gioco, con font propri. Come il cinese semplificato, richiede la modalità da 8 MB.",
+          "Nuova partita: Jijimon ora chiede se hai già un Digimon in mente e, in tal caso, ti lascia scegliere il partner da un carosello di modelli 3D. Il quiz iniziale dà a ciascuno dei 36 starter un risultato tutto suo.",
+          "Nuove medaglie: Maestro Domatore, le otto Coppe di Campo, le dodici Coppe di Specialità, Hard Clear, Last Farewell e Card Master. Ora si possono avere fino a 99 copie di una carta, e Palmon e Vegiemon alla fattoria della carne vendono cibo in qualsiasi quantità.",
+          "Horizon Play: effetti degli spettatori per gli streamer (YouTube, Twitch e TikTok), un'impostazione TEXTURE FILTER (OFF, JINC2 o XBR), un'opzione joystick per il pad touch (MOVEMENT) e un'importazione della memory card che accetta schede DexDrive, VGS e PSP e singoli salvataggi."
+        ],
         "changed": [
           "Nuove dimensioni e proporzioni dopo i commenti della community per Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon e Magnadramon. DarkTyrannomon ha neri più profondi e occhi azzurri, MasterTyrannomon è grigio scuro invece che nero e la pietra di Meteormon è più marrone.",
           "ChaosPiedmon è un po' più facile: PS 11400 (prima 12000) e Attacco 1100 (prima 1180) in NORMAL.",
-          "Elenco delle coppe dell'Arena: l'elenco di Greymon ora mostra ogni coppa una volta con il prossimo giorno, i giorni del mese e una scheda con regole e premio; le coppe vinte hanno una stella, e L1/R1 mostra solo quelle che mancano."
+          "Elenco delle coppe dell'Arena: l'elenco di Greymon ora mostra ogni coppa una volta con il prossimo giorno, i giorni del mese e una scheda con regole e premio; le coppe vinte hanno una stella, e L1/R1 mostra solo quelle che mancano.",
+          "Altre nuove dimensioni e proporzioni dopo i riscontri della community: Assaultmon, Lynxmon, Scorpiomon, Lillymon, Rosemon, Cannondramon, Apemon, MaloMyotismon, GranKuwagamon, Okuwamon, Digmon, WaruMonzaemon, Renamon, Plesiomon e Halsemon. Seraphimon ha nuovi colori dell'armatura, e Starmon, SuperStarmon, Apemon e YukimiBotamon hanno nuovi modelli e animazioni.",
+          "Limiti delle statistiche: Attacco, Difesa, Velocità e Intelletto di un partner allevato si fermano a 999 (PS e PM a 9999) fino a Ultimate, e a 1200 (12000) come Mega, come nel gioco originale. I potenziamenti dei nemici si fermano allo stesso limite.",
+          "Afflicter ora aggiunge 10 punti fissi alle probabilità di stordire, confondere e schiacciare delle tue tecniche. Hardy rende il partner immune a malattie e ferite.",
+          "Ogni Digimon importato ha ora versi propri. La riga FONT di OPTIONS ha due valori, NEW e CLASSIC.",
+          "Un Rookie che dorme nella fogna sotto Factorial Town può svegliarsi come Numemon, e un partner Numemon può indossare il costume di Monzaemon anche nella casa di Jijimon.",
+          "Il post-gioco ha più da fare dopo il finale, con nuove scene, sfide e ricompense. Gli oggetti di evoluzione non fanno più salire il livello del domatore."
         ],
-        "fixed": []
+        "fixed": [
+          "New Game Plus non si blocca più se avviato dopo uno scontro, e uno scontro selvatico accanto a Shellmon non si blocca più.",
+          "L'evoluzione con Clockmon non lascia più il domatore bloccato nello stato di evoluzione.",
+          "Coelamon ha di nuovo il suo colpo finale, e la medaglia delle 100 partite di torneo viene data appena la raggiungi.",
+          "La telecamera non lascia più il domatore fuori schermo dopo un cambio di mappa, una conversazione o uno scontro, e la pesca resta selezionata dopo uno scontro su una schermata di lago.",
+          "I colpi finali ora colpiscono a ogni lancio di uno scontro, non solo al primo, e Buster Dive colpisce più Digimon. Un Digimon selvatico senza animazione di svenimento ora scappa invece di unirsi a uno scontro che non potrebbe mai finire.",
+          "Sono state riparate molte animazioni di battaglia e di cura (Starmon, Cannondramon, Cyclonemon, LadyDevimon, Dragomon, Gesomon, Pukumon, Gizamon, Armadillomon, Blossomon), e diversi personaggi sono stati spostati da percorsi e tavoli che bloccavano."
+        ],
+        "upgrade": "I salvataggi della v0.0.12 funzionano, e i dischi richiesti non sono cambiati. Fai un backup della memory card, avvia il nuovo disco da zero e carica il salvataggio della card; gli stati salvati dell'emulatore non valgono tra versioni."
       },
       "ja": {
-        "new": [],
+        "new": [
+          "天候：雨、嵐、吹雪、霧、砂嵐が、各エリアの気候に合わせて屋外の画面に降るようになりました。OPTIONSのWEATHERスイッチでオフにできます。天候ごとに野生のデジモンが1体訪れ、触れたときだけ戦います。能力アップのアイテムを落とすことがあり（確率15%、1日1回）、フィールドの戦闘では、ある属性の技が20%強く、別の属性が20%弱くなります。",
+          "特性：成長期から完全体まですべてのデジモンに受動の特性があり、パートナーは経てきた姿の特性を引き継ぎます。ステータスメニューに新しい「特性」タブが加わり、一覧で確認できます。",
+          "テイマー特典：テイマーレベルごとに特典が付くようになりました（歩行中の回復、強い釣り糸、戦闘のBits増加、技を覚えやすくなる、誕生時の寿命延長）。プレイヤー画面の「特典」ページで確認できます。",
+          "カードデュエル：アイテムショップのカード販売機で、デジタルカードバトル風のデュエルが遊べます。専用デッキを持つ名前付きのライバル8人、島と街にいる22人のデュエリスト、3段階の練習試合、チュートリアルデュエルがあり、全ライバルに勝つとカードマスターのメダルがもらえます。",
+          "旅立ったパートナー：死んでしまったパートナーの霊が、夜のオーバーデル墓地で待っていて、生前の能力と技で戦います。倒すとBitsとチップがもらえます。ジジモンは旅立った者たちの本を持っています。",
+          "野生進化：パートナーより弱い野生のデジモンが、戦闘中に1段階進化することがあります。OPTIONSのWILD EVOLUTIONスイッチでオフにできます。",
+          "WALK AS ROOKIE（OPTIONS、初期設定はオフ）：パートナーは系統のもとになった成長期の姿でフィールドを歩き、野生の戦闘では本来の姿に変わります。",
+          "ダメージ数字がタイプ相性を示します：技が相手に有利なら青、耐性があれば赤で、数字の横に矢印も出ます。OPTIONSのDAMAGE COLORSスイッチでオフにできます。強化された技は、上がった威力と下がったMP消費が緑で表示されます。",
+          "繁体字中国語（香港）がゲームの11番目の言語になりました。専用フォント付きです。簡体字中国語と同じく、8MBモードが必要です。",
+          "ニューゲーム：ジジモンが、すでに決めているデジモンがいるかを尋ねるようになり、いる場合は3Dモデルのカルーセルからパートナーを選べます。最初のクイズは、36体の各スターターに専用の結果を用意しました。",
+          "新しいメダル：マスターテイマー、フィールド杯8種、専門杯12種、ハードクリア、ラストフェアウェル、カードマスター。カードは1種類あたり最大99枚まで持てるようになり、肉牧場のパルモンとベジーモンは食べ物を好きな個数で売ってくれます。",
+          "Horizon Play：配信者向けの視聴者エフェクト（YouTube、Twitch、TikTok）、TEXTURE FILTER設定（OFF、JINC2、XBR）、タッチパッドのジョイスティック（MOVEMENT）、DexDrive・VGS・PSPのカードや単体セーブを読み込めるメモリーカードのインポート。"
+        ],
         "changed": [
           "コミュニティの意見を受けて、次のデジモンのサイズと体型を変更しました：Apocalymon、Armageddemon、Beelzemon、Creepymon、DarkTyrannomon、Tyrannomon、MasterTyrannomon、MetalTyrannomon、Devidramon、ExVeemon、Diaboromon、Paildramon、Gallantmon、MegaGargomon、Grizzlymon、Fujinmon、Imperialdramon、Knightmon、MagnaAngemon、SlashAngemon、LadyDevimon、MarineDevimon、Devimon、Myotismon、SkullSatamon、Mammothmon、SkullMammothmon、Togemon、Tinmon、ChaosSeadramon、Meteormon、Meramon、BlueMeramon、SkullMeramon、Magnadramon。DarkTyrannomonは黒がより深くなり目が青に、MasterTyrannomonは黒からダークグレーに、Meteormonの岩はより茶色になりました。",
           "ChaosPiedmonを少し易しくしました。NORMALでHP 11400（旧12000）、攻撃1100（旧1180）。",
-          "アリーナの大会リスト：グレイモンのリストで、各大会が次の開催日とともに一度ずつ表示されるようになりました。今月の開催日と、ルールと賞品のカードも見られます。優勝した大会には星が付き、L1/R1でまだ勝っていない大会だけを表示できます。"
+          "アリーナの大会リスト：グレイモンのリストで、各大会が次の開催日とともに一度ずつ表示されるようになりました。今月の開催日と、ルールと賞品のカードも見られます。優勝した大会には星が付き、L1/R1でまだ勝っていない大会だけを表示できます。",
+          "コミュニティの意見による新しいサイズと体型をさらに追加：Assaultmon、Lynxmon、Scorpiomon、Lillymon、Rosemon、Cannondramon、Apemon、MaloMyotismon、GranKuwagamon、Okuwamon、Digmon、WaruMonzaemon、Renamon、Plesiomon、Halsemon。Seraphimonは鎧の色が新しくなり、Starmon、SuperStarmon、Apemon、YukimiBotamonは新しいモデルとアニメーションになりました。",
+          "能力値の上限：育てたパートナーの攻撃・防御・素早さ・賢さは、究極体までは999（HPとMPは9999）、完全体では1200（12000）で止まります。元のゲームと同じです。敵の強化も同じ上限で止まります。",
+          "Afflicterは、技のスタン・混乱・ぺしゃんこの確率に一律で10ポイントを加えます。Hardyでパートナーは病気とケガにかからなくなります。",
+          "取り込んだすべてのデジモンに専用の鳴き声が付きました。OPTIONSのFONTには、NEWとCLASSICの2つの値があります。",
+          "ファクトリアルタウンの下の下水道で眠った成長期は、ヌメモンとして目覚めることがあります。ヌメモンのパートナーは、ジジモンの家でもモンザエモンの衣装を着られます。",
+          "エンディング後のポストゲームで遊べる内容が増え、新しいシーン、チャレンジ、報酬が加わりました。進化アイテムではテイマーレベルが上がらなくなりました。"
         ],
-        "fixed": []
+        "fixed": [
+          "戦闘のあとにニューゲームプラスを始めてもフリーズしなくなり、シェルモンの隣での野生の戦闘もフリーズしなくなりました。",
+          "クロックモンによる進化で、テイマーが進化中の状態から動けなくなる問題を修正しました。",
+          "コエラモンの必殺技が戻り、トーナメント100勝のメダルは達成した時点で手に入ります。",
+          "マップ移動、会話、戦闘のあとにテイマーが画面の外に残る問題を修正し、湖の画面での戦闘後も釣りが選択されたままになります。",
+          "必殺技が戦闘中のすべての発動でヒットするようになり（最初の1回だけではなく）、バスターダイブが当たるデジモンが増えました。気絶アニメーションのない野生のデジモンは、終わらない戦闘に加わらず逃げ出します。",
+          "多くの戦闘・世話のアニメーションを修正し（Starmon、Cannondramon、Cyclonemon、LadyDevimon、Dragomon、Gesomon、Pukumon、Gizamon、Armadillomon、Blossomon）、道やテーブルをふさいでいた複数のキャラクターを移動しました。"
+        ],
+        "upgrade": "v0.0.12のセーブデータはそのまま使え、必要なディスクも変わっていません。メモリーカードをバックアップし、新しいディスクを最初から起動して、メモリーカードのセーブを読み込んでください。エミュレーターのセーブステートはバージョン間では使えません。"
       },
       "ca": {
-        "new": [],
+        "new": [
+          "Clima: pluja, tempesta, ventisca, boira i tempesta de sorra cauen ara a les pantalles exteriors segons el clima de cada zona. Un interruptor WEATHER a OPTIONS el desactiva. Cada clima porta un Digimon salvatge visitant que només lluita si te n'acostes i pot deixar un objecte d'estadística (15 % de probabilitat, un cop al dia); a més, en els combats de camp un element pega un 20 % més fort i un altre un 20 % més fluix.",
+          "Trets: cada Digimon de Novell a Mega té un tret passiu, i el teu company conserva els trets de les formes per les quals ha passat. Una pestanya nova, Trets, al menú d'estat els llista.",
+          "Avantatges del domador: cada nivell de domador dona ara un avantatge (recuperació en caminar, fil de pesca més resistent, més Bits en combat, aprendre tècniques amb més facilitat, vida més llarga en néixer). Una pàgina d'Avantatges a la vista del Jugador els mostra.",
+          "Duels de cartes: juga duels a l'estil de Digital Card Battle al dispensador de cartes de la botiga. Vuit rivals amb nom i baralla pròpia, vint-i-dos duelistes més per l'illa i la ciutat, partides d'entrenament en tres nivells i un duel de pràctica; vèncer tots els rivals dona la medalla Card Master.",
+          "Companys difunts: l'esperit d'un company que va morir espera de nit al Cementiri d'Overdell i lluita amb les estadístiques i tècniques que tenia. Venç-lo per guanyar Bits i xips; Jijimon guarda un llibre dels difunts.",
+          "Evolució salvatge: un Digimon salvatge més feble que el teu company pot evolucionar un nivell enmig del combat. Un interruptor WILD EVOLUTION a OPTIONS el desactiva.",
+          "WALK AS ROOKIE (OPTIONS, desactivat per defecte): el teu company recorre el camp com el Novell d'on parteix la seva línia i es transforma en la seva forma real per als combats salvatges.",
+          "Els números de dany mostren l'avantatge de tipus: blau si la tècnica és forta contra l'objectiu, vermell si resisteix, amb fletxes al costat del número. Un interruptor DAMAGE COLORS a OPTIONS el desactiva. Les tècniques potenciades mostren en verd la potència més alta i el cost de MP més baix.",
+          "El xinès tradicional (Hong Kong) és l'onzè idioma del joc, amb fonts pròpies. Com el xinès simplificat, necessita el mode de 8 MB.",
+          "Partida nova: Jijimon pregunta ara si ja tens un Digimon al cap i, si és així, et deixa triar el company en un carrusel de models 3D. El qüestionari inicial dona a cadascun dels 36 inicials un resultat propi.",
+          "Medalles noves: Mestre Domador, les vuit Copes de Camp, les dotze Copes d'Especialitat, Hard Clear, Last Farewell i Card Master. Ara pots tenir fins a 99 còpies d'una carta, i Palmon i Vegiemon de la granja de carn venen menjar en qualsevol quantitat.",
+          "Horizon Play: efectes d'espectadors per a streamers (YouTube, Twitch i TikTok), un ajust TEXTURE FILTER (OFF, JINC2 o XBR), una opció de joystick per al comandament tàctil (MOVEMENT) i una importació de targeta de memòria que accepta targetes DexDrive, VGS i PSP i partides soltes."
+        ],
         "changed": [
           "Noves mides i proporcions després dels comentaris de la comunitat per a Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon i Magnadramon. DarkTyrannomon té negres més intensos i ulls blaus, MasterTyrannomon és gris fosc en lloc de negre i la pedra de Meteormon és més marró.",
           "ChaosPiedmon és una mica més fàcil: PS 11400 (abans 12000) i Atac 1100 (abans 1180) a NORMAL.",
-          "Llista de copes de l'Arena: la llista d'en Greymon mostra ara cada copa un cop amb el proper dia, els dies del mes i una fitxa amb les regles i el premi; les copes guanyades tenen una estrella, i amb L1/R1 veus només les que falten."
+          "Llista de copes de l'Arena: la llista d'en Greymon mostra ara cada copa un cop amb el proper dia, els dies del mes i una fitxa amb les regles i el premi; les copes guanyades tenen una estrella, i amb L1/R1 veus només les que falten.",
+          "Més mides i proporcions noves després dels comentaris de la comunitat: Assaultmon, Lynxmon, Scorpiomon, Lillymon, Rosemon, Cannondramon, Apemon, MaloMyotismon, GranKuwagamon, Okuwamon, Digmon, WaruMonzaemon, Renamon, Plesiomon i Halsemon. Seraphimon té colors d'armadura nous, i Starmon, SuperStarmon, Apemon i YukimiBotamon tenen models i animacions nous.",
+          "Límits d'estadístiques: Atac, Defensa, Velocitat i Intel·ligència d'un company criat s'aturen a 999 (PS i MP a 9999) fins a Definitiu, i a 1200 (12000) com a Mega, com al joc original. Les millores dels enemics s'aturen al mateix límit.",
+          "Afflicter suma ara 10 punts fixos a les probabilitats d'atordir, confondre i aixafar de les teves tècniques. Hardy fa el company immune a la malaltia i a les ferides.",
+          "Tots els Digimon importats tenen ara crits propis. La fila FONT d'OPTIONS té dos valors, NEW i CLASSIC.",
+          "Un Novell que dorm a la claveguera sota Factorial Town pot despertar-se com a Numemon, i un company Numemon també pot posar-se la disfressa de Monzaemon a la casa de Jijimon.",
+          "El postjoc té més coses a fer després del final, amb escenes, reptes i recompenses nous. Els objectes d'evolució ja no pugen el nivell de domador."
         ],
-        "fixed": []
+        "fixed": [
+          "Nova Partida+ ja no es penja si s'inicia després d'un combat, i un combat salvatge al costat de Shellmon ja no es penja.",
+          "L'evolució amb Clockmon ja no deixa el domador encallat en l'estat d'evolució.",
+          "Coelamon recupera el seu cop final, i la medalla dels 100 partits de torneig es dona tan bon punt l'assoleixes.",
+          "La càmera ja no deixa el domador fora de pantalla després d'un canvi de mapa, una conversa o un combat, i la pesca continua seleccionada després d'un combat en una pantalla de llac.",
+          "Els cops finals ara peguen a cada llançament d'un combat, no només al primer, i Buster Dive encerta més Digimon. Un Digimon salvatge sense animació d'esvaniment ara fuig en lloc d'unir-se a un combat que mai no podria acabar.",
+          "S'han reparat moltes animacions de combat i de cures (Starmon, Cannondramon, Cyclonemon, LadyDevimon, Dragomon, Gesomon, Pukumon, Gizamon, Armadillomon, Blossomon), i diversos personatges s'han apartat de camins i taules que bloquejaven."
+        ],
+        "upgrade": "Les partides desades de la v0.0.12 funcionen, i els discos necessaris no han canviat. Fes una còpia de la targeta de memòria, arrenca el disc nou des de zero i carrega la partida de la targeta; els estats de desat de l'emulador no serveixen entre versions."
       },
       "zh-hans": {
-        "new": [],
+        "new": [
+          "天气：雨、暴风雨、暴风雪、雾和沙尘暴现在会按各区域的气候降临在室外场景中。可在OPTIONS中用WEATHER开关关闭。每种天气会带来一只野生访客数码宝贝，只有你走近它时才会战斗，并可能掉落一件属性道具（15%几率，每天一次）；此外，在野外战斗中，一种属性的招式威力提高20%，另一种降低20%。",
+          "特性：从成长期到完全体的每只数码宝贝都有一个被动特性，伙伴会保留它经历过的各形态的特性。状态菜单新增“特性”页，可以查看。",
+          "训练师特典：每个训练师等级现在都会带来一项特典（行走时恢复、更结实的钓线、更多战斗Bits、更容易学会招式、出生时寿命更长）。玩家视图中的“特典”页会显示它们。",
+          "卡牌对决：在道具店的卡牌贩售机上玩Digital Card Battle风格的对决。八位有名字、有专属卡组的对手，岛上和城里另有二十二位对决者，三个难度的训练对局和一场练习对决；击败所有对手可获得Card Master勋章。",
+          "逝去的伙伴：死去的伙伴的灵魂会在夜晚等在Overdell墓地，并以生前的能力和招式战斗。击败它可获得Bits和芯片；Jijimon保管着一本逝者之书。",
+          "野生进化：比你的伙伴弱的野生数码宝贝，可能在战斗途中进化一个阶段。可在OPTIONS中用WILD EVOLUTION开关关闭。",
+          "WALK AS ROOKIE（OPTIONS，默认关闭）：伙伴以其进化线起点的成长期形态在场景中行走，进入野生战斗时变成真正的形态。",
+          "伤害数字会显示属性克制：招式克制目标时为蓝色，目标抵抗时为红色，数字旁还有箭头。可在OPTIONS中用DAMAGE COLORS开关关闭。被强化的招式会用绿色显示提高的威力和降低的MP消耗。",
+          "繁体中文（香港）成为游戏的第十一种语言，并带有专属字体。与简体中文一样，需要8 MB模式。",
+          "新游戏：Jijimon现在会问你是否已经有想要的数码宝贝，如果有，就可以在3D模型转盘中挑选伙伴。开场问卷让36只初始数码宝贝各自拥有专属的结果。",
+          "新勋章：Master Tamer、八个野外杯、十二个专项杯、Hard Clear、Last Farewell和Card Master。同一张卡现在最多可持有99张，肉类农场的Palmon和Vegiemon可以任意数量出售食物。",
+          "Horizon Play：面向主播的观众效果（YouTube、Twitch和TikTok）、TEXTURE FILTER设置（OFF、JINC2或XBR）、触控板的摇杆选项（MOVEMENT），以及可导入DexDrive、VGS和PSP存储卡及单个存档的存储卡导入功能。"
+        ],
         "changed": [
           "根据社区反馈，以下数码宝贝的体型和比例已调整：Apocalymon、Armageddemon、Beelzemon、Creepymon、DarkTyrannomon、Tyrannomon、MasterTyrannomon、MetalTyrannomon、Devidramon、ExVeemon、Diaboromon、Paildramon、Gallantmon、MegaGargomon、Grizzlymon、Fujinmon、Imperialdramon、Knightmon、MagnaAngemon、SlashAngemon、LadyDevimon、MarineDevimon、Devimon、Myotismon、SkullSatamon、Mammothmon、SkullMammothmon、Togemon、Tinmon、ChaosSeadramon、Meteormon、Meramon、BlueMeramon、SkullMeramon和Magnadramon。DarkTyrannomon的黑色更深、眼睛变为蓝色，MasterTyrannomon由黑色改为深灰色，Meteormon的岩石更偏棕色。",
           "ChaosPiedmon稍微容易了一些：NORMAL难度下HP为11400（原12000），攻击为1100（原1180）。",
-          "竞技场大会列表：暴龙兽的列表现在每个大会只显示一次，并标出下一次举办日、本月的举办日期，以及写有规则和奖品的卡片；已获胜的大会带星标，按L1/R1可只显示尚未获胜的大会。"
+          "竞技场大会列表：暴龙兽的列表现在每个大会只显示一次，并标出下一次举办日、本月的举办日期，以及写有规则和奖品的卡片；已获胜的大会带星标，按L1/R1可只显示尚未获胜的大会。",
+          "根据社区反馈，更多数码宝贝获得了新的体型和比例：Assaultmon、Lynxmon、Scorpiomon、Lillymon、Rosemon、Cannondramon、Apemon、MaloMyotismon、GranKuwagamon、Okuwamon、Digmon、WaruMonzaemon、Renamon、Plesiomon 和 Halsemon。Seraphimon有了新的铠甲配色，Starmon、SuperStarmon、Apemon和YukimiBotamon有了新的模型和动画。",
+          "能力上限：培养出的伙伴的攻击、防御、速度和智力在究极体之前停在999（HP和MP为9999），成为完全体后为1200（12000），与原版游戏一致。敌人的强化也停在同一上限。",
+          "Afflicter现在会给你的招式的眩晕、混乱和压扁几率固定增加10点。Hardy让伙伴不会生病或受伤。",
+          "每一只导入的数码宝贝现在都有自己的叫声。OPTIONS中的FONT一行有两个值：NEW和CLASSIC。",
+          "在Factorial Town下方的下水道里睡觉的成长期，可能醒来时变成Numemon；Numemon伙伴在Jijimon的家里也能穿上Monzaemon的服装。",
+          "通关后的游戏内容更丰富，新增了场景、挑战和奖励。进化道具不再提升训练师等级。"
         ],
-        "fixed": []
+        "fixed": [
+          "在战斗后开始New Game Plus不再卡死，Shellmon旁边的野生战斗也不再卡死。",
+          "Clockmon的催化进化不再让训练师卡在进化状态。",
+          "Coelamon的必杀技回来了，100场锦标赛胜利的勋章在达成时立即发放。",
+          "地图切换、对话或战斗之后，镜头不再让训练师留在画面外；在湖泊场景战斗后，钓鱼选项也会保持选中。",
+          "必杀技现在在一场战斗的每次发动时都会命中，而不仅是第一次，Buster Dive能命中更多数码宝贝。没有倒下动画的野生数码宝贝现在会逃走，而不是加入一场永远无法结束的战斗。",
+          "修复了许多战斗和照料动画（Starmon、Cannondramon、Cyclonemon、LadyDevimon、Dragomon、Gesomon、Pukumon、Gizamon、Armadillomon、Blossomon），并把几个挡住道路和桌子的角色移开。"
+        ],
+        "upgrade": "v0.0.12的存档可以继续使用，所需光盘没有变化。请备份你的记忆卡，从头启动新光盘，然后读取记忆卡存档；模拟器的存档状态不能跨版本使用。"
       },
       "id": {
-        "new": [],
+        "new": [
+          "Cuaca: hujan, badai, badai salju, kabut, dan badai pasir kini turun di layar luar ruangan sesuai iklim tiap area. Sakelar WEATHER di OPTIONS mematikannya. Setiap cuaca membawa satu Digimon liar pengunjung yang hanya bertarung bila kamu mendekatinya dan bisa menjatuhkan item statistik (peluang 15 %, sekali sehari); selain itu, dalam pertarungan lapangan satu elemen memukul 20 % lebih kuat dan elemen lain 20 % lebih lemah.",
+          "Sifat: setiap Digimon dari Rookie sampai Mega punya satu sifat pasif, dan partnermu mempertahankan sifat dari bentuk-bentuk yang pernah ia jalani. Tab Sifat baru di menu status menampilkannya.",
+          "Keunggulan penjinak: setiap level penjinak kini memberi satu keunggulan (pemulihan saat berjalan, tali pancing lebih kuat, lebih banyak Bits dalam pertarungan, belajar teknik lebih mudah, umur lebih panjang saat lahir). Halaman Keunggulan di tampilan Pemain menunjukkannya.",
+          "Duel kartu: mainkan duel bergaya Digital Card Battle di mesin kartu toko item. Delapan rival bernama dengan dek sendiri, dua puluh dua duelis lain di pulau dan kota, permainan latihan tiga tingkat, dan satu duel latihan; mengalahkan semua rival memberi medali Card Master.",
+          "Partner yang telah tiada: roh partner yang mati menunggu pada malam hari di Pemakaman Overdell dan bertarung dengan statistik dan teknik yang dulu dimilikinya. Kalahkan untuk mendapat Bits dan chip; Jijimon menyimpan buku para almarhum.",
+          "Evolusi liar: Digimon liar yang lebih lemah dari partnermu bisa berevolusi satu tingkat di tengah pertarungan. Sakelar WILD EVOLUTION di OPTIONS mematikannya.",
+          "WALK AS ROOKIE (OPTIONS, mati secara bawaan): partnermu berjalan di lapangan sebagai Rookie asal garis evolusinya dan berubah ke bentuk aslinya untuk pertarungan liar.",
+          "Angka kerusakan menunjukkan keunggulan tipe: biru bila teknik kuat melawan target, merah bila target tahan, dengan panah di samping angka. Sakelar DAMAGE COLORS di OPTIONS mematikannya. Teknik yang diperkuat menampilkan daya yang naik dan biaya MP yang turun dengan warna hijau.",
+          "Bahasa Mandarin Tradisional (Hong Kong) menjadi bahasa kesebelas dalam game, dengan fon sendiri. Seperti Mandarin Sederhana, bahasa ini membutuhkan mode 8 MB.",
+          "Game baru: Jijimon kini bertanya apakah kamu sudah punya Digimon pilihan dan, jika ya, kamu bisa memilih partner dari carousel model 3D. Kuis awal memberi masing-masing dari 36 starter hasil tersendiri.",
+          "Medali baru: Master Tamer, delapan Piala Lapangan, dua belas Piala Spesialisasi, Hard Clear, Last Farewell, dan Card Master. Satu kartu kini bisa dimiliki hingga 99 lembar, dan Palmon dan Vegiemon di peternakan daging menjual makanan dalam jumlah berapa pun.",
+          "Horizon Play: efek penonton untuk streamer (YouTube, Twitch, dan TikTok), pengaturan TEXTURE FILTER (OFF, JINC2, atau XBR), opsi joystick untuk pad sentuh (MOVEMENT), dan impor kartu memori yang menerima kartu DexDrive, VGS, dan PSP serta satu file simpanan."
+        ],
         "changed": [
           "Ukuran dan proporsi baru berdasarkan masukan komunitas untuk Apocalymon, Armageddemon, Beelzemon, Creepymon, DarkTyrannomon, Tyrannomon, MasterTyrannomon, MetalTyrannomon, Devidramon, ExVeemon, Diaboromon, Paildramon, Gallantmon, MegaGargomon, Grizzlymon, Fujinmon, Imperialdramon, Knightmon, MagnaAngemon, SlashAngemon, LadyDevimon, MarineDevimon, Devimon, Myotismon, SkullSatamon, Mammothmon, SkullMammothmon, Togemon, Tinmon, ChaosSeadramon, Meteormon, Meramon, BlueMeramon, SkullMeramon dan Magnadramon. DarkTyrannomon memiliki hitam yang lebih pekat dan mata biru, MasterTyrannomon berwarna abu-abu gelap alih-alih hitam, dan batu Meteormon lebih cokelat.",
           "ChaosPiedmon sedikit lebih mudah: HP 11400 (sebelumnya 12000) dan Serangan 1100 (sebelumnya 1180) di NORMAL.",
-          "Daftar piala Arena: daftar Greymon kini menampilkan setiap piala satu kali dengan hari berikutnya, hari-harinya dalam sebulan, dan kartu berisi aturan serta hadiah; piala yang sudah dimenangkan diberi bintang, dan L1/R1 menampilkan yang belum saja."
+          "Daftar piala Arena: daftar Greymon kini menampilkan setiap piala satu kali dengan hari berikutnya, hari-harinya dalam sebulan, dan kartu berisi aturan serta hadiah; piala yang sudah dimenangkan diberi bintang, dan L1/R1 menampilkan yang belum saja.",
+          "Lebih banyak ukuran dan proporsi baru setelah masukan komunitas: Assaultmon, Lynxmon, Scorpiomon, Lillymon, Rosemon, Cannondramon, Apemon, MaloMyotismon, GranKuwagamon, Okuwamon, Digmon, WaruMonzaemon, Renamon, Plesiomon, dan Halsemon. Seraphimon punya warna armor baru, dan Starmon, SuperStarmon, Apemon, dan YukimiBotamon punya model dan animasi baru.",
+          "Batas statistik: Serangan, Pertahanan, Kecepatan, dan Kecerdasan partner yang dibesarkan berhenti di 999 (HP dan MP di 9999) sampai Ultimate, dan di 1200 (12000) sebagai Mega, seperti di game aslinya. Penguatan musuh berhenti di batas yang sama.",
+          "Afflicter kini menambah 10 poin tetap pada peluang pingsan, bingung, dan gepeng dari teknikmu. Hardy membuat partner kebal terhadap sakit dan cedera.",
+          "Setiap Digimon impor kini punya suara sendiri. Baris FONT di OPTIONS punya dua nilai, NEW dan CLASSIC.",
+          "Rookie yang tidur di selokan di bawah Factorial Town bisa bangun sebagai Numemon, dan partner Numemon juga bisa memakai kostum Monzaemon di rumah Jijimon.",
+          "Pasca-tamat punya lebih banyak yang bisa dilakukan setelah akhir cerita, dengan adegan, tantangan, dan hadiah baru. Item evolusi tidak lagi menaikkan level penjinak."
         ],
-        "fixed": []
+        "fixed": [
+          "New Game Plus tidak lagi macet bila dimulai setelah pertarungan, dan pertarungan liar di samping Shellmon tidak lagi macet.",
+          "Evolusi lewat Clockmon tidak lagi membuat penjinak terjebak dalam status berevolusi.",
+          "Coelamon mendapat kembali jurus pamungkasnya, dan medali 100 pertandingan turnamen diberikan begitu tercapai.",
+          "Kamera tidak lagi meninggalkan penjinak di luar layar setelah pindah peta, berbicara, atau bertarung, dan memancing tetap terpilih setelah pertarungan di layar danau.",
+          "Jurus pamungkas kini mengenai di setiap pengucapan dalam satu pertarungan, bukan hanya yang pertama, dan Buster Dive mengenai lebih banyak Digimon. Digimon liar tanpa animasi pingsan kini kabur, bukan bergabung ke pertarungan yang tidak mungkin selesai.",
+          "Banyak animasi pertarungan dan perawatan diperbaiki (Starmon, Cannondramon, Cyclonemon, LadyDevimon, Dragomon, Gesomon, Pukumon, Gizamon, Armadillomon, Blossomon), dan beberapa karakter dipindahkan dari jalur dan meja yang mereka halangi."
+        ],
+        "upgrade": "Save dari v0.0.12 tetap berfungsi, dan disk yang dibutuhkan tidak berubah. Cadangkan kartu memorimu, jalankan disk baru dari awal, lalu muat save dari kartu memori; save state emulator tidak berlaku antarversi."
       }
     },
     {

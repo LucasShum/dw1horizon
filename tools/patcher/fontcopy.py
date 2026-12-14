@@ -515,8 +515,9 @@ def semantic_table(kind, params, tool_root=None):
     if kind == 'sound_index_limits':
         if params:
             raise ValueError('sound limits take no supplied bytes')
+        # SOUND_MAX_FONTS/VBALL/VLALL/ESALL (include/dw/sound.h) and each file's stride
         return b''.join(struct.pack('<hh', cap, stride) for cap, stride in
-                        ((254, 39), (256, 7), (256, 15), (32, 0)))
+                        ((254, 39), (384, 7), (64, 15), (32, 0)))
     if kind == 'muted_voices':
         if params:
             raise ValueError('muted voices take no supplied bytes')

@@ -41,8 +41,10 @@ class CityResidents(unittest.TestCase):
         for path in mod.rglob('*.py'):
             folder = path.relative_to(mod).parts[0]
             if folder not in ('city', 'district', 'maps', 'test') and path.relative_to(mod).parts[:2] != ('arcs', 'challenges'):
-                placed.update(re.findall(r'\.npc\(Species\.(\w+)', path.read_text()))
-                placed.update(re.findall(r'take_over\(.*species=Species\.(\w+)', path.read_text()))
+                # a resident's own post-game challenger copy (when=new_challenger == CH_...) is that spot too
+                text = '\n'.join(l for l in path.read_text().splitlines() if 'when=new_challenger ==' not in l)
+                placed.update(re.findall(r'\.npc\(Species\.(\w+)', text))
+                placed.update(re.findall(r'take_over\(.*species=Species\.(\w+)', text))
         for maps in (city.ROOT / 'content/maps').glob('*.json'):
             for row in json.loads(maps.read_text()).get('digimon', ()):
                 if row.get('type') in species:

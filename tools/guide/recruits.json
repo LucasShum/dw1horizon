@@ -292,7 +292,10 @@
       ],
       "story/mods/what-the-island-forgot/city/jijimons-house.py": [
         "when=root3 and not recruited(Species.Angemon) and not memory_news",
-        "recruit(Species.Angemon, prosperity=3)"
+        [
+          "recruit(Species.Angemon, prosperity=2)",
+          "recruit(Species.Angemon, prosperity=3)"
+        ]
       ]
     }
   },

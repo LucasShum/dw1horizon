@@ -658,8 +658,8 @@
     },
     "names.dws": {
       "original_sha256": "283b9357628e26e5eae55091c1697dca7d2792083382de71bed295c0f003761f",
-      "authored_sha256": "cc6711c943f91b327a3324c3467d4e435b7862ac5ec8d04306d70a39804ff351",
-      "reason": "Names of the curling cup variables (the match format and the chips kept for the player)"
+      "authored_sha256": "af53a7ce3718644cb2aac01deb475a6d2bf3cae9414c92ac2a8922c815c0f7d2",
+      "reason": "Names of the curling cup variables (the match format and the chips kept for the player) and of the card duel's (the rival, the result and the rivals beaten)"
     },
     "zones/libraries/s206/script.py": {
       "original_sha256": "b18476adbf1d1e5ceb728eb9c591591790f3374d6fe4a9cee268515a756d1b7c",

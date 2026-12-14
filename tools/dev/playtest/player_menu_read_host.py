@@ -4,7 +4,8 @@
 Run after preparing a patched tree: python3 tools/dev/playtest/player_menu_read_host.py build/decomp-dev
 Choosing Player in the Triangle menu must not read MENU_REL with a blocking read (the picture stood still for about a
 third of a second): the choice only moves to state 5, which queues the read when the file queue and the tile stream
-are idle and opens the view once the queue says the read landed.
+are idle and opens the view once the queue says the read landed (the queue sets the flag to 1 when it takes the read and clears
+it when the read is done, file_queue.c).
 """
 from pathlib import Path
 import subprocess
@@ -33,16 +34,17 @@ static int32_t isFileReadQueueIdle(void) { return idle; }
 static int32_t tfsStreamBusy(void) { return tfsBusy; }
 static void loadDynamicLibrary(int lib, uint8_t *flag, int async, void *cb, void *param) {
     assert(lib == MENU_REL && flag == &playerMenuDone && async == 1 && cb == 0 && param == 0); queued++; readFlag = flag;
+    *flag = 1;                                                /* the file queue holds it at 1 while the read runs */
 }
 '''
     tests = r'''
 int main(void) {
-    playerMenuQueued = 0; playerMenuDone = 1;                 /* a stale flag from an earlier read */
+    playerMenuQueued = 0; playerMenuDone = 0;                 /* a stale flag: an earlier read that landed */
     idle = 0; assert(!playerMenuRead() && !queued);           /* a battle read ahead in the queue */
     idle = 1; tfsBusy = 1; assert(!playerMenuRead() && !queued); /* a tile read in flight */
     tfsBusy = 0; assert(!playerMenuRead() && queued == 1 && playerMenuQueued);
     for (int i = 0; i < 5; i++) assert(!playerMenuRead() && queued == 1); /* the field keeps going, one request */
-    *readFlag = 1; assert(playerMenuRead() && queued == 1);
+    *readFlag = 0; assert(playerMenuRead() && queued == 1);   /* the queue clears it once MENU landed */
     puts("Player view reads MENU in the background and opens once it landed");
     return 0;
 }
