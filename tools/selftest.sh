@@ -88,6 +88,14 @@ run buster-dive-tests $PY -m unittest tools.test_buster_dive
 run finisher-balance-tests $PY -m unittest tools.test_finisher_balance
 run unique-finisher-tests $PY -m unittest tools.test_unique_finishers
 run patch-series-tests $PY tools/test_patch_series.py
+run map-script-max-tests $PY -m unittest tools.test_map_script_max   # the tools' DG.SCN entry limit is the executable's
+run script-buffers-tests $PY -m unittest tools.test_script_buffers   # the audit fails an oversize DG.SCN/MAPHEAD, passes a fitting one
+# the finished build's own DG.SCN / MAPHEAD.SCN of every language (a derived build, as in the release selftest)
+if [ -n "${DW_SELFTEST_DERIVE:-}" ] && [ -f "${DW_SELFTEST_DERIVE}/derived/exe-facts.json" ]; then
+    run script-buffers-built $PY tools/script_buffers.py "$DW_SELFTEST_DERIVE" --maphead-max "$($PY -c 'import json,sys;print(json.load(open(sys.argv[1])).get("maphead_script_max") or 0x6800)' "$DW_SELFTEST_DERIVE/derived/exe-facts.json")"
+else
+    skip script-buffers-built "needs a derived build (DW_SELFTEST_DERIVE)"
+fi
 run lang-slot-verify-tests $PY tools/test_lang_slot_verify.py
 if [ -f "$PATCHED/src/main/main_menu.c" ]; then
     run training-bonus-host $PY tools/dev/playtest/training_bonus_host.py "$PATCHED"
