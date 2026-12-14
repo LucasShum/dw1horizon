@@ -1,0 +1,106 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 14 Dec 2026 21:57:18 +0000
+Subject: [PATCH] Battle start: the faint-clip check lives in the main
+ executable, not in BTL_REL, which is not read yet
+
+handleBattleStart (main) asked BTL_hasAnimation (BTL_REL) whether a pulled-in Digimon has its faint clip, but it runs
+before loadBattleData reads BTL_REL. When QUICK BATTLES had not read BTL_REL ahead on the screen (a menu, a shop or
+another overlay was opened there, the read ahead was still running, or QUICK BATTLES is off), the call ran whatever
+code was at that address (the menu's drawMainMenuStrings after a menu): fights with two or more wild Digimon on the
+screen ended at once with no rewards, or froze. The function moves to main/btl.c as entityHasAnimation (+96 bytes of
+main executable in a one-language build); the battle intro calls it there.
+---
+ include/dw/btl.h       |  2 +-
+ src/btl/battle_setup.c | 17 +----------------
+ src/main/btl.c         | 19 ++++++++++++++++++-
+ 3 files changed, 20 insertions(+), 18 deletions(-)
+
+diff --git a/include/dw/btl.h b/include/dw/btl.h
+index d198d419..0a078fb7 100644
+--- a/include/dw/btl.h
++++ b/include/dw/btl.h
+@@ -107,7 +107,7 @@ extern int32_t FLEE_DISABLED[2];
+ extern uint8_t BTL_SAVED_CHARGE_MODE;
+ extern long BTL_FINISHER_AURA_ID;
+ extern int32_t BTL_FINISHER_TIMER;
+-extern int32_t BTL_hasAnimation(Entity *entity, uint32_t id); /* MOD: the model has that animation (battle_setup.c) */
++extern int32_t entityHasAnimation(Entity *entity, uint32_t id); /* MOD: the model has that animation (main btl.c: resident, the battle start asks before BTL_REL is read) */
+ extern int8_t BTL_COMMAND_MENU_ACTIVE;
+ extern StatsGains INITIAL_COMBAT_STATS[];
+ extern int8_t GAME_STATE;
+diff --git a/src/btl/battle_setup.c b/src/btl/battle_setup.c
+index 9bedcd49..41165f83 100644
+--- a/src/btl/battle_setup.c
++++ b/src/btl/battle_setup.c
+@@ -328,21 +328,6 @@ void BTL_restoreBystanders(void)
+ 	BTL_BYSTANDERS = 0;
+ }
+ 
+-/* A model's animation table has (smallest offset) / 4 slots. The talking Digimon's end before the battle ones, and
+- * reading past the end hangs the game */
+-int32_t BTL_hasAnimation(Entity *entity, uint32_t id)
+-{
+-	uint32_t *table = (uint32_t *)entity->animPtr;
+-	uint32_t i;
+-
+-	for (i = 0; i <= id; i++) {
+-		if ((table[i] != 0) && !(table[i] & COLD_ANIM_FLAG) && (table[i] < 4 * (id + 1))) {
+-			return 0;
+-		}
+-	}
+-	return table[id] != 0;
+-}
+-
+ void BTL_handleBattleIntro(void)
+ {
+ 	int32_t i;
+@@ -375,7 +360,7 @@ void BTL_handleBattleIntro(void)
+ 			}
+ 			if (j == (ENEMY_COUNT + 1)) {
+ 				if ((!IS_PREDEFINED_BATTLE && (npc->autotalk == 0)) ||
+-				    !BTL_hasAnimation(&npc->digimonEntity.entity, 0x24)) {
++				    !entityHasAnimation(&npc->digimonEntity.entity, 0x24)) {
+ 					npc->digimonEntity.entity.isOnMap = 0;
+ 					BTL_BYSTANDERS |= 1 << i;
+ 					removeFleeBubble(i);
+diff --git a/src/main/btl.c b/src/main/btl.c
+index 5f7d8302..565d5699 100644
+--- a/src/main/btl.c
++++ b/src/main/btl.c
+@@ -210,6 +210,23 @@ void startBattleIdleAnimation(DigimonEntity *entity, Stats *stats,
+ 	startAnimation(&entity->entity, (uint8_t)anim);
+ }
+ 
++/* MOD: a model's animation table has (smallest offset) / 4 slots. The talking Digimon's end before the battle ones, and
++ * reading past the end hangs the game. In the main executable, not BTL_REL: handleBattleStart asks it before the battle
++ * reads BTL_REL, and from there the overlay's address held whatever was read last (the menu's code after a menu was
++ * opened on the screen): running that ended fights at once or froze the game */
++int32_t entityHasAnimation(Entity *entity, uint32_t id)
++{
++	uint32_t *table = (uint32_t *)entity->animPtr;
++	uint32_t i;
++
++	for (i = 0; i <= id; i++) {
++		if ((table[i] != 0) && !(table[i] & COLD_ANIM_FLAG) && (table[i] < 4 * (id + 1))) {
++			return 0;
++		}
++	}
++	return table[id] != 0;
++}
++
+ // clang-format off
+ int32_t handleBattleStart(id)
+ 	int16_t id;
+@@ -289,7 +306,7 @@ int32_t handleBattleStart(id)
+ 		}
+ 		/* MOD: autotalk 2 talks on touch like 1, but runs from a fight it did not start (a weather visitor).
+ 		 * A model without the faint clip (Bakemon) can never be knocked out, so the battle would never end: it runs too */
+-		if (count == 3 || NPC_ENTITIES[i - 2].autotalk == 2 || !BTL_hasAnimation(ENTITY_TABLE[i], 0x2b)) {
++		if (count == 3 || NPC_ENTITIES[i - 2].autotalk == 2 || !entityHasAnimation(ENTITY_TABLE[i], 0x2b)) {
+ 			setFleeBubble(i, 1);
+ 			continue;
+ 		}
+-- 
+2.55.0
+
