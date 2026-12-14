@@ -186,6 +186,12 @@ static uint16_t pad_bits;                              /* libretro joypad bits o
 static uint16_t pad2_bits;                             /* and of port 1, the second player's */
 static bool two_players;                               /* the saves folder has a second memory card */
 static bool quit, paused;
+/* a setting the game reads only at its start (the picture's shape): the menu says so, then the program starts again by
+ * itself (not on Android, where the new choice is used from the next start) */
+static bool relaunch_asked;
+static Uint32 relaunch_at;
+static int started_wide;
+static char **saved_argv;
 /* AUTO PAUSE: the window lost the focus (menu_auto_pause); kept apart from `paused` (the app sent away: the game is kept
  * for a resume) so that a lost focus never makes a resume snapshot or ends the run */
 static bool focus_paused;
@@ -502,6 +508,8 @@ static void present(bool last) {
     int dw = ww, dh = (int)(ww / aspect + 0.5f);
     if (dh > wh) { dh = wh; dw = (int)(wh * aspect + 0.5f); }
     int dx = (ww - dw) / 2, dy = (wh - dh) / 2;
+    if (ww < wh) dy = wh - dh;   /* a portrait window: the picture on top, the controls below it */
+    overlay_pic_bottom = ww < wh ? (float)dh : 0;
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
     if (frame_is_hw && hw.bottom_left_origin)
       gl.BlitFramebuffer(0, 0, frame_w, frame_h, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
@@ -777,6 +785,23 @@ static void test_focus_events(Uint32 ms) {
 
 static void card_save(void);
 static void card_import(const char *path);
+#ifndef __ANDROID__
+static void relaunch_self(void) {
+  if (!saved_argv) return;
+#ifdef _WIN32
+  STARTUPINFOW si = {sizeof si}; PROCESS_INFORMATION pi;
+  wchar_t *cmd = _wcsdup(GetCommandLineW());
+  if (cmd && CreateProcessW(NULL, cmd, NULL, NULL, FALSE, DETACHED_PROCESS, NULL, NULL, &si, &pi)) { CloseHandle(pi.hProcess); CloseHandle(pi.hThread); }
+  free(cmd);
+#elif defined(__APPLE__)
+  char exe[2048]; uint32_t n = sizeof exe;
+  extern int _NSGetExecutablePath(char *, uint32_t *);
+  if (_NSGetExecutablePath(exe, &n) == 0) execv(exe, saved_argv);
+#else
+  execv("/proc/self/exe", saved_argv);
+#endif
+}
+#endif
 static void resume_save(void);
 static void resume_drop(void);
 
@@ -1999,6 +2024,7 @@ static int audio_selftest(void) {
 }
 
 int main(int argc, char **argv) {
+  saved_argv = argv;
   if (argc == 2 && !strcmp(argv[1], "--audio-selftest")) return audio_selftest();
   if (argc == 2 && !strcmp(argv[1], "--diag-selftest")) return diag_selftest();
   if (argc == 2 && !strcmp(argv[1], "--lang-selftest")) return lang_selftest();
@@ -2083,7 +2109,7 @@ int main(int argc, char **argv) {
 #endif
 
   SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");   /* a pad's B must not close the game */
-  SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
+  SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight Portrait");   /* turned upright: the picture on top, the controls below */
   SDL_SetHint(SDL_HINT_ACCELEROMETER_AS_JOYSTICK, "0");   /* a phone's tilt would move the menu and the game */
   SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");   /* buttons by position: the bottom one is Cross on a Nintendo-layout pad too */
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) != 0) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
@@ -2182,7 +2208,7 @@ int main(int argc, char **argv) {
     else if (!wide_width) wide_width = 426;
     snprintf(wide_text, sizeof wide_text, "%d", wide_width);
     if (!width && wide_width) set_option("swanstation_GPU_HorizonWideWidth", wide_text);
-    menu_set_wide(settings_wide);
+    menu_set_wide(settings_wide); started_wide = settings_wide;
     menu_auto_update = settings_autoupdate;
     SDL_Log("picture: %s, %s", wide_names[settings_wide], wide_width ? wide_text : "4:3");
   }
@@ -2371,6 +2397,9 @@ int main(int argc, char **argv) {
   int boot_frame = 0;
   Uint32 loop_start_ms = SDL_GetTicks();
   while (!quit) {
+#ifndef __ANDROID__
+    if (relaunch_at && SDL_GetTicks() >= relaunch_at) { relaunch_asked = true; quit = true; break; }
+#endif
     Uint32 loop_ms = SDL_GetTicks();
     if (test_focus_lost_ms >= 0) test_focus_events(SDL_GetTicks() - loop_start_ms);
     handle_events();
@@ -2458,7 +2487,13 @@ int main(int argc, char **argv) {
         else if (a == MENU_GRAPHICS) { graphics_apply(); settings_save(); }
         else if (a == MENU_LANGUAGE) settings_save();
         else if (a == MENU_EDIT) overlay_edit_start();
-        else if (a == MENU_WIDE) { settings_wide = menu_wide; settings_save(); }   /* from the next start */
+        else if (a == MENU_WIDE) {
+          settings_wide = menu_wide; settings_save();
+#ifndef __ANDROID__
+          /* the game reads its width at its start: the menu says so for a moment, then the program starts again */
+          relaunch_at = settings_wide != started_wide ? SDL_GetTicks() + 2500 : 0;
+#endif
+        }
         else if (a == MENU_AUTOUPDATE) {
           settings_autoupdate = menu_auto_update; settings_save();
 #ifdef HORIZON_UPDATER
@@ -2658,5 +2693,8 @@ int main(int argc, char **argv) {
   SDL_GL_DeleteContext(glctx);
   SDL_DestroyWindow(window);
   SDL_Quit();
+#ifndef __ANDROID__
+  if (relaunch_asked) relaunch_self();
+#endif
   return 0;
 }
