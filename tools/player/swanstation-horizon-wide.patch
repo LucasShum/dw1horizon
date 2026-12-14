@@ -1,5 +1,5 @@
 diff --git a/src/core/gpu.cpp b/src/core/gpu.cpp
-index bd443b7..a715e08 100644
+index bd443b7..36ca8fc 100644
 --- a/src/core/gpu.cpp
 +++ b/src/core/gpu.cpp
 @@ -105,6 +105,7 @@ void GPU::SoftReset()
@@ -60,20 +60,20 @@ index bd443b7..a715e08 100644
  float GPU::GetDisplayAspectRatio() const
  {
 +  // Horizon wide: a pixel has the shape it has in the 4:3 picture, where 320 of them span four thirds of the height.
-+  if (m_horizon_display_width != 0)
++  if (IsHorizonWideDisplay())
 +    return static_cast<float>(m_horizon_display_width) / 240.0f;
 +
    if (g_settings.display_force_4_3_for_24bit && m_GPUSTAT.display_area_color_depth_24)
    {
      return 4.0f / 3.0f;
-@@ -778,6 +796,18 @@ void GPU::UpdateCRTCDisplayParameters()
+@@ -778,6 +796,24 @@ void GPU::UpdateCRTCDisplayParameters()
  
    cs.display_origin_top = std::min<uint16_t>(cs.display_origin_top, cs.display_height);
    cs.display_vram_height = std::min<uint16_t>(cs.display_vram_height, cs.display_height - cs.display_origin_top);
 +
 +  // Horizon wide: W VRAM pixels from the display start, independent of the horizontal mode and range. The lines
 +  // shown are the ones the 4:3 picture shows (the same vertical crop), read without wrapping at 512.
-+  if (m_horizon_display_width != 0)
++  if (IsHorizonWideDisplay())
 +  {
 +    cs.display_width = m_horizon_display_width;
 +    cs.display_origin_left = 0;
@@ -82,10 +82,16 @@ index bd443b7..a715e08 100644
 +    if (vertical_display_start < cs.vertical_visible_start)
 +      cs.display_vram_top = cs.regs.Y + ((cs.vertical_visible_start - vertical_display_start) << y_shift);
 +  }
++  // Horizon wide, still on the upper lines in the game's 512 mode (loading, before the first wide frame): the columns
++  // past 320 there hold textures, so nothing is shown.
++  else if (m_horizon_display_width != 0 && cs.display_width > 384)
++  {
++    cs.display_vram_width = 0;
++  }
  }
  
  TickCount GPU::GetPendingCRTCTicks() const
-@@ -1118,7 +1148,8 @@ void GPU::WriteGP1(uint32_t value)
+@@ -1118,7 +1154,8 @@ void GPU::WriteGP1(uint32_t value)
  
      case 0x05: // Set display start address
      {
@@ -95,7 +101,7 @@ index bd443b7..a715e08 100644
  
        if (m_crtc_state.regs.display_address_start != new_value)
        {
-@@ -1221,6 +1252,13 @@ void GPU::WriteGP1(uint32_t value)
+@@ -1221,6 +1258,13 @@ void GPU::WriteGP1(uint32_t value)
      case 0x1E:
      case 0x1F:
      {
@@ -109,7 +115,7 @@ index bd443b7..a715e08 100644
  	    const uint8_t subcommand = static_cast<uint8_t>(value & 0x07);
  	    switch (subcommand)
  	    {
-@@ -1264,6 +1302,21 @@ void GPU::WriteGP1(uint32_t value)
+@@ -1264,6 +1308,21 @@ void GPU::WriteGP1(uint32_t value)
      }
      break;
  
@@ -131,7 +137,7 @@ index bd443b7..a715e08 100644
      default:
        break;
    }
-@@ -1438,14 +1491,15 @@ void GPU::FlushRender() {}
+@@ -1438,14 +1497,15 @@ void GPU::FlushRender() {}
  void GPU::SetDrawMode(uint16_t value)
  {
    GPUDrawModeReg new_mode_reg{static_cast<uint16_t>(value & GPUDrawModeReg::MASK)};
@@ -151,20 +157,24 @@ index bd443b7..a715e08 100644
      m_draw_mode.texture_page_x = new_mode_reg.GetTexturePageBaseX();
      m_draw_mode.texture_page_y = new_mode_reg.GetTexturePageBaseY();
 diff --git a/src/core/gpu.h b/src/core/gpu.h
-index 0a0959f..6e534de 100644
+index 0a0959f..74bc48a 100644
 --- a/src/core/gpu.h
 +++ b/src/core/gpu.h
-@@ -395,6 +395,9 @@ protected:
+@@ -395,6 +395,13 @@ protected:
  
    bool m_console_is_pal = false;
    bool m_set_texture_disable_mask = false;
 +
 +  // Horizon wide: GP1(20h) display width in VRAM pixels (0 = the normal display).
 +  uint16_t m_horizon_display_width = 0;
++
++  // The wide frame buffers are in the lower 512 lines. A display from the upper ones is one of the game's own 320 wide
++  // pictures (a movie, the screen while it loads): shown wide, the textures beside it would be on the screen.
++  bool IsHorizonWideDisplay() const { return m_horizon_display_width != 0 && m_crtc_state.regs.Y >= 512; }
    bool m_drawing_area_changed = false;
    bool m_force_progressive_scan = false;
    bool m_force_ntsc_timings = false;
-@@ -404,6 +407,7 @@ protected:
+@@ -404,6 +411,7 @@ protected:
      struct Regs
      {
        static constexpr uint32_t DISPLAY_ADDRESS_START_MASK = 0b111'11111111'11111110;
@@ -172,7 +182,7 @@ index 0a0959f..6e534de 100644
        static constexpr uint32_t HORIZONTAL_DISPLAY_RANGE_MASK = 0b11111111'11111111'11111111;
        static constexpr uint32_t VERTICAL_DISPLAY_RANGE_MASK = 0b1111'11111111'11111111;
  
-@@ -411,7 +415,7 @@ protected:
+@@ -411,7 +419,7 @@ protected:
        {
          uint32_t display_address_start;
          BitField<uint32_t, uint16_t, 0, 10> X;
