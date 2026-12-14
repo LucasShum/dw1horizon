@@ -273,7 +273,7 @@ class PublicationTests(unittest.TestCase):
                 if change:
                     change(folder)
                 got = pages.players(folder, out, 'v1.2.3')
-                self.assertEqual(sorted(got), ['apk', 'mac', 'setup'])
+                self.assertEqual(sorted(got), ['apk', 'ipa', 'mac', 'setup'])
                 self.assertFalse((out / 'players/v1.2.3/linux-run-header.sh').exists())
                 self.assertFalse((out / 'players/v1.2.3' / linux).exists())
                 if what != 'missing':

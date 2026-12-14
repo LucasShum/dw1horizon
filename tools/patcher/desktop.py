@@ -755,7 +755,7 @@ def player_program():
 
 # The installers that put the built disc inside (docs/player.md): their empty templates are release assets, fetched
 # when one is wanted (the Mac one is the bundled Horizon Play on a Mac).
-TEMPLATES = dict(apk='Horizon-Play.apk', setup='Horizon-Setup.exe', mac='Horizon-Play-macOS.zip',
+TEMPLATES = dict(apk='Horizon-Play.apk', ipa='Horizon-Play-iOS.ipa', setup='Horizon-Setup.exe', mac='Horizon-Play-macOS.zip',
                  linux='Horizon-Play-Linux-x86_64.tar.gz')
 TEMPLATE_KINDS = tuple(TEMPLATES)
 
@@ -882,13 +882,13 @@ def template(kind, tag, progress=None, cancel=None):
 
 
 def make(kind, cue, tag, progress=None, fetching=None, cancel=None, out_dir=None, source=None):
-    """The installer of `kind` (apk, setup, mac, linux) with the built disc inside, in out_dir (default: next to the
+    """The installer of `kind` (apk, ipa, setup, mac, linux) with the built disc inside, in out_dir (default: next to the
     disc) -> its path. fetching(done, total) follows the template's download, progress(done, total) the build.
     source: the template to use instead of the release's (make_cli.py --templates)."""
     try:
-        from . import apk, setup_exe, mac_app, linux_run
+        from . import apk, ipa, setup_exe, mac_app, linux_run
     except ImportError:
-        import apk, setup_exe, mac_app, linux_run
+        import apk, ipa, setup_exe, mac_app, linux_run
     source = source or template(kind, tag, fetching, cancel)
     base = os.path.splitext(os.path.abspath(cue))[0]
     if out_dir:
@@ -904,12 +904,22 @@ def make(kind, cue, tag, progress=None, fetching=None, cancel=None, out_dir=None
                 if progress:
                     progress(min(done[0], total), total)
             return apk.build(source, image, base + '.apk', None, tick)   # the shared key (apk.SHARED_KEY)
+        if kind == 'ipa':   # unsigned: the player signs it on their own device (ipa.py)
+            total = os.path.getsize(cue_image(cue))
+            written = [0]
+
+            def count(n):
+                written[0] += n
+                if progress:
+                    progress(min(written[0], total), total)
+            ipa.build(source, cue, base + '.ipa', count)
+            return base + '.ipa'
         if kind == 'setup':
             return setup_exe.build(source, cue, base + '-Setup.exe', progress)
         if kind == 'mac':   # a disk image on a Mac; elsewhere a zip (it cannot be signed or mounted here)
             return mac_app.build(source, cue, base + ('-Mac.dmg' if sys.platform == 'darwin' else '-Mac.zip'), progress)
         return linux_run.build(source, cue, base + '-Linux.run', progress)
-    except (setup_exe.SetupError, mac_app.MacAppError, linux_run.LinuxRunError) as e:
+    except (ipa.IpaError, setup_exe.SetupError, mac_app.MacAppError, linux_run.LinuxRunError) as e:
         raise Problem('app.makeFailed', detail=str(e))
 
 

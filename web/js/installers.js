@@ -1,5 +1,5 @@
-// The installers the page makes from the disc it built: the same four the desktop patcher makes (tools/patcher/apk.py,
-// setup_exe.py, mac_app.py, linux_run.py), in the visitor's browser, with the disc never leaving it.
+// The installers the page makes from the disc it built: the same ones the desktop patcher makes (tools/patcher/apk.py,
+// ipa.py, setup_exe.py, mac_app.py, linux_run.py), in the visitor's browser, with the disc never leaving it.
 //
 // Each is a Blob put together from the template (the empty Horizon Play of that system, served by the site from
 // players/<tag>/, listed in engine/current.json `players`), the disc image File (in OPFS) and a few small parts made here. A Blob made of other
@@ -187,6 +187,29 @@ async function inflate(e) {
   if (e.method !== 8) throw new Error(`template: compression method ${e.method}`);
   const stream = e.data.stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return new TextDecoder().decode(new Uint8Array(await new Response(stream).arrayBuffer()));
+}
+
+// ---------------------------------------------------------------- iPhone and iPad: the IPA with the disc, unsigned
+// ipa.py: the template's entries copied as they are (its old signature dropped), the disc and its cue inside the app.
+// Nothing is signed here: the player's own tool does that when it installs it.
+export async function makeIpa(template, image, { crc, date = new Date(), tick } = {}) {
+  const entries = await zipEntries(template);
+  const apps = new Set(entries.map((e) => e.name.split('/')).filter((p) => p[0] === 'Payload' && p[1]?.endsWith('.app')).map((p) => p[1]));
+  if (apps.size !== 1) throw new Error('template: not a Horizon Play IPA (no single Payload/*.app)');
+  const base = `Payload/${[...apps][0]}/`;
+  const when = dosTime(date);
+  const out = new ZipOut();
+  const attr = ((0o100000 | 0o644) << 16) >>> 0;
+  for (const e of entries) {
+    if (e.name.startsWith(base + '_CodeSignature/') || e.name === base + `${NAME}.bin` || e.name === base + `${NAME}.cue`) continue;
+    out.add(e.name, { ...e, align: 1 }, e.data);
+  }
+  const cue = enc.encode(CUE);
+  out.add(base + `${NAME}.cue`, { crc: crc32(0, cue), csize: cue.length, usize: cue.length, ...when, attr, system: 3 }, cue);
+  const discCrc = crc ?? await crcOf(image, tick);
+  out.add(base + `${NAME}.bin`, { crc: discCrc, csize: image.size, usize: image.size, ...when, attr, system: 3 }, image);
+  const { body, central, end } = out.finish();
+  return new Blob([...body, central, end], { type: OCTET });
 }
 
 // ---------------------------------------------------------------- Android: the APK with the disc, signed (v2)

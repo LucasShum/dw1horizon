@@ -9,6 +9,20 @@
  * loads is GPL-3 and ships as its own library next to this program.
  */
 #include <SDL.h>
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#define HORIZON_IOS 1   /* iPhone and iPad (docs/player.md, "iPhone and iPad") */
+#endif
+#endif
+#if defined(__ANDROID__) || defined(HORIZON_IOS)
+#define HORIZON_PHONE 1   /* a touch screen, full screen and landscape, a phone's GPU */
+#endif
+#ifdef HORIZON_IOS
+#include <SDL_syswm.h>
+#include <objc/message.h>
+#include <objc/runtime.h>
+#endif
 #ifdef HORIZON_GLES
 #include <SDL_opengles2.h>
 #ifndef GL_READ_FRAMEBUFFER
@@ -304,6 +318,33 @@ static void host_log(void *data, int category, SDL_LogPriority priority, const c
   if (sdl_default_log) sdl_default_log(sdl_default_log_data, category, priority, msg);
 }
 
+/* the window's picture: framebuffer 0 everywhere but on iOS, where SDL draws into a framebuffer of its own and shows
+ * the renderbuffer bound at the swap (SDL's README-ios) */
+static GLuint screen_fbo;
+#ifdef HORIZON_IOS
+static Uint64 shown_sum; static int shown_n;   /* the time present() took: drawing the screen and the swap */
+static GLuint screen_rbo;
+static id screen_window;
+/* what the Dynamic Island (or notch) and the home indicator cover of a portrait screen, in the picture's pixels:
+ * UIWindow's safeAreaInsets (UIEdgeInsets: top, left, bottom, right, in points) */
+static void screen_insets(int wh) {
+  typedef struct { double top, left, bottom, right; } Insets;   /* (CGFloat is a double on arm64) */
+  overlay_safe_top = overlay_safe_bottom = 0;
+  int pw, ph; SDL_GetWindowSize(window, &pw, &ph);
+  if (!screen_window || pw <= 0 || ph <= pw) return;   /* (landscape: nothing moves) */
+  Insets in = ((Insets (*)(id, SEL))objc_msgSend)(screen_window, sel_registerName("safeAreaInsets"));
+  double scale = (double)wh / ph;
+  overlay_safe_top = (float)(in.top * scale); overlay_safe_bottom = (float)(in.bottom * scale);
+}
+static void screen_find(void) {
+  SDL_SysWMinfo wm; SDL_VERSION(&wm.version);
+  if (!SDL_GetWindowWMInfo(window, &wm)) { SDL_Log("screen: no window info: %s", SDL_GetError()); return; }
+  screen_fbo = wm.info.uikit.framebuffer; screen_rbo = wm.info.uikit.colorbuffer;
+  screen_window = (id)wm.info.uikit.window;
+  SDL_Log("screen: framebuffer %u, renderbuffer %u", screen_fbo, screen_rbo);
+}
+#endif
+
 static uintptr_t get_current_framebuffer(void) { return fbo; }
 static retro_proc_address_t get_proc_address(const char *sym) { return (retro_proc_address_t)SDL_GL_GetProcAddress(sym); }
 
@@ -322,7 +363,7 @@ static void make_fbo(unsigned w, unsigned h) {
   gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, fbo_depth);
   gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_RENDERBUFFER, fbo_depth);
   gl.ClearColor(0, 0, 0, 1); gl.Clear(GL_COLOR_BUFFER_BIT);
-  gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_FRAMEBUFFER, screen_fbo);
 }
 
 /* A disc inside another file (Android: assets/horizon.bin stored in the APK, docs/player.md). The core reads files
@@ -452,7 +493,7 @@ static void video_refresh(const void *data, unsigned w, unsigned h, size_t pitch
     gl.TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, sw_w, sw_h, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
     gl.GenFramebuffers(1, &sw_fbo); gl.BindFramebuffer(GL_FRAMEBUFFER, sw_fbo);
     gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, sw_tex, 0);
-    gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, screen_fbo);
   }
   /* convert to RGBA8 rows (GLES has no BGRA upload) */
   static uint8_t *rgba; static size_t rgba_size;
@@ -487,7 +528,7 @@ static bool picture_lit(void) {
     gl.ReadPixels(0, (GLint)(frame_h * k / 8), (GLsizei)w, 1, GL_RGBA, GL_UNSIGNED_BYTE, row);
     for (unsigned i = 0; i < w * 4; i++) if ((i & 3) != 3 && row[i] > 24) { lit = true; break; }
   }
-  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
   return lit;
 }
 
@@ -496,26 +537,38 @@ static void online_preview_draw(int ww, int wh);
 static bool booting;   /* the black start, run as fast as the machine goes: its sound and its pictures are dropped */
 
 static void present(bool last) {
+#ifdef HORIZON_IOS
+  Uint64 began = SDL_GetPerformanceCounter();
+#endif
   int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh);
   /* the core leaves its own state behind: scissor and masks clip a clear and a blit */
   gl.Disable(GL_SCISSOR_TEST);
   gl.ColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-  gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, screen_fbo);
   gl.Viewport(0, 0, ww, wh);
   gl.ClearColor(0, 0, 0, 1); gl.Clear(GL_COLOR_BUFFER_BIT);
   if (have_frame && frame_w && frame_h && !booting) {   /* (the BIOS's own start, its cube, is never shown) */
     float aspect = av.geometry.aspect_ratio > 0 ? av.geometry.aspect_ratio : (float)frame_w / frame_h;
+    int sx = 0, sw = (int)frame_w;   /* the part of the frame shown: all of it */
+#ifdef HORIZON_PHONE
+    if (ww < wh && aspect > 4.0f / 3) {   /* a phone upright: the wide picture's 4:3 middle, so it is not a thin strip */
+      sw = (int)(frame_w * (4.0f / 3) / aspect + 0.5f); sx = ((int)frame_w - sw) / 2; aspect = 4.0f / 3;
+    }
+#endif
     int dw = ww, dh = (int)(ww / aspect + 0.5f);
     if (dh > wh) { dh = wh; dw = (int)(wh * aspect + 0.5f); }
     int dx = (ww - dw) / 2, dy = (wh - dh) / 2;
-    if (ww < wh) dy = wh - dh;   /* a portrait window: the picture on top, the controls below it */
-    overlay_pic_bottom = ww < wh ? (float)dh : 0;
+#ifdef HORIZON_IOS
+    screen_insets(wh);
+#endif
+    if (ww < wh) dy = wh - dh - (int)overlay_safe_top;   /* a portrait window: the picture on top, the controls below it */
+    overlay_pic_bottom = ww < wh ? overlay_safe_top + (float)dh : 0;
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
     if (frame_is_hw && hw.bottom_left_origin)
-      gl.BlitFramebuffer(0, 0, frame_w, frame_h, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+      gl.BlitFramebuffer(sx, 0, sx + sw, frame_h, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else   /* top-left origin: flip */
-      gl.BlitFramebuffer(0, 0, frame_w, frame_h, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-    gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+      gl.BlitFramebuffer(sx, 0, sx + sw, frame_h, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
     static int checked;
     if (!checked++) { GLenum e = gl.GetError(); if (e) SDL_Log("first frame: GL error 0x%x", e); }
   }
@@ -523,13 +576,20 @@ static void present(bool last) {
   online_preview_draw(ww, wh);
   if (last && screenshot_path) save_screenshot(screenshot_path);
   if (qs_shot[0]) { save_screenshot(qs_shot); qs_shot[0] = 0; }
+#ifdef HORIZON_IOS
+  gl.BindFramebuffer(GL_FRAMEBUFFER, screen_fbo);
+  gl.BindRenderbuffer(GL_RENDERBUFFER, screen_rbo);
+#endif
   SDL_GL_SwapWindow(window);
+#ifdef HORIZON_IOS
+  shown_sum += SDL_GetPerformanceCounter() - began; shown_n++;
+#endif
 }
 
 static void save_screenshot(const char *path) {
   int ww, wh; SDL_GL_GetDrawableSize(window, &ww, &wh);
   uint8_t *px = malloc((size_t)ww * wh * 4);
-  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
   gl.ReadPixels(0, 0, ww, wh, GL_RGBA, GL_UNSIGNED_BYTE, px);
   FILE *f = fopen(path, "wb");   /* (tests only) */
   if (f) {
@@ -551,7 +611,7 @@ static bool grab_picture(uint8_t **rgb_out, int *w_out, int *h_out) {
   gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
   gl.PixelStorei(GL_PACK_ALIGNMENT, 4);
   gl.ReadPixels(0, 0, (GLsizei)fw, (GLsizei)fh, GL_RGBA, GL_UNSIGNED_BYTE, px);
-  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
   bool flip = frame_is_hw && hw.bottom_left_origin;
   float aspect = av.geometry.aspect_ratio > 0 ? av.geometry.aspect_ratio : (float)fw / fh;
   unsigned ow = (unsigned)(fh * aspect + 0.5f);
@@ -1087,6 +1147,15 @@ static void card_action(int action) {
 #ifdef __ANDROID__
   android_pick(action == MENU_EXPORT, card_path, import_path);
   card_waiting = action;
+#elif defined(HORIZON_IOS)
+  /* no file picker or drag and drop here: the card is a file in the app's Documents folder, which the Files app
+   * shows. EXPORT has written it there. IMPORT takes an import.mcd the player put in that folder */
+  if (action == MENU_EXPORT) { menu_result(1); return; }
+  FILE *f = open_utf8(import_path, "rb");
+  if (!f) { menu_result(0); return; }
+  fclose(f);
+  card_import(import_path);
+  remove(import_path);
 #else
   (void)import_path;
   if (action == MENU_EXPORT) {   /* the save folder, opened in the file manager: the card is the .mcd file there */
@@ -1247,6 +1316,8 @@ static bool updated_unloaded;       /* the update unloaded the game already */
 static char update_test_dir[1024];   /* --update-test DIR: the manifest and patches come from a folder; nothing is installed */
 #if defined(_WIN32)
 #define UPDATE_PLATFORM "windows"
+#elif defined(HORIZON_IOS)
+#define UPDATE_PLATFORM "ios"
 #elif defined(__APPLE__)
 #define UPDATE_PLATFORM "macos"
 #else
@@ -1467,7 +1538,7 @@ static bool qs_capture(uint8_t *rgb, int *tw, int *th) {
   gl.BindFramebuffer(GL_READ_FRAMEBUFFER, frame_is_hw ? fbo : sw_fbo);
   gl.PixelStorei(GL_PACK_ALIGNMENT, 4);
   gl.ReadPixels(0, 0, (GLsizei)fw, (GLsizei)fh, GL_RGBA, GL_UNSIGNED_BYTE, px);
-  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+  gl.BindFramebuffer(GL_READ_FRAMEBUFFER, screen_fbo);
   bool flip = frame_is_hw && hw.bottom_left_origin;   /* (GL's rows start at the bottom) */
   float aspect = av.geometry.aspect_ratio > 0 ? av.geometry.aspect_ratio : (float)fw / fh;
   int w = QS_THUMB_MAX_W, h = (int)(w / aspect + 0.5f);
@@ -1806,8 +1877,30 @@ static void online_preview_draw(int ww, int wh) {
   overlay_thumb(7, cx, cy, bw, bh, 1, 1);
 }
 
+#ifdef HORIZON_IOS
+/* the speed, in the log every 600 frames: the interpreter's cost on this device (a frame has 16.7 ms), to choose the
+ * CPU option (options.txt in Documents overrides it with no new build) */
+static void speed_note(Uint64 spent) {
+  static Uint64 sum, worst; static Uint32 since; static int n;
+  sum += spent; if (spent > worst) worst = spent;
+  if (!since) since = SDL_GetTicks();
+  if (++n < 600) return;
+  Uint32 now = SDL_GetTicks(); double ms = 1000.0 / SDL_GetPerformanceFrequency();
+  const char *cpu = get_option("swanstation_CPU_Overclock");
+  SDL_Log("speed: %.1f fps, core %.1f ms a frame (worst %.1f), screen %.1f ms a draw (%d), CPU %s%%, scale %s",
+          n * 1000.0 / (now - since ? now - since : 1), sum * ms / n, worst * ms,
+          shown_n ? shown_sum * ms / shown_n : 0.0, shown_n, cpu ? cpu : "?", scale_text);
+  sum = worst = shown_sum = 0; n = shown_n = 0; since = now;
+}
+#endif
+
 static void core_step(void) {
+#ifdef HORIZON_IOS
+  Uint64 began = SDL_GetPerformanceCounter();
+  qs_apply_hold(); core.run(); core_frames++; speed_note(SDL_GetPerformanceCounter() - began); qs_roll_tick();
+#else
   qs_apply_hold(); core.run(); core_frames++; qs_roll_tick();
+#endif
   if (sh_running()) {
     size_t rn; uint8_t *r = qs_ram_ptr(&rn);
     sh_tick(r, rn, menu_open || qs_roll_pending || booting || online_in_fight());
@@ -2120,6 +2213,8 @@ int main(int argc, char **argv) {
   char core_default[1200];
 #if defined(_WIN32)
   snprintf(core_default, sizeof core_default, "%sswanstation_libretro.dll", here);
+#elif defined(HORIZON_IOS)
+  snprintf(core_default, sizeof core_default, "%sFrameworks/swanstation_libretro.dylib", here);   /* (a signed app keeps its libraries there) */
 #elif defined(__APPLE__)
   snprintf(core_default, sizeof core_default, "%sswanstation_libretro.dylib", here);
 #elif defined(__ANDROID__)
@@ -2131,6 +2226,10 @@ int main(int argc, char **argv) {
   if (sys) snprintf(system_dir, sizeof system_dir, "%s", sys);
   else snprintf(system_dir, sizeof system_dir, "%ssystem", here);
   if (saves) snprintf(save_dir, sizeof save_dir, "%s", saves);
+#ifdef HORIZON_IOS
+  /* the app's Documents folder: the Files app shows it (UIFileSharingEnabled), so the memory card can be copied out and in */
+  else if (getenv("HOME")) snprintf(save_dir, sizeof save_dir, "%s/Documents", getenv("HOME"));
+#endif
   else { char *p = SDL_GetPrefPath("Horizon", "Horizon"); snprintf(save_dir, sizeof save_dir, "%s", p ? p : here); SDL_free(p); }
   size_t sl = strlen(save_dir); if (sl && (save_dir[sl - 1] == '/' || save_dir[sl - 1] == '\\')) save_dir[sl - 1] = 0;
   { char lp[1300]; snprintf(lp, sizeof lp, "%s/horizon-play.log", save_dir); log_file = open_utf8(lp, "w"); }
@@ -2164,6 +2263,12 @@ int main(int argc, char **argv) {
     static char beside[1300]; snprintf(beside, sizeof beside, "%s%s.cue", here, SETUP_NAME);
     SDL_RWops *b = SDL_RWFromFile(beside, "rb");
     if (b) { SDL_RWclose(b); disc = beside; SDL_Log("disc beside the program: %s", beside); }
+#ifdef HORIZON_IOS
+    /* no disc inside the app: the one the player copied into the app's folder with the Files app (or Finder, or
+     * AirDrop to this app): "Digimon World Horizon.cue" and ".bin" side by side */
+    static char shared[1400]; snprintf(shared, sizeof shared, "%s/%s.cue", save_dir, SETUP_NAME);
+    if (!disc) { SDL_RWops *b2 = SDL_RWFromFile(shared, "rb"); if (b2) { SDL_RWclose(b2); disc = shared; SDL_Log("disc in the app's folder: %s", shared); } }
+#endif
     SDL_RWops *f = disc ? NULL : SDL_RWFromFile(last_file, "rb");
     if (f) {
       size_t n = SDL_RWread(f, last_disc, 1, sizeof last_disc - 1); SDL_RWclose(f); last_disc[n] = 0;
@@ -2197,7 +2302,7 @@ int main(int argc, char **argv) {
   { /* the wide picture: the menu's shape (AUTO: this screen's, or the window asked for), unless options.txt or --set
      * gives the core's options themselves */
     int sw = dm.w, sh = dm.h;
-#ifndef __ANDROID__
+#ifndef HORIZON_PHONE
     if (force_w > 0 && force_h > 0) { sw = force_w; sh = force_h; }
 #endif
     wide_width = wide_width_for(settings_wide, sw, sh);
@@ -2214,7 +2319,7 @@ int main(int argc, char **argv) {
   }
   int win_h = disp_h * 3 / 4, win_w = wide_width ? win_h * wide_width / 240 : win_h * 4 / 3;
   Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
-#ifdef __ANDROID__
+#ifdef HORIZON_PHONE
   flags = SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_ALLOW_HIGHDPI;   /* the whole screen, landscape */
   win_w = dm.w > dm.h ? dm.w : dm.h; win_h = dm.w > dm.h ? dm.h : dm.w;
 #else
@@ -2224,7 +2329,10 @@ int main(int argc, char **argv) {
   window = SDL_CreateWindow("Digimon World: Horizon", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, win_w, win_h, flags);
   if (!window) { fail(tr(MB_TITLE), SDL_GetError()); return 1; }
   glctx = SDL_GL_CreateContext(window);
-  if (!glctx || !load_gl()) { fail(tr(MB_TITLE), tr(MB_NO_GL)); return 1; }
+  if (!glctx || !load_gl()) { SDL_Log("no OpenGL context: %s", SDL_GetError()); fail(tr(MB_TITLE), tr(MB_NO_GL)); return 1; }
+#ifdef HORIZON_IOS
+  screen_find();
+#endif
   if (!overlay_init()) SDL_Log("no touch pad: its drawing could not be set up");
   SDL_GL_SetSwapInterval(1);
   { typedef const GLubyte *(APIENTRY *p_GetString)(GLenum); p_GetString gs = (p_GetString)SDL_GL_GetProcAddress("glGetString");
@@ -2234,7 +2342,7 @@ int main(int argc, char **argv) {
     } }
 
   /* fixed settings: the reason this program exists */
-#ifdef __ANDROID__
+#ifdef HORIZON_PHONE
   /* phone and handheld GPUs: 4x is too much for some while the game loads (a handheld tested drops to 41 fps there,
    * 3x keeps 59), so a sharper picture is only the menu's choice */
   const int max_scale = 3;
@@ -2260,6 +2368,10 @@ int main(int argc, char **argv) {
     {"swanstation_GPU_Renderer", "OpenGL"}, {"swanstation_GPU_TrueColor", "false"},
     {"swanstation_MemoryCards_Card1Type", "Libretro"}, {"swanstation_MemoryCards_Card2Type", "None"},
     {"swanstation_Display_AspectRatio", "4:3"},
+#ifdef HORIZON_IOS
+    /* iOS lets a program run no code it wrote itself (no JIT): the core's cached interpreter, with no fast memory */
+    {"swanstation_CPU_ExecutionMode", "CachedInterpreter"}, {"swanstation_CPU_FastmemMode", "Disabled"},
+#endif
     /* the CD at its fastest, 20x reads and instant seeks: the shortest loads (the core keeps music and movie sound at 1x) */
     {"swanstation_CDROM_ReadSpeedup", "10"}, {"swanstation_CDROM_SeekSpeedup", "0"},
   };
@@ -2277,7 +2389,7 @@ int main(int argc, char **argv) {
     if (!overridden) set_option(fixed[i][0], fixed[i][1]);
   }
   {
-#ifdef __ANDROID__
+#ifdef HORIZON_PHONE
     static const int scales[] = {1, 2, 3, 4};
 #else
     static const int scales[] = {1, 2, 3, 4, 6, 8};
@@ -2358,11 +2470,12 @@ int main(int argc, char **argv) {
     if (sh_start(stream_port, kf, online_log)) SDL_Log("stream: the effects panel could not start");
   }
 
-  SDL_AudioSpec want = {0}, got;
+  SDL_AudioSpec want = {0}, got = {0};
   want.freq = av.timing.sample_rate > 0 ? (int)av.timing.sample_rate : 44100;
   want.format = AUDIO_S16SYS; want.channels = 2; want.samples = 1024;
   audio_dev = SDL_OpenAudioDevice(NULL, 0, &want, &got, 0);
   if (audio_dev) SDL_PauseAudioDevice(audio_dev, 0);
+  else SDL_Log("sound: no device: %s", SDL_GetError());
 
   controls_open_all();
   if (run_frames < 0 && !press_script) new_version_check();   /* (not in tests: no network) */
@@ -2375,7 +2488,7 @@ int main(int argc, char **argv) {
    * shows from the start on Android when no controller is connected; anywhere else a tap or a click shows it */
   touch_shown = force_touch || controls_mode == MODE_TOUCH;
   if (force_edit) overlay_edit_start();
-#ifdef __ANDROID__
+#ifdef HORIZON_PHONE
   if (controls_mode == MODE_UNSET && SDL_NumJoysticks() == 0) touch_shown = true;
 #endif
 

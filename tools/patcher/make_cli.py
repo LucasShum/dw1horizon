@@ -1,7 +1,7 @@
 """The desktop patcher's make buttons from a terminal, all at once (docs/patcher.md, "From a terminal"): the discs in,
 the patched disc and every installer out, nothing to click.
 
-    python3 tools/patcher/make_cli.py DISC... --out FOLDER [--only disc,apk,setup,mac,linux]
+    python3 tools/patcher/make_cli.py DISC... --out FOLDER [--only disc,apk,ipa,setup,mac,linux]
                                       [--package horizon-package.tar.gz] [--templates FOLDER] [--tag vX.Y.Z]
 
 The frozen app runs the same with `--make` first ("Horizon Patcher.app/Contents/MacOS/Horizon Patcher" --make ...).
@@ -10,7 +10,7 @@ DISC: the four discs (Digimon World USA, Digital Card Battle, Digimon World 2, D
 .chd or .pbp, in any order: each is recognised as the window's drop does. The package is the latest release's
 (downloaded and checked as the window does) unless --package names a package file. Each installer's template comes
 from the release of that package, or from --templates: a folder holding them under their release names
-(Horizon-Play.apk, Horizon-Setup.exe, Horizon-Play-macOS.zip or a Horizon Play .app, Horizon-Play-Linux-x86_64.tar.gz),
+(Horizon-Play.apk, Horizon-Play-iOS.ipa, Horizon-Setup.exe, Horizon-Play-macOS.zip or a Horizon Play .app, Horizon-Play-Linux-x86_64.tar.gz),
 as CI's artifacts give them for a build that is not released. The disc is built once and kept in the cache folder, as
 the window keeps it. Exit code 0 when everything asked for was made.
 """

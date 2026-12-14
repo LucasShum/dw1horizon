@@ -2,11 +2,11 @@
 // disc (horizon-build/installers/: tidyStorage removes it when the page loads again, a new build removes it with the
 // rest). Only one installer is kept at a time: each holds the whole disc.
 //
-// In:  {kind: 'apk'|'setup'|'mac'|'linux', image: Blob (the disc), file: the name to give it, crc?: the disc's CRC-32,
+// In:  {kind: 'apk'|'ipa'|'setup'|'mac'|'linux', image: Blob (the disc), file: the name to give it, crc?: the disc's CRC-32,
 //       template: {url, size, sha256}, key?: url (apk), header?: url, icon?: url (linux)}  (urls absolute)
 // Out: {progress: 0..1, phase: 'fetch'|'read'|'write'} while it works, then {done: File, crc} or {error, kind?}.
 // The page stops it with terminate() and then removes the half-written file (removeInstallers()).
-import { makeApk, makeSetup, makeMac, writeLinuxRun, crcOf } from './installers.js';
+import { makeApk, makeIpa, makeSetup, makeMac, writeLinuxRun, crcOf } from './installers.js';
 import { failureKind } from './engine/engine.js';
 
 const DIR = 'installers';
@@ -28,7 +28,7 @@ self.onmessage = async ({ data: m }) => {
     const { image, kind } = m;
     let done = 0;
     // the work, in bytes: what is read to compute checksums, then what is written
-    const needCrc = (kind === 'apk' || kind === 'mac') && m.crc == null;
+    const needCrc = (kind === 'apk' || kind === 'ipa' || kind === 'mac') && m.crc == null;
     const reads = (needCrc ? image.size : 0) + (kind === 'apk' ? image.size : 0);
     const total = reads + image.size + (m.template.size || 0);
     let last = -1;
@@ -57,6 +57,7 @@ self.onmessage = async ({ data: m }) => {
       if (needCrc) crc = await crcOf(image, read);
       const blob = kind === 'apk' ? await makeApk(template, image, extra.key, { crc, tick: read })
         : kind === 'mac' ? await makeMac(template, image, { crc })
+        : kind === 'ipa' ? await makeIpa(template, image, { crc })
         : makeSetup(template, image);
       const count = new TransformStream({ transform(chunk, c) { tick(chunk.length, 'write'); c.enqueue(chunk); } });
       await blob.stream().pipeThrough(count).pipeTo(writable);

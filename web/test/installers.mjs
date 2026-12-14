@@ -1,17 +1,17 @@
 // web/test (not deployed): js/installers.js in Node against the desktop patcher's makers (tools/patcher/apk.py,
-// setup_exe.py, mac_app.py, linux_run.py), on synthetic templates and a synthetic disc made here (no game data).
+// ipa.py, setup_exe.py, mac_app.py, linux_run.py), on synthetic templates and a synthetic disc made here (no game data).
 //
 //   node web/test/installers.mjs
 //
 // The Windows setup and the APK (same entry date) must come out byte for byte; the Linux .run with the same header
 // and the same tar members (names, modes, links, contents); the Mac zip with the same files, modes, symlinks and
-// Info.plist values. Needs python3 (the reference) and Node 22 or later.
+// Info.plist values; the IPA with the same files, modes and contents. Needs python3 (the reference) and Node 22 or later.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { makeApk, makeSetup, makeMac, writeLinuxRun, untar, crcOf, NAME } from '../js/installers.js';
+import { makeApk, makeIpa, makeSetup, makeMac, writeLinuxRun, untar, crcOf, NAME } from '../js/installers.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 process.umask(0o022);   // (mac_app.py zips the new files with the modes they get: 0644, as the page writes them)
@@ -56,6 +56,15 @@ os.chmod(os.path.join(app, 'Contents/MacOS/horizon-play'), 0o755)
 with open(os.path.join(app, 'Contents/Frameworks/X.framework/Versions/A/X'), 'wb') as f:
     f.write(blob(100))
 os.symlink('Versions/A/X', os.path.join(app, 'Contents/Frameworks/X.framework/X'))
+with zipfile.ZipFile(os.path.join(work, 'template.ipa'), 'w') as z:
+    def entry(name, data, mode, how=zipfile.ZIP_DEFLATED):
+        i = zipfile.ZipInfo('Payload/Horizon Play.app/' + name, date_time=(2026, 1, 2, 3, 4, 6))
+        i.external_attr, i.compress_type = (0o100000 | mode) << 16, how
+        z.writestr(i, data)
+    entry('horizon-play', blob(4000), 0o755)
+    entry('Info.plist', b'<plist/>' * 40, 0o644)
+    entry('Frameworks/core.dylib', blob(2000), 0o755)
+    entry('_CodeSignature/CodeResources', b'old signature', 0o644)
 sys.path.insert(0, os.path.join(root, 'tools/patcher'))
 import mac_app
 mac_app.zip_app(app, os.path.join(work, 'template-mac.zip'))
@@ -76,9 +85,10 @@ py(String.raw`
 import os, sys
 root, work = sys.argv[1], sys.argv[2]
 sys.path[:0] = [os.path.join(root, 'tools/patcher'), os.path.join(root, 'tools/patcher/app')]
-import apk, setup_exe, mac_app, linux_run, make_icons
+import apk, ipa, setup_exe, mac_app, linux_run, make_icons
 w = lambda *p: os.path.join(work, *p)
 apk.build(w('template.apk'), w('disc.bin'), w('py.apk'), date_time=(2026, 1, 2, 3, 4, 6))
+ipa.build(w('template.ipa'), w('disc.cue'), w('py.ipa'))
 setup_exe.build(w('template.exe'), w('disc.cue'), w('py-Setup.exe'))
 mac_app.build(w('mac', 'Horizon Play.app'), w('disc.cue'), w('py-Mac.zip'))
 linux_run.build(w('template-linux.tar.gz'), w('disc.cue'), w('py-Linux.run'))
@@ -100,6 +110,19 @@ check(same('js.apk', 'py.apk'), 'APK byte for byte with apk.py');
 check(ticks >= 2 * image.size && ticks < 2 * image.size + 65536, `APK progress counts the disc twice (${ticks})`);
 await save('js2.apk', await makeApk(await blob('template.apk'), image, key, { crc, date: new Date(2026, 0, 2, 3, 4, 6) }));
 check(same('js2.apk', 'py.apk'), 'APK with the CRC given');
+
+await save('js.ipa', await makeIpa(await blob('template.ipa'), image, { crc }));
+const ipas = py(String.raw`
+import sys, zipfile, os
+work = sys.argv[2]
+def files(p):
+    with zipfile.ZipFile(p) as z:
+        assert z.testzip() is None, p
+        return {i.filename: ((i.external_attr >> 16) & 0o777, z.read(i)) for i in z.infolist()}
+a, b = files(os.path.join(work, 'js.ipa')), files(os.path.join(work, 'py.ipa'))
+print('same' if a == b else 'differ: ' + repr(sorted(set(a) ^ set(b)) or [n for n in a if a[n] != b[n]]))
+`);
+check(ipas.trim() === 'same', `IPA: the same files, modes and contents as ipa.py (${ipas.trim()})`);
 
 await save('js-Setup.exe', makeSetup(await blob('template.exe'), image));
 check(same('js-Setup.exe', 'py-Setup.exe'), 'Windows setup byte for byte with setup_exe.py');

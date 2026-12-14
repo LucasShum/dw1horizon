@@ -266,11 +266,11 @@ def desktop_apps(folder, package, tag):
 
 
 # The empty installers (Horizon Play with no game in it) the page puts the player's disc into, as the desktop patcher
-# does (tools/patcher/desktop.py TEMPLATES): desktop.yml attaches the first three to the release, player.yml the Linux
-# one. The browser cannot read GitHub's release downloads (no CORS), so the site serves copies of them.
-PLAYERS = {'apk': 'Horizon-Play.apk', 'setup': 'Horizon-Setup.exe', 'mac': 'Horizon-Play-macOS.zip',
+# does (tools/patcher/desktop.py TEMPLATES): desktop.yml attaches them to the release, all but the Linux one, which is
+# player.yml's. The browser cannot read GitHub's release downloads (no CORS), so the site serves copies of them.
+PLAYERS = {'apk': 'Horizon-Play.apk', 'ipa': 'Horizon-Play-iOS.ipa', 'setup': 'Horizon-Setup.exe', 'mac': 'Horizon-Play-macOS.zip',
            'linux': 'Horizon-Play-Linux-x86_64.tar.gz'}
-PLAYER_MAGIC = {'apk': b'PK\x03\x04', 'setup': b'MZ', 'mac': b'PK\x03\x04', 'linux': b'\x1f\x8b'}
+PLAYER_MAGIC = {'apk': b'PK\x03\x04', 'ipa': b'PK\x03\x04', 'setup': b'MZ', 'mac': b'PK\x03\x04', 'linux': b'\x1f\x8b'}
 
 
 def players(folder, out, tag):

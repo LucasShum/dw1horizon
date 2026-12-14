@@ -26,6 +26,20 @@ The program carries no game data. It plays the disc that the patcher builds from
   installs the game with one of them, or plays the disc image in an emulator).
 - **Linux:** `Horizon-Play-Linux-x86_64.tar.gz` (`player.yml`), built on Ubuntu 22.04. Run
   `./horizon-play DISC.cue` once. With no argument it opens the last disc it played.
+- **iPhone and iPad (in progress; boots and runs on an iPhone with iOS 26):** `tools/player/ios`, built on a Mac by `ios.yml` into an
+  unsigned template, `Horizon-Play-iOS.ipa`; `tools/patcher/ipa.py` puts the disc inside it
+  (`Digimon World Horizon.bin/.cue` in the app, found as on macOS). iOS runs only apps signed for the device, so the
+  player signs it with AltStore, SideStore, Sideloadly or Xcode (a free Apple ID: refresh every 7 days; the bundle id
+  `com.dw1horizon.play` keeps the saves). The core is the same SwanStation with the cached interpreter
+  (`swanstation-ios.patch`, and `CPUExecutionMode=CachedInterpreter` set by the host): iOS lets no program run code it
+  wrote, so there is no recompiler; with the 250 % CPU setting the first measure on that phone, just after the start, was 60 fps (5.5 ms of core time a frame).
+  Built with the 27 SDK, the program is marked as 26 (`build_ipa.py`): without it iOS kills an app with no UIScene life
+  cycle at launch, and SDL 2 has none. The card lives in the app's
+  Documents folder, shown by the Files app (`UIFileSharingEnabled`): EXPORT has it written there, IMPORT takes an
+  `import.mcd` put there. The disc can also stay out of the IPA (small, quick to refresh): copy `Digimon World Horizon.cue` and
+  `.bin` into that same folder with the Files app, Finder or AirDrop, and the app plays them. No in-place update: the notice only names the new release.
+  After a build, the patcher's **iPhone (.ipa)** button (desktop and web) writes `<disc>.ipa`: the template is the
+  release asset `Horizon-Play-iOS.ipa` (`desktop.yml`), so it works from the first release that has it.
 - **Android:** after a build, the desktop patcher's **Android app (.apk)** button writes `<disc>.apk` next to the disc
   (`desktop.make`, `tools/patcher/apk.py`; the template is the release asset `Horizon-Play.apk`, downloaded on demand). It is Horizon Play for Android (`tools/player/android`, arm64,
   Android 7+; on the home screen "Digimon World Horizon", as the Mac app and the Windows shortcuts) with the built disc
@@ -140,7 +154,7 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   face buttons, L2 with L1 and R2 with R1 move and grow together; SPLIT frees each one of a group (JOIN groups
   it again). RESET
   puts the chosen window shape's controls back, DONE (or Escape) returns to the menu. Landscape and portrait keep
-  separate layouts (turn the phone upright and the picture goes on top with the controls below it; the shoulder buttons sit under the picture) (`touch_item SHAPE CONTROL SET X Y SCALE`, one line per changed control, `touch_split SHAPE GROUP` per split group; `--edit-layout`
+  separate layouts (turn the phone upright and the picture goes on top with the controls below it; the shoulder buttons and the menu button sit under the picture; a wide picture shows its 4:3 middle there; an iPhone keeps clear of the island and the home bar) (`touch_item SHAPE CONTROL SET X Y SCALE`, one line per changed control, `touch_split SHAPE GROUP` per split group; `--edit-layout`
   opens it at start, for tests). The menu button never moves.
   **Auto update** (where the update is offered, last card): YES (the default) or NO, kept as `auto_update 0|1` in
   `settings.txt`; see "Auto update" below.

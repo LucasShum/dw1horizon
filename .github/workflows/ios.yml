@@ -1,0 +1,68 @@
+name: Horizon Play for iOS
+
+# The iPhone and iPad app (tools/player/ios, docs/player.md): an UNSIGNED template IPA, built on a Mac from source with
+# the same SwanStation core (cached interpreter: iOS has no JIT). The player's patcher puts the disc inside it
+# (tools/patcher/ipa.py) and the player signs it with AltStore or SideStore. The artifact is the template.
+
+on:
+  pull_request:
+    paths:
+      - 'tools/player/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  openbios:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build OpenBIOS
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-mipsel-linux-gnu g++-mipsel-linux-gnu > /dev/null
+          mkdir openbios
+          python3 tools/player/build.py --openbios-only openbios/openbios.bin --work "$RUNNER_TEMP/player"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openbios
+          path: openbios
+          if-no-files-found: error
+
+  ios:
+    needs: openbios
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: openbios
+          path: ${{ runner.temp }}/openbios
+      - name: Build the template IPA
+        run: |
+          mkdir ipa
+          python3 tools/player/ios/build_ipa.py --out ipa/Horizon-Play-iOS.ipa --work "$RUNNER_TEMP/player-ios" \
+            --openbios "$RUNNER_TEMP/openbios/openbios.bin"
+      - name: What is inside
+        run: |
+          unzip -l ipa/Horizon-Play-iOS.ipa | tail -25
+          unzip -p ipa/Horizon-Play-iOS.ipa 'Payload/Horizon Play.app/Info.plist' > "$RUNNER_TEMP/Info.plist"
+          plutil -p "$RUNNER_TEMP/Info.plist" | head -30
+          mkdir "$RUNNER_TEMP/x" && unzip -q ipa/Horizon-Play-iOS.ipa -d "$RUNNER_TEMP/x"
+          file "$RUNNER_TEMP/x/Payload/Horizon Play.app/horizon-play" "$RUNNER_TEMP/x/Payload/Horizon Play.app/Frameworks/swanstation_libretro.dylib"
+          otool -l "$RUNNER_TEMP/x/Payload/Horizon Play.app/horizon-play" | grep -A3 LC_BUILD_VERSION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-play-ios
+          path: ipa
+          if-no-files-found: error
