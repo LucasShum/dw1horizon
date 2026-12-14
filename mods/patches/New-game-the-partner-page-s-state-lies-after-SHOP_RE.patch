@@ -1,0 +1,66 @@
+From 1b5e1883fdc9ca96973d3f7278eb2f2400e166c0 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 14 Dec 2026 03:14:55 +0000
+Subject: [PATCH] New game: the partner page's state lies after SHOP_REL.BIN,
+ outside the file, so the seal stays its last word
+
+The page's state was linked inside .SHOP after shop_SEAL, so overlay_seal.py wrote the checksum into the state's last word and shop_SEAL stayed 0: every routine that checks the slot read SHOP_REL.BIN again, over the page's state. It now lies in a NOLOAD section right after the file, below TRN's slot (main.ld checks it), and starterPageOpen clears it first.
+---
+ config/us/main.ld      |  1 +
+ config/us/overlay.ld   | 13 ++++++++++---
+ src/shop/script_menu.c |  1 +
+ 3 files changed, 12 insertions(+), 3 deletions(-)
+
+diff --git a/config/us/main.ld b/config/us/main.ld
+index 9ca69583..58e9e772 100644
+--- a/config/us/main.ld
++++ b/config/us/main.ld
+@@ -1060,6 +1060,7 @@ ASSERT(OVL_READ_END(.DGET) <= LOAD_AREA_END, "DGET overlay overflows the load ar
+ ASSERT(OVL_READ_END(.DGET) <= OVL_TRN_BASE, "DGET overlay (in whole sectors) overlaps TRN's slot")
+ /* MOD (shop overlay): read on the shop screens, where TRN never is; its whole sectors stay below TRN's slot and TEXTURE_BUFFER */
+ ASSERT(OVL_READ_END(.SHOP) <= OVL_TRN_BASE, "SHOP overlay (in whole sectors) overlaps TRN's slot")
++ASSERT(OVL_END(.shop_state) <= OVL_TRN_BASE, "the new game's partner page state (after SHOP) overlaps TRN's slot")
+ ASSERT(OVL_READ_END(.TRN) <= OVL_TRN_MAX_END, "TRN overlay is larger than the original's slot")
+ ASSERT(OVL_READ_END(.TRN2) <= OVL_TRN_MAX_END, "TRN2 overlay is larger than the original's slot")
+ /*
+diff --git a/config/us/overlay.ld b/config/us/overlay.ld
+index 6642e1d4..a49c92a4 100644
+--- a/config/us/overlay.ld
++++ b/config/us/overlay.ld
+@@ -235,11 +235,18 @@ SECTIONS
+ 			shop_SEAL = .;
+ 			LONG(0);
+ 			shop_END = .;
+-			/* MOD (partner in mind): the page's state, past the seal (it changes while the overlay runs) */
+-			BUILD_DIR/src/shop/script_menu.c.o(.bss.starterPageState .sbss.starterPageState);
+-			. = ALIGN(., 4);
+ 		}
+ 	}
++	/*
++	 * MOD (partner in mind): the page's state, in the slot right after SHOP_REL.BIN and outside the file (NOLOAD). It
++	 * changes while the overlay runs, so it stays out of the image the seal covers: the seal is the file's last word.
++	 * A read of the overlay writes whole sectors, so it can land here; starterPageOpen sets every field. Lower case: no
++	 * file of its own (the release tools take an upper-case section for a _REL.BIN).
++	 */
++	.shop_state shop_END (NOLOAD) : {
++		BUILD_DIR/src/shop/script_menu.c.o(.bss.starterPageState .sbss.starterPageState);
++		. = ALIGN(., 4);
++	}
+ 
+ 	OVERLAY OVL_FISH_BASE : NOCROSSREFS
+ 	{
+diff --git a/src/shop/script_menu.c b/src/shop/script_menu.c
+index f3067493..60a308a0 100644
+--- a/src/shop/script_menu.c
++++ b/src/shop/script_menu.c
+@@ -1597,6 +1597,7 @@ static void starterPageOpen(void)
+ 	RECT rect;
+ 	int32_t x;
+ 
++	memset(&starterPageState, 0, sizeof starterPageState); /* it lies outside the overlay's file (overlay.ld) */
+ 	starterPageState.n = starterPageList(starterPageState.list);
+ 	for (x = 0; x < starterPageState.n; x++) {
+ 		memcpy(starterPageState.names[x], DIGIMON_NAME(MOD_QUIZ_STARTERS[starterPageState.list[x]]), 19);
+-- 
+2.55.0
+
