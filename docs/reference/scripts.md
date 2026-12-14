@@ -50,7 +50,7 @@ Shift-JIS with two-byte control codes.
 | `.stack[8]` | `0x801BE134` | 8 x {u8 *ptr; u16 script; u8 type; u8 section} | call stack; `SCRIPT_STACK_OFFSET` (`0x80134FC6`, u16) is the index; no overflow check |
 | `SCRIPT_POINTER` | `0x80134FDC` | u8* | next byte to execute |
 | `ACTIVE_SCRIPT` | `0x80134FD8` | u8* | base of the running script (jumps are relative to it) |
-| `MAP_SCRIPT_PTR` → `MAP_SCRIPT_BUFFER` | `0x80134FB4` → `0x801B9ED8` | 0x4000 | RAM copy of the screen's DG.SCN entry (max 8 sectors) |
+| `MAP_SCRIPT_PTR` → `MAP_SCRIPT_BUFFER` | `0x80134FB4` → `0x801B9ED8` | 0x4000 | RAM copy of the screen's DG.SCN entry (max 8 sectors; 0x3800, 7 sectors, in the mod executable) |
 | `MAPHEAD_SCRIPT_PTR` → `MAPHEAD_SCRIPT_BUFFER` | `0x80134FAC` → `0x801B1D30` | 0x61A8 | all of `MAPHEAD.SCN` (0x8000 in the mod executable, patch 0091) |
 | `SCRIPT_OFFSET_PTR` → `SCRIPT_OFFSET_TABLE` | `0x80134FB0` → `0x801B7ED8` | 0x2000 | u32 offset table of DG.SCN |
 | `CURRENT_SCRIPT_ID` | `0x80134FC0` | u16 | script of the current screen (set by `FB`) |
@@ -225,7 +225,8 @@ change finishes (`4B`, `58`, `7B`; 0xFF = none: `setMapHeadActive` points at the
 `returnFromScriptFile` is also where the `.TFS` background is read after a MAPHEAD section (see [world.md](world.md)).
 
 `getScript(id)` (l. 571): 0 = MAPHEAD; if `ACTIVE_MAP_SCRIPT == id` the buffer is reused; otherwise it reads sectors
-`table[id]..table[id+1]` of DG.SCN (max 0x4000 bytes).
+`table[id]..table[id+1]` of DG.SCN (max 0x4000 bytes; 0x3800 in the mod executable, unchecked: a longer entry overwrites
+what follows the buffer).
 
 ## What each opcode does
 

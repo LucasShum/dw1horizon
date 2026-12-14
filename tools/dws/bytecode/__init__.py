@@ -49,7 +49,7 @@ def source_digest():
 
 
 SECTOR = 0x800
-MAP_SCRIPT_MAX = 0x4000      # MAP_SCRIPT_BUFFER: max. 8 sectors per entry (SCRIPT_STATE follows it)
+MAP_SCRIPT_MAX = 0x3800      # MAP_SCRIPT_BUFFER (memmap.h MAP_SCRIPT_MAX): 7 sectors per entry; SCRIPT_OFFSET_TABLE follows it
 MAPHEAD_MAX = 0x61A8         # MAPHEAD_SCRIPT_BUFFER; anything past this is overwritten by SCRIPT_OFFSET_TABLE
 
 
@@ -1387,7 +1387,7 @@ def build_container(meta, blobs, opts, log=print):
     for i, (c, tail, sec, name) in enumerate(blobs):
         if i and len(c) > MAP_SCRIPT_MAX:
             raise BytecodeError(f'{name}: {len(c)} bytes; an entry cannot exceed {MAP_SCRIPT_MAX} '
-                           '(MAP_SCRIPT_BUFFER; SCRIPT_STATE follows it)')
+                           '(MAP_SCRIPT_BUFFER; SCRIPT_OFFSET_TABLE follows it)')
     hdr = bytearray(open(meta['cabecera_path'], 'rb').read())
     plans = [(False, False), (False, True), (True, True)]
     if opts.get('compact'):

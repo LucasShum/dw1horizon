@@ -1,4 +1,5 @@
-"""Andromon's service must finish ordinary conversations and remodel a Mamemon as the Guardromon do."""
+"""Andromon's service must finish ordinary conversations and remodel a Mamemon as the Guardromon do (the remodel itself in the
+dispenser's library, script 219 section 54: script 162 has no room for it)."""
 import ast
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -6,6 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
 MOD = ROOT / 'story/mods/what-the-island-forgot/city/file-city-services.py'
+LIB = ROOT / 'story/mods/what-the-island-forgot/city/andromon-remodel.py'
 BASE = ROOT / 'story/base/zones/file-city/s162-168-169-170/script.py'
 
 
@@ -18,6 +20,10 @@ class Andromon(unittest.TestCase):
     def conversation(self, species, answer='b', bits=3000, roll=99, recruited=True, spent=False, progress=1, beaten=False, jumps=None):
         service = function(MOD, 'remodel')
         guard = next(k.value for k in service.decorator_list[0].keywords if k.arg == 'when')
+        library = function(LIB, 'remodel_mamemon')
+        lib_guard = next(k.value for k in library.decorator_list[0].keywords if k.arg == 'when')
+        self.assertEqual(ast.unparse(library.decorator_list[0].func), 'lib.section')
+        self.assertEqual(library.decorator_list[0].args[0].value, 54)
         original = function(BASE, 'talk', 'andromon.on_talk')
         spoken, charges, evolutions = [], [], []
         target = []
@@ -33,8 +39,9 @@ class Andromon(unittest.TestCase):
         class Pstat:
             def __init__(self, n): self.n = n
             def set(self, v): pstats[self.n] = v
-            def __eq__(self, v): return pstats.get(self.n, 0) == v
-            def __ne__(self, v): return pstats.get(self.n, 0) != v
+            def get(self): return arg.value if self.n == 254 else pstats.get(self.n, 0)     # 254: engine.arg
+            def __eq__(self, v): return self.get() == v
+            def __ne__(self, v): return self.get() != v
 
         def routine(_):
             if spent:
@@ -54,10 +61,20 @@ class Andromon(unittest.TestCase):
                    raw=NS(call_digimon_routine=routine, set_wreg=lambda reg, n: target.append(n)),
                    DigimonRoutine=NS(remodel=18), tamer=NS(say=spoken.append), w61=61,
                    pstat=Pstat, CARD_RIVAL_ANDROMON=0x9006, trigger=lambda n: beaten and n == 0x9006,
-                   jump_to_script=lambda script, section: (jumps if jumps is not None else []).append(
-                       (script, section, pstats.get(138))))
-        service.decorator_list = original.decorator_list = []
+                   andromon_lib=NS(say=spoken.append))
+
+        def jump(script, section):
+            if (script, section) == (219, 54):      # the remodel, in the library: its own guard, then its talk
+                if eval(compile(ast.Expression(lib_guard), str(LIB), 'eval'), env):
+                    env['remodel_mamemon']()
+                return
+            (jumps if jumps is not None else []).append((script, section, pstats.get(138)))
+        env['jump_to_script'] = jump
+        service.decorator_list = original.decorator_list = library.decorator_list = []
         exec(compile(ast.Module(body=[service, original], type_ignores=[]), str(MOD), 'exec'), env)
+        lib_env = dict(env, andromon=env['andromon_lib'])
+        exec(compile(ast.Module(body=[library], type_ignores=[]), str(LIB), 'exec'), lib_env)
+        env['remodel_mamemon'] = lib_env['remodel_mamemon']
         calls = 0
 
         def dispatch():

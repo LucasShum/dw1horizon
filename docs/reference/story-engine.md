@@ -36,7 +36,7 @@ The numbers below (counts of instructions, sections, uses) are measured on the U
 | Pstats used | scripts | 64 of 256 |
 | Library scripts (no screen loads them; reached with `JUMP_TO_FILE`) | 199-221 | 23 scripts, 54 call links |
 | Shared scripts | one script may serve several screens: script 5 serves 8; scripts 162/163 serve every File City variant | 254 screens use 197 scripts |
-| Largest | script 18 (Amida Forest) by instructions (1 057); script 214 by bytes (12 642) | limit 16 384 bytes per script |
+| Largest | script 18 (Amida Forest) by instructions (1 057); script 214 by bytes (12 642) | limit 16 384 bytes per script in the original, 14 336 (0x3800) in the mod executable |
 
 Fourteen opcodes are implemented but never used by the original scripts: `JUMP_TO_FILE_AND_LINK`, `REDUCE_PSTAT`,
 `STORE_MAP_ID`, `COMPARE_DATE`, `SET_MERIT`, `ADD_MERIT`, `REDUCE_MERIT`, `ADD_MINUTES_TO_DATE_AT_2`,
@@ -171,8 +171,9 @@ less than 8 inside menus.
 `SCRIPT_STATE` is 668 bytes: 212 bytes of shop stock and Item Keeper counts, 66 card nibbles, 800 trigger bits, 256 pstat
 bytes and an 8-entry call stack. The save copies its first 0x17C bytes: every trigger, and only pstats 0-34. Addresses are
 in [ram-map.md](ram-map.md); the original executable and the GCC build order the buffers differently. In the GCC build the
-order is `SCRIPT_STATE`, `MAP_SCRIPT_BUFFER` (0x4000), `SCRIPT_OFFSET_TABLE`, `MAPHEAD_SCRIPT_BUFFER`, so a script over
-16 KB overwrites the offset table, not the state.
+order is `SCRIPT_STATE`, `MAP_SCRIPT_BUFFER` (0x3800 since the DANGER ALERT patch, `MAP_SCRIPT_MAX`), `SCRIPT_OFFSET_TABLE`,
+`MAPHEAD_SCRIPT_BUFFER`, so a script over 14 KB (eight sectors) overwrites the offset table, not the state, and the next
+screen's script is read at offset 0 forever.
 
 | State | Size | Saved | Notes |
 |---|---|---|---|

@@ -2901,7 +2901,7 @@ class PythonMods(unittest.TestCase):
         --text-source; two NPCs on one tile; a warning per page at its line; why after take_over and on a flag; former species
         names; a new language of the game as a folder; a table line of MAPHEAD that wraps to a second page."""
         msg = B.script_too_big(178, 68232, tempfile.mkdtemp(dir=TMP))
-        self.assertIn('script 178 (jijimons_house) is 68232 bytes and a script holds 16384 (MAP_SCRIPT_BUFFER', msg)
+        self.assertIn('script 178 (jijimons_house) is 68232 bytes and a script holds 14336 (MAP_SCRIPT_BUFFER', msg)
         self.assertIn('new_screen', msg)
         self.assertIn('--text-source SOURCE', self.check_cli('disc', '--help').stdout)
         self.assertIn("each mod's text/LANG.json", re.sub(r'\s+', ' ', self.check_cli('check', '--help').stdout))
