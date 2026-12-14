@@ -223,6 +223,22 @@ class DeltaAuditTests(unittest.TestCase):
             rows = {r['section']: r for r in delta_audit.sections(root, {'LANG_OVL': []})['SLUS_010.32']}
             self.assertEqual(rows['.rodata.setupNameSelectorBox.str1.4']['length'], 3)
             self.assertEqual(rows['.rodata.NAMING_PAGE_LABELS']['length'], 0xc)
+            # merged sections listed at one address all end where the next object starts
+            (root / 'exe/SLUS_010.32.elf.map').write_text(
+                '.main 0x80090000 0x1000\n'
+                ' .rodata        0x80090100 0x7a build/us/psx/gcc/src/dget/dget.c.o\n'
+                ' .rodata.olRenderBox.str1.4\n'
+                '                0x8009017a 0x7 build/us/psx/gcc/src/dget/dget.c.o\n'
+                ' .rodata.buildScheduleLabels.str1.4\n'
+                '                0x8009017a 0xb build/us/psx/gcc/src/dget/dget.c.o\n'
+                ' .rodata.initTournamentInfo.str1.4\n'
+                '                0x8009017a 0x2 build/us/psx/gcc/src/dget/dget.c.o\n'
+                ' .rodata.initTournamentSchedule\n'
+                '                0x8009017c 0x38 build/us/psx/gcc/src/dget/dget.c.o\n')
+            rows = {r['section']: r for r in delta_audit.sections(root, {'LANG_OVL': []})['SLUS_010.32']}
+            for name in ('olRenderBox', 'buildScheduleLabels', 'initTournamentInfo'):
+                self.assertEqual(rows[f'.rodata.{name}.str1.4']['length'], 2)
+            self.assertEqual(rows['.rodata.initTournamentSchedule']['length'], 0x38)
 
     def test_unavailable_encoded_data_blocks_even_with_no_literals(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(literal_gate, 'scan_chunks', return_value=[]):

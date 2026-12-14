@@ -102,10 +102,14 @@ def sections(build, plan):
                 if lang == 'en' and output.endswith('_REL.BIN'):
                     paths.setdefault(output, ('en', output))
         # A merged string section (.str1.N) is listed with its whole size at an address that the objects after it
-        # overlap (the next object's data starts inside it): it ends where the next row begins.
+        # overlap (the next object's data starts inside it): it ends where the next row begins. Several merged
+        # sections can share one address; each ends at the first row that starts after it.
         rows.sort(key=lambda r: (r['output'], r['offset']))
-        for row, nxt in zip(rows, rows[1:]):
-            if '.str1.' in row['section'] and nxt['output'] == row['output'] and row['offset'] < nxt['offset'] < row['offset'] + row['length']:
+        for index, row in enumerate(rows):
+            if '.str1.' not in row['section']:
+                continue
+            nxt = next((r for r in rows[index + 1:] if r['output'] != row['output'] or r['offset'] > row['offset']), None)
+            if nxt and nxt['output'] == row['output'] and nxt['offset'] < row['offset'] + row['length']:
                 row['length'] = nxt['offset'] - row['offset']
         # Assembly data maps contain whole library sections. Sized ELF labels
         # supply smaller natural recipe objects without dropping coarse audit
