@@ -38,6 +38,8 @@ The program carries no game data. It plays the disc that the patcher builds from
   Documents folder, shown by the Files app (`UIFileSharingEnabled`): EXPORT has it written there, IMPORT takes an
   `import.mcd` put there. The disc can also stay out of the IPA (small, quick to refresh): copy `Digimon World Horizon.cue` and
   `.bin` into that same folder with the Files app, Finder or AirDrop, and the app plays them. No in-place update: the notice only names the new release.
+  After a build, the patcher's **iPhone (.ipa)** button (desktop and web) writes `<disc>.ipa`: the template is the
+  release asset `Horizon-Play-iOS.ipa` (`desktop.yml`), so it works from the first release that has it.
 - **Android:** after a build, the desktop patcher's **Android app (.apk)** button writes `<disc>.apk` next to the disc
   (`desktop.make`, `tools/patcher/apk.py`; the template is the release asset `Horizon-Play.apk`, downloaded on demand). It is Horizon Play for Android (`tools/player/android`, arm64,
   Android 7+; on the home screen "Digimon World Horizon", as the Mac app and the Windows shortcuts) with the built disc

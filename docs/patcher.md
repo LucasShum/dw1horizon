@@ -152,13 +152,13 @@ All three apps carry Horizon Play ([player.md](player.md)), for the installers b
 What the patcher makes is chosen in its **Make** box: five buttons side by side, each with its system's logo
 (`tools/patcher/app/platform-logos/`, Bootstrap Icons, MIT), its system's name and the file type under it:
 **PlayStation** (.bin / .cue, the disc image for emulators and the console), then the installers with that disc
-inside: **Android** (.apk), **Windows** (.exe), **Mac** (.dmg on a Mac, .zip elsewhere) and **Linux** (.run). Each
+inside: **Android** (.apk), **iPhone** (.ipa, unsigned: docs/player.md), **Windows** (.exe), **Mac** (.dmg on a Mac, .zip elsewhere) and **Linux** (.run). Each
 button asks for the folder to save in (starting at the last one chosen). Nothing is downloaded before the first press: it fetches
 the release, builds the disc into the cache folder (`disc/` beside the packages, about 900 MB, with `built.json`
 naming the discs and package it came from) and keeps it there. Every press after it, in this run or a later one,
 uses that disc while the discs and the package are the same: PlayStation copies it into the folder, an installer
 button puts it inside the installer it writes there. The patcher does not carry their templates: each is a release asset
-(`Horizon-Play.apk`, `Horizon-Setup.exe`, `Horizon-Play-macOS.zip`, `Horizon-Play-Linux-x86_64.tar.gz`), downloaded
+(`Horizon-Play.apk`, `Horizon-Play-iOS.ipa`, `Horizon-Setup.exe`, `Horizon-Play-macOS.zip`, `Horizon-Play-Linux-x86_64.tar.gz`), downloaded
 from the same release as the game package when a button is first used (`desktop.template`), checked against the digest
 GitHub publishes for the asset, and cached by tag in the settings folder (`templates/<tag>/`), so later builds and
 offline runs reuse it. The progress bar shows the download, then the build. With no network and nothing cached, or with
@@ -223,7 +223,7 @@ computers only. Details in [player.md](player.md#a-setup-wizard). The browser bu
 installer out. The frozen app runs the same code when `--make` comes first.
 
 ```sh
-python3 tools/patcher/make_cli.py DW1.cue DCB.cue DW2.cue DW2003.cue --out OUT        # disc, .apk, .exe, Mac, .run
+python3 tools/patcher/make_cli.py DW1.cue DCB.cue DW2.cue DW2003.cue --out OUT        # disc, .apk, .ipa, .exe, Mac, .run
 "/Applications/Horizon Patcher.app/Contents/MacOS/Horizon Patcher" --make DISC... --out OUT   # the same, frozen
 python3 tools/patcher/make_cli.py DISC... --out OUT --only disc,apk                    # some of them
 python3 tools/patcher/make_cli.py DISC... --out OUT --package horizon-package.tar.gz --templates TEMPLATES/
@@ -231,7 +231,7 @@ python3 tools/patcher/make_cli.py DISC... --out OUT --package horizon-package.ta
 
 The discs go in any order and are recognised as the window's drop recognises them; all four are needed. The package
 is the latest release's unless `--package` names a file, and the templates are that release's unless `--templates`
-names a folder that holds them under their release names (`Horizon-Play.apk`, `Horizon-Setup.exe`,
+names a folder that holds them under their release names (`Horizon-Play.apk`, `Horizon-Play-iOS.ipa`, `Horizon-Setup.exe`,
 `Horizon-Play-macOS.zip` or a Horizon Play `.app`, `Horizon-Play-Linux-x86_64.tar.gz`): CI's artifacts, for a build
 that is not released. The disc is built once and kept in the cache folder, as the window keeps it
 (`HORIZON_PATCHER_HOME` moves that folder). Progress goes to stderr, one line per thing made to stdout; the exit code is

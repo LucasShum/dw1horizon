@@ -107,6 +107,36 @@ jobs:
           path: apk
           if-no-files-found: error
 
+  ios:
+    # Horizon Play for iPhone and iPad (tools/player/ios/build_ipa.py), the unsigned template the patcher downloads from
+    # the release and puts the built disc into (tools/patcher/ipa.py). The player signs it on their own device.
+    needs: openbios
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: openbios
+          path: ${{ runner.temp }}/openbios
+      - name: Build
+        run: |
+          mkdir ipa
+          python3 tools/player/ios/build_ipa.py --out ipa/Horizon-Play-iOS.ipa --work "$RUNNER_TEMP/player-ios" \
+            --openbios "$RUNNER_TEMP/openbios/openbios.bin" ${RELEASE_TAG:+--version "$RELEASE_TAG"}
+      - name: A disc put inside it is there (a dummy disc of zeros)
+        run: |
+          head -c 2352000 /dev/zero > "$RUNNER_TEMP/dummy.bin"
+          printf 'FILE "dummy.bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n' > "$RUNNER_TEMP/dummy.cue"
+          python3 tools/patcher/ipa.py ipa/Horizon-Play-iOS.ipa "$RUNNER_TEMP/dummy.cue" "$RUNNER_TEMP/dummy.ipa"
+          unzip -l "$RUNNER_TEMP/dummy.ipa" | grep -q 'Payload/Horizon Play.app/Digimon World Horizon.bin'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-play-ipa
+          path: ipa
+          if-no-files-found: error
+
   windows:
     needs: openbios
     runs-on: windows-latest
@@ -546,7 +576,7 @@ jobs:
 
   attach:
     # Only for a release tag; pull requests and manual runs without a tag stop at the artifacts above.
-    needs: [windows, macos, android, linux]
+    needs: [windows, macos, android, ios, linux]
     if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
     runs-on: ubuntu-latest
     permissions:
@@ -574,7 +604,7 @@ jobs:
           # an installer. Horizon-Play-Linux-x86_64.tar.gz, the fourth, is attached by player.yml.
           gh release upload "$RELEASE_TAG" apps/Horizon-Patcher-Windows.zip apps/Horizon-Patcher-macOS.zip \
             apps/Horizon-Patcher-Linux-x86_64.tar.gz \
-            apps/Horizon-Setup.exe apps/Horizon-Play.apk apps/Horizon-Play-macOS.zip apps/Horizon-Play-Windows.zip --clobber
+            apps/Horizon-Setup.exe apps/Horizon-Play.apk apps/Horizon-Play-iOS.ipa apps/Horizon-Play-macOS.zip apps/Horizon-Play-Windows.zip --clobber
       - name: Describe the apps for the site
         # horizon-desktop.json goes up after the zips it describes: release.yml offers the apps on dw1horizon.com only
         # when it finds this file, and checks the files against it (tools/release_pages.py desktop_apps).
