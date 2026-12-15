@@ -87,10 +87,10 @@
     },
     {
       "medal": 17,
-      "when": ["stats", 15000, 1500],
+      "when": ["stats", 12000, 1200],
       "checkedBy": ["tick"],
       "text": 0,
-      "note": "Limit Breaker: past the original maximum, HP and MP 15000 and the rest 1500"
+      "note": "Limit Breaker: past the original maximum, a Mega at its ceiling: HP and MP 12000 and the rest 1200"
     },
     {
       "medal": 18,
