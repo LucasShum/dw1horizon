@@ -1934,9 +1934,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/245-Piedmon.MMD.mdelta",
-        "delta_sha256": "cc0802e816546f4e27c39e321675d926d25b6584f8c1ddc49f94179e906f253d",
-        "sha256": "0daa13735c40743837fca20e1cc6d46672fef26c4eede61d9180ea2abec8d8d5",
-        "size": 98858
+        "delta_sha256": "ab997d6a6b2517ea6128c4db69ca07b57ac3aa75c71eafe97748636ae9787bb2",
+        "sha256": "7daa68d442efa6b94c48f47e6b9463a946c22db46b876de94a55ddc81c3c730e",
+        "size": 98726
       },
       "tim": {
         "sources": [
