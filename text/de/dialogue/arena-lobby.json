@@ -112,12 +112,12 @@
  "s168.sec10.u10": [
   [
    "- Version-O-Pokal -",
-   "Krönt die besten Digimon",
-   "außerhalb Version 1 bis 4.",
-   "Kämpfe mit Zeitlimit.",
+   "Nur Version-O-Digimon",
+   "Penguinmon, Phoenixmon,",
+   "HerculesKabuterimon, Ninjamon,",
    "",
-   "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: nicht Version 1-4"
+   "MegaSeadramon, IceLeomon,",
+   "Gigadramon, MetalEtemon"
   ]
  ],
  "s168.sec10.u11": [
@@ -205,7 +205,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: ???"
+   "Teilnahme: feste Liste"
   ]
  ],
  "s168.sec10.u19": [
@@ -216,7 +216,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: ???"
+   "Teilnahme: feste Liste"
   ]
  ],
  "s168.sec10.u20": [
@@ -227,7 +227,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: ???"
+   "Teilnahme: feste Liste"
   ]
  ],
  "s168.sec10.u21": [
@@ -238,7 +238,7 @@
    "Kämpfe mit Zeitlimit.",
    "",
    "Einzel, 3 Runden, 8 Teilnehmer",
-   "Teilnahme: ???"
+   "Teilnahme: feste Liste"
   ]
  ],
  "s168.sec10.u22": [

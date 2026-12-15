@@ -160,12 +160,12 @@
  "s102.sec10.u10": [
   [
    "- Coupe Version O -",
-   "Couronne le meilleur Digimon",
-   "hors des Versions 1 à 4.",
-   "Combats à durée limitée.",
+   "Digimon Version O seulement",
+   "Penguinmon, Phoenixmon,",
+   "HerculesKabuterimon, Ninjamon,",
    "",
-   "Duels, 3 tours, 8 inscrits",
-   "Accès : hors Versions 1 à 4"
+   "MegaSeadramon, IceLeomon,",
+   "Gigadramon, MetalEtemon"
   ]
  ],
  "s102.sec10.u11": [
@@ -253,7 +253,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : ???"
+   "Accès : liste fixe"
   ]
  ],
  "s102.sec10.u19": [
@@ -264,7 +264,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : ???"
+   "Accès : liste fixe"
   ]
  ],
  "s102.sec10.u20": [
@@ -275,7 +275,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : ???"
+   "Accès : liste fixe"
   ]
  ],
  "s102.sec10.u21": [
@@ -286,7 +286,7 @@
    "Combats à durée limitée.",
    "",
    "Duels, 3 tours, 8 inscrits",
-   "Accès : ???"
+   "Accès : liste fixe"
   ]
  ],
  "s102.sec10.u22": [

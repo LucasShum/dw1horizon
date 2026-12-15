@@ -123,12 +123,12 @@
  "s102.sec10.u10": [
   [
    "- Piala Versi O -",
-   "Menobatkan Digimon terbaik",
-   "di luar Versi 1 sampai 4.",
-   "Pertandingan dibatasi waktu.",
+   "Syarat: hanya Digimon Versi O",
+   "Penguinmon, Phoenixmon,",
+   "HerculesKabuterimon, Ninjamon,",
    "",
-   "Tunggal, 3 babak, 8 peserta",
-   "Syarat: di luar Versi 1-4"
+   "MegaSeadramon, IceLeomon,",
+   "Gigadramon, MetalEtemon"
   ]
  ],
  "s102.sec10.u11": [
@@ -216,7 +216,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: ???"
+   "Syarat: daftar tetap"
   ]
  ],
  "s102.sec10.u19": [
@@ -227,7 +227,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: ???"
+   "Syarat: daftar tetap"
   ]
  ],
  "s102.sec10.u20": [
@@ -238,7 +238,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: ???"
+   "Syarat: daftar tetap"
   ]
  ],
  "s102.sec10.u21": [
@@ -249,7 +249,7 @@
    "Pertandingan dibatasi waktu.",
    "",
    "Tunggal, 3 babak, 8 peserta",
-   "Syarat: ???"
+   "Syarat: daftar tetap"
   ]
  ],
  "s102.sec10.u22": [

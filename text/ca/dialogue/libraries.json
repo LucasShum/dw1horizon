@@ -3486,12 +3486,12 @@
  "s209.sec10.u10": [
   [
    "- Copa Versió O -",
-   "Per a Digimon fora de les",
-   "Versions 1-4.",
-   "Combats amb límit de temps.",
+   "Només Digimon de Versió O",
+   "Penguinmon, Phoenixmon,",
+   "HerculesKabuterimon, Ninjamon,",
    "",
-   "Individual, 3 rondes, 8 places",
-   "Entrada: fora de Versions 1-4"
+   "MegaSeadramon, IceLeomon,",
+   "Gigadramon, MetalEtemon"
   ]
  ],
  "s209.sec10.u11": [
@@ -3579,7 +3579,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: ???"
+   "Entrada: llista fixa"
   ]
  ],
  "s209.sec10.u19": [
@@ -3590,7 +3590,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: ???"
+   "Entrada: llista fixa"
   ]
  ],
  "s209.sec10.u20": [
@@ -3601,7 +3601,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: ???"
+   "Entrada: llista fixa"
   ]
  ],
  "s209.sec10.u21": [
@@ -3612,7 +3612,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: ???"
+   "Entrada: llista fixa"
   ]
  ],
  "s209.sec10.u22": [
@@ -4536,12 +4536,12 @@
  "s213.sec10.u10": [
   [
    "- Copa Versió O -",
-   "Per a Digimon fora de les",
-   "Versions 1-4.",
-   "Combats amb límit de temps.",
+   "Només Digimon de Versió O",
+   "Penguinmon, Phoenixmon,",
+   "HerculesKabuterimon, Ninjamon,",
    "",
-   "Individual, 3 rondes, 8 places",
-   "Entrada: fora de Versions 1-4"
+   "MegaSeadramon, IceLeomon,",
+   "Gigadramon, MetalEtemon"
   ]
  ],
  "s213.sec10.u11": [
@@ -4629,7 +4629,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: ???"
+   "Entrada: llista fixa"
   ]
  ],
  "s213.sec10.u19": [
@@ -4640,7 +4640,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: ???"
+   "Entrada: llista fixa"
   ]
  ],
  "s213.sec10.u20": [
@@ -4651,7 +4651,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: ???"
+   "Entrada: llista fixa"
   ]
  ],
  "s213.sec10.u21": [
@@ -4662,7 +4662,7 @@
    "Combats amb límit de temps.",
    "",
    "Individual, 3 rondes, 8 places",
-   "Entrada: ???"
+   "Entrada: llista fixa"
   ]
  ],
  "s213.sec10.u22": [
