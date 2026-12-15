@@ -1269,9 +1269,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/223-LadyDevimon.MMD.mdelta",
-        "delta_sha256": "b823bc01ff172075803848079b84d30538ad953c483ff8e6d213fc0b1f291a72",
-        "sha256": "ef5229e9f1726404fac643975d0aa8f750ef3823113107f92d22fd954c30c93d",
-        "size": 106116
+        "delta_sha256": "0f61d23ea525cc50142aac8018894f6feac0188b096a20335c287d6602ebcb3f",
+        "sha256": "4edd751b394f344f1ed907d0d0b7169919f2fbc4bc7d70c807e2a464016002e5",
+        "size": 89164
       },
       "tim": {
         "sources": [
