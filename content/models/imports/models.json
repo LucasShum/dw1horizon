@@ -40,7 +40,7 @@
  "220": {"model": "220-Vikemon.MMD", "aliases_applied": true},
  "221": {"movement_sound": {"note": 12, "replace_notes": [20]}, "model": "221-Salamon.MMD", "aliases_applied": true},
  "222": {"movement_sound": 12, "model": "222-BlackGatomon.MMD", "aliases_applied": true, "field_overlay": "blackgatomon-field", "technique_aliases": {"Evil Whisper": "Muscle Charge", "Nightmare": "Electric Cloud", "Death Grip": "Counter"}},
- "223": {"model": "223-LadyDevimon.MMD", "aliases_applied": true, "texture": "223-LadyDevimon.TIM", "field_overlay": "ladydevimon-flight", "technique_aliases": {"Black Gate": "Spinning Shot"}},
+ "223": {"movement_sound": 15, "model": "223-LadyDevimon.MMD", "aliases_applied": true, "texture": "223-LadyDevimon.TIM", "field_overlay": "ladydevimon-flight", "technique_aliases": {"Black Gate": "Spinning Shot"}},
  "224": {"model": "224-MetalGreymon.MMD", "aliases_applied": true, "builder": "tools.models.metalgreymon"},
  "225": {"model": "225-Shurimon.MMD", "aliases_applied": true, "technique_aliases": {"Spinning Shot": "Wind Cutter", "Dynamite Kick (48)": "Dynamite Kick (44)", "Quick Slash": "Poison Claw", "Blade Throw": "Tremar", "Armor Break": "Dynamite Kick (44)"}},
  "226": {"model": "226-Silphymon.MMD", "aliases_applied": true},
