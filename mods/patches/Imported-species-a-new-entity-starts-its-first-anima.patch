@@ -1,0 +1,29 @@
+From 765f4cba489e8b72bff24f7078f5b2cb8f7276b3 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Mon, 14 Dec 2026 23:55:01 +0000
+Subject: [PATCH] Imported species: a new entity starts its first animation
+ with no transition, so the new game's partner page no longer assembles the
+ model
+
+---
+ src/main/model.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/main/model.c b/src/main/model.c
+index a1430760..f8e22686 100644
+--- a/src/main/model.c
++++ b/src/main/model.c
+@@ -2906,6 +2906,10 @@ void initializeDigimonObject(int32_t type, int32_t instanceId,
+ 		pos->location.vz = *anim++;
+ 		initializePosData(pos);
+ 	}
++	/* MOD (imported field animation transitions): a new entity has no motion to blend from. Its animId is the last
++	 * model's, so the first start read as a transition out of it, and the model grew out of scattered bones for
++	 * four ticks (every imported species on the new game's partner page). 0xFF is no slot, so no blend starts. */
++	entity->anim.animId = 0xFF;
+ 	startAnimation(entity, 0);
+ 	if (!walkSwapping) { /* MOD (walk form): a swap keeps the partner's object */
+ 		addObject((int16_t)type, (int16_t)instanceId, tick, renderDigimon);
+-- 
+2.55.0
+
