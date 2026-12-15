@@ -226,7 +226,7 @@ one synchronous sector read), `getSpeciesPartnersByLevel`.
   `updateTournamentRegistration` compares with the registered byte wrapped.
   **Cup rules**: an eligible list that begins with 253 states a rule (`include/dw/cup_rules.h`): `253, kind, value`, then
   the ids that enter whatever the rule says. Kind 0 is the list and nothing else (Version 1 to 4), 1 a level, 2 an
-  attribute, 3 a first specialty (the specialty cups), 4 a Field. The rule reads the species' cup tag: a `u32` per id in
+  attribute, 3 a first specialty (the specialty cups), 4 a Field. Kind 5 (the Version 0 Cup) admits the ids of its list and every species of the level it names, and reads the list as an unmarked one as well (the species that stand in for its ids); for the rivals it counts as a level rule. The rule reads the species' cup tag: a `u32` per id in
   DIGI.DAT (header `0x4f8`: sector and count; Fields, attribute, first specialty, level, and a bit for the species the
   arena draws without being recruited), written by `species.cup_tag`. `cupListHasType` (`dget.c`) reads it at
   registration. The seven rivals are chosen by `STD_pickOpponents` (`std_setup.c`), in the arena overlay: an unmarked
