@@ -82,6 +82,7 @@ Contents:
 - `nest-fallen.py`
 - `old-gallery-data.json`
 - `old-gallery.py`
+- `omoc01-brick.py`
 - `ossuary-data.json`
 - `ossuary.py`
 - `passage-data.json`
