@@ -180,6 +180,8 @@ run effect-targets    $PY -m unittest tools.test_effect_targets          # Night
 run npc-footprints   $PY tools/test_reach_policies.py
 run npc-routes       $PY tools/check_npc_routes.py                     # every authored new-screen visibility state
 run npc-route-mutations $PY tools/test_npc_routes.py
+run entry-overlap     $PY tools/check_entry_overlap.py                  # no arrival starts the Tamer inside a body with no way out
+run entry-overlap-test $PY tools/test_check_entry_overlap.py
 run pickup-reach      $PY tools/maps/check_pickups.py --authored         # every item and chest of a new screen within comfortable reach
 if [ -d "${DERIVED}-maps/screens" ]; then
     run npc-routes-built $PY tools/check_npc_routes.py --maps "${DERIVED}-maps/screens"
