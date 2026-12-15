@@ -547,7 +547,8 @@ recolours that come from evolution stay out. The pick writes p254 and goes on at
 the questions' result does; cancel goes back to the question, No selected again. The carousel lives in the SHOP
 overlay (`starterPage*`, `script_menu.c`) with its state past the overlay's seal; each model is read through the file queue into the
 partner's own buffer and texture slot, free until the opening creates the partner, so the main executable and the
-heap do not change. New Game+ skips the question and asks the seven questions as before.
+heap do not change. New Game+ asks the question and offers the carousel too; it only skips boy or girl, the tamer's
+name and the Look page afterwards.
 
 With NEW DIGIMON off the same answers read `quiz.vanillaCells`, a second 36-cell grid holding only the nine rookies of
 the original game, so the partner never starts as a species that option forbids. `modQuizResult` picks the grid once;

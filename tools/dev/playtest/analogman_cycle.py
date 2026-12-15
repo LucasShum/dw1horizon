@@ -472,14 +472,10 @@ def machinedramon(r):
     r.no_strays('Machinedramon')
 
 
-def new_game_plus(r):
-    """New Game+ from Jijimon's machine (218) in the cycle (the Generals open, fragments in the bag and at the Keeper):
-    the new run starts outside it."""
+def start_new_game_plus(r):
+    """Jijimon's machine (218): New Game+, until the new game's path starts (MAIN_STATE changes). The game must be
+    beaten in this run (trigger 50) for the row to show."""
     e = r.e
-    keeper = e.has('MOD_KEEPER_NEW')         # not on discs older than the Item Keeper's fragments
-    r.keep([128, 129])
-    if keeper:
-        e.poke('MOD_KEEPER_NEW', bytes([0, 0, 1]))
     r.warp(218)
     e.gs('move', '-650', '-550')
     e.wait(1)
@@ -503,6 +499,17 @@ def new_game_plus(r):
         e.wait(1)
     e.wait(5)
     r.shot('new-game-plus-start')
+
+
+def new_game_plus(r):
+    """New Game+ from Jijimon's machine (218) in the cycle (the Generals open, fragments in the bag and at the Keeper):
+    the new run starts outside it."""
+    e = r.e
+    keeper = e.has('MOD_KEEPER_NEW')         # not on discs older than the Item Keeper's fragments
+    r.keep([128, 129])
+    if keeper:
+        e.poke('MOD_KEEPER_NEW', bytes([0, 0, 1]))
+    start_new_game_plus(r)
     ram = e.ram()
     r.check('New Game+ started', e.peek('MAIN_STATE', 'b', ram) == 0, e.peek('MAIN_STATE', 'b', ram))
     r.check('New Game+: the game beaten clear, the portal 0, Koromon not recruited',
