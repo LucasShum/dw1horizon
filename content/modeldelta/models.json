@@ -374,9 +374,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/193-Digmon.MMD.mdelta",
-        "delta_sha256": "133c6b51ba6ed2d96a98f8a1e2af9563ef6225b3318146d4440d1a954a972303",
-        "sha256": "edbeca17ec721b03bc4e726ca686334d42bc74652e92ca986f787b5a6d87f21c",
-        "size": 109912
+        "delta_sha256": "c9ba66e5cf886dc527e2226bc46383c1676ee02139a74a21c0ed1b163fbe5d73",
+        "sha256": "a9daba8e75b6fdcc64f082e04341391017803eba2e7350abec554366b2535f85",
+        "size": 119166
       },
       "tim": {
         "sources": [
