@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""modTraitsRefresh (docs/mods/traits.md): the trait mask after a load, an evolution and a new egg, and the raising traits
-stopping at Ultimate. The partner's form (PARTNER_ENTITY.type) and MOD_PARTNER_LINE are poked, then the game's own
+"""modTraitsRefresh (docs/mods/traits.md): the trait mask after a load, an evolution and a new egg, and the traits adding
+up for life (the Rookie's raising trait still in force at Ultimate and Mega). The partner's form (PARTNER_ENTITY.type) and MOD_PARTNER_LINE are poked, then the game's own
 modTraitsRefresh / modPartnerLinePush(oldType) run on the 2 MB emulator, and MOD_TRAITS is compared with the mask the
 species files give (the same rule traits_tab.py uses).
 
@@ -31,14 +31,12 @@ def main():
     e = attach(a.disc, a.exe, a.port, a.out) if a.attach else boot(a.disc, a.exe, a.port, a.out, species=3)
     rows = {j['id']: j for j in (json.load(open(f)) for f in glob.glob(str(ROOT / 'content/species/*.json')))}
 
-    def want(partner, line, level_of=None):
+    def want(partner, line):
         m = 0
         for t in [*line, partner]:
             n = rows[t].get('trait')
             if n:
                 m |= 1 << (NAMES.index(n.lower().replace(' ', '_')) + 1)
-        if rows[level_of if level_of is not None else partner]['level'] in ('ultimate', 'mega'):
-            m &= ~0xfe
         return m
 
     def names(m):
@@ -72,8 +70,16 @@ def main():
     AG, GR, BM = 3, 5, 104   # Agumon (rookie, Hardy), Greymon (champion, Guts), BlueMeramon (ultimate, Frugal)
     check('Rookie Agumon, line [Agumon]', refresh(AG, [AG]), want(AG, [AG]))
     check('Champion Greymon, line [Agumon, Greymon]', refresh(GR, [GR, AG]), want(GR, [GR, AG]))
-    check('Ultimate BlueMeramon, line [BlueMeramon, Greymon, Agumon]: raising traits gone',
+    check('Ultimate BlueMeramon, line [BlueMeramon, Greymon, Agumon]: Hardy kept',
           refresh(BM, [BM, GR, AG]), want(BM, [BM, GR, AG]))
+    # the longest road: Elecmon (Quick Learner), Leomon (Guts), IceLeomon (Steady), SaberLeomon (Sharp Eye)
+    EL, LE, IL, SL = 18, 48, 63, 258
+    check('Mega SaberLeomon, line [SaberLeomon, IceLeomon, Leomon, Elecmon]: four traits, Quick Learner kept',
+          refresh(SL, [SL, IL, LE, EL]), want(SL, [SL, IL, LE, EL]))
+    check('EVOLUTION IceLeomon -> SaberLeomon: modPartnerLinePush(IceLeomon)',
+          refresh(SL, [IL, LE, EL], 'modPartnerLinePush', [IL]), want(SL, [IL, LE, EL, SL]))
+    check('REWIND SaberLeomon -> IceLeomon: the Mega\'s Sharp Eye goes, Quick Learner stays',
+          refresh(IL, [IL, LE, EL]), want(IL, [IL, LE, EL]))
     # a new egg: line restarts with the form it hatched as (Botamon, no trait)
     check('NEW EGG: modPartnerLinePush(-1) as Botamon', refresh(1, [AG, GR], 'modPartnerLinePush', [0xffffffff]), 0)
     cnt = e.ram()[L & 0x1fffff]

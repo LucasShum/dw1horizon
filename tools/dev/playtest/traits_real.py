@@ -22,14 +22,12 @@ def names(m):
 
 
 def want(partner, line):
-    """The mask the species files give: every form's trait; raising ones dropped above Champion."""
+    """The mask the species files give: every form's trait, the Rookie's raising one included at every level."""
     m = 0
     for t in [partner, *line]:
         n = ROWS[t].get('trait')
         if n:
             m |= 1 << (NAMES.index(n.lower().replace(' ', '_')) + 1)
-    if ROWS[partner]['level'] in ('ultimate', 'mega'):
-        m &= ~0xfe
     return m
 
 
