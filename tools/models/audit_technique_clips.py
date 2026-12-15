@@ -27,7 +27,7 @@ HOVER_MIN = 25.0
 CARE_SLOTS = (5, 7, 8, 10, 11, 12, 13)
 CARE_SPREAD = 130.0     # a care slot's lowest point may differ from the idle's by this much (mesh units)
 # species whose technique clips are still shared or static (see docs/reference/technique-clips.md for the follow-up)
-KNOWN_OPEN = {213, 310, 312, 315, 316, 326, 407, 479, 480,      # shared clips
+KNOWN_OPEN = {213, 310, 315, 316, 326, 407, 479, 480,      # shared clips
               239, 297, 302, 303, 306, 308, 400,                                                # held stand pose
               215, 275}     # care-slot hover: the audit reads the raw import; 215 gets its care heights from field_hover in the
                             # final provider (so this is a false positive there), 275's field_hover still lacks the care slots

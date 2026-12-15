@@ -3939,9 +3939,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/312-Creepymon.MMD.mdelta",
-        "delta_sha256": "e7dd7d2e42268d7453b74c33ffb0039af8028d73c7640d91cb4e9c793f963a88",
-        "sha256": "cb2c44f105bed9934370f159284e1d46eaa8ed87327cf65afcfa5742add45df5",
-        "size": 76142
+        "delta_sha256": "ce9fd2b6b89f35d2000a5e86184ee12badd9bb117ba97cd00b34625084c8d57b",
+        "sha256": "fc46555c9baccdfac6ea79d80c9b03b019cb5bc372020937be232113d6a19ce8",
+        "size": 93154
       },
       "tim": {
         "sources": [
