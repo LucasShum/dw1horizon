@@ -1024,9 +1024,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/215-Magnadramon.MMD.mdelta",
-        "delta_sha256": "cad3331891dd6a72ef5336cb76d45075e48b31ab2c2e16cf4983ba487e5f9526",
-        "sha256": "1d3267a9960d50f648fe7e079d4ed4fd921db61830dcbca90a6555d420272e16",
-        "size": 93032
+        "delta_sha256": "abc955c44f407189d2c6fd2f67d217081d9fce91b2cf588dbb159e4be6ef3311",
+        "sha256": "a9f4f75f4a5aa3f1498bf69d9669e4aa20f6fd66b34231d61095443b358f7c5c",
+        "size": 97024
       },
       "tim": {
         "sources": [
