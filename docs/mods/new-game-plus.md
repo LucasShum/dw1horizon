@@ -41,7 +41,9 @@ number of rewinds each egg may make (below).
 - It then sets `MOD_CHEATS_TRANSITION` to 3. The main loop leaves the world as it does for a save loaded from Cheats,
   fades out and enters the new-game path (`MAIN_STATE` 0). Before it, it reads MENU and EVL's tail again
   (`loadTitleMenuOverlays`, as the title does): `lookPageQuiz` lives in that tail, and a fight in the world overwrites
-  it, so without the read the game stopped on the questions' result box.
+  it, so without the read the game stopped on the questions' result box. The movie a clear save plays on every Continue
+  (`MAIN_STATE` 2, `playMovie(2)`) overwrites it too, with no fight at all. `analogman_cycle.py --ending-card` runs
+  New Game+ right after that Continue.
 
 A state that should carry over needs its place in `modNewGamePlusReset`; anything else is
 reset by default.
