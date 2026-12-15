@@ -10,7 +10,9 @@ name. Sets only the boot language cursor; each language uses its own boot. Examp
 Jijimon first asks whether a partner is in mind: No by default (the seven questions). --pick MOVES says Yes
 and picks from the carousel after the moves (comma-separated pad buttons, e.g. RIGHT,RIGHT or LEFT; '-' for
 none); --back first leaves the carousel once with cancel; --save-carousel STATE saves a state at it. --classic turns NEW DIGIMON off, --japanese the JAPANESE
-CONTROLS on, --ngplus sets trigger 642 (New Game Plus: no such question) before Jijimon's first line.
+CONTROLS on. --ngplus starts a real New Game+ instead of NEW GAME: a field save (the corpus card) is continued, the game
+marked beaten (trigger 50) and New Game+ chosen at Jijimon's machine; the same question and carousel are asked, and the
+tamer's own keyboard must not open (New Game+ keeps the tamer's name).
 """
 import argparse
 import hashlib
@@ -23,6 +25,8 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 from tools.dev.saves.releases import Emu
+from tools.dev.playtest.analogman_cycle import Run, beaten, start_new_game_plus
+from tools.dev.playtest.qol import test_card
 from tools.langpatch import elf_symbols
 
 CODES = ('en', 'es', 'pt-br', 'fr', 'de', 'it', 'ja', 'ca', 'zh-hans', 'id', 'zh-hant')  # MOD_LANG order
@@ -61,7 +65,20 @@ def main():
         return e.peek(name, fmt, ram)
     def starter_type(ram, index):  # MOD_QUIZ_STARTERS[index]
         return struct.unpack_from('<H', ram, e.A('MOD_NEWGAME') - 0x80000000 + 80 + 2 * index)[0]
-    try:
+    def new_game_plus():
+        # a field save, the game beaten in this run (the machine's New Game+ row needs it), then the machine
+        e.start(test_card(out, CODES.index(args.lang)))
+        assert e.continue_game() == 0, 'Continue failed'
+        e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0')
+        r = Run(e, out)
+        beaten(r, 0, 0)
+        start_new_game_plus(r)
+        ram = e.ram()
+        assert peek('MAIN_STATE', 'b', ram) == 0, peek('MAIN_STATE', 'b', ram)
+        triggers = peek('SCRIPT_STATE_PTR', 'I', ram) + 245  # ScriptState.triggers
+        assert ram[triggers - 0x80000000 + 642 // 8] >> (642 % 8) & 1, 'trigger 642 not set by New Game+'
+        shots.add('ngplus-set')
+    def new_game():
         e.start(None)
         # Pin only the language cursor: START can dismiss the intro and picker in
         # one press on faster hosts. No quiz, naming or world state is injected.
@@ -95,6 +112,12 @@ def main():
             else:
                 e.press('CONFIRM', 4)
             e.wait(0.7)
+    try:
+        if args.ngplus:
+            new_game_plus()
+        else:
+            new_game()
+        quiz_screen = peek('CURRENT_SCREEN', 'h')  # 218 in New Game+ (the house, partner still loaded), else none
         last = None
         keyboard_done = set()
         backed = not args.back
@@ -122,11 +145,6 @@ def main():
                 if args.japanese:
                     e.poke('MOD_OPT_BUTTONS', struct.pack('<i', 1))
                 shots.add('options-set')
-            if args.ngplus and state == 1 and next_state == 2 and 'ngplus-set' not in shots:
-                triggers = peek('SCRIPT_STATE_PTR', 'I', ram) + 245  # ScriptState.triggers
-                byte = ram[triggers - 0x80000000 + 642 // 8]
-                e.run('poke', f'{triggers + 642 // 8:#x}', bytes([byte | 1 << (642 % 8)]).hex())
-                shots.add('ngplus-set')
             # Jijimon's question before the first: a partner in mind?
             if state == 1 and next_state == 0x2a and mode == 1 and 'partner-question' not in shots:
                 shot('partner-question')
@@ -231,7 +249,7 @@ def main():
             else:
                 if state == 1 and next_state == 0x1b and mode == 1 and 'name-confirmation' not in shots:
                     shot('name-confirmation')
-                if 'result' in shots and screen > 0 and peek('ENTITY_TABLE+4', 'I', ram) != 0:
+                if 'result' in shots and screen > 0 and screen != quiz_screen and peek('ENTITY_TABLE+4', 'I', ram) != 0:
                     # Screen id changes before the CD read and fade finish. A
                     # near-black transition compresses to a few KB; wait for the
                     # actual scene, which the captured image must also be reviewed.
@@ -250,7 +268,8 @@ def main():
         else:
             raise RuntimeError('quiz/awakening timed out')
         assert len(questions) == (0 if args.pick is not None else 7), questions
-        assert ('partner-question' in shots) == (not args.ngplus), shots
+        assert 'partner-question' in shots, shots  # asked in New Game+ too
+        assert (False in keyboard_done) == (not args.ngplus), keyboard_done  # New Game+ keeps the tamer's name
         assert all(c == 0 for c in cursors.values()), cursors  # No selected, also after the carousel
         assert all(x == (1, 0x2b, 2, 0) for x in stayed) and len(stayed) == (2 if args.cancel_question else 0), stayed
         ram = e.ram()
@@ -262,7 +281,7 @@ def main():
             assert partner == struct.unpack_from('<H', ram, starters + 2 * p254)[0], (partner, p254)
         assert {'result', 'naming-question', 'partner-keyboard', 'name-confirmation', 'first-partner'} <= shots, shots
         e.run('save', str(out / 'first-partner.state'))
-        result = dict(ok=True, language=args.lang, ram_bytes=len(e.ram()), answers=questions, picked=picked,
+        result = dict(ok=True, language=args.lang, new_game_plus=args.ngplus, ram_bytes=len(e.ram()), answers=questions, picked=picked,
                       question_cursor=cursors, after_cancel=stayed, p254=p254, partner_species=partner,
                       screenshots=sorted(shots), trace=trace,
                       executable_sha256=hashlib.sha256(Path(args.exe).read_bytes()).hexdigest())

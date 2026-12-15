@@ -385,13 +385,13 @@ void showMapheadSelection(int e, int owner, int count, int *sel, int section) {
             self.assertEqual(state.value, 0x1e)
             flags.value = 3  # renaming after meeting the partner remains unchanged
             self.assertEqual(step(0x16), 1)
-            # Before question 1: a partner in mind? Not asked in New Game Plus.
+            # Before question 1: a partner in mind? Asked in New Game Plus too.
             next_state = var('SCRIPT_NEXT_STATE_2')
             step(2)
             self.assertEqual((entry.value, next_state.value), (0x23, 0x29))
             var('ngplus').value = 1
             step(2)
-            self.assertEqual((entry.value, next_state.value), (0x23, 0x23))
+            self.assertEqual((entry.value, next_state.value), (0x23, 0x29))
             var('ngplus').value = 0
             step(0x29)
             self.assertEqual((entry.value, next_state.value), (0x3d, 0x2a))
