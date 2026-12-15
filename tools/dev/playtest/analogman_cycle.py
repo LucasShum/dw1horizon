@@ -469,6 +469,13 @@ def new_game_plus(r):
     r.check('New Game+: no fragment in the bag or at the Item Keeper',
             not set(FRAGMENTS) & set(r.bag()) and list(e.raw('MOD_KEEPER_NEW', 3, ram)) == [0, 0, 0],
             (r.bag(), list(e.raw('MOD_KEEPER_NEW', 3, ram))))
+    # the new run's opening: Jijimon's questions, the name, the dark scene, then the Start Village (screen 238) with
+    # control back (a freeze on the last question or the name was reported); CONFIRM takes every first answer
+    r.drive('opening', lambda ram: r.screen() == 238, seconds=400)
+    r.check('New Game+: the questions and the name lead to the Start Village', r.screen() == 238, r.screen())
+    r.drive('village', lambda ram: r.free(ram), seconds=60)
+    r.check('New Game+: the player has control in the Start Village', r.screen() == 238 and r.free(), r.screen())
+    r.shot('new-game-plus-village')
 
 
 def ending(r, card):
