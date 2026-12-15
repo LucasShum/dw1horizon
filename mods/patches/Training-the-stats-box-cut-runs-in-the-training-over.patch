@@ -1,0 +1,109 @@
+From 32d3898092811b7fc1b6a4f497080dad38df6815 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 15 Dec 2026 14:36:08 +0000
+Subject: [PATCH] Training: the stats box cut runs in the training overlays,
+ not in BTL, so a training after loading a save no longer freezes at its end
+
+modCapStatsGains (the Mega ceiling's cut of STATS_GAINS) was a function in
+src/main/battle_ui.c, which is linked into the BTL overlay. TRN and TRN2
+called it from TRN_createPostTrainingStatsBox / TRN2_createPostTrainingStatsBox,
+at the end of every training session. BTL is only loaded once a battle has
+been fought or QUICK BATTLES read it ahead; after loading a save on a
+training screen with neither, the call jumped into whatever the boot movie or
+another overlay had left at that address, and the game froze with the Tamer
+pointing at the board.
+
+The loop is now the macro MOD_CAP_STATS_GAINS in <dw/caps.h>, expanded in
+battle_ui.c, trn_hud.c and trn2_hud.c. It calls only modCapGain (resident,
+item.c) and reads STATS_GAINS and INITIAL_COMBAT_STATS (resident data). The
+main executable does not change size; BTL, TRN and TRN2 each carry the loop.
+---
+ include/dw/caps.h    | 13 +++++++++++--
+ src/main/battle_ui.c | 12 +-----------
+ src/trn/trn_hud.c    |  2 +-
+ src/trn2/trn2_hud.c  |  2 +-
+ 4 files changed, 14 insertions(+), 15 deletions(-)
+
+diff --git a/include/dw/caps.h b/include/dw/caps.h
+index 3ae16c4..57b4f8e 100644
+--- a/include/dw/caps.h
++++ b/include/dw/caps.h
+@@ -40,8 +40,17 @@
+ int32_t modCapGain(int32_t hpmp, int32_t current, int32_t gain);
+ /* base stat += gain, under the partner's ceiling */
+ void modAddPartnerStat(int16_t *stat, int32_t gain, int32_t hpmp);
+-/* STATS_GAINS cut against INITIAL_COMBAT_STATS[0] (post-battle and training boxes) */
+-void modCapStatsGains(void);
++/* STATS_GAINS cut against INITIAL_COMBAT_STATS[0] (post-battle and training boxes). A macro that each overlay
++ * expands, not a function: a function in battle_ui.c is linked into BTL, and TRN and TRN2 jumped into it when BTL
++ * was not loaded (a training after loading a save froze the game at its end) */
++#define MOD_CAP_STATS_GAINS()                                                                                   \
++	do {                                                                                                    \
++		int32_t capStat_;                                                                               \
++		for (capStat_ = 0; capStat_ < 6; capStat_++) {                                                  \
++			STATS_GAINS[capStat_] =                                                                 \
++			    modCapGain(capStat_ < 2, INITIAL_COMBAT_STATS[0][capStat_], STATS_GAINS[capStat_]); \
++		}                                                                                               \
++	} while (0)
+ /* evolution (EVL_applyEvolution): the partner's six stats through the evolution formula with the new species'
+  * values (hp, mp, offense, defense, speed, brains); a stat the formula raised stays under the ceiling of the level
+  * it evolves to, one already above it is kept, a lowered one is lowered */
+diff --git a/src/main/battle_ui.c b/src/main/battle_ui.c
+index b3b0f15..32f3ceb 100644
+--- a/src/main/battle_ui.c
++++ b/src/main/battle_ui.c
+@@ -115,16 +115,6 @@ static void *battle_ui_functions[] = {
+ 	initializeBitText,
+ };
+ 
+-/* MOD (mega ceiling), see <dw/caps.h> */
+-void modCapStatsGains(void)
+-{
+-	int32_t i;
+-
+-	for (i = 0; i < 6; i++) {
+-		STATS_GAINS[i] = modCapGain(i < 2, INITIAL_COMBAT_STATS[0][i], STATS_GAINS[i]);
+-	}
+-}
+-
+ void battleStatsGainsAndDrops(uint8_t *droppedItems)
+ {
+ 	int32_t den;
+@@ -211,7 +201,7 @@ void battleStatsGainsAndDrops(uint8_t *droppedItems)
+ 		}
+ 	}
+ 
+-	modCapStatsGains(); /* MOD (mega ceiling): the box shows what the partner can still gain */
++	MOD_CAP_STATS_GAINS(); /* MOD (mega ceiling): the box shows what the partner can still gain */
+ 
+ 	for (i = 0; i < 3; i++) {
+ 		if (i < ENEMY_COUNT) {
+diff --git a/src/trn/trn_hud.c b/src/trn/trn_hud.c
+index 7510034..a10a38b 100644
+--- a/src/trn/trn_hud.c
++++ b/src/trn/trn_hud.c
+@@ -148,7 +148,7 @@ void TRN_applyBaseStats(void)
+ /* MOD (training block, src/trn/trn_block.h): a block opens the box once, after its last session */
+ void TRN_createPostTrainingStatsBox(void)
+ {
+-	modCapStatsGains(); /* MOD (mega ceiling): every session, a block's too */
++	MOD_CAP_STATS_GAINS(); /* MOD (mega ceiling): every session, a block's too; expanded here, as BTL may not be loaded */
+ 	if (TRN_MOD_QUIET) {
+ 		return;
+ 	}
+diff --git a/src/trn2/trn2_hud.c b/src/trn2/trn2_hud.c
+index 543ea6b..948d20c 100644
+--- a/src/trn2/trn2_hud.c
++++ b/src/trn2/trn2_hud.c
+@@ -313,7 +313,7 @@ void TRN2_applyBaseStats(void)
+ /* MOD (training block, src/trn/trn_block.h): a block opens the box once, after its last session */
+ void TRN2_createPostTrainingStatsBox(void)
+ {
+-	modCapStatsGains(); /* MOD (mega ceiling): every session, a block's too */
++	MOD_CAP_STATS_GAINS(); /* MOD (mega ceiling): every session, a block's too; expanded here, as BTL may not be loaded */
+ 	if (TRN2_MOD_QUIET) {
+ 		return;
+ 	}
+-- 
+2.55.0
+

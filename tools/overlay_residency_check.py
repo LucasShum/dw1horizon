@@ -11,9 +11,15 @@ handleBattleStart before loadBattleData reads BTL_REL. With QUICK BATTLES off, o
 the address held the menu's code: fights with two or more wild Digimon froze at the start (the touched one shows its
 red balloon, the others none) or ended at once with no rewards.
 
+An overlay can make the same mistake with another overlay. v0.0.13's training overlays (TRN, TRN2) called
+modCapStatsGains, linked into BTL, when they opened the stats box at the end of every session: after loading a save on a
+training screen with no battle fought since, BTL was not loaded and the jump ran whatever was there; the game froze with
+the Tamer pointing at the board.
+
 Each rule names a root function and the overlay that is not loaded while it runs. The check walks the executable's call
 graph from the root (calls between executable functions, tools/xref.py) and fails on any reached function that
-references the overlay, printing the call chain. Run on the linked ELF of a build (build/decomp-dev/build/us/psx/gcc/
+references the overlay, printing the call chain. Each overlay in ISOLATED runs where no other overlay is sure to be
+loaded: the check fails on any reference from it into another overlay's addresses. Run on the linked ELF of a build (build/decomp-dev/build/us/psx/gcc/
 SLUS_010.32.elf, or build/NAME/exe*/SLUS_010.32.elf).
 """
 import collections
@@ -26,6 +32,12 @@ from xref import MAIN, graph  # noqa: E402
 # (root function, overlay section, why the overlay is not resident while the root runs)
 RULES = (
     ('handleBattleStart', '.BTL', 'startBattle calls it before loadBattleData reads BTL_REL'),
+)
+
+# (overlay section, why no other overlay is sure to be loaded while it runs)
+ISOLATED = (
+    ('.TRN', 'a training runs on a field screen, loaded or not after a battle'),
+    ('.TRN2', 'a training runs on a field screen, loaded or not after a battle'),
 )
 
 
@@ -41,7 +53,8 @@ def overlay_hits(target, overlay):
 
 
 def check(path):
-    size, kind, edges = graph(path)
+    cross = []
+    size, kind, edges = graph(path, cross)
     calls = collections.defaultdict(set)   # executable function -> executable functions it calls
     into = collections.defaultdict(list)   # executable function -> (target, how) references outside the executable
     for target, sites in edges.items():
@@ -76,6 +89,15 @@ def check(path):
                     parent[t] = fn
                     queue.append(t)
         print(f'{path}: {root}: {len(parent)} executable functions reached, checked for references into {overlay[1:]}')
+    for overlay, why in ISOLATED:
+        if not any(sec == overlay for sec, _ in size):
+            errors.append(f'{overlay[1:]}: not in {path} (rename it in tools/overlay_residency_check.py)')
+            continue
+        found = sorted({(site, how, f) for site, how, f in cross if site[0] == overlay})
+        for (sec, fn), how, f in found:
+            errors.append(f'{sec[1:]}:{fn} -> {f} ({how}): {overlay[1:]} runs with no other overlay sure to be '
+                          f'loaded ({why})')
+        print(f'{path}: {overlay[1:]}: checked for references into other overlays')
     return errors
 
 
