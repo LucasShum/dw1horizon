@@ -1878,12 +1878,12 @@
  "s209.sec10.u10": [
   [
    "- Copa Versión O -",
-   "Corona al mejor Digimon",
-   "fuera de las Versiones 1-4.",
-   "Combates con tiempo límite.",
+   "Solo Digimon Versión O",
+   "Penguinmon, Phoenixmon,",
+   "HerculesKabuterimon, Ninjamon,",
    "",
-   "Individual, 3 rondas, 8 plazas",
-   "Entrada: fuera de Versión 1-4"
+   "MegaSeadramon, IceLeomon,",
+   "Gigadramon, MetalEtemon"
   ]
  ],
  "s209.sec10.u11": [
@@ -1971,7 +1971,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: ???"
+   "Entrada: lista fija"
   ]
  ],
  "s209.sec10.u19": [
@@ -1982,7 +1982,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: ???"
+   "Entrada: lista fija"
   ]
  ],
  "s209.sec10.u20": [
@@ -1993,7 +1993,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: ???"
+   "Entrada: lista fija"
   ]
  ],
  "s209.sec10.u21": [
@@ -2004,7 +2004,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: ???"
+   "Entrada: lista fija"
   ]
  ],
  "s209.sec10.u22": [
@@ -2692,12 +2692,12 @@
  "s213.sec10.u10": [
   [
    "- Copa Versión O -",
-   "Corona al mejor Digimon",
-   "fuera de las Versiones 1-4.",
-   "Combates con tiempo límite.",
+   "Solo Digimon Versión O",
+   "Penguinmon, Phoenixmon,",
+   "HerculesKabuterimon, Ninjamon,",
    "",
-   "Individual, 3 rondas, 8 plazas",
-   "Entrada: fuera de Versión 1-4"
+   "MegaSeadramon, IceLeomon,",
+   "Gigadramon, MetalEtemon"
   ]
  ],
  "s213.sec10.u11": [
@@ -2785,7 +2785,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: ???"
+   "Entrada: lista fija"
   ]
  ],
  "s213.sec10.u19": [
@@ -2796,7 +2796,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: ???"
+   "Entrada: lista fija"
   ]
  ],
  "s213.sec10.u20": [
@@ -2807,7 +2807,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: ???"
+   "Entrada: lista fija"
   ]
  ],
  "s213.sec10.u21": [
@@ -2818,7 +2818,7 @@
    "Combates con tiempo límite.",
    "",
    "Individual, 3 rondas, 8 plazas",
-   "Entrada: ???"
+   "Entrada: lista fija"
   ]
  ],
  "s213.sec10.u22": [

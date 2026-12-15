@@ -159,12 +159,12 @@
  "s102.sec10.u10": [
   [
    "- Coppa Versione O -",
-   "Incorona il miglior Digimon",
-   "fuori dalle Versioni 1-4.",
-   "Incontri a tempo limitato.",
+   "Solo Digimon Versione O",
+   "Penguinmon, Phoenixmon,",
+   "HerculesKabuterimon, Ninjamon,",
    "",
-   "Singoli, 3 turni, 8 iscritti",
-   "Accesso: fuori Versioni 1-4"
+   "MegaSeadramon, IceLeomon,",
+   "Gigadramon, MetalEtemon"
   ]
  ],
  "s102.sec10.u11": [
@@ -252,7 +252,7 @@
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: ???"
+   "Accesso: elenco fisso"
   ]
  ],
  "s102.sec10.u19": [
@@ -263,7 +263,7 @@
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: ???"
+   "Accesso: elenco fisso"
   ]
  ],
  "s102.sec10.u20": [
@@ -274,7 +274,7 @@
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: ???"
+   "Accesso: elenco fisso"
   ]
  ],
  "s102.sec10.u21": [
@@ -285,7 +285,7 @@
    "Incontri a tempo limitato.",
    "",
    "Singoli, 3 turni, 8 iscritti",
-   "Accesso: ???"
+   "Accesso: elenco fisso"
   ]
  ],
  "s102.sec10.u22": [
