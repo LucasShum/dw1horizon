@@ -4059,9 +4059,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/316-Sakuyamon.MMD.mdelta",
-        "delta_sha256": "f24e54a5332fa7be3e551f7eb07183a9a6feadd9c68b088089d4394814eb1ab1",
-        "sha256": "06b951ebfac770078b59a745de61575006df2737b5a61620412b0f5439f40cf1",
-        "size": 106296
+        "delta_sha256": "9d1ebc8b1a2e9a1651a2279b843f838149c7c8301b7d769dfeceb02e2ae2a230",
+        "sha256": "8c21682ba526a4caedf4eeb648f490ea48f5656d7964557b91b20a5f96169a45",
+        "size": 113244
       },
       "tim": {
         "sources": [

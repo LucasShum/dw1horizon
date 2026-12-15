@@ -13,7 +13,7 @@ from tools.models import audit_technique_clips as audit
 class TechniqueClipList(unittest.TestCase):
     def test_fixed_species_are_not_listed_as_open(self):
         # LadyDevimon and Digmon were authored (Magnadramon 215 is in KNOWN_OPEN only for the raw-import hover audit); listing them again would hide a regression.
-        self.assertFalse({193, 188, 197, 199, 245, 223, 217, 251, 312, 315} & audit.KNOWN_OPEN)
+        self.assertFalse({193, 188, 197, 199, 245, 223, 217, 251, 312, 315, 316} & audit.KNOWN_OPEN)
 
 
 @unittest.skipUnless(os.environ.get('TECHNIQUE_BUILD'), 'set TECHNIQUE_BUILD to a build (build/NAME)')
