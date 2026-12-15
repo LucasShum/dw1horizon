@@ -34,8 +34,9 @@ RULE_MARK = 253
 VERSION_CUPS = {'Version1': range(3, 15), 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
 
 
-def cup_lists(text):
-    """[(over-level list, eligible list)] by cup, from one view of a script holding the cup table."""
+def cup_lists(text, parts=(1, 2)):
+    """[(over-level list, eligible list)] by cup, from one view of a script holding the cup table (`parts`: other entries of
+    the cup's record, 0 its requirement)."""
     start = text.index('shared L')    # the cup table is the last stretch of gotos before the data blocks
     data = text[start:]
     stream, labels = [], {}
@@ -53,7 +54,7 @@ def cup_lists(text):
         return out
     entries = re.findall(r'goto (L\d+);', text[:start])[-4 * len(CUPS):]
     assert len(entries) == 4 * len(CUPS), len(entries)
-    return [(read(entries[4 * c + 1]), read(entries[4 * c + 2])) for c in range(len(CUPS))]
+    return [tuple(read(entries[4 * c + p]) for p in parts) for c in range(len(CUPS))]
 
 
 class CupLists(unittest.TestCase):
@@ -131,6 +132,27 @@ class CupLists(unittest.TestCase):
                         and t >= 66):
                     self.assertIn(t, over, (cup, s['name']))
 
+
+    def test_every_cup_opens_with_the_flags_the_build_can_set(self):
+        # A cup is listed only when its requirement (minimum, wins, kind) holds (isTournamentEnabled, dget.c): at least
+        # `minimum` of the triggers 200 + id of the cup's last list are set (an empty list counts them all), and for a kind
+        # of 3 or more, `wins` of those up to id `kind`. The build sets 200 + id below 112 only for city residents (lower.py,
+        # recruit and recruitable), so every requirement must be met by the residents alone. (Kind 2 also counts the
+        # screen's own list; that part is the original's and is not checked here.)
+        from dws import recruitment
+        set_ = {t for t in recruitment.roster() if t < 112}
+        for view in [SCRIPT] + COPIES:
+            for cup, ((least, wins, kind), last) in zip(CUPS, cup_lists(view.with_suffix('.py').read_text(), (0, 3))):
+                if least == 0:
+                    continue
+                self.assertGreaterEqual(len(set_.intersection(last) if last else set_), least, (view, cup))
+                if kind >= 3:
+                    upto = []
+                    for t in last:
+                        if t > kind:
+                            break
+                        upto.append(t)
+                    self.assertGreaterEqual(len(set_.intersection(upto)), wins, (view, cup))
 
     def test_a_version_cup_takes_only_its_v_pet(self):
         for cup, ids in VERSION_CUPS.items():
