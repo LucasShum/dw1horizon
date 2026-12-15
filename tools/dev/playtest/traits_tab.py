@@ -36,8 +36,6 @@ def expected(partner, line):
         name = rows[t].get('trait')
         if name:
             mask |= 1 << (species.TRAITS.index(name) + 1)
-    if rows[partner]['level'] in ('ultimate', 'mega'):
-        mask &= ~0xfe
     return mask
 
 

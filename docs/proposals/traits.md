@@ -12,7 +12,8 @@ been, so two partners of the same species that came by different roads play diff
 
 1. **One trait per species**, from a catalogue of 19 ([the table](traits.csv), 278 species).
 2. **Rookies have a raising trait.** It works while the partner is a Rookie or a Champion, the stretch of a life
-   where raising decides the most, and stops at Ultimate.
+   where raising decides the most, and stops at Ultimate. *(Superseded 2026-12-15: traits add up for life, the raising
+   trait keeps working at Ultimate and Mega; see [the built rules](../mods/traits.md).)*
 3. **Champions, Ultimates and Megas have a battle trait.** The partner keeps each one for the rest of its life: a
    Mega fights with three.
 4. **No levels.** A trait is on or off. The table never gives a Digimon the trait of one of its parents, nor a Mega

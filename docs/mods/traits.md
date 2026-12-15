@@ -7,12 +7,15 @@ in [the proposal](../proposals/traits.md); this page says what is built and wher
 ## Rules
 
 - One trait per species, 19 in all. `content/species/*.json` names it: `"trait": "<name>"`.
-- Rookies have a **raising** trait. It works while the partner is a Rookie or a Champion and stops at Ultimate.
-- Champions, Ultimates and Megas have a **battle** trait. The partner keeps each one for the rest of its life.
+- Rookies have a **raising** trait, Champions, Ultimates and Megas a **battle** trait.
+- Traits add up: the partner keeps the trait of every form it has been for the rest of its life, the Rookie's raising
+  trait included (it works at Ultimate and Mega too; until 2026-12-15 it stopped at Ultimate). A Mega raised along the
+  usual road has four: its Rookie's raising trait and three battle traits.
 - A trait is on or off. A species never has the trait of a form it evolves from, so a line does not carry one twice.
 - Only the partner has traits. Wild Digimon, tournament opponents and bosses have none.
 - A new egg starts with none. Going back a form drops the trait of the form that is left.
-- The third tab of the Digimon page lists the traits in force, each with the form it comes from.
+- The third tab of the Digimon page lists the traits in force, each with the form it comes from. It has room for five
+  rows; the longest road from a Rookie has four forms.
 
 ## The catalogue
 
@@ -63,12 +66,15 @@ count, which never needed it), so the table costs the executable nothing.
 
 ## Code
 
-One patch, `Traits-a-passive-per-species-inherited-along-the-lin.patch`.
+Two patches: `Traits-a-passive-per-species-inherited-along-the-lin.patch`, and
+`Traits-add-up-for-life-the-Rookie-s-raising-trait-ke.patch`, which keeps the raising trait past Champion.
 
 - `include/dw/traits.h`: the ids and the battle arithmetic (`modTraitDamage`, `modTraitStatusChance`, ...), shared by
   the three battle engines and VS.
 - `MOD_TRAITS` (`mod_qol.c`) is a mask of the traits in force. It is not saved: `modTraitsRefresh` builds it from the
-  current form and the saved line when the partner evolves, hatches, goes back a form or a save is loaded.
+  current form and the saved line when the partner evolves, hatches, goes back a form or a save is loaded. The line
+  keeps five forms (`MOD_LINE_MAX`), so the Rookie stays in it up to Mega; only a run of Sukamon detours could push
+  an old form out.
 - Raising hooks: `addEnergy` (Light Eater), the two training overlays (Tireless), sickness and injury rolls (Hardy),
   `sleepyHourOf` (Night Owl), `battleMoveLearning` (Quick Learner), the toilet timer (Tidy), `careAmt` (Cheerful).
 - The tab's text (19 names, 19 descriptions) and the functions that draw it are in the MENU overlay, read when the
