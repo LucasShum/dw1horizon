@@ -494,9 +494,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/197-Magnamon.MMD.mdelta",
-        "delta_sha256": "69ba6a836fa00ed2ebb18272b4b6f4ab77c400d2a45e2275c214456ca5c05e65",
-        "sha256": "46822d642739663627522e502cc4dbe20cc92f898b7140e2fa06434ebb483597",
-        "size": 102188
+        "delta_sha256": "8dc6491ce225e572da0a7b406352e791b95dd1b19cdd1a28bd45ee73bba825cf",
+        "sha256": "10e093de7674d3bd0a87cd3c262aa278ec7427423f7a8b7bc7fe4773ce3237a0",
+        "size": 106694
       },
       "tim": {
         "sources": [
