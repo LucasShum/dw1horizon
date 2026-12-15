@@ -1,0 +1,73 @@
+From 778a36ecc27a343cad11e225c7e9be7fa279fef5 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 15 Dec 2026 05:01:18 +0000
+Subject: [PATCH] Field: a Tamer standing inside a Digimon's box can step out
+ of it
+
+In free field control the Tamer's collision box blocks him on any overlap with a
+visible Digimon, whatever the direction of the step (entityCheckEntityCollision,
+GAME_STATE 0). Once something leaves him inside a Digimon's box, every step
+overlaps it and he can never move again: a player reported the Tamer stuck
+inside the Green Gym Koromon with only AUTO PILOT left to get out.
+
+entityCheckCollision now lets a Tamer step through when he already overlaps that
+Digimon at the step's start and the step takes his centre farther from the
+Digimon's. Walking into a Digimon is blocked as before; standing still against
+it (talk, touch talk) still reports the collision.
+---
+ src/main/map.c | 32 +++++++++++++++++++++++++++++++-
+ 1 file changed, 31 insertions(+), 1 deletion(-)
+
+diff --git a/src/main/map.c b/src/main/map.c
+index a40c8fbe..704b4e3b 100644
+--- a/src/main/map.c
++++ b/src/main/map.c
+@@ -3546,6 +3546,35 @@ void entityLookAtLocation(Entity *entity, VECTOR *target)
+ 	}
+ }
+ 
++/* MOD (stuck inside a Digimon): the tamer's box blocks him on any overlap, so once he stands inside a Digimon's box
++ * (something moved him there without this check) no step was ever allowed again. A step that takes him farther from a
++ * Digimon he already overlaps is let through; walking into a Digimon is blocked as before. */
++static int32_t modTamerStepsOut(Entity *entity, Entity *other, VECTOR *saved)
++{
++	VECTOR *at;
++	VECTOR *to;
++	int32_t reach;
++	int32_t x0;
++	int32_t z0;
++	int32_t x1;
++	int32_t z1;
++
++	if ((GAME_STATE != 0) || (entity != ENTITY_TABLE[0])) {
++		return 0;
++	}
++	at = &other->posData->location;
++	to = &entity->posData->location;
++	reach = DIGI_PARA(entity->type).radius + DIGI_PARA(other->type).radius;
++	x0 = saved->vx - at->vx;
++	z0 = saved->vz - at->vz;
++	if ((abs(x0) > reach) || (abs(z0) > reach)) {
++		return 0;
++	}
++	x1 = to->vx - at->vx;
++	z1 = to->vz - at->vz;
++	return x1 * x1 + z1 * z1 > x0 * x0 + z0 * z0;
++}
++
+ int16_t entityCheckCollision(Entity *source, Entity *entity, int32_t arg2,
+ 			     int32_t arg3)
+ {
+@@ -3600,7 +3629,8 @@ int16_t entityCheckCollision(Entity *source, Entity *entity, int32_t arg2,
+ 				continue;
+ 			}
+ 
+-			if (entityCheckEntityCollision(entity, other, dx, dz) != 0) {
++			if ((entityCheckEntityCollision(entity, other, dx, dz) != 0) &&
++			    !modTamerStepsOut(entity, other, &saved)) {
+ 				*loc = saved;
+ 				return (int16_t)i;
+ 			}
+-- 
+2.55.0
+
