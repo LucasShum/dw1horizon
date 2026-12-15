@@ -4029,9 +4029,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/315-Taomon.MMD.mdelta",
-        "delta_sha256": "fa9560bb9a0d48b0703ff54a89de2de5ee4c01c0674d6190cdb6c128c9e486b6",
-        "sha256": "25ad8d0f0f680cd5b6d36bdbc71047c134abacaaa01524d0455bae4f0043c72d",
-        "size": 106492
+        "delta_sha256": "835957034eb4775e355dce48fb23a62b8260862a9f722ed3d25d1ff7e342a147",
+        "sha256": "abb7c1b136bd3292ad7753efa7c95dbf0335b1337a84a3535de50f9bdc798298",
+        "size": 109600
       },
       "tim": {
         "sources": [
