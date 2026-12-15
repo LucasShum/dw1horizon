@@ -81,6 +81,12 @@ fi
 run npc-originals-tests "$PY" -W ignore tools/test_npc_originals.py
 run battle-audit      $PY -W ignore tools/test_battle_audit.py
 run patch-series      $PY tools/patch_series.py check                     # mods/patches/series, the patch files and index.md agree
+# executable code that runs before an overlay is read reaches nothing in it (v0.0.13's two-wild battle freeze)
+if [ -f "$PATCHED/build/us/psx/gcc/SLUS_010.32.elf" ]; then
+    run overlay-residency $PY tools/overlay_residency_check.py "$PATCHED/build/us/psx/gcc/SLUS_010.32.elf"
+else
+    skip overlay-residency "needs a linked executable ($PATCHED)"
+fi
 run caption-translations $PY -m tools.localize.captions
 run caption-translation-tests $PY -m unittest tools.test_caption_translations
 run technique-timing-tests $PY -m unittest tools.test_technique_timing
