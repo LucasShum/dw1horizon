@@ -156,7 +156,7 @@
  "351": {"model": "351-Kotemon.MMD", "aliases_applied": true, "field_overlay": "kotemon-field", "technique_aliases": {"Armor Break": "Dynamite Kick (44)"}},
  "352": {"model": "352-Monmon.MMD", "aliases_applied": true},
  "353": {"model": "353-Bearmon.MMD", "aliases_applied": true},
- "354": {"model": "354-Renamon.MMD", "aliases_applied": true, "field_overlay": "renamon-field"},
+ "354": {"movement_sound": 12, "model": "354-Renamon.MMD", "aliases_applied": true, "field_overlay": "renamon-field"},
  "373": {"movement_sound": 12, "model": "373-WarGreymon.MMD", "aliases_applied": true, "texture": "373-WarGreymon.TIM", "field_overlay": "wargreymon-field"},
  "400": {"model": "400-Apocalymon.MMD", "aliases_applied": true},
  "401": {"model": "401-Pukumon.MMD", "aliases_applied": true},
