@@ -1084,9 +1084,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/217-Gomamon.MMD.mdelta",
-        "delta_sha256": "ec0875c1dd8bf6d8c14673574ce2aa503ac18d089be93882ab0b2835b3641f23",
-        "sha256": "9633e04c0dea9e85a4ab898b45a269f3047447b050aa7804ed15948646f0026d",
-        "size": 106528
+        "delta_sha256": "d19c56042950bd9f97f4f82322b822c6f77b3fa6a9f85152a84036c5fd4c83b7",
+        "sha256": "e6b6d6fd91b21a7164f438864ae8e4b488208f7d7a0553cd6f8cd7c9f2d1e11b",
+        "size": 112188
       },
       "tim": {
         "sources": [
