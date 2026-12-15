@@ -1,4 +1,4 @@
-From 57f3e6873fcb635ea624e139d5a2fcffd7bfd224 Mon Sep 17 00:00:00 2001
+From d0cb11f32dcd7cd3238cd44ad1bd58f8c9202b99 Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Tue, 15 Dec 2026 20:05:27 +0000
 Subject: [PATCH] Traits add up for life: the Rookie's raising trait keeps
@@ -6,11 +6,11 @@ Subject: [PATCH] Traits add up for life: the Rookie's raising trait keeps
 
 ---
  include/dw/traits.h |  2 +-
- src/main/mod_qol.c  | 10 +++-------
- 2 files changed, 4 insertions(+), 8 deletions(-)
+ src/main/mod_qol.c  | 11 ++++-------
+ 2 files changed, 5 insertions(+), 8 deletions(-)
 
 diff --git a/include/dw/traits.h b/include/dw/traits.h
-index 7541546..58c61ef 100644
+index 7541546f..58c61efd 100644
 --- a/include/dw/traits.h
 +++ b/include/dw/traits.h
 @@ -6,7 +6,7 @@
@@ -23,16 +23,17 @@ index 7541546..58c61ef 100644
   * lines). Finishers and Counter are never changed by a trait.
   */
 diff --git a/src/main/mod_qol.c b/src/main/mod_qol.c
-index 5d805e7..a8aa9f4 100644
+index 5d805e73..3d76b67c 100644
 --- a/src/main/mod_qol.c
 +++ b/src/main/mod_qol.c
-@@ -434,23 +434,19 @@ traits:
+@@ -434,23 +434,20 @@ traits:
  }
  
  /* MOD (traits, traits.h): the traits the partner has now: its own form's and those of the forms of its line (a form
 - * the line does not hold, Sukamon, counts while the partner is it). The raising ones stop at Ultimate */
 + * the line does not hold, Sukamon, counts while the partner is it). They add up for life: the Rookie's raising trait
-+ * keeps working at Ultimate and Mega (no road has more than three forms after the Rookie, so the line holds it) */
++ * keeps working at Ultimate and Mega (a road has at most three forms after the Rookie, so the line of MOD_LINE_MAX
++ * holds it; as for any old form, only a run of Sukamon detours could push it out) */
  uint32_t MOD_TRAITS;
  
  void modTraitsRefresh(void)
