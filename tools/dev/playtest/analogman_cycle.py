@@ -35,6 +35,7 @@ from tools.dev.playtest.qol import test_card
 from tools.langpatch import elf_symbols
 
 PORTAL, DAYS, MACHINE = 16, 28, 29
+NEO_THANKS = 238                     # Jijimon's thanks owed for the first NeoCrimson win (state.py)
 DOOR_OPEN = 4                        # the portal while the summit's door is open (state.py CHAOS_DOOR_OPEN)
 KOROMON, PUNIMON, TANEMON = 202, 215, 244    # their recruit triggers (200 + species)
 FRAGMENTS = (128, 129, 130)
@@ -57,6 +58,12 @@ class Run:
 
     def bag(self):
         return [t for t in struct.unpack('<30h', bytes(self.e.raw('INVENTORY', 60, self.e.ram()))) if t >= 0]
+
+    def count(self, item):
+        """How many of `item` the bag holds: a kind takes one slot and the stack's count is the byte after the 30 slots."""
+        raw = bytes(self.e.raw('INVENTORY', 90, self.e.ram()))
+        slots = struct.unpack('<30h', raw[:60])
+        return sum(raw[60 + i] for i, t in enumerate(slots) if t == item)
 
     def keep(self, items):
         """A 30-slot bag holding only these items, one each (no full-bag menu after a fight)."""
@@ -82,7 +89,25 @@ class Run:
         self.e.poke('PARTNER_ENTITY+0x38', struct.pack('<4h', *stats))
         self.e.poke('PARTNER_ENTITY+0x48', struct.pack('<4h', *[health] * 4))
 
+    def award_open(self, ram=None):
+        """UI box 1 is the medal / tamer level award (tamerTickAward, a tamer state of its own: the game stops its clock
+        and the tamer until CONFIRM). It can pop up in File City after a day passes or the bag changes."""
+        ram = ram or self.e.ram()
+        state, render = self.box(1, ram)
+        return state != 0 and render == self.e.A('renderAwardSomethingTextbox')
+
     def warp(self, screen, ex=0):
+        # a warp armed over the award's tamer state leaves its box on the next screen as a second window (the game never
+        # leaves with it open): answer it first
+        answered = False
+        for _ in range(10):
+            if not self.award_open():
+                break
+            self.e.press('CONFIRM', 8)
+            self.e.wait(1)
+            answered = True
+        if answered:
+            self.e.gs('set', 'gametime_running=0')       # the answer starts the game's clock again (startGameTime)
         if not self.e.warp(screen, ex):
             self.shot(f'warp-{screen}-failed')
             raise AssertionError(f'warp to {screen} failed')
@@ -244,7 +269,11 @@ def in_battle(r):
 
 
 def home(r):
-    return lambda ram: r.e.peek('CURRENT_SCREEN', 'h', ram) in range(168, 180) and r.free(ram)
+    """Back in File City, or in Jijimon's house (218, or 205 in the larger city) once his thanks for the first NeoCrimson
+    win (pstat 238, state.py NEO_THANKS) has played: the win's warp ends there the first time."""
+    return lambda ram: ((r.e.peek('CURRENT_SCREEN', 'h', ram) in range(168, 180)
+                         or (r.e.peek('CURRENT_SCREEN', 'h', ram) in (205, 218) and r.pstat(NEO_THANKS) == 0))
+                        and r.free(ram))
 
 
 def owed(r):
@@ -281,10 +310,10 @@ def generals(r, cycle, paid, visit=True):
         r.no_strays(f'{cycle} {name}')
         if visit or not nxt:
             while due:
-                melons = r.bag().count(CHAIN_MELON)
+                melons = r.count(CHAIN_MELON)
                 talk_jijimon(r, f'{cycle}-{name}-melon-{due}')
                 due -= 1
-                r.check(f'{cycle} {name}: Jijimon gives a Chain Melon', r.bag().count(CHAIN_MELON) == melons + 1, r.bag())
+                r.check(f'{cycle} {name}: Jijimon gives a Chain Melon', r.count(CHAIN_MELON) == melons + 1, (melons, r.count(CHAIN_MELON), r.bag()))
                 r.check(f'{cycle} {name}: {due} still owed', owed(r) == due, owed(r))
     r.check(f'{cycle}: the stations without repeats, one for each fragment missing',
             len(order) == len(paid) == len(set(order)) and {STATIONS[p][1] for p in order} == set(paid), order)
@@ -416,7 +445,12 @@ def machinedramon(r):
     r.shot('machinedramon-room')
     r.partner(True)
     r.step_on(2500, 600, ('LEFT', 'UP', 'DOWN'))
-    r.drive('machinedramon', lambda ram: r.free(ram) and r.e.peek('GAME_STATE', 'H', ram) == 0 and r.pstat(MACHINE) == 0, seconds=400)
+    # the emulator's clock runs fast: a long fight and its scenes let the night and a new day pass (the daily counter
+    # reads 1 by the time the win is looked at), so the game's clock is held at 10:00 for the whole fight
+    def won(ram):
+        r.e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0')
+        return r.free(ram) and r.e.peek('GAME_STATE', 'H', ram) == 0 and r.pstat(MACHINE) == 0
+    r.drive('machinedramon', won, seconds=400)
     r.shot('machinedramon-after')
     r.check('the win starts its 20 days', r.pstat(MACHINE) == 0, r.pstat(MACHINE))
     r.warp(160)
@@ -482,9 +516,14 @@ def new_game_plus(r):
     # control back (a freeze on the last question or the name was reported); CONFIRM takes every first answer
     r.drive('opening', lambda ram: r.screen() == 238, seconds=400)
     r.check('New Game+: the questions and the name lead to the Start Village', r.screen() == 238, r.screen())
-    # the opening goes on from the village to File City and Jijimon's talk before the player has control
-    r.drive('village', lambda ram: r.free(ram), seconds=300)
-    r.check('New Game+: the player has control after the opening', r.free(), r.screen())
+    # the base game's opening goes on after the name: the talk in Jijimon's house (218, a few minutes of boxes) ends with
+    # the tamer free outside it in File City (204; 238 is only the opening's own screen)
+    seen = []
+    def free_in_village(ram):
+        seen.append(r.screen())
+        return r.screen() == 204 and r.free(ram) and 218 in seen
+    r.drive('village', free_in_village, seconds=400)
+    r.check('New Game+: the opening ends with the player in control in File City', r.screen() == 204 and r.free(), r.screen())
     r.shot('new-game-plus-village')
 
 
@@ -618,7 +657,7 @@ def main():
             e.poke('MOD_OPT_NEW_DIGIMON', struct.pack('<i', 0 if a.new_digimon_off else 1))
             (off if a.new_digimon_off else on)(r)
     finally:
-        (out / 'results.json').write_text(json.dumps(r.results, indent=1, default=sorted) + '\n')
+        (out / 'results.json').write_text(json.dumps(r.results, indent=1, default=repr) + '\n')
         e.stop()
     bad = [x for x in r.results if not x['ok']]
     print(f'{len(r.results) - len(bad)} passed, {len(bad)} failed')
