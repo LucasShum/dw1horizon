@@ -1,0 +1,67 @@
+From 1d8419d333418e0fa478480982139d83f25c521d Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 15 Dec 2026 16:25:27 +0000
+Subject: [PATCH] Version 0 Cup: a rule for every Mega, besides its original
+ list
+
+---
+ include/dw/cup_rules.h |  2 ++
+ src/dget/dget.c        | 11 +++++++++--
+ 2 files changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/include/dw/cup_rules.h b/include/dw/cup_rules.h
+index 20d3ccd1..0e7ac515 100644
+--- a/include/dw/cup_rules.h
++++ b/include/dw/cup_rules.h
+@@ -24,6 +24,7 @@ enum {
+ 	CUP_RULE_ATTRIBUTE, /* value: 1 Data, 2 Vaccine, 3 Virus */
+ 	CUP_RULE_SPECIALTY, /* value: the first specialty + 1 */
+ 	CUP_RULE_FIELD,     /* value: the Field's bit */
++	CUP_RULE_LEVEL_OR_LIST, /* value: the level; anyone else as the list without the mark reads it (the Version 0 Cup) */
+ };
+ 
+ #define SPECIES_HEADER_CUP_TAGS	0x4f8
+@@ -39,6 +40,7 @@ static inline int32_t cupRuleHolds(int32_t kind, int32_t value, uint32_t tag, in
+ {
+ 	switch (kind) {
+ 	case CUP_RULE_LEVEL:
++	case CUP_RULE_LEVEL_OR_LIST:
+ 		return level == value;
+ 	case CUP_RULE_ATTRIBUTE:
+ 		return CUP_TAG_ATTRIBUTE(tag) == value;
+diff --git a/src/dget/dget.c b/src/dget/dget.c
+index 5d8f7387..fe150060 100644
+--- a/src/dget/dget.c
++++ b/src/dget/dget.c
+@@ -534,6 +534,7 @@ static uint32_t partnerCupTag(int32_t type)
+ 
+ static int32_t cupListHasType(uint8_t *typePtr, DigimonId partnerType, int32_t overLevel)
+ {
++	int32_t i;
+ 	int32_t sameLevel;
+ 	int32_t level;
+ 	int32_t other;
+@@ -544,12 +545,18 @@ static int32_t cupListHasType(uint8_t *typePtr, DigimonId partnerType, int32_t o
+ 		level = typePtr[1];
+ 		other = typePtr[2];
+ 		typePtr += 3;
+-		while ((type = *typePtr++) < 0xfe) {
++		for (i = 0; (type = typePtr[i]) < 0xfe; i++) {
+ 			if (type == partnerType) {
+ 				return 1;
+ 			}
+ 		}
+-		return cupRuleHolds(level, other, partnerCupTag(partnerType), DIGI_PARA(partnerType).level);
++		if (level != CUP_RULE_LEVEL_OR_LIST) {
++			return cupRuleHolds(level, other, partnerCupTag(partnerType), DIGI_PARA(partnerType).level);
++		}
++		/* MOD (Version 0 Cup): every species of that level, and the list read as an unmarked one as well */
++		if (DIGI_PARA(partnerType).level == other) {
++			return 1;
++		}
+ 	}
+ 	if (partnerType < NUM_ORIGINAL_DIGIMON && !isRecordOriginal(partnerType)) { /* MOD (record originals): by level */
+ 		while ((type = *typePtr++) < 0xfe) {
+-- 
+2.55.0
+
