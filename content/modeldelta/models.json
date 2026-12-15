@@ -224,9 +224,9 @@
           }
         ],
         "delta": "content/modeldelta/deltas/188-Aquilamon.MMD.mdelta",
-        "delta_sha256": "65d51d8e7f95f83fce4a6b9d567a3e3c59c4633d09acb5ef31bdfc974c15377d",
-        "sha256": "ae42f23c59731526cc491b4a99be9928c761f24f49f29783345ef52e2a04a4ab",
-        "size": 88356
+        "delta_sha256": "4efd03f404a9d70bfc997fbdc9b755368acc0f2eccd4f35a8bdb0f5a7281bbc9",
+        "sha256": "c4a9b7c11f7b84154364d970fa3b20e598be3af101e88694e38802d970a9b6ac",
+        "size": 95170
       },
       "tim": {
         "sources": [
