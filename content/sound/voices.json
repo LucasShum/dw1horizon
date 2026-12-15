@@ -445,11 +445,11 @@
     },
     {
       "id": 120, "name": "ladydevimon", "replaces": 6,
-      "_": "Devimon's cries 3 semitones down, muffled and doubled a shade lower.",
+      "_": "Devimon's cries 2 semitones up with a faint shrill overtone: a demoness, not a growl.",
       "cries": {
-        "53": [{"from": [6, 53], "tape": -48, "ops": [["lowpass", 111]], "vol": 92}, {"from": [6, 53], "tape": -54, "vol": 64, "ops": [["lowpass", 111]]}],
-        "54": [{"from": [6, 54], "tape": -48, "ops": [["lowpass", 111]], "vol": 92}, {"from": [6, 54], "tape": -54, "vol": 64, "ops": [["lowpass", 111]]}],
-        "55": [{"from": [6, 55], "tape": -48, "ops": [["lowpass", 111]], "vol": 92}, {"from": [6, 55], "tape": -54, "vol": 64, "ops": [["lowpass", 111]]}]
+        "53": [{"from": [6, 53], "tape": 32, "vol": 92}, {"from": [6, 53], "tape": 96, "vol": 34}],
+        "54": [{"from": [6, 54], "tape": 32, "vol": 92}, {"from": [6, 54], "tape": 96, "vol": 34}],
+        "55": [{"from": [6, 55], "tape": 32, "vol": 92}, {"from": [6, 55], "tape": 96, "vol": 34}]
       }
     },
     {
