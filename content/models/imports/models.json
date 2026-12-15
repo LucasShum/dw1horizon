@@ -32,7 +32,7 @@
  "212": {"model": "212-VenomMyotismon.MMD", "aliases_applied": true, "field_overlay": "venommyotismon-field", "technique_aliases": {"Abyss Requiem": "Inifinity Burn", "Magma Bomb": "Black Gate"}},
  "213": {"model": "213-AeroVeedramon.MMD", "aliases_applied": true, "field_overlay": "aeroveedramon-field"},
  "214": {"model": "214-Shakkoumon.MMD", "aliases_applied": true, "field_overlay": "shakkoumon-glide"},
- "215": {"model": "215-Magnadramon.MMD", "aliases_applied": true, "field_overlay": "magnadramon-glide", "field_hover": {"0": [32, 48], "1": [32, 48], "2": [82, 138], "3": [82, 138], "4": [82, 130], "18": [32, 48]}},
+ "215": {"movement_sound": 15, "model": "215-Magnadramon.MMD", "aliases_applied": true, "field_overlay": "magnadramon-glide", "field_hover": {"0": [32, 48], "1": [32, 48], "2": [82, 138], "3": [82, 138], "4": [82, 130], "18": [32, 48], "5": [32, 48], "7": [32, 48], "8": [32, 48], "10": [32, 48], "12": [32, 48], "13": [32, 48], "14": [32, 48], "15": [32, 48], "16": [32, 48], "17": [32, 48], "19": [32, 48], "11": [32, 90]}},
  "216": {"model": "216-Devidramon.MMD", "aliases_applied": true, "field_overlay": "devidramon-field", "technique_aliases": {"Dark Bolt": "Tremar"}},
  "217": {"model": "217-Gomamon.MMD", "aliases_applied": true, "technique_aliases": {"Aqua Jet": "Ice Needle", "Rain Dance": "Muscle Charge"}},
  "218": {"model": "218-Ikkakumon.MMD", "aliases_applied": true, "field_overlay": "ikkakumon-field", "technique_aliases": {"Rain Dance": "Aqua Magic", "Whirlpool": "Water Blit", "Hydro Cannon": "Giga Freeze"}},
