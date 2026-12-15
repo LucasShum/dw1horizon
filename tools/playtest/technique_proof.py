@@ -157,8 +157,8 @@ def main():
                         r.setdefault('fresh_battles', []).append(names[m])
                     equip(slot)
                     played, dmg = watch(slot, out, f'tech-{t}-{slot:02x}')
-                    if played and (dmg and dmg > 0 or TD[str(m)]['range'] == 4): break
-                if played and TD[str(m)]['range'] == 4:   # a self technique (Muscle Charge, War Cry...): no damage to do
+                    if played and (dmg and dmg > 0 or TD.get(str(m), {}).get('range') == 4): break
+                if played and TD.get(str(m), {}).get('range') == 4:   # a self technique (Muscle Charge, War Cry...): no damage to do
                     st = 'ok_self'
                 else:
                     st = 'ok' if played and dmg and dmg > 0 else ('not_played' if not played else 'no_damage')
