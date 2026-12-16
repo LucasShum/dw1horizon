@@ -37,6 +37,7 @@ Standard library only (the player's build runs it).
   flatsprite.py sheet OUT.png DIGI_DIR [ID ...]   the flat frames of a built disc folder (DIGI.DAT, CHDAT/ALLTIM.TIM)
 """
 import math
+from itertools import accumulate as _accumulate
 import os
 import struct
 import sys
@@ -317,16 +318,19 @@ class Use:
 
     def __init__(self, marks, margin=1):
         grid = bytearray(W * H)
+        one = b'\1' * (2 * margin + 1)
         for x, y in marks:
-            for yy in range(max(0, y - margin), min(H, y + margin + 1)):
-                for xx in range(max(0, x - margin), min(W, x + margin + 1)):
-                    grid[yy * W + xx] = 1
-        self.sat = sat = [0] * ((W + 1) * (H + 1))
+            x0, x1 = max(0, x - margin), min(W, x + margin + 1)
+            if x0 < x1:
+                for yy in range(max(0, y - margin), min(H, y + margin + 1)):
+                    grid[yy * W + x0:yy * W + x1] = one[:x1 - x0]
+        self.sat = sat = [0] * (W + 1)
+        prev = sat
         for y in range(H):
-            run = 0
-            for x in range(W):
-                run += grid[y * W + x]
-                sat[(y + 1) * (W + 1) + x + 1] = sat[y * (W + 1) + x + 1] + run
+            row = [0]
+            row += _accumulate(grid[y * W:(y + 1) * W])
+            prev = [a + b for a, b in zip(prev, row)]
+            sat += prev
 
     def free(self, x, y, w, h):
         s, k = self.sat, W + 1
@@ -528,15 +532,42 @@ def make_room(model, nbones, idx, keep=(), _reuse_sources=True, strip=0):
     used = set(grid) | anim
     full = (1 << W) - 1
     cands = []
+    keys_at = [[grid.get((xx, yy), ()) for xx in range(W)] for yy in range(H)]
     for y in range(0, H - CELL + 1, 2):
+        # the islands in each texture column over the window's rows and border, then over its columns
+        rows = keys_at[max(0, y - 1):y + CELL + 1]
+        cols = []
+        for xx in range(W):
+            c = set()
+            for r in rows:
+                if r[xx]:
+                    c |= r[xx]
+            cols.append(c)
         for x in range(0, W - CELL + 1, 2):
-            ks = set().union(*(grid[(xx, yy)] for yy in range(y - 1, y + CELL + 1)
-                               for xx in range(x - 1, x + CELL + 1) if (xx, yy) in grid))
+            ks = set().union(*cols[max(0, x - 1):x + CELL + 1])
             if not ks or any(abs(x - kx) <= CELL and abs(y - ky) <= CELL for kx, ky in keep) or ks & bad or any((xx, yy) in anim for yy in range(y, y + CELL) for xx in range(x, x + CELL)):
                 continue
             cands.append((sum(len(texels_of[k]) for k in ks), y, x, sorted(ks)))
     cands.sort()
-    fixed_cache, shape_cache = {}, {}
+    fixed_cache, shape_cache, runs_cache = {}, {}, {}
+
+    def runs_of(k, rows):
+        """Per row of an island's shape, its runs of set bits as (first bit, length)."""
+        if k not in runs_cache:
+            out = []
+            for m in rows:
+                rs, b = [], 0
+                while m:
+                    z = (m & -m).bit_length() - 1
+                    m >>= z
+                    b += z
+                    n = (~m & (m + 1)).bit_length() - 1
+                    rs.append((b, n))
+                    m >>= n
+                    b += n
+                out.append(rs)
+            runs_cache[k] = out
+        return runs_cache[k]
     masks = {}
     for k, ts in texels_of.items():
         rows = [0] * H
@@ -579,12 +610,24 @@ def make_room(model, nbones, idx, keep=(), _reuse_sources=True, strip=0):
                 shape_cache[k] = dil, x0, x1, y0, rows
             dil, x0, x1, y0, rows = shape_cache[k]
             spot = None
+            # X is blocked at a row when a texel the shape sets there, shifted by X, is taken: the taken row shifted
+            # right by each run of the shape's bits, ORed (the highest free X of the lowest row that has one wins)
+            fits = (1 << (W - (x1 - x0))) - 1
             for Y in range(H - len(rows), -1, -1):
-                for X in range(W - (x1 - x0) - 1, -1, -1):
-                    if all(not (taken[Y + r] >> X) & m for r, m in enumerate(rows)):
-                        spot = (X, Y)
-                        break
-                if spot:
+                blocked = 0
+                for r, runs in enumerate(runs_of(k, rows)):
+                    t = taken[Y + r]
+                    if t:
+                        for b0, n in runs:
+                            u, w = t >> b0, 1
+                            while w < n:
+                                step = min(w, n - w)
+                                u |= u >> step
+                                w += step
+                            blocked |= u
+                free = fits & ~blocked
+                if free:
+                    spot = (free.bit_length() - 1, Y)
                     break
             if spot is None:
                 break
