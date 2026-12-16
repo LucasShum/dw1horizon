@@ -211,7 +211,8 @@ def trap_tiles(m, reached=None):
     not listed: the original screens have those too. Only plain floor (0) counts: an exit tile warps whoever stands on
     it, and a script trigger is the script's business."""
     if reached is None: reached = reach(m)
-    visited = {(col(x), row(z)) for x, z in reached}
+    cx = {x: col(x) for x in {x for x, _ in reached}}; rz = {z: row(z) for z in {z for _, z in reached}}
+    visited = {(cx[x], rz[z]) for x, z in reached}
     blk = _table(m)
     coll = m.collision
     memo = {}
@@ -244,15 +245,28 @@ def walk_area(m):
     return reach(m) or from_spawn_coordinates(m)
 
 
+class TileCounts(dict):
+    """How many of the walked points stand on each model tile (model_tile); what pickup_room reads, made once per walk."""
+    def __init__(self, reached):
+        super().__init__()
+        tx = {x: tdiv(x) + 50 - (1 if x < 0 else 0) for x in {x for x, _ in reached}}
+        tz = {z: 50 - tdiv(z) - (1 if z > 0 else 0) for z in {z for _, z in reached}}
+        get = self.get
+        for x, z in reached:
+            k = (tx[x], tz[z]); self[k] = get(k, 0) + 1
+
+
 def pickup_room(m, tile, reached=None):
     """(points on the tile, points in its 3x3 window): how much of where the tamer really walks picks up an item lying
-    on tile (tamer.c checkItemPickup and checkChestCollision: the tamer's tile within one of it, both ways)."""
+    on tile (tamer.c checkItemPickup and checkChestCollision: the tamer's tile within one of it, both ways).
+    reached: the walked points, or their TileCounts when many tiles are asked of one walk."""
     if reached is None: reached = walk_area(m)
-    on = near = 0
-    for x, z in reached:
-        tx, tz = model_tile(x, z)
-        if abs(tx - tile[0]) <= 1 and abs(tz - tile[1]) <= 1:
-            near += 1; on += (tx, tz) == tuple(tile)
+    if not isinstance(reached, TileCounts): reached = TileCounts(reached)
+    tx0, tz0 = tile[0], tile[1]
+    if isinstance(tx0, int) and isinstance(tz0, int):
+        return reached.get((tx0, tz0), 0), sum(reached.get((tx0 + a, tz0 + b), 0) for a in (-1, 0, 1) for b in (-1, 0, 1))
+    on = sum(v for k, v in reached.items() if k == tuple(tile))
+    near = sum(v for k, v in reached.items() if abs(k[0] - tx0) <= 1 and abs(k[1] - tz0) <= 1)
     return on, near
 
 
@@ -274,7 +288,7 @@ def check_pickups(m, items=(), chests=()):
     the walk from the arrivals room to stand (PICKUP_TILE_MIN, PICKUP_WINDOW_MIN); a chest's opening tile, four tiles
     in front of it, the same with the chest's own block in the way. -> error strings."""
     errors = []
-    reached = walk_area(m) if items else None
+    reached = TileCounts(walk_area(m)) if items else None
     for label, tile in items:
         tx, tz = tile
         if not (0 <= tx < 100 and 0 <= tz < 100) or m.collision[tz * 100 + tx] != 0:
