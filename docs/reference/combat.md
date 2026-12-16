@@ -704,15 +704,22 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
 - **When** (`weCalm`, `weReady`): a won roll waits for a tick with no finisher (`NO_AI_FLAG`,
   `FINISHING_ENTITY`), nobody attacking, blocking or knocked back, no damage left in any buffer, the
   enemy neither flattened nor dead and no screen fade: the timed battle's wait for active techniques.
-  An enemy at 1 HP waiting for it (a killing hit, above) waits `WE_WAIT` ticks at most. On that tick a probe (`weProbe`, with
-  the file queue and the SPU drained first) wants a free model slot, the largest free heap block big
-  enough for the model, its texture's staging and the new entity's position and momentum data, and
-  room for its techniques' effect files below the overlay. With room, everything the change needs is
-  read there and then (`weLoad`: the model with `loadMMD`, synchronous, beside the old one, the
-  techniques' effect files with `BTL_loadMoveEFE`, and the target's voices, `weVoice`, into the
-  enemy's own sound bank 4 + *i*, read through the end of `TEXTURE_BUFFER` above the script arrays
-  because the fight's `GENERAL_BUFFER` holds the effects' engine; a bank the sound RAM cannot hold
-  takes the old voices back), before the glow, so nothing is read during the change. Without room nothing happens: no freeze, no change.
+  An enemy at 1 HP waiting for it (a killing hit, above) waits `WE_WAIT` ticks at most.
+  Nothing is read from the disc on that tick: the roll at half HP is won at the start of the fight
+  (`WE_DESTINED`; the low-HP battle's marked enemy too) and its target loads ahead (`weAhead`, from
+  the first ticks, once the quick start's own loading is done). A probe (`weProbe`, with the file
+  queue and the SPU drained first) wants a free model slot, the largest free heap block big enough
+  for the model, its texture's staging and the new entity's position and momentum data, and room for
+  its techniques' effect files below the overlay. With room, one tick loads the model with `loadMMD`
+  beside the old one, and the techniques' effect files (`BTL_loadMoveEFE`) read over the next ticks
+  through the file queue while `MOD_BATTLE_LOADING` is 3, so no technique or effect runs while the
+  loader owns the script interpreter. The target's voices (`weVoiceBegin`, `weVoiceTick`) read
+  through the same queue, a piece a tick, into the end of `TEXTURE_BUFFER` above the script arrays
+  (the fight's `GENERAL_BUFFER` holds the effects' engine) while the enemy glows, and enter the
+  enemy's own sound bank 4 + *i* at the change, or the first tick they are read (`weVoiceEnter`; a
+  bank the sound RAM cannot hold takes the old voices back): the fight never waits for the disc.
+  Without room nothing happens: no freeze, no change. The departed partner's spirit (no roll) loads
+  in one go at the freeze (`weLoad`).
 - **The freeze** (`weStart`): `NO_AI_FLAG = 1` with `FINISHING_ENTITY` set to the tamer, who is no
   fighter, so everyone stands as during a finisher and nobody's queued move starts; the enemy gets the
   finisher aura (`BTL_addFinisherAura`), the buff rings (`BTL_addBuffRingsEffect(0)`), both in green
@@ -724,7 +731,7 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
   the aura goes. No screen fade. The
   freeze is let go only if `FINISHING_ENTITY` is still the tamer (a revive can have cleared it), and
   at the end of the loop whatever happened.
-- **The change** (`weEvolve`, with the pieces farthest apart and nothing left to read): the entity gets new position and momentum data (`initializeDigimonObject`, its
+- **The change** (`weEvolve`, with the pieces farthest apart): the entity gets new position and momentum data (`initializeDigimonObject`, its
   object entry removed again) at the old place and facing, and its type becomes the target's. Its
   stats are the field stats (`INITIAL_COMBAT_STATS`) times `statPercent` for the new stage (champion
   200, ultimate 180, mega 140), at most the caps, then the difficulty's scaling (`modHardEnemy`, as at
@@ -733,7 +740,7 @@ JSON has none). The state is `BTL_WE`, also in the overlay: the main executable 
   above it is kept, never lowered; at most 9999); HP is `hpPercent` of the new maximum, MP full,
   poison, confusion and stun cleared, the finisher meter empty and its goal recomputed. Its techniques
   are the `enemy-movesets.json` row of the target (`BTL_WILD_EVOLVE_MOVES`), else its first four
-  damaging slots, with the effect files `weLoad` read (a technique whose file did not load is
+  damaging slots, with the effect files the load read (a technique whose file did not load is
   dropped). The old model stays loaded.
 - **The way back** (`BTL_wildRevert`, at the end of `BTL_deinitializeCombat`, after the victory
   sequence and on a flight or a defeat alike): the species, position and momentum data, animation,

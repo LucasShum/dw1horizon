@@ -83,6 +83,11 @@ local function w16(x,v) if v<0 then v=v+65536 end w8(x,v);w8(x+1,math.floor(v/25
 local function event(s) WS.events[#WS.events+1]=s end
 local function stats(ent) if ent<0x80000000 or ent>=0x80200000 then return {{0,0,0,0,0,0}} end return {{s16(ent+0x38),s16(ent+0x3a),s16(ent+0x3c),s16(ent+0x3e),s16(ent+0x48),s16(ent+0x4c)}} end
 local function enemy(c,i) return u32({a('ENTITY_TABLE')}+4*u8(c+{ENTITY_IDS}+i)) end
+for _,fn in ipairs({{ {{'readFile',{a('readFile')}}}, {{'readFileSectors',{a('readFileSectors')}}}, {{'readVHBFileSectors',{a('readVHBFileSectors')}}} }}) do   -- a read that waits for the disc (the hitch): when, in the fight
+ WS.bp[#WS.bp+1]=PCSX.addBreakpoint(fn[2],'Exec',4,'sync-'..fn[1],function()
+  if WS.ticks and WS.ticks>0 then event('sync read '..fn[1]..' at tick '..WS.ticks..' active '..u8({A('BTL_WE')}+3)) end
+ end)
+end
 WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-evolution',function()
  if not ({loaded}) then return end
  local c=u32({a('COMBAT_DATA_PTR')})
@@ -645,7 +650,7 @@ def main():
                 try: e.run('shot', str(a.out / f'{name}-failure.png'))
                 except Exception: pass
             results.append(row)
-            print(json.dumps({k: v for k, v in row.items() if k not in ('events',)}), flush=True)
+            print(json.dumps({**{k: v for k, v in row.items() if k not in ('events',)}, 'sync': [x[10:] for x in row.get('events', []) if x.startswith('sync read')]}), flush=True)
             (a.out / 'results.json').write_text(json.dumps(results, indent=1) + '\n')
     finally:
         e.stop()
