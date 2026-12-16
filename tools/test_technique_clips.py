@@ -23,6 +23,20 @@ class TechniqueClips(unittest.TestCase):
         bad = audit.failing(rows)
         self.assertEqual([], [(r['id'], r['clips'], r['static'], r['hover']) for r in bad])
 
+    def test_musyamon_blade_techniques_swing_the_sword(self):
+        # Musyamon (325) kicked for Cross Cutter and Armor Break and punched for Quick Slash (aliases of Dynamite Kick, a shared slot).
+        build = os.environ['TECHNIQUE_BUILD']
+        model = audit.mmd.MMD.load(os.path.join(build, 'imported-species-models', '325-care-idles.MMD'), 325)
+        nb = audit.mmd.exe().bone_count[325]
+
+        def clip(slot):
+            return audit.animsheet.slot_frames(model, nb, slot)[0]
+        blades = [0x34, 0x38, 0x39, 0x3A, 0x3B, 0x3D]   # Wind Cutter, Death Claw, Quick Slash, Blade Throw, Armor Break, Cross Cutter
+        strikes = [clip(s) for s in (0x2E, 0x2F, 0x33, 0x35)]   # Sonic Jab, Dynamite Kick and its aliases
+        for slot in blades:
+            self.assertNotIn(clip(slot), strikes, hex(slot))
+        self.assertGreaterEqual(len({repr(clip(s)) for s in blades}), 3)
+
 
 if __name__ == '__main__':
     unittest.main()

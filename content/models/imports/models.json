@@ -141,7 +141,7 @@
  "322": {"model": "322-Kyukimon.MMD", "field_overlay": "kyukimon-chibi", "technique_aliases": {"War Stance": "Static Elect", "Giant Cleave": "Megaton Punch"}},
  "323": {"movement_sound": {"note": 12, "replace_notes": [13]}, "model": "323-Lynxmon.MMD", "aliases_applied": true},
  "324": {"model": "324-Maildramon.MMD", "aliases_applied": true, "field_overlay": "maildramon-native", "native_animation_donor": 33},
- "325": {"model": "325-Musyamon.MMD", "aliases_applied": true, "technique_aliases": {"Armor Break": "Dynamite Kick (44)", "War Stance": "Muscle Charge", "Cross Cutter": "Dynamite Kick (44)"}},
+ "325": {"model": "325-Musyamon.MMD", "aliases_applied": true, "technique_aliases": {"War Stance": "Muscle Charge"}},
  "326": {"model": "326-WarGrowlmon.MMD", "aliases_applied": true, "field_overlay": "wargrowlmon-native", "native_animation_donor": 320},
  "327": {"model": "327-Gargoylemon.MMD", "aliases_applied": true, "field_overlay": "gargoylemon-chibi"},
  "328": {"model": "328-Snimon.MMD", "aliases_applied": true, "field_overlay": "snimon-pace", "technique_aliases": {"Spinning Shot": "Wind Cutter", "Counter": "Sonic Jab", "Quick Slash": "Poison Claw", "Blade Throw": "Tremar", "Armor Break": "Dynamite Kick (44)"}},
