@@ -494,6 +494,10 @@ def _sum(values, cast=None):
     # NumPy's pairwise float64 reduction: eight parallel accumulators in blocks
     # of at most 128, followed by a balanced reduction. Integer addition is exact.
     n = len(values)
+    if n == 3 and cast is None:
+        # (-0.0 + a) is a, and (0 + a) too, so the left-to-right sum starts at a.
+        a, b, c = values
+        return (a + b) + c
     if n < 8:
         out = -0.0 if values and isinstance(values[0], float) else 0
         for v in values: out = cast(out + v) if cast else out + v
