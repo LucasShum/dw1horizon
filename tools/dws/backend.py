@@ -10,7 +10,7 @@ Given the events of a program (script, section, assembly text), this module
 * names the executables a disc can be built with.
 
 `build.py` drives it; `gen.py` produces the events."""
-import csv, glob, json, os, re, shutil, sys, unicodedata
+import csv, functools, glob, json, os, re, shutil, sys, unicodedata
 from .alloc import FREE_TRIGGERS, FREE_SAVED_PSTATS, FREE_TEMP_PSTATS
 from .news import progress
 
@@ -126,6 +126,7 @@ TRIMMED_NPCS = False
 NPC_SLOTS = {'max': 8}                                # placed Digimon per screen: 8, 16 with --exe story-state (build.compile_sources)
 
 
+@functools.lru_cache(maxsize=None)
 def strip_char(c):
     """The plain form of a character a font lacks: the letter without its accent, … as ..., – — as -; '' to leave it out."""
     c = {'ñ': 'n', 'Ñ': 'N', '¿': '', '¡': '', '·': '.', '«': '"', '»': '"', '–': '-', '—': '-', '♪': ''}.get(c, c)

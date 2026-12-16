@@ -191,6 +191,9 @@ class TextBank:
         if not files and src != 'ours' and not os.path.isdir(os.path.join(d, 'dialogue')):   # a language still empty: all ours
             raise ValueError(f'TEXT={src}: text/{src}/dialogue.json does not exist; make it from your own disc: '
                              f'python3 tools/dws.py extract-text YOUR-{src.upper()}-DISC.cue')
+        from . import backend as BE
+        from dws import bytecode
+        ok = set(bytecode.CHAR2SJIS) | BE.FONT['chars'] | {' '}
         for p in files:
             data = json.load(open(p, encoding='utf-8'))
             for k, v in data.items():
@@ -210,7 +213,7 @@ class TextBank:
                         bad = problems(k, v)
                         if bad:
                             raise ValueError(f'{p}: {k}: {bad[0]} (python3 tools/dws/text/jaspace.py --write removes them)')
-                self.data[k] = self.fit(k, v); self.origin[k] = p
+                self.data[k] = self.fit(k, v, ok); self.origin[k] = p
                 if not fallback: self.from_source.add(k)
             self.files.append(p)
 
@@ -238,13 +241,13 @@ class TextBank:
         if self.source == 'us': return []
         return sorted(k for k in self.data if ORIGINAL_KEY.match(k) and k not in self.from_source)
 
-    def fit(self, key, v):
+    def fit(self, key, v, ok=None):
         """A value of another source, for the game's font: characters it has no glyph for are replaced (FIT) or dropped (and
         counted in self.unfit); a value with a row too wide becomes a string the compiler wraps, or, when a page names its
         speaker in its first row, pages wrapped again under that row (below)."""
         from . import backend as BE
         from dws import bytecode
-        ok = set(bytecode.CHAR2SJIS) | BE.FONT['chars'] | {' '}
+        if ok is None: ok = set(bytecode.CHAR2SJIS) | BE.FONT['chars'] | {' '}      # (load_source passes the one set of its files)
 
         def row(t):
             out = []; i = 0

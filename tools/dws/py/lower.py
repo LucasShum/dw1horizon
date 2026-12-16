@@ -1707,15 +1707,17 @@ class Body:
         node = s.test if isinstance(s, ast.If) else s.subject if isinstance(s, ast.Match) else \
             s if isinstance(s, ast.Expr) else None
         found = []
-        nodes = list(ast.walk(node)) if node is not None else []
+        if node is None: return found
+        nodes = list(ast.walk(node))
         for n in list(nodes):
             if isinstance(n, ast.Name) and n.id in self.m.consts: nodes.extend(ast.walk(self.m.consts[n.id]))
+        from .modtext import flat
         for n in nodes:
             text = n.value if isinstance(n, ast.Constant) and isinstance(n.value, str) else \
                 self.m.en_json().get(n.args[0].value, '') if self.is_named(n) and len(n.args) == 1 and \
                 isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str) else ''
-            from .modtext import flat
             for row in flat(text):
+                if '{' not in row: continue            # (no escape in it)
                 for pair in literal_escapes(row):
                     if pair not in found: found.append(pair)
         return found
