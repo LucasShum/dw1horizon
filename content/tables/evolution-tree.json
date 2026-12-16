@@ -789,7 +789,7 @@
     "Weedmon"
   ],
   "special_routes": {
-    "Devimon": "Special Devimon transformation; no ordinary picker route.",
+    "Devimon": "Ordinary Champion route (DemiDevimon, Tsukaimon and other Rookies); also its original special transformation.",
     "Numemon": "Rookie fallback at 96 hours. Shortcut for a Rookie: sleep in the sewer.",
     "Kunemon": "Sleep at Kunemon’s Bed.",
     "Sukamon": "Virus bar transformation.",
