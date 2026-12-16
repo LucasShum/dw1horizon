@@ -1,4 +1,4 @@
-From 23e991f1952a24e87bcaff02a828b89e4d48505c Mon Sep 17 00:00:00 2001
+From 7e52164e1178d6976bda22a0b0d181f3837a872a Mon Sep 17 00:00:00 2001
 From: Horizon authors <>
 Date: Wed, 16 Dec 2026 14:35:18 +0000
 Subject: [PATCH] Medal 26, Hard Clear, retired: no medal asks for a difficulty
@@ -6,8 +6,9 @@ Subject: [PATCH] Medal 26, Hard Clear, retired: no medal asks for a difficulty
 ---
  include/dw/tournament.h |  2 +-
  src/btl/battle_main.c   | 20 --------------------
+ src/main/game_menu.c    |  6 +++---
  src/main/tamer.c        |  3 +++
- 3 files changed, 4 insertions(+), 21 deletions(-)
+ 4 files changed, 7 insertions(+), 24 deletions(-)
 
 diff --git a/include/dw/tournament.h b/include/dw/tournament.h
 index 6e559a1..9ff233e 100644
@@ -81,6 +82,30 @@ index fcbd48b..ef5e5f4 100644
  	return 1;
  }
  
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 1101261..75e765b 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -1901,7 +1901,7 @@ char *MEDAL_NAMES[MOD_MEDAL_COUNT] = {
+ 	STR_MEDAL_NAME_MASTER_TAMER, /* MOD (milestone medals) */
+ 	STR_MEDAL_NAME_FIELD_CUPS,
+ 	STR_MEDAL_NAME_SPECIALTY_CUPS,
+-	STR_MEDAL_NAME_HARD_CLEAR,
++	STR_MEDAL_NAME_MASTER_TAMER,
+ 	STR_MEDAL_NAME_CHAOS_BREAKER, /* MOD (Chaos Breaker medal) */
+ 	STR_MEDAL_NAME_LAST_FAREWELL, /* MOD (Last Farewell medal) */
+ 	STR_MEDAL_NAME_CARD_MASTER, /* MOD (Card Master medal) */
+@@ -2010,8 +2010,8 @@ char *MEDAL_DESCRIPTIONS[MOD_MEDAL_COUNT * 2] = {
+ 	STR_MEDAL_DESCRIPTION_FIELD_CUPS_2,
+ 	STR_MEDAL_DESCRIPTION_SPECIALTY_CUPS_1,
+ 	STR_MEDAL_DESCRIPTION_SPECIALTY_CUPS_2,
+-	STR_MEDAL_DESCRIPTION_HARD_CLEAR_1,
+-	STR_MEDAL_DESCRIPTION_HARD_CLEAR_2,
++	STR_MEDAL_DESCRIPTION_MASTER_TAMER_1,
++	STR_MEDAL_DESCRIPTION_MASTER_TAMER_2,
+ 	STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_1, /* MOD (Chaos Breaker medal) */
+ 	STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_2,
+ 	STR_MEDAL_DESCRIPTION_LAST_FAREWELL_1, /* MOD (Last Farewell medal) */
 diff --git a/src/main/tamer.c b/src/main/tamer.c
 index f5635ef..8c34d80 100644
 --- a/src/main/tamer.c
