@@ -34,3 +34,6 @@ class KeeperHints(unittest.TestCase):
         own_script = next(v for k, v in program.b.scripts.items() if k != 211)
         self.assertTrue(any(event[0] == speaker and '    JUMP_TO_FILE 211, 8' in event[2]
                             for event in own_script['events']))
+        # once the game's intro has been told, the same talk goes to the chain with the new residents' clues
+        self.assertTrue(any(event[0] == speaker and '    JUMP_TO_FILE 204, 60' in event[2]
+                            for event in own_script['events']))
