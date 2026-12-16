@@ -33,7 +33,7 @@ import os
 import shutil
 import sys
 
-from .. import runner
+from .. import progress, runner
 
 NAME = 'species'
 DESCRIPTION = 'Species records and model archive'
@@ -91,6 +91,7 @@ def imported_species_unit(base_models, folder, ids, dest, env, configured):
     """One piece of the imported species (ids): their files into folder, and what imported_species_files returns
     for them into dest. env, configured: the step's settings, for a worker that starts with none (spawned)."""
     with species_tools() as S:
+        progress.say('starting')
         S.configure(env, **configured)
         made = imported_species_files(base_models, folder, ids=set(ids))
     os.makedirs(os.path.dirname(dest), exist_ok=True)

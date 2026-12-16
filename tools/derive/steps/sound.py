@@ -9,6 +9,7 @@ import os
 import tempfile
 
 from .. import facts as F
+from .. import progress
 
 NAME = 'sound'
 DESCRIPTION = 'Sound banks and music'
@@ -27,7 +28,7 @@ def build(ctx):
     os.makedirs(s, exist_ok=True)
     from tools.dws import audio
     with tempfile.TemporaryDirectory(dir=ctx.path('derived')) as scratch:
-        for args in audio.bank_commands(s, scratch):
+        for args in progress.items(audio.bank_commands(s, scratch), 'bank step', name=lambda a: a[0] + ' ' + os.path.basename(a[1])):
             ctx.run('tools/sound.py', args, env=env)
 
 

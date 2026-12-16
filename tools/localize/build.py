@@ -25,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from tools import mediancut  # noqa: E402
+from tools.derive import progress  # noqa: E402
 DELTA = os.path.join(ROOT, 'content', 'localized', 'tournament', 'delta')   # <lang>/<banner>.png
 DELTA_SRC = os.path.join(ROOT, 'build', 'localized-src', 'tournament')      # the developer's: <lang>/, sized/<lang>/
 
@@ -207,14 +208,17 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
     if scratch:
         os.makedirs(scratch, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch) as work:
+        progress.say('FI_INFO words')
         d = run('fi-info', [['build.py', os.path.join(ext, 'ETCDAT/FI_INFO.TIM'), 'FI_INFO.es.idx']], work, ext, run_with, language=language)
         edit(language, 'ETCDAT/FI_INFO.TIM', 0, f'{d}/FI_INFO.es.idx')
         edit(language, 'ETCDAT/ETCTIM.BIN', 4, f'{d}/FI_INFO.es.idx')
 
+        progress.say('SYSTEM_W words')
         d = run('systemw', [['build.py']], work, ext, run_with, language=language)
         edit(language, 'ETCDAT/SYSTEM_W.TIM', 0, f'{d}/SYSTEM_W.es.idx')
         edit(language, 'ETCDAT/ETCTIM.BIN', 8, f'{d}/SYSTEM_W.es.idx')
 
+        progress.say('title, life and battle textures')
         d = run('misc', [['build.py', 'push', 'life', 'title', 'timeup', 'vsmode', 'taisen_f', 'banner']], work, ext, run_with, language=language)
         edit(language, 'ETCDAT/BI_IN.TIM', 0, f'{d}/BI_IN.TIM.es.idx')
         edit(language, 'ETCDAT/ETCTIM.BIN', 0, f'{d}/ETCTIM.BIN.0.es.idx')
@@ -233,7 +237,9 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
         edit(language, 'STDDAT/TAISEN2.TIM', 0, f'{d}/TAISEN2.TIM.es.idx')
         shutil.copy(f'{d}/battle-banner-es.json', os.path.join(work, 'battle-banner-es.json'))
 
+        progress.say('card name bars and cup banners')
         d = run('cards-cups', [['cards_out.py'], ['grades_es.py'], ['fr_es.py']], work, ext, run_with, language=language)
+        progress.say('CARD.ALL')
         card = bytearray(open(os.path.join(ext, 'CARD/CARD.ALL'), 'rb').read())
         # English shares this pass's name bars when they are in Latin letters: a Chinese pass draws them again for it
         latin = d if language not in ('zh-hans', 'zh-hant') else run('cards-cups', [['cards_out.py']], os.path.join(work, 'latin'), ext,
@@ -248,6 +254,7 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
                 put_indices(sub, 0, open(src, 'rb').read())
                 c[off:off + 14 * 2048] = sub
             files[(lang, 'CARD/CARD.ALL')] = c
+        progress.say('GRADE banners')
         for g in 'DCBA':
             edit(language, f'STDDAT/GRADE/GRADE{g}.TIM', 0, f'{d}/torneo/GRADE{g}.es.idx')
         edit(language, 'STDDAT/GRADE/FR.TIM', 0, f'{d}/torneo/FR.es.idx')
@@ -259,7 +266,8 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
         for lang in ('en', language):
             if not os.path.isdir(os.path.join(DELTA, lang)):
                 continue
-            for f in sorted(f for f in os.listdir(os.path.join(DELTA, lang)) if f.lower().endswith('.png')):
+            for f in progress.items(sorted(f for f in os.listdir(os.path.join(DELTA, lang)) if f.lower().endswith('.png')),
+                                    f'{lang} banner', name=lambda f: f[:-4]):
                 name = f[:-4]; path = f'STDDAT/GRADE/{name}.TIM'
                 data = files.get((lang, path)) or bytearray(open(os.path.join(ext, path), 'rb').read())
                 w, h, base, _, _ = tim_rgb(bytes(data))
@@ -272,11 +280,13 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
                 files[(lang, path)] = data
 
         from tools.localize import labels
+        progress.say('labels')
         labels.apply(files, language, work)
 
         from tools.care_badge import FILES, stamp
         from tools.localize.status_art import stamp as status_stamp
         from tools.localize.tech_rows_art import stamp as tech_rows_stamp
+        progress.say('care badges')
         for lang in ('en', language):
             for path, entry in FILES:
                 data = files.setdefault((lang, path), bytearray(open(os.path.join(ext, path), 'rb').read()))
@@ -285,6 +295,7 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
                 tech_rows_stamp(data, entry, lang)
 
         from tools import care_bubble_art
+        progress.say('care bubbles')
         for lang in ('en', language):
             stack = (lang, care_bubble_art.PATH)
             files[stack] = bytearray(care_bubble_art.build(files[stack]))
@@ -296,7 +307,7 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
             check_clock(open(os.path.join(ext, path), 'rb').read(), files[language, path], entry)
 
         lines = []
-        for (lang, path), data in sorted(files.items()):
+        for (lang, path), data in progress.items(sorted(files.items()), 'texture file', name=lambda kv: f'{kv[0][0]} {kv[0][1]}'):
             if path == 'ETCDAT/ETCTIM.BIN':
                 from tools.field_hud_art import build as field_hud_art
                 from tools.battle_icon_art import build as battle_icon_art

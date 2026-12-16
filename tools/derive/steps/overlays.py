@@ -24,7 +24,7 @@ import importlib.util
 import json
 import os
 
-from .. import runner
+from .. import progress, runner
 from .species import IMPORTED_MODELS_SCRIPT, providers, species_tools
 
 NAME = 'overlays'
@@ -53,6 +53,7 @@ def _icon(S, s, icons):
     """The icon of species file s into the folder icons (portraits.species_icon, the file as the species step loads it)
     -> a log line."""
     import portraits
+    progress.say('drawing the icon')
     portraits.CACHE = icons
     s = json.loads(json.dumps(s), object_pairs_hook=collections.OrderedDict)
     s['_path'] = s.get('_path') or f'species {s["id"]}'
@@ -67,9 +68,11 @@ def make_overlay(out, t, icons):
     """One overlay and its species' icon (a unit; in this process, a forked one or a worker) -> its log."""
     with species_tools() as S:     # (every repository module it imports is forgotten afterwards)
         m = imported_models(os.path.join(os.path.dirname(out), 'imported-models'))
+        progress.say('animating')
         path, proof = m.overlay(out, t)
         log = f'{t}: {os.path.relpath(path, os.path.dirname(out))} ({os.path.getsize(path)} bytes)'
         if icons:
+            progress.say('the species file')
             log += '\n' + _icon(S, m.species_file(out, t)[1], icons)
     return log
 
@@ -81,9 +84,10 @@ def make_icons(out, imported_models_ids, record_ids, icons):
         m = imported_models(os.path.join(os.path.dirname(out), 'imported-models'))
         recs = m.records()
         names = os.listdir(os.path.join(runner.ROOT, 'content/species'))
-        lines = [_icon(S, m.species_file(out, t, recs, names)[1], icons) for t in imported_models_ids]
+        lines = [_icon(S, m.species_file(out, t, recs, names)[1], icons)
+                 for t in progress.items(imported_models_ids, 'icon', name=lambda t: t)]
         content = S.load_content()
-        for t in record_ids:
+        for t in progress.items(record_ids, 'record icon', name=lambda t: t):
             s = content[t]
             s['model']['file'] = os.path.join(os.path.dirname(out), 'record-originals', f'{t}.MMD')
             if (s.get('texture') or {}).get('file'):

@@ -36,6 +36,7 @@ from jobs import JOBS, SPRITE_JOBS  # noqa: E402
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from tools.localize import cutout  # noqa: E402
+from tools.derive import progress  # noqa: E402
 
 # a sign's job -> the maps that show it (the Toy Town interiors share theirs; the Mt. Panorama arrow is on two maps)
 MAPS = {'twnb_open': [f'MAP/MAP13/TWNB1{i}' for i in range(6)] + ['MAP/MAP14/TWNB16', 'MAP/MAP14/TWNB17'],
@@ -202,8 +203,9 @@ def signs(out, extracted=None, files=None, languages=('en', 'es'), listing='file
         for lang in sorted({n.split('/')[0] for n in cutout.index()} - {'fromjp'}, reverse=True):   # (pt-br, ..., en)
             if lang not in languages:
                 continue
-            for sign in cutout.names(lang):
+            for sign in progress.items(cutout.names(lang), f'{lang} sign', name=lambda s: s):
                 canonical_map, canonical_box = places(sign, extracted)[0]
+                progress.say('reading the disc background')
                 base = disc_crop(extracted, canonical_map, canonical_box, maps)
                 cw, ch, cut = cutout.load(f'{lang}/{sign}', base)
                 new = [p[:3] for p in cut]
@@ -227,6 +229,7 @@ def signs(out, extracted=None, files=None, languages=('en', 'es'), listing='file
                         sprites_changed.add((lang, mp))
                     continue
                 for mp, box in places(sign, extracted):
+                    progress.say(f'pasting into {os.path.basename(mp)}')
                     orig = disc_crop(extracted, mp, box, maps)
                     key = (lang, mp)
                     if key not in edits:
@@ -260,6 +263,7 @@ def signs(out, extracted=None, files=None, languages=('en', 'es'), listing='file
                                     frames=frames):
                         sprites_changed.add((lang, mp))
         lines = []
+        progress.say('writing the backgrounds')
         for (lang, mp), t in sorted(edits.items()):
             dest = os.path.join(out, lang, mp + '.TFS')
             os.makedirs(os.path.dirname(dest), exist_ok=True)

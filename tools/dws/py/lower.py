@@ -12,6 +12,7 @@ import ast, difflib, json, os, re, zlib
 from ..diag import DwsError
 from .. import backend as BE
 from . import naming as N
+from ..news import progress
 
 ROOT = BE.ROOT
 # weather.rain ...: the weather of the screen when it was loaded (engine.weather, MOD_WEATHER_* in dw/map.h)
@@ -2614,11 +2615,12 @@ def _lower_views(base):
     """{path relative to `base`: DWS text} of every view of `base` lowered: zones/<zone>/sNNN-.../script.dws and
     maphead/hooks.dws (MAPHEAD_DWS)."""
     out = {}
-    for p in _views(base)[:-1]:
+    for p in progress.items(_views(base)[:-1], 'base view', name=lambda p: os.path.basename(os.path.dirname(p))):
         _, s, h = lower_file(p, base=base)
         if h: raise PyError(f'{p}: MAPHEAD sections belong in maphead/hooks.py', None)
         if s: out[os.path.relpath(os.path.join(os.path.dirname(p), 'script.dws'), base).replace(os.sep, '/')] = s
     if os.path.exists(_views(base)[-1]):
+        progress.say('MAPHEAD view')
         _, s, h = lower_file(_views(base)[-1], base=base)
         if h: out[MAPHEAD_DWS] = h
     return out
