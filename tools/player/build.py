@@ -77,6 +77,24 @@ def origin_repository():
     return m.group(1) if m else None
 
 
+# The server every release build plays online battles on (docs/player.md, "Online"). A build without it has no online
+# menu at all, which is how 0.0.13 shipped; check_online() below stops that.
+ONLINE_URL = 'wss://online.dw1horizon.com/ws'
+
+
+def check_online(build, want):
+    """Fail unless the configured build in `build` carries the online server `want` (what the player will use by default)."""
+    cache = os.path.join(build, 'CMakeCache.txt')
+    got = ''
+    with open(cache, encoding='utf-8', errors='replace') as f:
+        for line in f:
+            if line.startswith('HORIZON_ONLINE_URL:'):
+                got = line.split('=', 1)[1].strip()
+    if got != want:
+        sys.exit(f'build.py: {build} was configured with HORIZON_ONLINE_URL="{got}", expected "{want}": '
+                 'the player would ship without online battles')
+
+
 def cmake(src, build, jobs, *extra):
     args = ['cmake', '-S', src, '-B', build, '-DCMAKE_BUILD_TYPE=Release', *extra]
     if sys.platform == 'darwin':
@@ -122,6 +140,8 @@ def main():
     ap.add_argument('--version', help='the version the menu shows (default: tools/version.py)')
     ap.add_argument('--repository', help='OWNER/NAME whose GitHub releases the program checks for a newer version '
                     '(default: GITHUB_REPOSITORY, else the checkout\'s origin; none: no check)')
+    ap.add_argument('--online-url', default=ONLINE_URL, help='the online battles server the build plays on by default '
+                    f'(default: {ONLINE_URL}; "none": a build with no server, for tests only)')
     ap.add_argument('--universal2', action='store_true', help='macOS: Apple silicon and Intel in one bundle')
     a = ap.parse_args()
     work, out = os.path.abspath(a.work), os.path.abspath(a.out)
@@ -143,7 +163,10 @@ def main():
     if repo == 'none':
         repo = ''
     cmake(HERE, host_build, a.jobs, f'-DHORIZON_VERSION={ver.lstrip("v")}', f'-DHORIZON_REPOSITORY={repo}',
+          f'-DHORIZON_ONLINE_URL={"" if a.online_url == "none" else a.online_url}',
           *(['-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64'] if a.universal2 else []))
+
+    check_online(host_build, '' if a.online_url == 'none' else a.online_url)
 
     # the core (one build per architecture for a universal2 bundle: its recompiler is chosen at configure time)
     core_lib = None

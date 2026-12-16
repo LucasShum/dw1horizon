@@ -145,7 +145,8 @@ def main():
     ndk_cmake(ndk, sw, os.path.join(work, 'core'), a.jobs)
     core = player_build.find(os.path.join(work, 'core'), {'swanstation_libretro_android.so'})
     host = os.path.join(work, 'host')
-    ndk_cmake(ndk, PLAYER, host, a.jobs, f'-DHORIZON_VERSION={ver}')
+    ndk_cmake(ndk, PLAYER, host, a.jobs, f'-DHORIZON_VERSION={ver}', f'-DHORIZON_ONLINE_URL={player_build.ONLINE_URL}')
+    player_build.check_online(host, player_build.ONLINE_URL)
     libs = {'libmain.so': player_build.find(host, {'libmain.so'}),
             'libSDL2.so': player_build.find(host, {'libSDL2.so'}),
             # the in-place update's native part (update_android.c), loaded by UpdateActivity in the app's main process

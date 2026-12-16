@@ -404,9 +404,12 @@ program) the choice order, the locale names and the memory card parsing (`horizo
 
 Online battles (design: docs/handoff/online-battles-plan.md; the server is `server/online/`, deployed with `server/online/DEPLOY.md`). Horizon Play has
 no room screens of its own: rooms are made, joined and started from the game's own menu (the online NPC in the Arena
-lobby of File City). The player only carries the network and picks the fight sent on start. Off unless the player is
-given a server: `--online wss://HOST/ws` or `online=wss://HOST/ws` in `options.txt` (`online=default`: the server the
-build was made with, `-DHORIZON_ONLINE_URL=...`).
+lobby of File City). The player only carries the network and picks the fight sent on start. Every release build is made with
+the project's server (`tools/player/build.py` and `android/build_apk.py` pass `-DHORIZON_ONLINE_URL`, `ONLINE_URL` in
+build.py, and fail the build if the configuration lacks it: 0.0.13 shipped without it and Hagurumon's menu never opened),
+so online is on unless `online=off` is in `options.txt` (or `--online off`). A build made without it (`--online-url none`,
+for tests) has it off unless the player is given a server: `--online wss://HOST/ws` or `online=wss://HOST/ws` in
+`options.txt` (`online=default`: the server the build was made with). `tools/player/test_online_default.py` guards this.
 
 - The game talks to the player through the lobby block at 0x80700C00 (beside the mailbox): its room commands (create,
   join with a code, start, leave) and the room's state. The player carries each command out once, every frame.
