@@ -23,6 +23,7 @@ sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tools' / 'maps')]
 import dwmap
 import reach
 from dws import pickups
+from dws.news import progress
 
 MOD = ROOT / 'story/mods/what-the-island-forgot'
 
@@ -86,7 +87,7 @@ def run(maps, sources, registry=pickups.REGISTRY, new_from=300):
         if screen not in maps:
             errors.append(f'screen {screen}: ground spots registered but no map to check them on'); continue
         items[screen] = [(f'screen {screen} ground spot {i}', t) for i, t in spots]
-    for src in sources:
+    for src in progress.items(sources, 'story file', name=lambda s: os.path.basename(str(s))):
         if not str(src).endswith('.py'):
             continue
         screen, its, chs, errs = story_pickups(src)
@@ -98,7 +99,7 @@ def run(maps, sources, registry=pickups.REGISTRY, new_from=300):
         items.setdefault(screen, []).extend(its)
         chests.setdefault(screen, []).extend(chs)
     count = 0
-    for screen in sorted(set(items) | set(chests)):
+    for screen in progress.items(sorted(set(items) | set(chests)), 'screen', name=lambda s: s):
         name, load = maps[screen]
         try:
             m = load()

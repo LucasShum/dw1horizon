@@ -122,7 +122,9 @@ def card_tims(indexes, dest, path=None):
     compose_archives' work that another process can do (tools/derive/steps/cards.py)."""
     from tools import cardmaker
     cards = authored_cards(path)
-    data = b''.join(cardmaker.tim(cards[i], cards[i].get('replaces', cards[i].get('number'))) for i in indexes)
+    from tools.derive import progress
+    data = b''.join(cardmaker.tim(cards[i], cards[i].get('replaces', cards[i].get('number')))
+                    for i in progress.items(indexes, 'card', name=lambda i: cards[i].get('key')))
     Path(dest).parent.mkdir(parents=True, exist_ok=True)
     Path(str(dest) + '.tmp').write_bytes(data)
     os.replace(str(dest) + '.tmp', dest)

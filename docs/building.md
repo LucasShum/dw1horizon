@@ -89,7 +89,7 @@ the same bytes, because story passes that write shared maps preserve recorded or
 `decomp/` references [jype0/dw_decomp](https://github.com/jype0/dw_decomp), pinned
 to commit 83f99c5. `tools/mods.sh prepare int` applies our patches with `git am`, in
 the order of `mods/patches/series` ([the patch series](../mods/patches/README.md));
-assembly and game files are regenerated from your disc. The standard
+assembly and game files are regenerated from your disc. Builds compile from the patch files, not from the working tree of `build/decomp-int`: after editing C there, amend the commit, `git format-patch -1`, and copy it to `mods/patches/` before building. The standard
 build targets the original PlayStation's 2 MB of RAM.
 
 Simplified and Traditional Chinese require 8 MB. Selecting one on 2 MB hardware shows a localized

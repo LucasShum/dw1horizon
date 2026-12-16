@@ -25,6 +25,7 @@ the committed base also includes Horizon edits. `story-verify` proves
 any two builds equivalent section by section (flowcmp over the whole script from each section's entry)."""
 import glob, hashlib, json, os, re, shutil, sys, tempfile
 from . import backend as BE, build as B, textx
+from .news import progress
 from .diag import DwsError
 from .text.profiles import textbox_overflows
 from dws import bytecode
@@ -348,13 +349,18 @@ def label_refs(lines):
     return refs
 
 
+LABEL_DEF = re.compile(r'([A-Za-z_]\w*):')
+QUOTED_ROW = re.compile(r'^\s+"')
+LABEL_AT_START = re.compile(r'^\w+:')
+
+
 def prefixed(gen, prefix):
     """The labels a generated event defines, renamed `prefix + label` (the mod layer compiled on top has its own counter).
     Shared labels (`sh_NAME`, one namespace per script) keep their names: other events jump to them."""
-    defs = {m.group(1) for l in gen for m in [re.match(r'([A-Za-z_]\w*):', l)] if m and not m.group(1).startswith('sh_')}
+    defs = {m.group(1) for l in gen for m in [LABEL_DEF.match(l)] if m and not m.group(1).startswith('sh_')}
     if not defs: return gen
     rx = re.compile(r'\b(' + '|'.join(re.escape(d) for d in sorted(defs, key=len, reverse=True)) + r')\b')
-    return [l if re.match(r'^\s+"', l) else rx.sub(lambda m: prefix + m.group(1), l) for l in gen]
+    return [l if QUOTED_ROW.match(l) else rx.sub(lambda m: prefix + m.group(1), l) for l in gen]
 
 
 def splice_events(lines, events, genf, prefix='b', shared=()):
@@ -417,7 +423,7 @@ def repoint(lines, sec, code, lab):
 
 
 def is_jump_table(gen):
-    real = [l.strip().split()[0] for l in gen if l.strip() and not l.lstrip().startswith((';', '"')) and not re.match(r'^\w+:', l)]
+    real = [l.strip().split()[0] for l in gen if l.strip() and not l.lstrip().startswith((';', '"')) and not LABEL_AT_START.match(l)]
     return real[:2] == ['JUMP_TO', 'JUMP_TO']
 
 
@@ -466,6 +472,7 @@ def compile_base_story(base, work, lang, text, exclude, mh_overrides, mh_gen, re
     from story/base; the container's size is the USA DG.SCN's (BE.DG_SCN_SIZE, its FILE_OFFSET_TABLE entry; build-disc.py pads
     to it). A section a mod's override replaces keeps its base code, unreached (the mod layer points the section table at the override, as backend.apply does).
     mh_overrides: [(sec, rep, code, ents, path)] of MAPHEAD overrides (compiled in the mod layer, mh_gen: its gen_event)."""
+    progress.say('lowering the base story')
     from .py import lower as PL                   # the base is its Python view, lowered to DWS (in work/base-py, to read)
     names = names_file(base)
     pyd = os.path.join(work, 'base-py'); shutil.rmtree(pyd, ignore_errors=True)
@@ -480,6 +487,7 @@ def compile_base_story(base, work, lang, text, exclude, mh_overrides, mh_gen, re
     # accents, docs/mods/font.md), so it compiles for that executable
     sexe = 'original' if text_source == 'us' else exe
     compile_base_story.fallback = []
+    progress.say('compiling the base story')
     prog = B.compile_sources(scripts + names, sexe, lang, text, text_source=text_source)
     if text_source != 'us':
         miss = prog.bank.missing_in_source()
@@ -498,7 +506,7 @@ def compile_base_story(base, work, lang, text, exclude, mh_overrides, mh_gen, re
     if absent: report.append(f'story: {len(absent)} script(s) without a source are empty (no sections): {absent[:12]}'
                              f'{" ..." if len(absent) > 12 else ""}')
     built = 0; entries = []
-    for sid in range(n_scripts):
+    for sid in progress.items(range(n_scripts), 'base script'):
         # a script with no source is one the game does not have: an empty section table (patch 0112: a section that is
         # not in the table runs nothing; the container keeps its entry, the game finds scripts by number)
         info = prog.b.scripts.get(sid) or {'events': [], 'shared': []}
@@ -517,6 +525,7 @@ def compile_base_story(base, work, lang, text, exclude, mh_overrides, mh_gen, re
         ['; index of the DG.SCN container for tools/dws/bytecode/__main__.py asm (generated from story/base)',
          f'.container DG.SCN {BE.DG_SCN_SIZE}', '.header header.bin'] + entries) + '\n')
     def make_mh(extra):
+        progress.say('compiling MAPHEAD')
         mprog = B.compile_sources(mh_files + names, sexe, lang, list(text) + extra, text_source=text_source)
         minfo = {'events': getattr(mprog.b, 'mh_events', []), 'shared': getattr(mprog.b, 'mh_shared', [])}
         gen_event = mprog.b.gen_event
@@ -539,6 +548,7 @@ def compile_base_story(base, work, lang, text, exclude, mh_overrides, mh_gen, re
         mh_txt = os.path.join(work, 'maphead.scn.txt'); open(mh_txt, 'w', encoding='utf-8').write('\n'.join(new))
         mh = os.path.join(work, 'MAPHEAD.SCN')
         big = 0x10000 if text_source != 'us' else max(BE.MAPHEAD_LIMIT, 0x8000 if exe in ('species', 'story-state') else 0)   # checked below (a source may not fit)
+        progress.say('assembling MAPHEAD')
         r = bytecode.asm(mh_txt, mh, maphead_max=big, pack_ascii=BE.PACK_ASCII)
         if r.returncode: raise DwsError('story MAPHEAD: ' + (r.stderr.strip() or r.stdout.strip())[-1500:], None)
         return mprog, minfo, done, mh
@@ -597,7 +607,8 @@ def build(sources, out, exe='original', lang='en', text=(), lock=None, update_lo
     # selects the original story, even with a developer main source.
     owner = os.path.join(ROOT, 'story', 'mods', recruitment.MOD)
     extended = mods != [] and any(os.path.commonpath((owner, os.path.abspath(p))) == owner for p in sources)
-    with recruitment.story(extended):
+    import species
+    with recruitment.story(extended), species.frozen_content():      # (the story build only reads content/: no stat at every call)
         return _build(sources, out, exe, lang, text, lock, update_lock, profile, base,
                       mods, refresh, log, mods_root, text_source, strict)
 
@@ -607,11 +618,13 @@ def _build(sources, out, exe='original', lang='en', text=(), lock=None, update_l
     """story/base (+ overrides of the mods) + `sources` -> DG.SCN at `out`. -> (prog, report, run dir, MAPHEAD path).
     The base is its Python view (story/base/**/*.py), lowered (`story-base --check` proves it lowers to the disc's story)."""
     report = []
+    progress.say('checking the base story')
     require_base(base, refresh, log=log)
     from .py import naming as N
     if os.path.abspath(base) != os.path.abspath(N.BASE): N.use_base(os.path.abspath(base))   # (what mods import: this base)
     work = os.path.join(os.path.dirname(os.path.abspath(out)), 'story')
     os.makedirs(work, exist_ok=True)
+    progress.say('looking for the mods\' overrides')
     overrides = find_overrides(mods_root, mods)
     materialize(overrides, base, work)
     by_file = {os.path.abspath(o.compiled): o for o in overrides}
@@ -620,6 +633,7 @@ def _build(sources, out, exe='original', lang='en', text=(), lock=None, update_l
         prelude = sorted(glob.glob(os.path.join(CORE, '*.dws'))) + names_file(base)
     # the mod layer first (its overrides decide what the base keeps), then story/base
     files = prelude + list(sources) + [o.compiled for o in overrides]
+    progress.say('compiling the mods')
     try:
         prog = B.compile_sources(files, exe, lang, list(text) + override_banks(overrides, lang), lock, update_lock, profile,
                                  text_source=text_source)
@@ -633,6 +647,7 @@ def _build(sources, out, exe='original', lang='en', text=(), lock=None, update_l
     # who replaces what: one section, one replacement (named by mod)
     def who(path):
         o = by_file.get(os.path.abspath(path)); return repr(o) if o else rel(path)
+    progress.say('checking the mods\' sections')
     for sid, info in sorted(comp.scripts.items()):
         by = {}
         for sec, rep, code, ents, path in info['events']:
@@ -680,6 +695,7 @@ def _build(sources, out, exe='original', lang='en', text=(), lock=None, update_l
             o = next(o for o in overrides if o.sid == sid and o.sec == sec)
             raise DwsError(f'{o}: script {sid} has no section {sec} in story/base (the disc); an override replaces a section of story/base '
                            '(a new section belongs in the mod\'s src/)', None)
+    progress.say('assembling the story')
     BE.FONT.update(font); BE.FONT['stripped'] = stripped | BE.FONT['stripped']; BE.MAPHEAD_LIMIT = limit; BE.NPC_SLOTS.update(slots)
     saved = BE.DIS_CACHE, BE.MAPHEAD_SCN
     try:
@@ -687,6 +703,7 @@ def _build(sources, out, exe='original', lang='en', text=(), lock=None, update_l
         rep, run = B.assemble(prog, out, exe, compact=True)
     finally:
         BE.DIS_CACHE, BE.MAPHEAD_SCN = saved
+    progress.say('checking the pages')
     check_named_pages(run, text_source)
     if comp.maphead is None:
         comp.maphead = os.path.join(run, 'MAPHEAD.SCN'); shutil.copyfile(mh, comp.maphead)

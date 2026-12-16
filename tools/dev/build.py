@@ -250,6 +250,11 @@ def execute(a):
             times.append([label, round(time.monotonic() - t, 3)])
     if not a.w:
         stage('prepare decomp', lambda: prepare(tree))
+    stale = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=no', '--', 'src', 'include'],
+                           cwd=tree, capture_output=True, text=True).stdout.strip()
+    if stale:
+        print(f'WARNING: {tree} has uncommitted C changes; the series in mods/patches is the source. '
+              'Amend, `git format-patch -1` and copy the patch there, or this build will not match your edit.', flush=True)
     if not (tree / 'Makefile').exists():
         raise RuntimeError(f'missing prepared compiler tree: {tree}')
     # Python itself validates pyc by timestamps. Remove local bytecode before

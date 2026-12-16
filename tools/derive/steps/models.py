@@ -9,7 +9,7 @@ Units: each model is one (units(ctx)); no script reads another's model. derive b
 """
 import os
 
-from .. import runner
+from .. import progress, runner
 
 NAME = 'models'
 DESCRIPTION = 'Partner and NPC model generation'
@@ -50,10 +50,12 @@ def make_model(script, out, reuse):
     """One model (a unit; in this process, a forked one or a worker) -> its log."""
     if reuse and os.path.isfile(out) and os.path.getsize(out):
         return f'reuse {os.path.basename(out)}'
+    progress.say('building the clips')
     r = runner.run_script(script, [out])
     note = ''
     size = SIZES.get(os.path.basename(out))
     if size:
+        progress.say('sizing')
         from tools.models import resize
         import mmd
         with open(out, 'rb') as f:

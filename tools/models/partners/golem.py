@@ -19,7 +19,7 @@ Sounds: bank 4 is the voice of whoever plays the animation (the golem's VBALL vo
 which has the same notes 53-55 the sources use); bank 1/3 are shared effects.
 """
 
-from tools.models.partners.support import ROOT, mmd, mmd_path, play, check, SlotSet, PARTNER_SLOTS  # noqa: E402
+from tools.models.partners.support import ROOT, mmd, mmd_path, play, check, SlotSet, PARTNER_SLOTS, progress  # noqa: E402
 import retarget  # noqa: E402  (tools/, available through the support module)
 
 NB = 22
@@ -87,6 +87,7 @@ class Builder:
         self.sset.put(slot, m.anims.anims[m.anims.table[slot if from_slot is None else from_slot]])
 
     def carry(self, slot, name, src_type, from_slot=None, tol=1, **kw):
+        progress.say(f'clip {slot:#x} from {name}')
         m = self.src(name)
         fs = slot if from_slot is None else from_slot
         smp, ls, ev = retargeted(m, src_type, fs, self.type, self.trest, **kw)

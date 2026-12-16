@@ -9,7 +9,7 @@ bytes no longer depend on the library. On the build's arguments glibc gave the c
 and none of those changed a byte of the everything disc (tools/derive/README.md).
 
 How: the argument is an exact rational; the value is computed with Python integers in fixed point (P fraction bits,
-P chosen from the library's own result so that ~100 bits beyond a double's are kept), with an error bound of a few
+P chosen from the library's own result so that ~32 bits beyond a double's are kept), with an error bound of a few
 units; if both ends of the bound round to the same double that double is the answer (int / int is correctly rounded
 in CPython), else P grows. Zeros, infinities and NaN go to the C library (those results are exact everywhere).
 Results are cached (the scripts call sin and cos millions of times on ~10 000 angles).
@@ -22,7 +22,7 @@ import functools
 import math
 
 _LIB = {n: getattr(math, n) for n in ('sin', 'cos', 'tan', 'atan', 'atan2', 'asin', 'acos')}
-GUARD = 100            # bits kept beyond the result's own 53
+GUARD = 32             # bits kept beyond the result's own 53 (a rounding boundary closer than SLACK just grows P)
 SLACK = 1 << 12        # the error bound, in units of 2^-P (the true error is a few units)
 
 

@@ -36,6 +36,7 @@ from jobs import JOBS, SPRITE_JOBS  # noqa: E402
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from tools.localize import cutout  # noqa: E402
+from tools.derive import progress  # noqa: E402
 
 # a sign's job -> the maps that show it (the Toy Town interiors share theirs; the Mt. Panorama arrow is on two maps)
 MAPS = {'twnb_open': [f'MAP/MAP13/TWNB1{i}' for i in range(6)] + ['MAP/MAP14/TWNB16', 'MAP/MAP14/TWNB17'],
@@ -61,13 +62,14 @@ def sign_mask(orig, new, w, h, inside=None):
     d = [255 if abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) > THRESHOLD else 0 for a, b in zip(orig, new)]
     if inside is not None:
         d = [v if i else 0 for v, i in zip(d, inside)]
-    out = [0] * (w * h)
+    # (a 3 x 3 maximum is the maximum along each row, then along each column; the values are only 0 and 255)
+    rows = []
     for y in range(h):
-        rows = [d[yy * w:(yy + 1) * w] for yy in (max(0, y - 1), y, min(h - 1, y + 1))]
-        for x in range(w):
-            x0, x1 = max(0, x - 1), min(w, x + 2)
-            if any(r[xx] for r in rows for xx in range(x0, x1)):
-                out[y * w + x] = 255
+        r = d[y * w:(y + 1) * w]
+        rows.append([a | b | c for a, b, c in zip(r[:1] + r[:-1], r, r[1:] + r[-1:])])
+    out = []
+    for y in range(h):
+        out += [a | b | c for a, b, c in zip(rows[max(0, y - 1)], rows[y], rows[min(h - 1, y + 1)])]
     return out
 
 
@@ -202,8 +204,9 @@ def signs(out, extracted=None, files=None, languages=('en', 'es'), listing='file
         for lang in sorted({n.split('/')[0] for n in cutout.index()} - {'fromjp'}, reverse=True):   # (pt-br, ..., en)
             if lang not in languages:
                 continue
-            for sign in cutout.names(lang):
+            for sign in progress.items(cutout.names(lang), f'{lang} sign', name=lambda s: s):
                 canonical_map, canonical_box = places(sign, extracted)[0]
+                progress.say('reading the disc background')
                 base = disc_crop(extracted, canonical_map, canonical_box, maps)
                 cw, ch, cut = cutout.load(f'{lang}/{sign}', base)
                 new = [p[:3] for p in cut]
@@ -227,6 +230,7 @@ def signs(out, extracted=None, files=None, languages=('en', 'es'), listing='file
                         sprites_changed.add((lang, mp))
                     continue
                 for mp, box in places(sign, extracted):
+                    progress.say(f'pasting into {os.path.basename(mp)}')
                     orig = disc_crop(extracted, mp, box, maps)
                     key = (lang, mp)
                     if key not in edits:
@@ -260,6 +264,7 @@ def signs(out, extracted=None, files=None, languages=('en', 'es'), listing='file
                                     frames=frames):
                         sprites_changed.add((lang, mp))
         lines = []
+        progress.say('writing the backgrounds')
         for (lang, mp), t in sorted(edits.items()):
             dest = os.path.join(out, lang, mp + '.TFS')
             os.makedirs(os.path.dirname(dest), exist_ok=True)

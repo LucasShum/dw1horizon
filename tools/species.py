@@ -50,7 +50,13 @@ Usage:
 Every key of the format is in docs/mods/species.md. Other tools read species through load_content(),
 species_record(), table_rows(), extra_rows(), model_size(), wild_stats().
 """
-import argparse, collections, copy, csv, glob, json, os, re, struct, subprocess, sys
+import argparse, collections, contextlib, copy, csv, glob, json, os, re, struct, subprocess, sys
+try:
+    from tools.derive import progress      # the build's news (nothing when off)
+except ImportError:                        # a lone run of this script has no `tools` package
+    class progress:
+        say = staticmethod(lambda text='': None)
+        items = staticmethod(lambda seq, what, name=None: seq)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -206,12 +212,25 @@ def names(kind):
     return _NAMES[kind]
 
 
+_BY_NAME = {}
+
+
+def _ids_named(kind, n):
+    """{name: [ids in the file's order]} of names(kind) (n), built once per table."""
+    key = (kind, id(n), len(n))
+    if key not in _BY_NAME:
+        out = {}
+        for i, x in n.items(): out.setdefault(x, []).append(i)
+        _BY_NAME[key] = out
+    return _BY_NAME[key]
+
+
 def name_of(kind, i):
     """A technique or item id as the files write it: its name, "Name (id)" for a name shared by several ids, the
     number for an id without a name."""
     n = names(kind)
     if i not in n: return i
-    return n[i] if list(n.values()).count(n[i]) == 1 else f'{n[i]} ({i})'
+    return n[i] if len(_ids_named(kind, n)[n[i]]) == 1 else f'{n[i]} ({i})'
 
 
 def id_of(kind, v, where):
@@ -224,7 +243,7 @@ def id_of(kind, v, where):
         if n.get(i) != m.group(1): raise SystemExit(f'{where}: {kind[:-1]} {i} is "{n.get(i)}", not "{m.group(1)}"')
         return i
     label = {'techs': 'technique', 'items': 'item'}.get(kind, kind)
-    hits = [i for i, x in n.items() if x == v]
+    hits = list(_ids_named(kind, n).get(v, ()))
     if not hits:
         import difflib
         close = [x for x in n.values() if x.lower() == v.lower()] or difflib.get_close_matches(v, list(n.values()), 1)
@@ -792,8 +811,29 @@ def write_file(path, s):
 
 
 # ------------------------------------------------------------------ content
+FROZEN = None      # inside frozen_content(): {} of what the content folders held when the run began
+
+
+@contextlib.contextmanager
+def frozen_content():
+    """For a run that only reads the content folders (the story build): their file lists and files are read once, not
+    checked (glob, stat) at every call. Nothing may write to content/ meanwhile."""
+    global FROZEN
+    outer, FROZEN = FROZEN, {} if FROZEN is None else FROZEN
+    try: yield
+    finally: FROZEN = outer
+
+
 def content_files(content=None):
     content = content or CONTENT
+    if FROZEN is not None:
+        key = ('files', content)
+        if key not in FROZEN: FROZEN[key] = _content_files(content)
+        return list(FROZEN[key])
+    return _content_files(content)
+
+
+def _content_files(content):
     return sorted((f for d in content.split(os.pathsep) for f in glob.glob(os.path.join(d, '*.json'))),
                   key=lambda p: (int(re.match(r'\d+', os.path.basename(p)).group()) if re.match(r'\d+', os.path.basename(p)) else 1 << 30, p))
 
@@ -973,9 +1013,10 @@ _LOADED = {}      # path -> ((mtime_ns, size), validated file dict): what load_c
 def _load_cached(path):
     """The validated file at path, read and validated once per version of the file (mtime and size). The dict is shared:
     a caller that changes what it gets copies it first (_clone)."""
+    hit = _LOADED.get(path)
+    if FROZEN is not None and hit is not None: return hit[1]
     st = os.stat(path)
     key = (st.st_mtime_ns, st.st_size)
-    hit = _LOADED.get(path)
     if hit is None or hit[0] != key:
         hit = _LOADED[path] = (key, load_file(path))
     return hit[1]
@@ -1835,7 +1876,7 @@ def build(out=OUT, content=None, quiet=False, select=None):
     first_records = 1 + INDEX_SECTORS
     rec_sectors = -(-count * RECORD_SIZE // SECTOR)
     sector = first_records + rec_sectors
-    for t in sorted(species):
+    for t in progress.items(sorted(species), 'DIGI.DAT species', name=lambda t: species[t].get('name')):
         s = species[t]; r = species_record(s)
         model, mpath = species_model(s); tex = species_texture(s)
         tex, model, flat = flat_texture(s, model, len(r['bones']), tex)     # (a model whose UV islands made room changes)
@@ -1876,7 +1917,7 @@ def build(out=OUT, content=None, quiet=False, select=None):
         try:
             import portraits
             icons = [portraits.fallback_icon()]
-            for t in drawn:
+            for t in progress.items(drawn, 'icon', name=lambda t: species.get(t, allsp[t]).get('name')):
                 s = species.get(t, allsp[t])
                 try:
                     icons.append(portraits.species_icon(s))

@@ -537,6 +537,14 @@ _MAPS_LOADED = {}      # path -> ((mtime_ns, size), file dict): the content/maps
 def _maps_view():
     """{NAME: file dict} of content/maps as load_maps reads it, each file read once per version of the file (mtime and size).
     The dicts are shared: a caller that only reads them (build_map) uses this, the others load_maps' copies."""
+    if S.FROZEN is not None:                  # (a run that only reads: the folder was read once)
+        key = ('maps', MAPS_DIR)
+        if key not in S.FROZEN: S.FROZEN[key] = _read_maps_view()
+        return dict(S.FROZEN[key])
+    return _read_maps_view()
+
+
+def _read_maps_view():
     out = {}
     for p in sorted(glob.glob(os.path.join(MAPS_DIR, '*.json'))):
         st = os.stat(p)

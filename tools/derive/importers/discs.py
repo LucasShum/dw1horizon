@@ -7,6 +7,8 @@ import hashlib
 from pathlib import Path, PurePosixPath
 import struct
 
+from .. import progress
+
 
 
 class Image:
@@ -121,13 +123,16 @@ def extract(game, path):
             raise ValueError(f'{game}: ' + (catalog.notice(known) if known else f'unsupported source disc {boot}'))
         pins = catalog.release_files()[release]
         yield f'{game}/disc/SYSTEM.CNF', cnf
-        for name, sha in pins.items():
+        for name, sha in progress.items(pins.items(), 'disc file', name=lambda p: p[0]):
+            progress.say('reading')
             data = read(name)
+            progress.say(f'checking ({len(data) // 1024} KB)')
             if hashlib.sha1(data).hexdigest() != sha:
                 raise ValueError(f'{game}: {name}: source disc checksum mismatch')
             if game == 'dcb' and name == 'F.DRV':               # battle models
                 for rel, data in drv_files(data):
                     if rel.endswith('.PAK') and rel.split('.')[0].isdigit():
+                        progress.say(f'battle model {rel}')
                         yield f'dcb/drv/F/{rel}', data
             else:
                 yield f'{game}/disc/{name}', data
@@ -139,6 +144,7 @@ def extract_to(game, image, out):
     out = Path(out)
     count = 0
     for name, data in extract(game, image):
+        progress.say(f'writing {name}')
         target = out / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)

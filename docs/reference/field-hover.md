@@ -77,6 +77,8 @@ Only carrier Y changes, compressing the original lowest-point trajectory at its 
 
 Rendered thirds also stay inside the bands: Magnadramon idles 30.5–49.7 and movement 81.1–129.6; Scorpiomon idles 30.7–49.1 and movement 81.6–138.5; NeoCrimson condition idles 32.7–48.1. All vertices, including wings and legs, clear the floor.
 
+Scorpiomon's care slots (5, 7, 8, 10-17, 19) were added to its row later, at Magnadramon's bands (32-48, slot 11 32-90): its feeding and praise clips had dropped to -123 and risen to 176 against an idle of 23-45 (sizes apply after the fit). On the final model they measure 14-45 (slot 11 23-80); sleep (9) stays on the ground as Magnadramon's does. Resident 74,874 bytes.
+
 Resident bytes before → after: 215 89,794 → 87,834; 275 75,896 → 75,574; 402 88,260 → 88,964. The all-import peak remains 100,256 of the unchanged 100,352-byte partner buffer; cold reads still fit 8,192 bytes.
 
 Validation: the repeated final hover QA measured all 183 imports and seven native references with zero errors and zero high-hover flags. The snapshot uses regenerated final providers for these three and the read-only final build catalogue for unchanged imports. Full frame reports are `build/flight-height-results/before.json` and `after.json`; rendered samples and storage are under `build/hover-qa/`. Three new integration tests verify final/rendered clearance, unchanged non-height channels and unaffected slots, and storage. The related suite ran 41 tests (one existing optional fixture skipped); `edit.py check 215 275 402 --species-pins` passed.

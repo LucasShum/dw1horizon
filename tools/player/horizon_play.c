@@ -171,10 +171,12 @@ static SDL_Window *window;
 static SDL_GLContext glctx;
 static SDL_AudioDeviceID audio_dev;
 static char system_dir[1100], save_dir[1100];
-/* ONLINE BATTLES (docs/player.md, "Online"): off unless --online URL or online=URL in options.txt ("default": the
- * server this build was made for, HORIZON_ONLINE_URL). Then the network thread runs and the game's mailbox at
+/* ONLINE BATTLES (docs/player.md, "Online"): a build made with HORIZON_ONLINE_URL (every release) is on, "off" turns it off;
+ * any other build only with --online URL or online=URL in options.txt ("default": the server this build was made for).
+ * Then the network thread runs and the game's mailbox at
  * 0x80700000 is pumped every console frame (online_net.h). */
 static OnNet *online;
+static int online_off;   /* online=off was asked */
 static int stream_port;   /* --stream PORT / stream=PORT: the viewer effects panel (stream_host.h); 0 off */
 static char online_url[512], online_room[16], online_ca[1100], online_arena_name[32];
 static int online_arena_pick = -1;   /* --online-arena NAME found in online_arenas.h, else -1 */
@@ -2454,6 +2456,10 @@ int main(int argc, char **argv) {
   }
   snprintf(resume_path, sizeof resume_path, "%s/resume.state", save_dir);
   bool resumed = resume_load();   /* (after the context: the snapshot's video memory goes into it) */
+  if (!strcmp(online_url, "off")) { online_url[0] = 0; online_off = 1; }   /* (online=off / --online off: the player's own choice) */
+#ifdef HORIZON_ONLINE_URL
+  if (!online_url[0] && !online_off) snprintf(online_url, sizeof online_url, "default");   /* a release build is made for a server: on unless asked off */
+#endif
   if (!strcmp(online_url, "default")) {
 #ifdef HORIZON_ONLINE_URL
     snprintf(online_url, sizeof online_url, "%s", HORIZON_ONLINE_URL);

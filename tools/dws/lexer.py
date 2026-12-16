@@ -4,8 +4,14 @@ that starts with `}`), returned as one 'raw' token."""
 import re
 from .diag import DwsError, SOURCES
 
+NUM_RE = re.compile(r'0[xX][0-9a-fA-F]+|\d+')
+SPACE_RE = re.compile(r'[ \t\r]+')
+IDSTART = frozenset('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_')
+ID_RE = re.compile(r'[A-Za-z_][A-Za-z_0-9]*')
 PUNCT = ['=>', '->', '~>', '==', '!=', '<=', '>=', '&&', '||', '+=', '-=', '*=', '/=', '%=', '..',
          '{', '}', '(', ')', '[', ']', ',', ';', ':', '.', '=', '<', '>', '+', '-', '!']
+PUNCT_AT = {}                       # first character -> the punctuation starting with it, in PUNCT's order
+for _p in PUNCT: PUNCT_AT.setdefault(_p[0], []).append(_p)
 
 
 class Tok:
@@ -31,11 +37,12 @@ def lex(src, fname):
         if c == '\n':
             line += 1; i += 1; ls = i; continue
         if c in ' \t\r':
-            i += 1; continue
-        if src.startswith('//', i):
-            while i < n and src[i] != '\n': i += 1
+            i = SPACE_RE.match(src, i).end(); continue
+        if c == '/' and src.startswith('//', i):
+            j = src.find('\n', i)
+            i = n if j < 0 else j
             continue
-        if src.startswith('/*', i):
+        if c == '/' and src.startswith('/*', i):
             j = src.find('*/', i + 2)
             if j < 0: raise DwsError('unterminated /* comment', (fname, line, col))
             line += src.count('\n', i, j); 
@@ -55,14 +62,14 @@ def lex(src, fname):
                 if src[j] == '"': break
                 out.append(src[j]); j += 1
             toks.append(Tok('str', ''.join(out), fname, line, col, j + 1 - ls + 1)); i = j + 1; continue
-        m = re.compile(r'0[xX][0-9a-fA-F]+|\d+').match(src, i)
+        m = NUM_RE.match(src, i) if c.isdecimal() else None
         if m:
             toks.append(Tok('num', int(m.group(), 0), fname, line, col, col + len(m.group()))); i = m.end(); continue
-        m = re.compile(r'[A-Za-z_][A-Za-z_0-9]*').match(src, i)
+        m = ID_RE.match(src, i) if c in IDSTART else None
         if m:
             toks.append(Tok('id', m.group(), fname, line, col, col + len(m.group()))); i = m.end()
             continue
-        for p in PUNCT:
+        for p in PUNCT_AT.get(c, ()):
             if src.startswith(p, i):
                 toks.append(Tok('op', p, fname, line, col, col + len(p))); i += len(p)
                 if (p == '{' and len(toks) >= 2 and toks[-2].kind == 'id' and toks[-2].val == 'lossless'):

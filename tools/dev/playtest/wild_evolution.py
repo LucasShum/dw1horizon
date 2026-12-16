@@ -83,6 +83,11 @@ local function w16(x,v) if v<0 then v=v+65536 end w8(x,v);w8(x+1,math.floor(v/25
 local function event(s) WS.events[#WS.events+1]=s end
 local function stats(ent) if ent<0x80000000 or ent>=0x80200000 then return {{0,0,0,0,0,0}} end return {{s16(ent+0x38),s16(ent+0x3a),s16(ent+0x3c),s16(ent+0x3e),s16(ent+0x48),s16(ent+0x4c)}} end
 local function enemy(c,i) return u32({a('ENTITY_TABLE')}+4*u8(c+{ENTITY_IDS}+i)) end
+for _,fn in ipairs({{ {{'readFile',{a('readFile')}}}, {{'readFileSectors',{a('readFileSectors')}}}, {{'readVHBFileSectors',{a('readVHBFileSectors')}}} }}) do   -- a read that waits for the disc (the hitch): when, in the fight
+ WS.bp[#WS.bp+1]=PCSX.addBreakpoint(fn[2],'Exec',4,'sync-'..fn[1],function()
+  if WS.ticks and WS.ticks>0 then event('sync read '..fn[1]..' at tick '..WS.ticks..' active '..u8({A('BTL_WE')}+3)) end
+ end)
+end
 WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-evolution',function()
  if not ({loaded}) then return end
  local c=u32({a('COMBAT_DATA_PTR')})
@@ -129,11 +134,13 @@ WS.bp[#WS.bp+1]=PCSX.addBreakpoint({a('BTL_isBattleFinished')},'Exec',4,'wild-ev
    for i=1,n do local ent=enemy(c,i);if ent>=0x80000000 and ent<0x80200000 then local hp=s16(ent+0x48);w16(ent+0x4c,math.floor(hp*45/100)) end end
    event('enemies at 45 % at tick '..WS.ticks)
   end
-  if '{case}'=='noroom' or NAME=='lethal-noroom' then   -- every free block below the 0x4800 bytes the texture needs: the probe finds no room
-   WS.shrunk={{}};local f=u32({a('_freep')});local b=u32(f)
-   for k=1,256 do if u32(b+4)>0x8ff then WS.shrunk[#WS.shrunk+1]={{b,u32(b+4)}};w16(b+4,0x8ff);w16(b+6,0) end if b==f then break end b=u32(b) end
-   event('heap shrunk '..#WS.shrunk)
-  end
+ end
+ -- the target loads ahead, in the first ticks of the fight (weAhead): the heap is shrunk from tick 1, before the load
+ if ('{case}'=='noroom' or NAME=='lethal-noroom') and not WS.shrunkOnce and WS.ticks>=1 then
+  WS.shrunkOnce=true   -- every free block below the 0x4800 bytes the texture needs: the probe finds no room
+  WS.shrunk={{}};local f=u32({a('_freep')});local b=u32(f)
+  for k=1,256 do if u32(b+4)>0x8ff then WS.shrunk[#WS.shrunk+1]={{b,u32(b+4)}};w16(b+4,0x8ff);w16(b+6,0) end if b==f then break end b=u32(b) end
+  event('heap shrunk '..#WS.shrunk)
  end
  local settled=n>0   -- every enemy rolled and none waiting
  for i=1,n do if u8(we+10+i)%2==0 or u8(we+10+i)%8>=4 then settled=false end end
@@ -441,6 +448,10 @@ def run_case(e, a, case, base, out):
         elif shot and shot is not True and time.monotonic() > shot + 1.5:   # the new model or the aura after the reveal
             e.run('shot', str(out / f'{name}-reveal.png')); shot = True
             voice_change = voices(e, a.exe, e.ram(), e.run('lua', 'return tostring(WS.changed)'))
+            if e.has('BTL_WE'):   # the voices' state: lateVoice, vrun, vstate (BTL_WE + 88..90), the queue
+                _r = e.ram(); _w = e.A('BTL_WE') - 0x80000000; a_exe_map = a.exe + '.elf.map'
+                _sz = int(next(l.split()[2] for l in open(a.exe + '.elf.map') if l.strip().startswith('.data.BTL_WE ')), 16)
+                row['vdbg'] = _r[_w:_w + _sz].hex()
             if os.environ.get('WE_VRAM'):   # the VRAM and RAM after the change: the new model's texture and palette
                 subprocess.run([sys.executable, str(ROOT / 'tools/dev/emulator.py'), 'vram', str(out / f'{name}-vram.bin')], env=e.env, check=True)
                 (out / f'{name}-ram.bin').write_bytes(e.ram())
@@ -454,6 +465,7 @@ def run_case(e, a, case, base, out):
             for k in range(10):   # the box opens some 6 s later, then types a row a second
                 e.wait(1.5); e.run('shot', str(out / f'{name}-result-{k}.png'))
         if gs != 1:
+            if seen and e.peek('GAME_STATE', 'H', e.ram()) == 0: break   # the box closed meanwhile: a CONFIRM now would talk to a wild Digimon
             e.press('CONFIRM', 6)
         elif kind not in ('lose', 'flee') and parts[-1] != 'flee':
             e.press('CONFIRM', 3)
@@ -461,16 +473,28 @@ def run_case(e, a, case, base, out):
     else:
         ram = e.ram(); c = e.peek('COMBAT_DATA_PTR', 'I', ram) - 0x80000000
         we = e.A('BTL_WE') - 0x80000000 if e.has('BTL_WE') else 0
-        raise AssertionError(f'{name}: the battle did not end: {trail[::max(1, len(trail) // 15)]} {report(e)} BTL_WE={ram[we:we + 26].hex() if we else None} '
-                             f'NO_AI={e.peek("NO_AI_FLAG", "i", ram)} FIN={e.peek("FINISHING_ENTITY", "I", ram):#x} '
+        regs = [e.run('lua', f'return string.format("%08x", PCSX.getRegisters().{r})').strip() for r in ('pc', 'GPR.n.ra')]
+        raise AssertionError(f'{name}: the battle did not end: PC/RA {regs} {trail[::max(1, len(trail) // 15)]} {report(e)} BTL_WE={ram[we:we + 120].hex() if we else None} '
+                             f'LOADING={e.peek("MOD_BATTLE_LOADING", "b", ram)} NO_AI={e.peek("NO_AI_FLAG", "i", ram)} FIN={e.peek("FINISHING_ENTITY", "I", ram):#x} '
                              f'fighters (flatTimer, cooldown, senile, hpBuffer, speedBuffer, flags, moveRange, target, anim, animId)='
                              f'{[fighter_state(e, ram, c, k) for k in range(1 + ram[e.A("ENEMY_COUNT") - 0x80000000])]}')
+    for _ in range(30):   # first just wait: a CONFIRM next to a wild Digimon (screen 41's three) talks to it and starts another fight
+        _r = e.ram()
+        if e.peek('IS_SCRIPT_PAUSED', 'i', _r) == 1 and e.peek('TAMER_STATE', 'b', _r) == 0: break
+        trail.append(f'wait {_}s GS {e.peek("GAME_STATE", "H", _r)} TS {e.peek("TAMER_STATE", "b", _r)} SP {e.peek("IS_SCRIPT_PAUSED", "i", _r)} scr {e.peek("CURRENT_SCREEN", "h", _r)}')
+        e.wait(1)
+    if not e.in_control():   # a CONFIRM pressed as the box closed can open the partner's menu in the field: close it
+        for _ in range(3):
+            e.press('CANCEL', 6); e.wait(.6)
+            if e.in_control(): break
     if not e.in_control():
         ram = e.ram()
         state = {k: e.peek(k, f, ram) for k, f in (('GAME_STATE', 'H'), ('TAMER_STATE', 'b'), ('IS_SCRIPT_PAUSED', 'i'))}
         types = [(hex(p), struct.unpack_from('<I', ram, p - 0x80000000)[0]) for p in
                  (e.peek(f'ENTITY_TABLE+{4 * k}', 'I', ram) for k in range(2, 5)) if p >= 0x80000000]
         e.run('shot', str(out / f'{name}-nocontrol.png'))
+        state['wait'] = [x for x in trail if str(x).startswith('wait')][::6]
+        state['PC/RA/LOADING'] = [e.run('lua', f'return string.format("%08x", PCSX.getRegisters().{r})').strip() for r in ('pc', 'GPR.n.ra')] + [e.peek('MOD_BATTLE_LOADING', 'b', ram)]
         raise AssertionError(f'{name}: the field did not get control back: {state} entities {types} '
                              f'BTL_WE={ram[e.A("BTL_WE") - 0x80000000:e.A("BTL_WE") - 0x80000000 + 26].hex()} {report(e)}'[:1900])
     e.wait(3); e.run('shot', str(out / f'{name}-after.png'))   # the field after the fight, past a flight's fade-in: the old species back where it stood
@@ -517,6 +541,8 @@ def check(row, rules):
         assert t == f or new > old, row
     for k, (new, old, t, f) in row.get('voice_after', {}).items():    # and its own ones are back after the fight
         assert t == f or old > new, row
+    for x in row.get('events', []):   # no blocking disc read while an evolution plays (that was the hitch)
+        assert not (x.startswith('sync read') and not x.endswith('active 0')), (x, row)
     if name.split('-')[-1] in ('flee', 'lose'):
         assert row['money_after'] == row['money_before'], row
         assert any(x in ' '.join(row['events']) for x in ('run selected', 'partner at 0 HP')), row
@@ -621,11 +647,12 @@ def main():
                 row['ok'] = True
             except AssertionError as error:
                 row = row or dict(case=name)
-                row.update(ok=False, error=str(error)[:2000])
+                row.update(ok=False, error=str(error)[:300] + " ... " + str(error)[-2200:])
+                (a.out / f'{name}-failure.txt').write_text(str(error))   # whole, the log above keeps head and tail
                 try: e.run('shot', str(a.out / f'{name}-failure.png'))
                 except Exception: pass
             results.append(row)
-            print(json.dumps({k: v for k, v in row.items() if k not in ('events',)}), flush=True)
+            print(json.dumps({**{k: v for k, v in row.items() if k not in ('events',)}, 'sync': [x[10:] for x in row.get('events', []) if x.startswith('sync read')]}), flush=True)
             (a.out / 'results.json').write_text(json.dumps(results, indent=1) + '\n')
     finally:
         e.stop()

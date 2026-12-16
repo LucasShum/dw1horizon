@@ -238,6 +238,7 @@ def pack_units(ln):
 LINE_PX = 252          # renderString copies 252 px per row
 DRAW_LIMIT = 244       # drawGlyph skips glyphs that start at x >= 244 (TEXT_DRAW_LIMIT); the
                        # original text's last glyphs start at most at 240
+from ..news import progress
 from ..text.profiles import BINARY_ROW_UNITS
 LINE_UNITS = BINARY_ROW_UNITS        # 64-byte rows in TEXTBOX_LINES_BUFFER (the original reaches 32)
 ACCENTS = str.maketrans('áéíóúüïÁÉÍÓÚÜÏñÑçÇàèìòùÀÈÌÒÙ·«»', 'aeiouuiAEIOUUInNcCaeiouAEIOU.""')
@@ -1014,6 +1015,8 @@ def encode_instr(ins, labels, addr, opts, warn, sizing=False):
 
 
 def strip_comment(line):
+    if ';' not in line: return line.rstrip()
+    if '"' not in line: return line[:line.index(';')].rstrip()      # (no quote: the first ';' starts the comment)
     out = []; inq = False; i = 0
     while i < len(line):
         ch = line[i]
@@ -1043,6 +1046,10 @@ def parse_string_literal(s, where):
     return body
 
 
+LABEL_LINE = re.compile(r'^([A-Za-z_][\w.]*):\s*(.*)$')
+INSTR_LINE = re.compile(r'^([A-Za-z_]\w*)\s*(.*)$')
+
+
 def parse_script_text(text, fname):
     """Returns (sections, items, meta) where items = [('label', name) | ('ins', Instr)]."""
     items = []; secs = []; meta = {}
@@ -1059,7 +1066,7 @@ def parse_script_text(text, fname):
                     'SHOW_TEXTBOX', 'SET_SELECTION', 'TEXT', 'SELECT'):
                 raise BytecodeError(f'{where}: stray string (it must go below SHOW_TEXTBOX or SET_SELECTION)')
             items[-1][1].strings.append(parse_string_literal(st, where)); continue
-        m = re.match(r'^([A-Za-z_][\w.]*):\s*(.*)$', st)
+        m = LABEL_LINE.match(st)
         if m and not st.startswith('.'):
             items.append(('label', m.group(1), where)); st = m.group(2).strip()
             if not st:
@@ -1082,7 +1089,7 @@ def parse_script_text(text, fname):
             else:
                 raise BytecodeError(f'{where}: unknown directive {d}')
             continue
-        m = re.match(r'^([A-Za-z_]\w*)\s*(.*)$', st)
+        m = INSTR_LINE.match(st)
         if not m:
             raise BytecodeError(f'{where}: cannot parse: {st}')
         nm, rest = m.group(1).upper(), m.group(2)
@@ -1441,7 +1448,7 @@ def cmd_asm(src, dst, opts):
         meta, ents = read_lst(lst)
         meta['cabecera_path'] = os.path.join(src, meta['cabecera'])
         blobs = []; srcmap = {}
-        for n, fname, sec in ents:
+        for n, fname, sec in progress.items(ents, 'script', name=lambda e: e[1]):
             path = os.path.join(src, fname)
             c, m = assemble_script(open(path, encoding='utf-8').read(), fname, opts)
             if m.get('srcmap'): srcmap[n] = m['srcmap']

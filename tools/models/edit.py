@@ -297,27 +297,51 @@ def species_pins():
 
 
 # ------------------------------------------------------------------ commands
+def twin_model(a, manifest, twin):
+    """(MMD, TIM) of a twin species as the import provider makes it: the other species' body, recoloured."""
+    model, tim, _ = build(a, rows(manifest, [str(twin['species'])])[0])
+    module = importlib.import_module(twin['recolour'])
+    if hasattr(module, 'make'):
+        return module.make(model, tim)
+    return model, module.recolour(tim)
+
+
 def cmd_get(a):
-    row, = rows(load(MODELS), [a.id])
-    model, tim, _ = build(a, row)
+    manifest = load(MODELS)
+    row, = rows(manifest, [a.id])
+    twin = import_records()[str(row['id'])].get('twin')
+    if twin:
+        # the game's model is the twin's body recoloured; this row's own delta is not used (its replay is an older
+        # import on another skeleton: read with this species' bones it stops at an unknown animation opcode)
+        model, tim = twin_model(a, manifest, twin)
+    else:
+        model, tim, _ = build(a, row)
     out = Path(a.out or WORK / 'edit')
     out.mkdir(parents=True, exist_ok=True)
     stem = out / f'{row["id"]}-{row["name"]}'
     Path(f'{stem}.MMD').write_bytes(model)
     Path(f'{stem}.TIM').write_bytes(tim)
-    print(f'{stem}.MMD  {len(model)} B  sha256 {row["mmd"]["sha256"]}')
-    print(f'{stem}.TIM  {len(tim)} B  sha256 {row["tim"]["sha256"]}')
+    print(f'{stem}.MMD  {len(model)} B  sha256 {sha256(model)}')
+    print(f'{stem}.TIM  {len(tim)} B  sha256 {sha256(tim)}')
     print(f'look:  tools/animstudio.py sheet /tmp/{row["id"]}.png {stem}.MMD:{row["id"]}:{stem}.TIM --slot 2')
     overlay = import_records()[str(row['id'])].get('field_overlay')
     if overlay:
         print(f'note: in game its field slots come from the overlay {overlay} (tools/derive/steps/overlays.py), made '
               'on top of this model at build')
+    if twin:
+        print(f'note: {row["name"]} is species {twin["species"]}\'s body recoloured ({twin["recolour"]}); its own delta is not '
+              f'used, so edit species {twin["species"]} (its technique slots: content/models/imports/technique-clips.json)')
+        return
     print(f'store: tools/models/edit.py put {row["id"]} {stem}.MMD [{stem}.TIM]')
 
 
 def cmd_put(a):
     manifest = load(MODELS)
     row, = rows(manifest, [a.id])
+    twin = import_records()[str(row['id'])].get('twin')
+    if twin:
+        raise SystemExit(f'{row["id"]} {row["name"]} is species {twin["species"]}\'s body recoloured: its own delta is not '
+                         f'used; edit species {twin["species"]}')
     files = {'mmd': Path(a.mmd).read_bytes()}
     donor_text = None
     if getattr(a, 'repin_donors_from', None):
@@ -391,8 +415,7 @@ def cmd_check(a):
         try:
             twin = import_records()[str(row['id'])].get('twin')
             if twin:        # the body of another species with its own palette: the twin's files, recoloured
-                model, tim, _ = build(a, rows(manifest, [str(twin['species'])])[0])
-                tim = importlib.import_module(twin['recolour']).recolour(tim)
+                model, tim = twin_model(a, manifest, twin)
             else:
                 model, tim, _ = build(a, row)
             note = ''

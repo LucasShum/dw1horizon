@@ -326,6 +326,10 @@ class TMD:
 
 # ---------------------------------------------------------------- animations
 CHANNELS = ['sx', 'sy', 'sz', 'rx', 'ry', 'rz', 'tx', 'ty', 'tz']   # bit 14 → sx ... bit 6 → tz (anim.c:381-389)
+_CHANNEL_BITS = tuple((ch, 0x4000 >> i) for i, ch in enumerate(CHANNELS))
+_U16, _I16 = struct.Struct('<H').unpack_from, struct.Struct('<h').unpack_from
+_POSE6, _POSE9 = struct.Struct('<6h').unpack_from, struct.Struct('<9h').unpack_from
+_PACK_I16, _PACK_KEY = struct.Struct('<h').pack, struct.Struct('<Hh').pack
 
 
 class Anim:
@@ -342,43 +346,47 @@ class Anim:
     @classmethod
     def parse(cls, d, start, end, nbones):
         a = cls()
-        w0 = struct.unpack_from('<H', d, start)[0]
+        w0 = _U16(d, start)[0]
         a.frame_count, a.has_scale = w0 & 0x7FFF, bool(w0 & 0x8000)
         per = 9 if a.has_scale else 6
+        pose = _POSE9 if a.has_scale else _POSE6
         p = start + 2
         for _ in range(nbones - 1):
-            a.pose.append(list(struct.unpack_from('<%dh' % per, d, p))); p += 2 * per
-        H = lambda q: struct.unpack_from('<H', d, q)[0]
-        h = lambda q: struct.unpack_from('<h', d, q)[0]
+            a.pose.append(list(pose(d, p))); p += 2 * per
+        U16, I16, instrs = _U16, _I16, a.instrs
         while p + 2 <= end:
-            w = H(p)
+            w = U16(d, p)[0]
             op = w >> 12
             if w == 0:                       # frame 0 is never reached: end of the animation
-                a.instrs.append(dict(op='end')); p += 2
+                instrs.append(dict(op='end')); p += 2
                 break
             if op == 0:
-                ins = dict(op='key', frame=w & 0xFFF, bones=[]); p += 2
-                while p + 2 <= end and H(p) & 0x8000:
-                    b = H(p); div = h(p + 2); p += 4
+                bones = []
+                ins = dict(op='key', frame=w & 0xFFF, bones=bones); p += 2
+                while p + 2 <= end:
+                    b = U16(d, p)[0]
+                    if not b & 0x8000:
+                        break
+                    div = I16(d, p + 2)[0]; p += 4
                     vals = {}
-                    for i, ch in enumerate(CHANNELS):
-                        if b & (0x4000 >> i):
-                            vals[ch] = h(p); p += 2
-                    ins['bones'].append(dict(bone=b & 0x3F, div=div, vals=vals))
+                    for ch, bit in _CHANNEL_BITS:
+                        if b & bit:
+                            vals[ch] = I16(d, p)[0]; p += 2
+                    bones.append(dict(bone=b & 0x3F, div=div, vals=vals))
             elif op == 1:
                 ins = dict(op='loop_start', count=w & 0xFF, raw=w); p += 2
             elif op == 2:
-                ins = dict(op='loop_end', frame=w & 0xFFF, jump=H(p + 2)); p += 4
+                ins = dict(op='loop_end', frame=w & 0xFFF, jump=U16(d, p + 2)[0]); p += 4
             elif op == 3:
-                a1, a2, a3 = H(p + 2), H(p + 4), H(p + 6)
+                a1, a2, a3 = U16(d, p + 2)[0], U16(d, p + 4)[0], U16(d, p + 6)[0]
                 ins = dict(op='tex', frame=w & 0xFFF, src=(a1 >> 8, a1 & 0xFF), size=(a2 >> 8, a2 & 0xFF),
                            dst=(a3 >> 8, a3 & 0xFF)); p += 8
             elif op == 4:
-                a1 = H(p + 2)
+                a1 = U16(d, p + 2)[0]
                 ins = dict(op='sound', frame=w & 0xFFF, bank=a1 >> 8, note=a1 & 0xFF); p += 4
             else:
                 raise ValueError(f'unknown animation opcode {w:#06x} at {p:#x}')
-            a.instrs.append(ins)
+            instrs.append(ins)
         a.tail = bytes(d[p:end])
         return a
 
@@ -386,6 +394,7 @@ class Anim:
         out = bytearray(struct.pack('<H', self.frame_count | (0x8000 if self.has_scale else 0)))
         for v in self.pose:
             out += struct.pack('<%dh' % len(v), *v)
+        pack_h, pack_key = _PACK_I16, _PACK_KEY
         for ins in self.instrs:
             op = ins['op']
             if op == 'end':
@@ -393,14 +402,15 @@ class Anim:
             elif op == 'key':
                 out += struct.pack('<H', ins['frame'])
                 for b in ins['bones']:
+                    vals = b['vals']
                     m = 0
-                    for i, ch in enumerate(CHANNELS):
-                        if ch in b['vals']:
-                            m |= 0x4000 >> i
-                    out += struct.pack('<Hh', 0x8000 | m | b['bone'], b['div'])
+                    for ch, bit in _CHANNEL_BITS:
+                        if ch in vals:
+                            m |= bit
+                    out += pack_key(0x8000 | m | b['bone'], b['div'])
                     for ch in CHANNELS:
-                        if ch in b['vals']:
-                            out += struct.pack('<h', b['vals'][ch])
+                        if ch in vals:
+                            out += pack_h(vals[ch])
             elif op == 'loop_start':
                 out += struct.pack('<H', ins.get('raw', 0x1000 | ins['count']))
             elif op == 'loop_end':
@@ -570,19 +580,20 @@ class AnimPlayer:
         sample = self.ticks - 1
         P, M = self.pose, self.mom
         for b in range(self.nb):                                    # tickMomentum
+            Mb, Pb = M[b], P[b]
             for j in range(9):
-                m = M[b][j]
+                m = Mb[j]
                 if m[0] == 0 and m[1] == 0:
                     continue
                 if b == 0 and j >= 6:
                     break
-                v = P[b][j] + m[0]
+                v = Pb[j] + m[0]
                 if m[1]:
                     m[3] -= m[1]
                     if m[3] <= 0:
                         m[3] += m[2]
                         v += m[4]
-                P[b][j] = s16(v) if 3 <= j < 6 else v
+                Pb[j] = s16(v) if 3 <= j < 6 else v
         base = []                                                   # applyRootMomentum
         for i in range(3):
             m = M[0][6 + i]
@@ -1370,9 +1381,16 @@ def matrix_euler(M, prev=None, rx_hint=None):
     if prev is None:
         return [(v + 2048) % 4096 - 2048 for v in c1]
     best, cost = None, None
+    p0, p1, p2 = prev[:3] if len(prev) >= 3 else (None,) * 3
     for c in (c1, (c1[0] + 2048, 2048 - c1[1], c1[2] + 2048)):
-        u = [v + 4096 * round((p - v) / 4096) for v, p in zip(c, prev)]
-        k = sum(abs(a - b) for a, b in zip(u, prev))
+        if p0 is None:
+            u = [v + 4096 * round((p - v) / 4096) for v, p in zip(c, prev)]
+            k = sum(abs(a - b) for a, b in zip(u, prev))
+        else:
+            v0, v1, v2 = c
+            u = [v0 + 4096 * round((p0 - v0) / 4096), v1 + 4096 * round((p1 - v1) / 4096),
+                 v2 + 4096 * round((p2 - v2) / 4096)]
+            k = sum((abs(u[0] - p0), abs(u[1] - p1), abs(u[2] - p2)))
         if best is None or k < cost - 1e-9:
             best, cost = u, k
     return best
@@ -1546,11 +1564,13 @@ def fit_segments(Vs, forced=(), tol=0):
         lim = min([n, a + 0x7FFF] + [f for f in forced if f > a])
         lo, hi = [-1e18] * len(Vs), [1e18] * len(Vs)
         cands = []
+        base = [V[a] for V in Vs]
+        chans = list(zip(range(len(Vs)), Vs, base))
         for b in range(a + 1, lim + 1):
             k = b - a
             ok, stop = True, False
-            for c, V in enumerate(Vs):
-                d = V[b] - V[a]
+            for c, V, va in chans:
+                d = V[b] - va
                 if abs(d) > 0x7FFF:
                     stop = True
                     break
@@ -1560,7 +1580,7 @@ def fit_segments(Vs, forced=(), tol=0):
                 hi[c] = min(hi[c], (d + tol + 1) / k)
                 if lo[c] > hi[c] + 1e-9:
                     stop = True
-            if ok and not (stop and any(abs(V[b] - V[a]) > 0x7FFF for V in Vs)):
+            if ok and not (stop and any(abs(V[b] - va) > 0x7FFF for c, V, va in chans)):
                 cands.append(b)
             if stop:
                 break
@@ -1568,11 +1588,14 @@ def fit_segments(Vs, forced=(), tol=0):
         for b in reversed(cands):
             D = b - a
             good = True
-            for V in Vs:
-                d = V[b] - V[a]
+            for c, V, va in chans:
+                d = V[b] - va
                 sg, ad = (1 if d >= 0 else -1), abs(d)
-                if not all(abs(V[a + k] - V[a] - sg * (k * ad // D)) <= tol for k in range(1, D)):
-                    good = False
+                for k in range(1, D):
+                    if not abs(V[a + k] - va - sg * (k * ad // D)) <= tol:
+                        good = False
+                        break
+                if not good:
                     break
             if good:
                 best = b
@@ -1943,8 +1966,10 @@ def compare_anims(orig, new, nb, slot, max_ticks=6000):
 # ---------------------------------------------------------------- preview
 def mat_mul(a, b):
     # Keep sum's rounding and product order, without a generator per cell.
-    return [[sum((r[0] * b[0][j], r[1] * b[1][j], r[2] * b[2][j], r[3] * b[3][j]))
-             for j in range(4)] for r in a]
+    (a0, a1, a2, a3), (b0, b1, b2, b3), (c0, c1, c2, c3), (d0, d1, d2, d3) = b
+    return [[sum((r[0] * a0, r[1] * b0, r[2] * c0, r[3] * d0)), sum((r[0] * a1, r[1] * b1, r[2] * c1, r[3] * d1)),
+             sum((r[0] * a2, r[1] * b2, r[2] * c2, r[3] * d2)), sum((r[0] * a3, r[1] * b3, r[2] * c3, r[3] * d3))]
+            for r in a]
 
 
 def bone_matrices(m, pose):

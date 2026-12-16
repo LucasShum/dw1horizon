@@ -60,7 +60,9 @@ explains what to do when the sector count changes; recipes: docs/mods/maps.md):
                                                    disc) with the files inside, sector-aligned;
                                                    prints the absolute sector and size of each one
 """
-import base64, glob, json, math, os, re, struct, sys, zlib
+import base64, bisect, glob, json, math, os, re, struct, sys, zlib
+from bisect import bisect_left as _bisect_left
+from collections import Counter as _Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE_BASE = 0x80090000            # ram = file_offset + 0x80090000
@@ -111,9 +113,13 @@ def png_read(path, alpha=False):
         elif f == 3:
             for i in range(stride): cur[i] = (cur[i] + ((cur[i - bpp] if i >= bpp else 0) + prev[i]) // 2) & 255
         elif f == 4:
-            for i in range(stride):
-                a = cur[i - bpp] if i >= bpp else 0; b = prev[i]; c = prev[i - bpp] if i >= bpp else 0
-                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+            for i in range(min(bpp, stride)): cur[i] = (cur[i] + prev[i]) & 255   # no left neighbour (a = c = 0): b wins
+            for i in range(bpp, stride):
+                a = cur[i - bpp]; b = prev[i]; c = prev[i - bpp]
+                pa = b - c; pb = a - c; pc = pa + pb            # |pa|, |pb|, |pc| are the distances of a, b, c to a + b - c
+                if pa < 0: pa = -pa
+                if pb < 0: pb = -pb
+                if pc < 0: pc = -pc
                 cur[i] = (cur[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
         rows.append(cur); prev = cur
     if ct == 3:
@@ -644,25 +650,31 @@ def time_of_day_model(t, m=None):
     fade, so its saturation is drawn towards the originals' typical one in proportion to how little colour it has.
     Returns [None, (g, s), ...]; None where it cannot be fitted."""
     W, H, idx = t.image_indices(m)
-    cnt = [0] * 256
-    for r in idx:
-        for v in r: cnt[v] += 1
+    counted = _Counter()
+    for r in idx: counted.update(r)
+    cnt = [counted.get(v, 0) for v in range(256)]
     day = t.palette_rgb(0); out = [None]
     use = [i for i in range(256) if cnt[i] and t.cluts[0][i] & 0x7fff]
     if not use: return [None] * len(t.cluts)
     grey = [sum(day[i]) / 3 for i in range(256)]
     chroma = sum(cnt[i] * sum(abs(c - grey[i]) for c in day[i]) / 3 for i in use) / sum(cnt[i] for i in use)
     trust = chroma ** 2 / (chroma ** 2 + 12 ** 2)
+    # (per used entry, what every fit reads: the weight, the grey and the day colour's distance from it per channel;
+    # each fit computes its terms with the same operations in the same order as one written over cnt, day and grey)
+    weights = [math.sqrt(cnt[i]) for i in use]
+    greys = [grey[i] for i in use]
+    spread = [[day[i][ch] - grey[i] for i in use] for ch in range(3)]
     def fit(other, sat):
-        g = []
+        g, xs = [], []
         for ch in range(3):
             num = den = 0.0
-            for i in use:
-                w = math.sqrt(cnt[i]); x = grey[i] + sat * (day[i][ch] - grey[i])
+            x_ch = [y + sat * d for y, d in zip(greys, spread[ch])]
+            for w, x, i in zip(weights, x_ch, use):
                 num += w * x * other[i][ch]; den += w * x * x
-            g.append(num / den if den else 1.0)
-        err = sum(math.sqrt(cnt[i]) * sum((other[i][ch] - g[ch] * (grey[i] + sat * (day[i][ch] - grey[i]))) ** 2
-                                          for ch in range(3)) for i in use)
+            g.append(num / den if den else 1.0); xs.append(x_ch)
+        g0, g1, g2 = g; x0, x1, x2 = xs
+        err = sum(w * sum(((other[i][0] - g0 * a) ** 2, (other[i][1] - g1 * b) ** 2, (other[i][2] - g2 * c) ** 2))
+                  for w, a, b, c, i in zip(weights, x0, x1, x2, use))
         return err, g
     for k in range(1, len(t.cluts)):
         other = t.palette_rgb(k)
@@ -709,17 +721,25 @@ def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
         target = [bgr555_to_rgb(c) for c in t.cluts[0]]; mode = 'RGB'; pref = None
     else:
         target = t.palette_rgb(0); pref = orig
-    cache = {}
+    # nearest palette colour (weights 3, 4, 2; the lowest index on a tie), looked for outward from the colours whose
+    # green is closest: once the green gap alone costs more than the best so far, no colour further out can win
+    order = sorted(range(len(target)), key=lambda i: (target[i][1], i))
+    gs = [target[i][1] for i in order]; n_target = len(order)
     def nearest(r, g, b):
-        k = (r, g, b)
-        v = cache.get(k)
-        if v is None:
-            best = 1 << 30
-            for i, (pr, pg, pb) in enumerate(target):
-                dd = (pr - r) ** 2 * 3 + (pg - g) ** 2 * 4 + (pb - b) ** 2 * 2
-                if dd < best: best, v = dd, i
-            cache[k] = v
+        best = 1 << 30; v = None
+        up = bisect.bisect_left(gs, g); down = up - 1
+        while True:
+            gu = 4 * (gs[up] - g) ** 2 if up < n_target else best + 1
+            gd = 4 * (g - gs[down]) ** 2 if down >= 0 else best + 1
+            if gu > best and gd > best: break
+            if gu <= gd: i = order[up]; up += 1
+            else: i = order[down]; down -= 1
+            pr, pg, pb = target[i]
+            dd = (pr - r) ** 2 * 3 + (pg - g) ** 2 * 4 + (pb - b) ** 2 * 2
+            if dd < best or dd == best and i < v: best, v = dd, i
         return v
+    target_bytes = [bytes(c) if len(c) == 3 else None for c in target]   # the pixels compared as 3 bytes
+    by_rgb = {}
     out = []
     same_pal = mode == 'P' and pal is not None and [tuple(c) for c in pal[:256]] == [tuple(c) for c in target[:len(pal)]]
     for y in range(H):
@@ -729,12 +749,15 @@ def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
         if mode == 'P': r = bytearray(b for v in r for b in pal[v])
         line = bytearray(W)
         o = pref[y] if pref is not None else None
+        rb = bytes(r)
         for x in range(W):
-            rgb = (r[3 * x], r[3 * x + 1], r[3 * x + 2])
-            if o is not None and target[o[x]] == rgb:
+            rgb = rb[3 * x:3 * x + 3]
+            if o is not None and target_bytes[o[x]] == rgb:
                 line[x] = o[x]                        # unchanged pixel: keep the original index
             else:
-                line[x] = nearest(*rgb)
+                v = by_rgb.get(rgb)
+                if v is None: v = by_rgb[rgb] = nearest(*rgb)
+                line[x] = v
         out.append(line)
     pos, _, _ = t.layout(m)
     for (c, rr), tile in zip(pos, t.tiles):
@@ -1111,18 +1134,31 @@ class Requant:
         """The palette indices never chosen (a caller may set them after construction: `rq.skip = ...`)."""
         self._skip = indices
         self._cands = [(i, c) for i, c in enumerate(self.pal) if i not in indices]
+        self._by_red = sorted((c[0], i, c[1], c[2]) for i, c in self._cands)
+        self._reds = [c[0] for c in self._by_red]
 
     def __call__(self, r, g, b):
+        """The lowest index of the smallest weighted distance (what one pass over the palette in index order finds),
+        searched outwards from the pixel's red: every candidate further in red than the best distance allows is
+        skipped, as its red term alone exceeds it."""
         k = (r, g, b); v = self.cache.get(k)
         if v is None:
-            best = 1 << 30
-            for i, (pr, pg, pb) in self._cands:
+            rows, reds = self._by_red, self._reds
+            hi = _bisect_left(reds, r); lo = hi - 1; n = len(rows); best = 1 << 30
+            while True:
+                if lo >= 0 and (hi >= n or r - reds[lo] < reds[hi] - r):
+                    j = lo; lo -= 1
+                elif hi < n:
+                    j = hi; hi += 1
+                else:
+                    break
+                pr, i, pg, pb = rows[j]
                 dd = (pr - r) ** 2 * 3
-                if dd >= best: continue          # (the other terms only add: this one cannot be the nearest)
+                if dd > best: break                    # (every row left is at least as far in red)
                 dd += (pg - g) ** 2 * 4
-                if dd >= best: continue
+                if dd > best: continue
                 dd += (pb - b) ** 2 * 2
-                if dd < best: best, v = dd, i
+                if dd < best or (dd == best and i < v): best, v = dd, i
             self.cache[k] = v
         return v
 
@@ -1144,20 +1180,33 @@ class RequantTimes(Requant):
         live = [p for M, p in zip(self.models, self.pals) if M is not None]
         self._live = [M for M in self.models if M is not None]
         self._rows = [(i, self.pal[i], tuple(p[i] for p in live)) for i in range(len(self.pal)) if i not in self.skip]
+        self._rows_by_red = sorted((c[0], i, c, others) for i, c, others in self._rows)
+        self._row_reds = [row[0] for row in self._rows_by_red]
 
     def __call__(self, r, g, b):
+        """The lowest index of the smallest distance (what one pass over the rows in index order finds), searched
+        outwards from the pixel's red as Requant does: the day term alone bounds what a row further in red can reach."""
         k = (r, g, b); v = self.cache.get(k)
         if v is None:
             targets = [apply_model(M, (r, g, b)) for M in self._live]
-            best = None
-            for i, (pr, pg, pb), others in self._rows:
+            rows, reds = self._rows_by_red, self._row_reds
+            hi = _bisect_left(reds, r); lo = hi - 1; n = len(rows); best = None
+            while True:
+                if lo >= 0 and (hi >= n or r - reds[lo] < reds[hi] - r):
+                    j = lo; lo -= 1
+                elif hi < n:
+                    j = hi; hi += 1
+                else:
+                    break
+                _, i, (pr, pg, pb), others = rows[j]
+                if best is not None and (pr - r) ** 2 * 6 > best: break     # (every row left is at least as far in red)
                 dd = 2 * ((pr - r) ** 2 * 3 + (pg - g) ** 2 * 4 + (pb - b) ** 2 * 2)
-                if best is not None and dd >= best: continue      # (what follows only adds)
+                if best is not None and dd > best: continue      # (what follows only adds)
                 for (tr, tg, tb), (pr, pg, pb) in zip(targets, others):
                     dd += (pr - tr) ** 2 * 3 + (pg - tg) ** 2 * 4 + (pb - tb) ** 2 * 2
-                    if best is not None and dd >= best: break
+                    if best is not None and dd > best: break
                 else:
-                    if best is None or dd < best: best, v = dd, i
+                    if best is None or dd < best or (dd == best and i < v): best, v = dd, i
             self.cache[k] = v
         return v
 

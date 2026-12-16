@@ -136,6 +136,8 @@ class Screen:
         self.logf = open(log_path, 'w', encoding='utf-8', errors='replace')
         self.t0 = time.time()
         self.cur, self.cur_t0, self.frac, self.measured = None, self.t0, 0.0, False
+        self.detail, self.news = '', self.t0          # derive's own progress line (DERIVE_PROGRESS) and when any came
+        self.detail_logged = 0.0
         self.done_w, self.done_t = 0.0, 0.0           # weight and seconds of the phases finished
         self.finished = set()
         self.shown, self.width_shown, self.closed = None, 0, False
@@ -158,6 +160,7 @@ class Screen:
         """Output of a tool the patcher runs (derive): to the log, and with --verbose to the screen."""
         _check_cancel()
         with self.lock:
+            self.news = time.time()
             if self.logf:
                 self.logf.write(text); self.logf.flush()
             if self.verbose:
@@ -183,6 +186,7 @@ class Screen:
             for k in self.keys[:self.keys.index(key)]:
                 self._finish(k, now)
             self.cur, self.cur_t0, self.frac, self.measured = key, now, 0.0, False
+            self.detail, self.news = '', now
             self._draw(force=True)
 
     def step_done(self, name):
@@ -203,6 +207,15 @@ class Screen:
                 now = time.time()
                 self._finish(k, now)
                 self.frac, self.measured = 1.0, True
+
+    def say(self, detail):
+        """derive's progress line: what exactly it is doing now (a step, a unit, an item, a micro-step)."""
+        _check_cancel()
+        with self.lock:
+            self.detail, self.news = detail, time.time()
+            if self.logf and self.news - self.detail_logged >= 5:   # (the log keeps one every 5 s: where a stop was)
+                self.detail_logged = self.news
+                self.logf.write(f'[{clock(self.news - self.t0)}] progress: {detail}\n'); self.logf.flush()
 
     def part(self, f):
         _check_cancel()
@@ -239,7 +252,8 @@ class Screen:
             f = self.fraction(now)
             left = max(0.0, (1 - f) * self.total * self._rate(now, current=True)) if self.cur else 0.0
             return dict(fraction=f, phase=self.cur, words=self.words.get(self.cur, 'starting'),
-                        elapsed=now - self.t0, left=left, closed=self.closed)
+                        elapsed=now - self.t0, left=left, closed=self.closed,
+                        detail=self.detail, quiet=now - self.news)
 
     def line(self, now=None):
         now = now or time.time()
@@ -259,6 +273,9 @@ class Screen:
         tails = [f'{clock(el)} so far, about {clock(left)} left', f'about {clock(left)} left', ''] if f > 0.02 else \
             [f'{clock(el)} so far', '']
         text = next((head + '  ' + t for t in tails if t and len(head) + 2 + len(t) <= cols), head)
+        if self.detail and len(text) + 5 < cols:
+            enc = getattr(self.out, 'encoding', None) or 'ascii'   # (a console's code page may lack the detail's marks)
+            text += '  - ' + self.detail.encode(enc, 'replace').decode(enc, 'replace')
         return text[:cols], f
 
     def _draw(self, force=False):
@@ -1287,6 +1304,7 @@ def copy_program_runtime(out, bundle):
         if source not in bundle: bundle.append(source)
 
 
+PROGRESS = 'progress: '   # derive's progress lines (DERIVE_PROGRESS=1, tools/derive/progress.py): the screen, not the log
 STEP_DONE = re.compile(r'^derive (\S+)(?: \(\S+\))?: \d+ files, ([\d.]+) s$')   # current and recorded step logs
 
 
@@ -1496,6 +1514,8 @@ def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_di
     # UTF-8 mode: the logs' Spanish text on a console whose code page is not UTF-8)
     env = dict(os.environ if release_env is None else release_env,
                PYTHONDONTWRITEBYTECODE='1', PYTHONUNBUFFERED='1', PYTHONUTF8='1')
+    if SCREEN is not None and not record:
+        env['DERIVE_PROGRESS'] = '1'                   # what exactly it is doing, item by item (shown, not logged)
     # Packages replay in their private tree, independent of developer caches.
     for name in ('DW_BUILD_CACHE', 'DW_RECORD_CACHE', 'DW_CACHE_DIR', 'DW_CLEAN_NATIVE'):
         if release_env is None or name not in ('DW_BUILD_CACHE', 'DW_RECORD_CACHE'):
@@ -1531,6 +1551,10 @@ def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_di
         with measurement:
             for raw in _derive_lines(p, job):
                 line = raw.decode('utf-8', 'replace').replace('\r\n', '\n')
+                if line.startswith(PROGRESS):
+                    if SCREEN is not None:
+                        SCREEN.say(line[len(PROGRESS):].strip())
+                    continue
                 lines.append(line)
                 if lf: lf.write(line)
                 if SCREEN is not None:
@@ -1714,7 +1738,8 @@ STEP_WORDS = dict(models='building the Digimon models', imports='importing the D
                   maps='building the new maps', retouch='retouching the maps', story='compiling the story',
                   screens='adding the new screens', localize='translating the images', signs='translating the map signs',
                   balance='placing the wild Digimon', storycopies='copying the story\'s maps',
-                  plan='listing the files')
+                  plan='listing the files', cards='drawing the cards', curling='drawing the curling banners',
+                  effects='aiming the technique effects', tamer='dressing the Tamer')
 TIMINGS = dict(check=2, tools=1, read=1, holes=0.2, write=15, result=0.3,
                steps=[['models', 20], ['overlays', 25], ['species', 17], ['sound', 2], ['title', 0], ['maps', 37],
                       ['retouch', 4], ['story', 17], ['screens', 7], ['localize', 6], ['signs', 18], ['balance', 4],

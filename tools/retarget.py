@@ -59,7 +59,9 @@ UNITS = 4096 / (2 * math.pi)
 
 
 def m3mul(a, b):
-    return [[sum((r[0] * b[0][j], r[1] * b[1][j], r[2] * b[2][j])) for j in range(3)] for r in a]
+    (x0, x1, x2), (y0, y1, y2), (z0, z1, z2) = b
+    return [[sum((r[0] * x0, r[1] * y0, r[2] * z0)), sum((r[0] * x1, r[1] * y1, r[2] * z1)),
+             sum((r[0] * x2, r[1] * y2, r[2] * z2))] for r in a]
 
 
 def m3t(a):

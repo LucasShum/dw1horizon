@@ -39,6 +39,7 @@ import sys
 import urllib.request
 
 from tools.image import Image
+from tools.derive import progress
 
 ROOT = _ImagePath(__file__).resolve().parents[1]
 ART = _ImagePath(os.environ.get('CARD_ORIGINALS') or ROOT / 'build' / 'cards-originals')   # generated art as it came (2K PNG, not committed)
@@ -525,16 +526,20 @@ def compose(card_def, number, preview=False):
     src = kept_path(card_def)
     if preview and not src.exists():
         src = art_path(card_def)
+    progress.say('opening the art')
     art = window_crop(Image.open(src).convert('RGB'))
     x0, y0, x1, y1 = WIN
     ww, hh = x1 - x0 + 1, y1 - y0 + 1
+    progress.say('scaling the art')
     art = art.resize((ww, hh), Image.Resampling.LANCZOS)
     card = Image.new('RGB', (W, H), (0, 0, 0))
     spec = card_def.get('frame') or ELEMENTS[element_of(sp)][0]
     card.paste(art, (x0, y0))
+    progress.say('drawing the frame')
     draw_frame(card, spec)
     # number left, name centred in the rest of the bar
     dark = FRAMES[spec]['dark']
+    progress.say('writing the number and name')
     x = put_number(card, 9, 165, number, dark)
     m, tw = text_mask(sp['name'])
     put_text(card, max(x + 4, min(round(92 - tw / 2), 144 - tw)), 165, sp['name'], shadow=dark)
@@ -543,7 +548,9 @@ def compose(card_def, number, preview=False):
 
 def to_indexed(card):
     """Quantize to the card's 256 colours of 15 bits: (indices, clut as 16-bit words). Index 0 stays black."""
+    progress.say('15-bit colours')
     px = [tuple((c >> 3) << 3 | (c >> 5) for c in p) for p in card.getdata()]
+    progress.say('reducing to 256 colours')
     q = Image.frombytes('RGB', card.size, bytes(c for p in px for c in p)).quantize(255)
     pal = (q.getpalette() or []) + [0] * 765   # a flat image gets a palette shorter than 255 colours
     idx = [i + 1 for i in q.getdata()]
@@ -557,6 +564,7 @@ def to_indexed(card):
 def tim(card_def, number):
     """The card as one 0x7000-byte entry of a card archive: the 150x180 8 bpp TIM of CARD.ALL."""
     idx, clut = to_indexed(compose(card_def, number))
+    progress.say('encoding the TIM')
     head = struct.pack('<II', 0x10, 9) + struct.pack('<I4H', 524, 448, 511, 256, 1) + struct.pack('<256H', *clut)
     head += struct.pack('<I4H', 27012, 576, 256, 75, 180)
     return (head + idx).ljust(0x7000, b'\0')

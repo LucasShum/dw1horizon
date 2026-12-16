@@ -3,6 +3,7 @@
 # Record Keeper's hints (script 211, section 8: the library Angemon's talk in the city jumps to), until the water keeps
 # the door by itself and Angemon goes home (city/jijimons-house.py).
 from dw import *
+from dw.names import *
 from ...state import root3, thaw_told
 
 melted = new_screen(311, map="build/what-the-island-forgot-maps/screens/VALT02.MAP")
@@ -20,4 +21,7 @@ def the_thaw():
 @keeper.on_talk
 def keeps_the_door():
     say("I keep the door now. If you ever lose your way, come and see me.")
-    jump_to_script(211, 8)        # the Record Keeper's hints, as Angemon gives them in Jijimon's house
+    if record_keeper_intro_seen:
+        jump_to_script(204, 60)   # the Record Keeper's hints with a clue for each new resident (arcs/residents/record-keeper.py)
+    else:
+        jump_to_script(211, 8)    # the game's intro first, as Angemon gives it in Jijimon's house

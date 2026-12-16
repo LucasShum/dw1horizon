@@ -23,6 +23,9 @@ more model, so Hawkmon, Pumpkinmon and Triceramon moved too.
 | `mushroomon.py` | Mushroomon | Mt. Panorama Spore Area 234 | Fight. |
 | `phantomon.py` | Phantomon | Grey Lord's Mansion 56 | Fight, from 20:00. |
 | `pumpkinmon.py` | Pumpkinmon | Toy Mansion 147 | Fight, from 20:00. |
+| `record-keeper.py` | none | Angemon's Record Keeper talk once the intro is told (Jijimon's house 205 jumps to section 60 of library 204, then 216; the Sanctuary keeper too) | The game's clues first, then one oblique clue for each resident below that has none, three a talk. "All the Digimon have gathered" only with the whole visible roster. |
+| `record-keeper-new.py` | none | The new residents' clues, section 60 of library 216 | See record-keeper.py: the chain goes on there while fewer than three clues have been told. |
+| `record-keeper-talk.py` | Angemon (205) | His talk jumps to the clue chain once the game's intro has been told | See record-keeper.py. |
 | `starmon.py` | Starmon | Dragon Eye Lake 8, the upper shore | Fight. |
 | `tapirmon.py` | Tapirmon | Dragon Eye Lake 6 | Wakes on the second talk. |
 | `triceramon.py` | Triceramon | Ancient Speedy Region 87 | Hard fight. |

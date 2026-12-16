@@ -241,12 +241,17 @@ class Program(Ext):
                 if not 0 <= n.num <= 254: raise err(n, 'entity number out of range')
                 npcs[n.name] = str(n.num); info['entities'][n.name.lower()] = str(n.num)
         shared = self.__dict__.setdefault('shared_names', {}).setdefault(sid, {})
-        def scan(x):                                   # `shared NAME:` labels inside the events
-            if isinstance(x, Node):
-                if x.kind == 'label' and getattr(x, 'shared', False): yield x
-                for v in x.__dict__.values(): yield from scan(v)
-            elif isinstance(x, (list, tuple)):
-                for v in x: yield from scan(v)
+        def scan(x):                                   # `shared NAME:` labels inside the events (depth first, in order)
+            todo = [x]; inner = (Node, list, tuple)
+            while todo:
+                x = todo.pop()
+                if isinstance(x, Node):
+                    if x.kind == 'label' and getattr(x, 'shared', False): yield x
+                    kids = list(x.__dict__.values())
+                elif isinstance(x, (list, tuple)): kids = x
+                else: continue
+                kids = [v for v in kids if isinstance(v, inner)]; kids.reverse()      # (a string or number holds no label)
+                todo.extend(kids)
         for n in it.body:
             for lab in ([n] if n.kind == 'shared' else scan(n.body) if n.kind == 'event' else []):
                 if lab.name in shared:

@@ -38,15 +38,22 @@ class LabelOverflow(ValueError):
     """A label's letters at their own size do not fit its cell (labels are never scaled)."""
 
 
+_CHINESE_TABLES = {}                           # font file -> {char: rows of # and .}
+
+
 def native(text, maxh=11):
     """-> the label's letters in font B (Chinese: the 8x8 UI font for a cell under 12 rows, else the 12-row one) at
     their own size, empty rows above and below cropped"""
     chinese = any('\u3400' <= char <= '\u9fff' for char in text)
     if chinese:
         from tools.chinese import read_json, variant
-        data = read_json(os.path.join(ROOT, variant(SCRIPT[0])['ui_font' if maxh < 12 else 'font']))['glyphs']
-        table = {char:[''.join('#' if not (bits & (0x8000 >> x)) else '.' for x in range(row[0]))
-                       for bits in row[1:]] for char,row in data.items()}
+        path = os.path.join(ROOT, variant(SCRIPT[0])['ui_font' if maxh < 12 else 'font'])
+        table = _CHINESE_TABLES.get(path)
+        if table is None:                          # (every glyph drawn once per font, not once per label)
+            data = read_json(path)['glyphs']
+            table = _CHINESE_TABLES[path] = {
+                char:[''.join('#' if not (bits & (0x8000 >> x)) else '.' for x in range(row[0])) for bits in row[1:]]
+                for char,row in data.items()}
     else:
         table = glyphs()
     height = len(next(iter(table.values())))

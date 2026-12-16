@@ -16,6 +16,7 @@ def build():
     def c(i): v=pal[i]; return None if v==0 else ((v&31)<<3,((v>>5)&31)<<3,((v>>10)&31)<<3)
     def red(i): v=c(i); return v and v[0]>v[1]+50
     opaque=[i for i in range(256) if pal[i]!=0]
+    near={}   # colour -> the nearest opaque entry (the first of the nearest), each colour searched once
     rects=[]
     for text,x0,y0 in LINES:
         cov,W=frfont.layout(text)
@@ -26,7 +27,9 @@ def build():
             if red(cur): continue          # tagline stays under the red CUP, as in the original
             under=c(cur) or (0,0,0)
             ink=col(Y); v=tuple(under[j]*(1-a)+ink[j]*a for j in range(3))
-            d[Y*w+X]=min(opaque,key=lambda i:sum((p-q)**2 for p,q in zip(c(i),v)))
+            n=near.get(v)
+            if n is None: n=near[v]=min(opaque,key=lambda i:sum((p-q)**2 for p,q in zip(c(i),v)))
+            d[Y*w+X]=n
         rects.append((text,[x0,y0,W,13]))
     return w,h,d,pal,o,rects
 if __name__=='__main__':
