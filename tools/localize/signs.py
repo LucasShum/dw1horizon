@@ -62,13 +62,14 @@ def sign_mask(orig, new, w, h, inside=None):
     d = [255 if abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) > THRESHOLD else 0 for a, b in zip(orig, new)]
     if inside is not None:
         d = [v if i else 0 for v, i in zip(d, inside)]
-    out = [0] * (w * h)
+    # (a 3 x 3 maximum is the maximum along each row, then along each column; the values are only 0 and 255)
+    rows = []
     for y in range(h):
-        rows = [d[yy * w:(yy + 1) * w] for yy in (max(0, y - 1), y, min(h - 1, y + 1))]
-        for x in range(w):
-            x0, x1 = max(0, x - 1), min(w, x + 2)
-            if any(r[xx] for r in rows for xx in range(x0, x1)):
-                out[y * w + x] = 255
+        r = d[y * w:(y + 1) * w]
+        rows.append([a | b | c for a, b, c in zip(r[:1] + r[:-1], r, r[1:] + r[-1:])])
+    out = []
+    for y in range(h):
+        out += [a | b | c for a, b, c in zip(rows[max(0, y - 1)], rows[y], rows[min(h - 1, y + 1)])]
     return out
 
 

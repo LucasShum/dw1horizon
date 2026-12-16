@@ -38,6 +38,11 @@ def text_box(c,k):
     r=max(runs,key=lambda r:r[1]-r[0]); return tuple(r)
 def build(k,name,gap=1):
     c=load(k); w=c['w']; d=bytearray(c['data']); pal=[c15(v) for v in c['pal']]
+    near={}   # colour -> the nearest palette entry 1..255 (the first of the nearest), each colour searched once
+    def nearest(col):
+        i=near.get(col)
+        if i is None: i=near[col]=min(range(1,256),key=lambda i:dist(pal[i],col))
+        return i
     from collections import Counter
     bg=Counter(d[y*w+x] for y in range(163,176) for x in range(30,146)).most_common(1)[0][0]
     x0,x1=text_box(c,k)
@@ -52,7 +57,7 @@ def build(k,name,gap=1):
             if L==R: d[y*w+x]=L
             else:
                 t=(x-e0+1)/(e1-e0+2); col=tuple(pal[L][j]*(1-t)+pal[R][j]*t for j in range(3))
-                d[y*w+x]=min(range(1,256),key=lambda i:dist(pal[i],col))
+                d[y*w+x]=nearest(col)
     if not name: return c,d,None
     m,W=cardfont.mask(name,gap)
     tw=W+2  # with shadow
@@ -75,7 +80,7 @@ def build(k,name,gap=1):
         assert XMIN<=x<=XMAX and 163<=y<=175,(k,name,x,y)
         cand=[ink,sh,bg]+tset
         best=min(cand,key=lambda i:dist(pal[i],col))
-        if dist(pal[best],col)>300: best=min(range(1,256),key=lambda i:dist(pal[i],col))
+        if dist(pal[best],col)>300: best=nearest(col)
         d[y*w+x]=best
     return c,d,(left,Y0,tw,10)
 def toimg(c,d):

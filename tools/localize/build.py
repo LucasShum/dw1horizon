@@ -71,7 +71,8 @@ def tim_rgb(data, entry=0):
     clut = list(struct.unpack_from('<%dH' % cw, data, p + 12))
     pos, bpp, w, h = tim_entries(data)[entry]
     def c15(v): return (0, 0, 0, 0) if v == 0 else ((v & 31) << 3, ((v >> 5) & 31) << 3, ((v >> 10) & 31) << 3, 255)
-    return w, h, [c15(clut[i]) for i in data[pos:pos + w * h]], p + 12, clut
+    rgba = [c15(v) for v in clut]
+    return w, h, [rgba[i] for i in data[pos:pos + w * h]], p + 12, clut
 
 
 def put_rgb(data, px, transparent):
