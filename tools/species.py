@@ -51,6 +51,12 @@ Every key of the format is in docs/mods/species.md. Other tools read species thr
 species_record(), table_rows(), extra_rows(), model_size(), wild_stats().
 """
 import argparse, collections, copy, csv, glob, json, os, re, struct, subprocess, sys
+try:
+    from tools.derive import progress      # the build's news (nothing when off)
+except ImportError:                        # a lone run of this script has no `tools` package
+    class progress:
+        say = staticmethod(lambda text='': None)
+        items = staticmethod(lambda seq, what, name=None: seq)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -1835,7 +1841,7 @@ def build(out=OUT, content=None, quiet=False, select=None):
     first_records = 1 + INDEX_SECTORS
     rec_sectors = -(-count * RECORD_SIZE // SECTOR)
     sector = first_records + rec_sectors
-    for t in sorted(species):
+    for t in progress.items(sorted(species), 'DIGI.DAT species', name=lambda t: species[t].get('name')):
         s = species[t]; r = species_record(s)
         model, mpath = species_model(s); tex = species_texture(s)
         tex, model, flat = flat_texture(s, model, len(r['bones']), tex)     # (a model whose UV islands made room changes)
@@ -1876,7 +1882,7 @@ def build(out=OUT, content=None, quiet=False, select=None):
         try:
             import portraits
             icons = [portraits.fallback_icon()]
-            for t in drawn:
+            for t in progress.items(drawn, 'icon', name=lambda t: species.get(t, allsp[t]).get('name')):
                 s = species.get(t, allsp[t])
                 try:
                     icons.append(portraits.species_icon(s))

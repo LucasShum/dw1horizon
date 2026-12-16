@@ -259,6 +259,7 @@ def sized_natives(S, out, models, root):
         row = rows.get(str(t))
         if row is None or str(t) in baked:
             continue
+        progress.say(f'sizing {t} {s.get("name", "")}')
         if t >= S.NUM_ORIGINAL and '_npc_original' not in s:
             raise SystemExit(f'sizes.json {t}: an added species outside the imports has no size path')
         m = s['model']
@@ -306,10 +307,12 @@ def build(ctx):
             sel += ' ' + os.path.relpath(p.folder(ctx), ctx.root)  # (the selection splits on spaces; the folder's path may have them)
         sel += ' ' + env.get('EXTRA_SPECIES', '')
         out = ctx.path('species')
+        progress.say('choosing the species')
         ids = S.select(sel, out, ctx.path('models'))
         print('species', ids)
         ro = {t for t, s in S.load_content(out).items() if S.is_record_original(s)}
         if ro:
+            progress.say('the recorded originals')
             got = pinned(ctx, RecordOriginals(S), ro)
             # Route the selected records to this build's generated files before
             # measuring models, drawing icons or assembling DIGI.DAT.
@@ -337,6 +340,7 @@ def build(ctx):
             m['file'] = os.path.relpath(path, ctx.root)
             del m['slot_aliases']
             S.write_file(os.path.join(out, S.file_name(s)), s)
+        progress.say('sizing the disc species')
         sized = sized_natives(S, out, ctx.path('models'), ctx.root)
         if sized:
             print('sized disc species:', ' '.join(f'{t} {h0}->{h1}' for t, (h0, h1) in sorted(sized.items())))
@@ -345,6 +349,7 @@ def build(ctx):
         if pmm:
             pmm = int(pmm, 0)
         else:
+            progress.say('measuring the partner models')
             need = S.max_partner_model(out)
             for _, _, f in S.disc_files(out, replace_models=True):
                 need = max(need, os.path.getsize(S.resolve_path(f)))
@@ -369,7 +374,9 @@ def build(ctx):
                     shutil.copyfile(os.path.join(icons, f), os.path.join(portraits.CACHE, f))
                     n += 1
             print(f'icons: {n} drawn by the overlays step')
+        progress.say('DIGI.DAT')
         S.build(ctx.path('DIGI.DAT'), out)
+        progress.say('ALLTIM.TIM flat sprites')
         # the originals drawn with their disc texture that have no flat sprite get one (tools/flatsprite.py)
         print('ALLTIM.TIM flat sprites:', S.build_alltim(ctx.path('ALLTIM.TIM'), out))
     ctx.lines.append(log.getvalue().rstrip('\n'))
