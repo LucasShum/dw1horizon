@@ -238,6 +238,7 @@ def pack_units(ln):
 LINE_PX = 252          # renderString copies 252 px per row
 DRAW_LIMIT = 244       # drawGlyph skips glyphs that start at x >= 244 (TEXT_DRAW_LIMIT); the
                        # original text's last glyphs start at most at 240
+from ..news import progress
 from ..text.profiles import BINARY_ROW_UNITS
 LINE_UNITS = BINARY_ROW_UNITS        # 64-byte rows in TEXTBOX_LINES_BUFFER (the original reaches 32)
 ACCENTS = str.maketrans('áéíóúüïÁÉÍÓÚÜÏñÑçÇàèìòùÀÈÌÒÙ·«»', 'aeiouuiAEIOUUInNcCaeiouAEIOU.""')
@@ -1441,7 +1442,7 @@ def cmd_asm(src, dst, opts):
         meta, ents = read_lst(lst)
         meta['cabecera_path'] = os.path.join(src, meta['cabecera'])
         blobs = []; srcmap = {}
-        for n, fname, sec in ents:
+        for n, fname, sec in progress.items(ents, 'script', name=lambda e: e[1]):
             path = os.path.join(src, fname)
             c, m = assemble_script(open(path, encoding='utf-8').read(), fname, opts)
             if m.get('srcmap'): srcmap[n] = m['srcmap']

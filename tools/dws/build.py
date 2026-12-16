@@ -2,6 +2,7 @@
 .MAP files) -> bytecode -> DG.SCN, optionally a disc."""
 import os, re, subprocess, sys, tempfile
 from . import backend as BE
+from .news import progress
 from .diag import DwsError
 from .gen import Program, is_wide_line, is_story_line
 from .textbank import TextBank
@@ -30,6 +31,7 @@ def compile_sources(files, exe='original', lang='en', text=(), lock=None, update
 
     BE.NPC_SLOTS['max'] = 16 if exe == 'story-state' else 8
     BE.MAPHEAD_LIMIT = BE.MAPHEAD_MAX_GIVEN or BE.MAPHEAD_LIMITS[exe]   # MAPHEAD_SCRIPT_BUFFER of the target executable
+    progress.say('loading the text')
     bank = TextBank(lang, text_source); bank.load_defaults(sources=files, extra=text)
     from . import recruitment
     alloc = Allocator(lock, profile_pool(profile)); b = BE.Backend()
@@ -37,13 +39,15 @@ def compile_sources(files, exe='original', lang='en', text=(), lock=None, update
     prog.bank_files = bank.files; prog.bank = bank; prog.notes = []
     recruitment.install(prog)
     files = py_sources(files, prog)
-    for f in files:
+    for f in progress.items(files, 'story file', name=lambda f: os.path.basename(str(f))):
         try:
             prog.load(f)
         except DwsError as e:
             prog.errors.append(e)
     if not prog.errors:
+        progress.say('generating the sections')
         prog.generate()
+    progress.say('checking the instructions')
     if not prog.errors and exe == 'original':          # raw asm can hide wide opcodes
         for sid, info in b.scripts.items():
             for sec, rep, code, ents, path in info['events']:
@@ -133,7 +137,7 @@ def lower_py(files, prog, PL):
             except DwsError as e:
                 failed.add(d); report(e); return False
         return True
-    for f in files:
+    for f in progress.items(files, 'lowering', name=lambda f: os.path.basename(str(f))):
         if not str(f).endswith('.py'): out.append(f); continue
         try:
             m, sc, mh = PL.lower_file(f, claims=claims)
@@ -164,6 +168,7 @@ def lower_py(files, prog, PL):
         if not all([lower_dep(d) for d in m.deps]): continue
         for part, txt in (('script', sc), ('maphead', mh)):
             if txt: out.append(PL.lowered_path(f, part))
+    progress.say('loading the mods\' text')
     from .py import modtext
     modtext.load_banks(prog, {m: (d or os.path.join(ROOT, 'story', 'mods', m)) for m, d in mods.items()}, texts)
     for mod, mdir in sorted(mods.items()):
@@ -226,6 +231,7 @@ def assemble(prog, out_path, exe='original', compact=False, srcmap=None):
     comp = prog.b
     if getattr(comp, 'mh_events', None):
         raise DwsError('`maphead { section(n) ... }` events can be checked but not applied yet: MAPHEAD.SCN is built from `maphead port`/`lossless`')
+    progress.say('patching the scripts')
     BE.ensure_dis()
     os.makedirs(BE.RUN_ROOT, exist_ok=True)
     prune_runs()
@@ -270,6 +276,7 @@ def assemble(prog, out_path, exe='original', compact=False, srcmap=None):
             report.append(rewrite(work, comp.maphead or BE.MAPHEAD_SCN, BE.GROUND_PICKUP_MAX))
         except ValueError as e:
             raise DwsError(str(e), None) from e
+    progress.say('assembling DG.SCN')
     os.makedirs(os.path.dirname(out_path) or '.', exist_ok=True)
     opts = ({'font': 'mods', 'font_glyphs': BE.FONT['glyphs']} if BE.FONT['extra'] else {'font': 'original'})
     opts.update(font_name=BE.FONT['name'], compact=compact, srcmap=srcmap, pack_ascii=BE.PACK_ASCII,

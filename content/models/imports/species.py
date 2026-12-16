@@ -17,6 +17,7 @@ attack clips after the field overlays and battle reach pass. Every final model
 and texture is checked against the derive species pins.
 """
 import importlib.util, json, os, sys
+from tools.derive import progress
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
 # Battle slots 0x21-0x24 stay the source game's own (docs/reference/motion.md): an overlay writes field slots only (but
@@ -322,6 +323,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
     e = recs[t]
     name, s = _species(t, e, names)
     if e.get('field_overlay'):
+        progress.say('field overlay')
         if generate:
             model_path, proof = overlay(out, t, recs, names, s)
         else:
@@ -338,6 +340,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
         s.pop('_path', None)
     if e.get('technique_clips_from'):
         # a twin of another species plays that species' technique clips, matched by technique
+        progress.say('technique clips')
         import species as species_tools
         from pathlib import Path
         generated = Path(os.path.abspath(out) + '-models')
@@ -351,6 +354,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
     from tools.models import species_size
     size = species_size.rows().get(str(t))
     if size and not size.get('after_cleanup'):
+        progress.say('sizing')
         # The partner's height beside the tamer (and any per-bone proportions), after the overlay that
         # authored its field clips and before every pass that measures the final model (dash reach, care, rig).
         import species as species_tools
@@ -363,6 +367,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
     # buster_dive_late: the dash is repaired after the mesh passes instead (below).
     if 'Buster Dive' in (s.get('techniques') or []) and not e.get('buster_dive_late'):
         import species as species_tools
+        progress.say('buster dive')
         from tools.models import buster_dive
         from pathlib import Path
         s['_path'] = os.path.join(ROOT, 'content/species', name)
@@ -379,6 +384,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
                 s['model'].pop('slot_aliases', None)
         s.pop('_path', None)
     if e.get('technique_timing'):
+        progress.say('technique timing')
         from pathlib import Path
         import species as species_tools
         from tools.models import technique_timing
@@ -393,6 +399,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
         s['model'].pop('slot_aliases', None)
         s.pop('_path', None)
     if e.get('technique_aliases'):
+        progress.say('technique aliases')
         generated = os.path.abspath(out) + '-models'
         os.makedirs(generated, exist_ok=True)
         s['_path'] = os.path.join(ROOT, 'content/species', name)
@@ -404,6 +411,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
         s['model'].pop('slot_aliases', None)
         s.pop('_path', None)
     if e.get('movement_sound') is not None:
+        progress.say('movement sounds')
         from pathlib import Path
         import species as species_tools
         from tools.models import movement_sounds
@@ -424,6 +432,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
     from tools.models.field_animations import care_idles
     care = care_idles.rows().get(str(t))
     if care:
+        progress.say('care idles')
         # the condition idles (slots 1, 14-19) made from the final field idle: last, so every other stage's slots stay
         from pathlib import Path
         import species as species_tools
@@ -439,6 +448,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
         s.pop('_path', None)
     # One final rig boundary covers source/donor restores and authored programs,
     # including care, evolution, training and technique stages above.
+    progress.say('rigging')
     from tools.models import clip_rig
     from pathlib import Path
     import species as species_tools
@@ -454,6 +464,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
         s['model'].pop('slot_aliases', None)
     s.pop('_path', None)
     if e.get('field_hover'):
+        progress.say('field hover')
         # Fit the actual final mesh, including condition wing/leg droop.
         from tools.models import hover
         model, proof = hover.apply(model, s['model']['skeleton'], e['field_hover'])
@@ -466,6 +477,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
         s['model'].pop('slot_aliases', None)
     # Grounding and rig fitting above still need the original vertex
     # pools. This pass preserves their result within the fixed resident ceiling.
+    progress.say('mesh stability')
     from tools.models import mesh_stability
     finals = {}
     if size and size.get('after_cleanup'):
@@ -482,6 +494,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
         (generated / f'{t}-mesh-stability-report.json').write_text(json.dumps(stability, indent=2) + '\n')
         s['model']['file'] = str(model_path)
         s['model'].pop('slot_aliases', None)
+    progress.say('mesh cleanup')
     from tools.models import mesh_cleanup
     if stability.get('deferred'):
         cleaned, cleanup = stable, dict(applied=False, deferred=True)
@@ -504,6 +517,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
         s['model'].pop('slot_aliases', None)
     if size and size.get('after_cleanup'):
         # a surface repair reviewed on exact vertices: the size goes onto its result
+        progress.say('sizing the cleaned mesh')
         release = stability.get('source_variant', '').partition('@')[2] if stability.get('deferred') else None
         cleaned, s = _resize(out, t, s, cleaned, species_size.variant_row(size, release))
     from tools.models import partner_headroom
@@ -518,6 +532,7 @@ def species_file(out, t, recs=None, names=None, generate=False):
         if late_dash is not None and int(t) not in partner_headroom.SPECIES:
             cleaned, late_dash['storage_refit'] = buster_dive.fit_storage(cleaned, len(s['model']['skeleton']))
     # Final storage pass: measure and recompress after every geometry/pose repair.
+    progress.say('storage')
     final, headroom = partner_headroom.apply(cleaned, s['model']['skeleton'], t)
     if headroom['applied']:
         generated = Path(os.path.abspath(out) + '-models')
@@ -554,9 +569,9 @@ def make(out, generate=True, ids=None):
     os.makedirs(out, exist_ok=True)
     made = {}
     names = os.listdir(os.path.join(ROOT, 'content/species'))
-    for t in recs:
-        if ids is not None and int(t) not in ids:
-            continue
+    todo = [t for t in recs if ids is None or int(t) in ids]
+    label = lambda t: next((f.split('-', 1)[-1].rsplit('.', 1)[0] for f in names if f.split('-')[0] == t), t)
+    for t in progress.items(todo, 'species', name=label):
         name, s = species_file(out, t, recs, names, generate)
         with open(os.path.join(out, name), 'w') as f:
             json.dump(s, f, indent=1, ensure_ascii=False)

@@ -14,6 +14,7 @@ quantized by tools/mediancut.py (Pillow's MEDIANCUT ported: the same bytes); the
 (LOCALIZE_PREVIEWS=0), the only thing they used Pillow for.
 """
 import os
+from tools.derive import progress
 from tools.languages import translations
 
 NAME = 'localize'
@@ -74,13 +75,14 @@ def build(ctx):
         all_lines = []
         # Care artwork also belongs to single-language builds, in the same two
         # native files. Their ordinary field upload installs the private CLUT.
-        for path, entry in FILES:
+        for path, entry in progress.items(FILES, 'english texture', name=lambda f: f[0]):
             with open(os.path.join(ctx.root, 'extracted', path), 'rb') as f:
                 data = bytearray(f.read())
             stamp(data, entry)
             status_stamp(data, entry)
             tech_rows_stamp(data, entry)
             if path == HUD_PATH:
+                progress.say('care art, battle icons, item icons')
                 data = item_icon_art(battle_icon_art(care_bubble_art.build(field_hud_art(data))))
             dest = ctx.path(OUT, 'en', path)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
@@ -116,7 +118,7 @@ def build(ctx):
                 with open(d.unit.args[4]) as f:
                     made[d.unit.args[3]] = json.load(f)
             shutil.rmtree(parts, ignore_errors=True)
-        for lang in langs:
+        for lang in progress.items(langs, 'language', name=lambda l: l):
             folder = language_folder(ctx, lang)
             lines = made[lang] if lang in made else L.build(folder, os.path.join(ctx.root, 'extracted'), run_with=ctx.run,
                                                             scratch=ctx.path('derived'), language=lang)

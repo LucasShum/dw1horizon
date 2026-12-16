@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for path in (ROOT, os.path.join(ROOT, 'tools')):
     if path not in sys.path:
         sys.path.insert(0, path)
+from tools.derive import progress  # noqa: E402
 ART = os.path.join(ROOT, 'content', 'localized', 'tournament', 'new-cups')
 SECTOR = 2048
 SECTORS = 17                    # STD_NEW_CUP_SECTORS
@@ -59,7 +60,10 @@ def art(language, cup):
 
 def build(out):
     import cup_arenas
-    data = b''.join(tim(art(language, cup)) for language in LANGUAGES for cup in CUPS)
+    banners = [(language, cup) for language in LANGUAGES for cup in CUPS]
+    data = b''.join(tim(art(language, cup))
+                    for language, cup in progress.items(banners, 'cup banner', name=lambda p: f'{p[0]} {p[1]}'))
+    progress.say('the arenas')
     data += cup_arenas.slots()          # the cups' arenas follow the banners (STD_ARENA_FIRST_SECTOR)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, 'wb') as f:

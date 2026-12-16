@@ -2,6 +2,7 @@
 import shutil
 
 from tools import cards
+from tools.derive import progress
 
 NAME = 'cards'
 DESCRIPTION = 'Card metadata and additional card archive'
@@ -39,8 +40,10 @@ def build(ctx):
         for d in runner.run_units(ctx, [u for _, u in units]):
             ctx.log(f'unit {d.unit.name}  ({d.seconds:.2f} s)')
         parts = [(indexes, u.args[1]) for indexes, u in units]
+    progress.say('the card archive and table')
     cards.build(ctx.path('cards'), art, parts=parts)
     from pathlib import Path
     from tools import card_duel
+    progress.say('the card duels')
     Path(ctx.path('cards', 'DUELTAB.BIN')).write_bytes(card_duel.encode_disc())   # card duels: values and decks
     shutil.rmtree(ctx.path(*PARTS), ignore_errors=True)

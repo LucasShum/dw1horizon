@@ -47,7 +47,7 @@ import time
 from . import facts as F
 from . import graph, manifest, recipe, runner
 from . import steps as S
-from . import crmath, pysum
+from . import crmath, pysum, progress
 
 ROOT = runner.ROOT
 # the folders a step may read when the input recorder is on (the bundle's roots and the player's extracted files)
@@ -85,7 +85,8 @@ class Ctx:
             print(msg)
 
     def run(self, script, argv=(), env=None, check=True, cwd=None):
-        r = runner.run_script(script, argv, env=env, cwd=cwd, record=self.record, check=check)
+        with progress.section(' '.join([os.path.basename(str(script)), *map(str, argv)])[:120]):
+            r = runner.run_script(script, argv, env=env, cwd=cwd, record=self.record, check=check)
         self.lines.append(f'$ {script} {" ".join(map(str, argv))}  ({r.seconds:.2f} s)')
         self.lines.append(r.out.rstrip('\n'))
         if self.verbose and r.out:
@@ -167,7 +168,9 @@ def build(a, out=None, quiet=False):
     if getattr(a, 'source_disc', None):
         from .importers.discs import extract_to
         with S.load('species').species_tools():
-            for spec in a.source_disc:
+            names = {'dcb': 'Digimon Digital Card Battle', 'dw2': 'Digimon World 2', 'dw2003': 'Digimon World 2003'}
+            for spec in progress.items(a.source_disc, 'reading your source discs',
+                                       name=lambda s: names.get(s.split('=', 1)[0], s.split('=', 1)[0])):
                 game, image = spec.split('=', 1)
                 if game not in ('dcb', 'dw2', 'dw2003'):
                     raise ValueError(f'unknown source game: {game}')
@@ -194,7 +197,7 @@ def build(a, out=None, quiet=False):
         ctx.lines, ctx.inputs = [], set()
         t0 = time.perf_counter()
         try:
-            with ctx.calling():      # (with --record: what the step's own code opens, besides its scripts and units)
+            with ctx.calling(), progress.section(mod.NAME):   # (with --record: what the step's own code opens, besides its scripts and units)
                 if record_cached:
                     record_step(ctx, mod, os.environ['DW_RECORD_CACHE'])
                 elif os.environ.get('DW_BUILD_CACHE') and not a.strict:

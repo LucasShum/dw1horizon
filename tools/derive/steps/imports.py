@@ -4,7 +4,7 @@ import io
 import json
 import os
 
-from .. import runner
+from .. import progress, runner
 from ..importers import Provider
 from .species import providers, species_tools
 
@@ -41,12 +41,16 @@ def files(species):
 def make_model(out, species):
     log = io.StringIO()
     with species_tools(), contextlib.redirect_stdout(log):
+        progress.say('opening the source discs')
         provider = Provider(os.path.join(out, 'source-games'), os.path.join(out, 'import-work', str(species)))
+        progress.say('rebuilding the model')
         m, x = provider.model(species)
+        progress.say('battle source')
         battle = provider.battle_source(species)
         target = os.path.join(out, 'imported-models')
         os.makedirs(target, exist_ok=True)
         made = [('MMD', m), ('TIM', x)] + ([('battle.MMD', battle)] if battle is not None else [])
+        progress.say('writing')
         for ext, data in made:
             with open(os.path.join(target, f'{species}.{ext}'), 'wb') as f:
                 f.write(data)

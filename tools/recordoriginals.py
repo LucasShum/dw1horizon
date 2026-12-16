@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from tools.derive import progress
 from tools.models import delta as modeldelta
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,14 +55,14 @@ def make(out, root=ROOT, ids=None, games=None, work=None):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     made, provider = {}, None
-    for row in records(root):
-        if ids is not None and row['id'] not in ids:
-            continue
+    for row in progress.items([r for r in records(root) if ids is None or r['id'] in ids], 'record original',
+                              name=lambda r: r['id']):
         files = []
         for kind in ('mmd', 'tim'):
             if kind not in row:
                 files.append(None)
                 continue
+            progress.say(f'{kind} replay')
             path = out / f'{row["id"]}.{kind.upper()}'
             if any(s.get('producer') == 'import' for s in row[kind]['sources']):
                 if provider is None:

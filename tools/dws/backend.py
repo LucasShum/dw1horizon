@@ -12,6 +12,7 @@ Given the events of a program (script, section, assembly text), this module
 `build.py` drives it; `gen.py` produces the events."""
 import csv, glob, json, os, re, shutil, sys, unicodedata
 from .alloc import FREE_TRIGGERS, FREE_SAVED_PSTATS, FREE_TEMP_PSTATS
+from .news import progress
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOOLS = os.path.join(ROOT, 'tools')
@@ -943,11 +944,12 @@ def build_maphead(comp, workdir, report):
 def apply(comp, workdir):
     shutil.rmtree(workdir, ignore_errors=True); shutil.copytree(DIS_CACHE, workdir)
     report = []
+    progress.say('MAPHEAD')
     comp.maphead = build_maphead(comp, workdir, report)
     for sid, info in sorted(comp.new_scripts.items()):
         report.append(f'script {sid}: new for screen {info["screen"]} '
                       f'({"empty, sections of" if info["empty"] else "copy of"} script {info["base"]})')
-    for script, info in sorted(comp.scripts.items()):
+    for script, info in progress.items(sorted(comp.scripts.items()), 'script', name=lambda x: x[0]):
         f = os.path.join(workdir, f'script_{script:03d}.scn.txt')
         if not os.path.exists(f): raise BackendError(f'script {script} does not exist')
         text = open(f, encoding='utf-8').read().splitlines()

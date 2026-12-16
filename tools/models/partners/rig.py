@@ -15,6 +15,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import mmd  # noqa: E402
 import retarget  # noqa: E402
+from dws.news import progress  # noqa: E402
 
 PARTNER_MODEL_BUFFER = 0x18800
 UNITS = 4096 / 360.0
@@ -33,6 +34,7 @@ def play(m, slot, max_ticks=6000):
     """Per-tick poses of a slot of m (root motion accumulated in entry 0), loop sample, events
     as (sample, kind, dict)."""
     nb = nbones(m.type)
+    progress.say(f'playing clip {slot:#x}')
     smp, loop, ev = retarget.play(m.anims.anims[m.anims.table[slot]], nb, slot, max_ticks)
     events = []
     for k, kind, c in ev:
@@ -200,6 +202,7 @@ class Builder:
         return [hex(s) for s in required if s >= len(self.sec.table) or self.sec.table[s] is None]
 
     def build(self, tmd, out_path, pad=False, label=''):
+        progress.say('building the model')
         # trim the table after the last used slot
         last = max(i for i, x in enumerate(self.sec.table) if x is not None)
         self.sec.table = self.sec.table[:last + 1]

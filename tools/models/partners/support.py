@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import mmd  # noqa: E402
+from dws.news import progress  # noqa: E402,F401  (the build's news; nothing when off)
 
 PARTNER_MODEL_BUFFER = 0x18800
 
@@ -30,6 +31,7 @@ def mmd_path(name):
 def play(anim, nb, slot, max_ticks=6000):
     """Per-tick samples (bone 0 tx..tz = root motion accumulated in bone 0's own frame),
     the loop sample and the sound/texture events as encode_anim takes them."""
+    progress.say(f'playing clip {slot:#x}')
     p = mmd.AnimPlayer(anim, nb, slot)
     out, root = [], [0, 0, 0]
     while len(out) < max_ticks and p.tick(stop_at_infinite_loop=True):
@@ -93,6 +95,7 @@ class SlotSet:
 
 
 def write(out_path, tmd, sec, pad=False, label=''):
+    progress.say('writing the model')
     out = mmd.MMD()
     out.tmd, out.anims = tmd, sec
     data = out.build()

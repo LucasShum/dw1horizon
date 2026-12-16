@@ -47,6 +47,15 @@ sizes, hashes and recorded inputs. The final plan maps generated and authored
 files onto disc paths. Source paths and job identifiers may change during a
 layout cleanup; the resulting game files and raw disc bytes must remain equal.
 
+## Progress
+
+With `DERIVE_PROGRESS=1` (the patcher sets it) the build prints `progress: ` lines
+on its standard output, at most four a second: the step, the unit, the item and
+what is being done to it (`cards › cards 3/16 › card 37/240 Agumon › encoding the TIM`).
+Unit workers send theirs through their pipe. The patcher shows the latest one, so a
+slow computer can be told from a stuck one. `progress.py` has `section`, `items`
+and `say`; without the variable they do nothing, and no derived byte depends on them.
+
 ## Recording and verification
 
 The patcher starts from tracked source in a clean tree, records the files each

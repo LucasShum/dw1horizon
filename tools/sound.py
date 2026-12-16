@@ -51,6 +51,13 @@ Format reference and limits: docs/mods/sound.md.
 """
 import argparse, json, math, os, struct, sys, wave
 
+try:
+    from tools.derive import progress      # the build's news (nothing when off)
+except ImportError:                        # a lone run of this script has no `tools` package
+    class progress:
+        say = staticmethod(lambda text='': None)
+        items = staticmethod(lambda seq, what, name=None: seq)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VHBDIR = os.path.join(ROOT, 'extracted/SOUND/VHB')
 EXE = os.path.join(ROOT, 'extracted/SLUS_010.32')
@@ -486,6 +493,8 @@ def adpcm_encode(samples, loop_start=None):
     s1 = s2 = 0
     nblocks = n // 28
     for bi in range(nblocks):
+        if bi % 256 == 0:
+            progress.say(f'encoding sound block {bi}/{nblocks}')
         blk = pcm[bi * 28:bi * 28 + 28]
         best = None
         for fi, (f0, f1) in enumerate(FILTERS):
@@ -591,6 +600,8 @@ def resample(pcm, src, dst):
         return list(pcm)
     n = int(len(pcm) * dst / src); out = []
     for i in range(n):
+        if i % 65536 == 0:
+            progress.say(f'resampling {i}/{n}')
         x = i * src / dst; j = int(x); f = x - j
         a = pcm[j] if j < len(pcm) else 0; b = pcm[j + 1] if j + 1 < len(pcm) else 0
         out.append(int(a + (b - a) * f))
@@ -1197,6 +1208,7 @@ def cmd_copy_effect(name, src, n, targets, out):
 
 def cmd_import_wav(name, idx, wavp, out, vagno, program, keys, root, rate, loop, volume):
     f = VhbFile(resolve(name)); c = f.chunks[idx]; v = c.vab
+    progress.say(f'reading {os.path.basename(wavp)}')
     pcm, wrate, wloop, wroot = read_wav(wavp)
     if rate and rate != wrate:
         if wloop:
@@ -1277,9 +1289,11 @@ def cmd_import_wav(name, idx, wavp, out, vagno, program, keys, root, rate, loop,
         what = (f'new sample {vagno} as program {program} keys {lo}-{hi}'
                 + (f' (sound id {program * 16 + hi - 60})' if f.kind in ('SS', 'SL', 'ESALL', 'SB') else
                    f' (sound id {hi})' if f.kind in ('VBALL', 'VLALL') else ''))
+    progress.say('checking the chunk')
     errs = check_chunk(f.kind, idx, c, indexed=f.indexed)
     if errs:
         raise SoundError('; '.join(errs))
+    progress.say('building the bank')
     data = f.build()
     open(out, 'wb').write(data)
     print(f'{out}: {f.kind} chunk {idx} {what} ← {wavp} ({len(pcm)} samples at {wrate} Hz = {len(enc)} bytes ADPCM, '
@@ -1303,7 +1317,7 @@ def cmd_add_font(mids, base, out, vhb, loop, prog_map):
         raise SoundError('254 fonts at most (SET_BGM takes a byte; 0xFF stops the music)')
     f.to_indexed()
     c = copy.deepcopy(f.chunks[base - 1]); c.seqs = []
-    for mid in mids:
+    for mid in progress.items(mids, 'song', name=os.path.basename):
         seq = midi_to_seq(open(mid, 'rb').read(), loop=loop, prog_map=prog_map); st = seq_stats(seq)
         for ch, p in st['programs']:
             if not c.vab.tones_of(p):

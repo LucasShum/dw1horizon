@@ -34,6 +34,7 @@ import argparse, copy, json, os, struct, sys, wave
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sound
+progress = sound.progress
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECIPES = os.path.join(ROOT, 'content/sound/voices.json')
@@ -181,6 +182,7 @@ def make_voice(disc, recipe):
     if not set(CRY_IDS) <= set(cries):
         raise VoiceError(f'{recipe["name"]}: cries {sorted(cries)} must include {CRY_IDS} (every clip may play them)')
     for key in sorted(cries):
+        progress.say(f'cry {key}')
         for layer in cries[key]:
             if n == MAX_LAYERS:
                 raise VoiceError(f'{recipe["name"]}: more than {MAX_LAYERS} layers in all')
@@ -215,7 +217,7 @@ def build(disc_path, out, recipes=None):
     if len(f.chunks) != DISC_CHUNKS:
         raise VoiceError(f'{disc_path}: {len(f.chunks)} voices, the disc\'s {DISC_CHUNKS} expected (already built?)')
     rows = []
-    for r in load_recipes(recipes):
+    for r in progress.items(load_recipes(recipes), 'voice', name=lambda r: r['name']):
         c = make_voice(f, r)
         errs = sound.check_chunk('VBALL', r['id'], c, indexed=True)
         if len(c.vab.vb()) > MAX_BODY:
@@ -224,6 +226,7 @@ def build(disc_path, out, recipes=None):
         if errs:
             raise VoiceError(f'{r["name"]}: ' + '; '.join(errs))
         f.chunks.append(c); rows.append((r, c))
+    progress.say('building the bank')
     with open(out, 'wb') as fh:
         fh.write(f.build())
     return rows
