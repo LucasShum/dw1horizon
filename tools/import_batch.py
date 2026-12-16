@@ -564,24 +564,35 @@ def pick_moves(donor, element):
     return out, spec, fin
 
 
+_EFE = {}
+
+
 def efe_tables():
-    spec = importlib.util.spec_from_file_location('efe_origins', os.path.join(HERE, 'efe-origins.py'))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    data = open(os.path.join(ROOT, 'extracted/ETCHI/EFEDAT.EFE'), 'rb').read()
-    return mod, data
+    if 'mod' not in _EFE:
+        spec = importlib.util.spec_from_file_location('efe_origins', os.path.join(HERE, 'efe-origins.py'))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _EFE['mod'] = mod, open(os.path.join(ROOT, 'extracted/ETCHI/EFEDAT.EFE'), 'rb').read()
+        _EFE['chunks'] = {}
+    return _EFE['mod']
+
+
+def _efe_chunk_tables(m):
+    """The tables of technique chunk m, found once (the scan tries every offset of the chunk)."""
+    mod, data = efe_tables()
+    if m not in _EFE['chunks']:
+        _EFE['chunks'][m] = list(mod.tables(data[m * 0x5000:(m + 1) * 0x5000]))
+    return _EFE['chunks'][m]
 
 
 def borrowed_origins(otype, moves):
     """(bone, x, y, z) the effects of these techniques start from for original type otype
     (the first row of that type in each EfeTechBoneOffset table, as checkTechCompatibility)."""
-    mod, data = efe_tables()
     out = []
     for m in moves:
         if m == 255:
             continue
-        chunk = data[m * 0x5000:(m + 1) * 0x5000]
-        for off, rows in mod.tables(chunk):
+        for off, rows in _efe_chunk_tables(m):
             for t, b, x, y, z in rows:
                 if t == otype:
                     if (b, x, y, z) not in out:

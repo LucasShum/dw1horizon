@@ -570,19 +570,20 @@ class AnimPlayer:
         sample = self.ticks - 1
         P, M = self.pose, self.mom
         for b in range(self.nb):                                    # tickMomentum
+            Mb, Pb = M[b], P[b]
             for j in range(9):
-                m = M[b][j]
+                m = Mb[j]
                 if m[0] == 0 and m[1] == 0:
                     continue
                 if b == 0 and j >= 6:
                     break
-                v = P[b][j] + m[0]
+                v = Pb[j] + m[0]
                 if m[1]:
                     m[3] -= m[1]
                     if m[3] <= 0:
                         m[3] += m[2]
                         v += m[4]
-                P[b][j] = s16(v) if 3 <= j < 6 else v
+                Pb[j] = s16(v) if 3 <= j < 6 else v
         base = []                                                   # applyRootMomentum
         for i in range(3):
             m = M[0][6 + i]
@@ -1370,9 +1371,16 @@ def matrix_euler(M, prev=None, rx_hint=None):
     if prev is None:
         return [(v + 2048) % 4096 - 2048 for v in c1]
     best, cost = None, None
+    p0, p1, p2 = prev[:3] if len(prev) >= 3 else (None,) * 3
     for c in (c1, (c1[0] + 2048, 2048 - c1[1], c1[2] + 2048)):
-        u = [v + 4096 * round((p - v) / 4096) for v, p in zip(c, prev)]
-        k = sum(abs(a - b) for a, b in zip(u, prev))
+        if p0 is None:
+            u = [v + 4096 * round((p - v) / 4096) for v, p in zip(c, prev)]
+            k = sum(abs(a - b) for a, b in zip(u, prev))
+        else:
+            v0, v1, v2 = c
+            u = [v0 + 4096 * round((p0 - v0) / 4096), v1 + 4096 * round((p1 - v1) / 4096),
+                 v2 + 4096 * round((p2 - v2) / 4096)]
+            k = sum((abs(u[0] - p0), abs(u[1] - p1), abs(u[2] - p2)))
         if best is None or k < cost - 1e-9:
             best, cost = u, k
     return best
@@ -1546,11 +1554,13 @@ def fit_segments(Vs, forced=(), tol=0):
         lim = min([n, a + 0x7FFF] + [f for f in forced if f > a])
         lo, hi = [-1e18] * len(Vs), [1e18] * len(Vs)
         cands = []
+        base = [V[a] for V in Vs]
+        chans = list(zip(range(len(Vs)), Vs, base))
         for b in range(a + 1, lim + 1):
             k = b - a
             ok, stop = True, False
-            for c, V in enumerate(Vs):
-                d = V[b] - V[a]
+            for c, V, va in chans:
+                d = V[b] - va
                 if abs(d) > 0x7FFF:
                     stop = True
                     break
@@ -1560,7 +1570,7 @@ def fit_segments(Vs, forced=(), tol=0):
                 hi[c] = min(hi[c], (d + tol + 1) / k)
                 if lo[c] > hi[c] + 1e-9:
                     stop = True
-            if ok and not (stop and any(abs(V[b] - V[a]) > 0x7FFF for V in Vs)):
+            if ok and not (stop and any(abs(V[b] - va) > 0x7FFF for c, V, va in chans)):
                 cands.append(b)
             if stop:
                 break
@@ -1568,11 +1578,14 @@ def fit_segments(Vs, forced=(), tol=0):
         for b in reversed(cands):
             D = b - a
             good = True
-            for V in Vs:
-                d = V[b] - V[a]
+            for c, V, va in chans:
+                d = V[b] - va
                 sg, ad = (1 if d >= 0 else -1), abs(d)
-                if not all(abs(V[a + k] - V[a] - sg * (k * ad // D)) <= tol for k in range(1, D)):
-                    good = False
+                for k in range(1, D):
+                    if not abs(V[a + k] - va - sg * (k * ad // D)) <= tol:
+                        good = False
+                        break
+                if not good:
                     break
             if good:
                 best = b
@@ -1943,8 +1956,10 @@ def compare_anims(orig, new, nb, slot, max_ticks=6000):
 # ---------------------------------------------------------------- preview
 def mat_mul(a, b):
     # Keep sum's rounding and product order, without a generator per cell.
-    return [[sum((r[0] * b[0][j], r[1] * b[1][j], r[2] * b[2][j], r[3] * b[3][j]))
-             for j in range(4)] for r in a]
+    (a0, a1, a2, a3), (b0, b1, b2, b3), (c0, c1, c2, c3), (d0, d1, d2, d3) = b
+    return [[sum((r[0] * a0, r[1] * b0, r[2] * c0, r[3] * d0)), sum((r[0] * a1, r[1] * b1, r[2] * c1, r[3] * d1)),
+             sum((r[0] * a2, r[1] * b2, r[2] * c2, r[3] * d2)), sum((r[0] * a3, r[1] * b3, r[2] * c3, r[3] * d3))]
+            for r in a]
 
 
 def bone_matrices(m, pose):

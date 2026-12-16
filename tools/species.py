@@ -212,12 +212,25 @@ def names(kind):
     return _NAMES[kind]
 
 
+_BY_NAME = {}
+
+
+def _ids_named(kind, n):
+    """{name: [ids in the file's order]} of names(kind) (n), built once per table."""
+    key = (kind, id(n), len(n))
+    if key not in _BY_NAME:
+        out = {}
+        for i, x in n.items(): out.setdefault(x, []).append(i)
+        _BY_NAME[key] = out
+    return _BY_NAME[key]
+
+
 def name_of(kind, i):
     """A technique or item id as the files write it: its name, "Name (id)" for a name shared by several ids, the
     number for an id without a name."""
     n = names(kind)
     if i not in n: return i
-    return n[i] if list(n.values()).count(n[i]) == 1 else f'{n[i]} ({i})'
+    return n[i] if len(_ids_named(kind, n)[n[i]]) == 1 else f'{n[i]} ({i})'
 
 
 def id_of(kind, v, where):
@@ -230,7 +243,7 @@ def id_of(kind, v, where):
         if n.get(i) != m.group(1): raise SystemExit(f'{where}: {kind[:-1]} {i} is "{n.get(i)}", not "{m.group(1)}"')
         return i
     label = {'techs': 'technique', 'items': 'item'}.get(kind, kind)
-    hits = [i for i, x in n.items() if x == v]
+    hits = list(_ids_named(kind, n).get(v, ()))
     if not hits:
         import difflib
         close = [x for x in n.values() if x.lower() == v.lower()] or difflib.get_close_matches(v, list(n.values()), 1)

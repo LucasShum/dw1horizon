@@ -297,7 +297,7 @@ def bone_lows(model, verts, pose):
     for b, vs in verts.items():
         M = mats[b][1]
         p, q, r, d = M[0], M[1], M[2], M[3]
-        out[b] = max(p * x + q * y + r * z + d for x, y, z in vs)
+        out[b] = max([p * x + q * y + r * z + d for x, y, z in vs])
     return out
 
 

@@ -25,15 +25,19 @@ def _footprint(uvs):
             axes.append((nx, ny, min(projections) - 1e-9, max(projections) + 1e-9))
         for y in range(y0, y1 + 1):
             if y + .999 < top or y > bottom: continue
+            yy = y + .999
+            rows = [(nx, lo, hi, y * ny, yy * ny) for nx, ny, lo, hi in axes]
+            base = (y - y0) * width - x0
             for x in range(x0, x1 + 1):
-                offset = (y - y0) * width + x - x0
+                offset = base + x
                 if out[offset] or x + .999 < left or x > right: continue
-                for nx, ny, lo, hi in axes:
+                xx = x + .999
+                for nx, lo, hi, yn, yyn in rows:
                     # Evaluate the same square corners and operation order as
                     # the original separating-axis test, including its epsilon.
-                    xx, yy = x + .999, y + .999
-                    ps = (x*nx+y*ny, xx*nx+y*ny, x*nx+yy*ny, xx*nx+yy*ny)
-                    if max(ps) < lo or min(ps) > hi: break
+                    a, b = x * nx, xx * nx
+                    p0, p1, p2, p3 = a + yn, b + yn, a + yyn, b + yyn
+                    if max(p0, p1, p2, p3) < lo or min(p0, p1, p2, p3) > hi: break
                 else: out[offset] = 1
     return x0, y0, width, height, bytes(out)
 

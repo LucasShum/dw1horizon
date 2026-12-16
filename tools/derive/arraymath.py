@@ -9,6 +9,7 @@ import itertools as _it
 import math as _m
 import operator as _op
 import struct as _s
+from array import array as _array
 from functools import lru_cache
 
 
@@ -16,21 +17,39 @@ class DType:
     def __init__(self, name, code, bits=0, signed=False):
         self.name, self.code, self.bits, self.signed = name, code, bits, signed
         self.type = self
+        self._mask = (1 << bits) - 1
+        self._half = 1 << (bits - 1) if bits else 0
 
     def __call__(self, value):
-        if isinstance(value, Array):
+        if value.__class__ is Array:
             return value.astype(self)
-        if self.code == '?':
-            return bool(value)
-        if self.code == 'd':
+        code = self.code
+        if code == 'd':
             return float(value)
-        if self.code == 'f':
+        if code == 'f':
             try:
-                return _s.unpack('<f', _s.pack('<f', value))[0]
+                return _F.unpack(_F.pack(value))[0]
             except OverflowError:
                 return _m.copysign(_m.inf, value)
-        value = int(value) & ((1 << self.bits) - 1)
-        return value - (1 << self.bits) if self.signed and value >= 1 << (self.bits - 1) else value
+        if code == '?':
+            return bool(value)
+        value = int(value) & self._mask
+        return value - self._mask - 1 if self.signed and value >= self._half else value
+
+    def convert(self, values):
+        """[self(v) for v in values] for plain numbers (no Array elements), done in bulk."""
+        code = self.code
+        if code == 'd':
+            return list(map(float, values))
+        if code == '?':
+            return list(map(bool, values))
+        if code == 'f':
+            values = list(values)
+            try:
+                return _array('f', values).tolist()
+            except (OverflowError, TypeError):
+                pass
+        return [self(v) for v in values]
 
     def __repr__(self):
         return self.name
@@ -45,6 +64,7 @@ int16 = DType('int16', 'h', 16, True)
 int32 = DType('int32', 'i', 32, True)
 int64 = DType('int64', 'q', 64, True)
 bool_ = DType('bool', '?')
+_F = _s.Struct('<f')
 _DTYPES = {d.name: d for d in (float64, float32, uint8, uint16, uint32, int16, int32, int64, bool_)}
 _DTYPES.update({'<u2': uint16, '<i2': int16, '<i4': int32, '<f4': float32, '<f8': float64,
                 'u1': uint8, 'i8': int64, '<i8': int64})
@@ -73,10 +93,21 @@ def _promote(types):
     return next(t for t in (int16, int32, int64) if t.bits >= bits)
 
 
+@lru_cache(maxsize=4096)
 def _strides(shape):
     s, out = 1, []
     for n in reversed(shape): out.append(s); s *= n
     return tuple(reversed(out))
+
+
+def _offset_list(base, shape, strides):
+    """base + sum(coord * stride) for every coordinate of shape, in C order."""
+    offs = [base]
+    for n, s in zip(shape, strides):
+        if n == 1:
+            continue
+        offs = [o + i * s for o in offs for i in range(n)] if s else [o for o in offs for _ in range(n)]
+    return offs
 
 
 def _coords(shape):
@@ -98,11 +129,10 @@ class Array:
 
     def __init__(self, data, shape, dtype, strides=None, offset=0):
         self._data, self.shape, self.dtype = data, tuple(shape), dtype
+        self.ndim = len(self.shape)
         self.strides = _strides(self.shape) if strides is None else tuple(strides)
         self.offset = offset
 
-    @property
-    def ndim(self): return len(self.shape)
     @property
     def size(self): return _m.prod(self.shape)
     @property
@@ -115,22 +145,24 @@ class Array:
             if self.offset == 0 and self.size == len(self._data): return iter(self._data)
             return iter(self._data[self.offset:self.offset + self.size])
         if self.strides[-1] == 1:
-            width = self.shape[-1]
+            width, data = self.shape[-1], self._data
+            starts = _offset_list(self.offset, self.shape[:-1], self.strides[:-1])
             def rows():
-                for k in _coords(self.shape[:-1]):
-                    off = self.offset + _b.sum(c * s for c, s in zip(k, self.strides[:-1]))
-                    yield from self._data[off:off + width]
+                for off in starts:
+                    yield from data[off:off + width]
             return rows()
-        return (self._data[self.offset + _b.sum(c * s for c, s in zip(k, self.strides))]
-                for k in _coords(self.shape))
+        return map(self._data.__getitem__, _offset_list(self.offset, self.shape, self.strides))
 
     def _offsets(self):
         if self.strides == _strides(self.shape): return range(self.offset, self.offset + self.size)
-        return (self.offset + _b.sum(c * s for c, s in zip(k, self.strides)) for k in _coords(self.shape))
+        return _offset_list(self.offset, self.shape, self.strides)
 
     def _at(self, coord):
-        return self._data[self.offset + _b.sum((0 if n == 1 else k) * s
-                        for k, n, s in zip(coord[-self.ndim:] if self.ndim else (), self.shape, self.strides))]
+        off, nd = self.offset, self.ndim
+        if nd:
+            for k, n, s in zip(coord[-nd:], self.shape, self.strides):
+                if n != 1: off += k * s
+        return self._data[off]
 
     def __len__(self): return self.shape[0]
     def __iter__(self): return self._values() if self.ndim == 1 else (self[i] for i in range(len(self)))
@@ -145,8 +177,41 @@ class Array:
     def __repr__(self): return f'array({self.tolist()!r}, {self.dtype})'
     def __bytes__(self): return self.tobytes()
 
+    def _broadcast_values(self, shape):
+        """The values as a list in C order of `shape`, this array broadcast to it."""
+        data = list(self._values())
+        cur = (1,) * (len(shape) - self.ndim) + self.shape
+        if cur == shape: return data
+        for i, n in enumerate(shape):
+            if cur[i] == 1 and n != 1:
+                inner, outer = _m.prod(cur[i + 1:]), _m.prod(cur[:i])
+                if outer == 1: data = data * n
+                else: data = [x for o in range(outer) for x in data[o * inner:(o + 1) * inner] * n]
+                cur = cur[:i] + (n,) + cur[i + 1:]
+        return data
+
     def _selection(self, key):
-        if not isinstance(key, tuple): key = (key,)
+        if key.__class__ is not tuple: key = (key,)
+        if len(key) <= self.ndim:
+            for k in key:
+                c = k.__class__
+                if c is not int and c is not slice: break
+            else:
+                # Plain integers and slices: a view, no index arrays.
+                off, shape, strides, axis = self.offset, [], [], 0
+                dims, steps = self.shape, self.strides
+                for k in key:
+                    n, s = dims[axis], steps[axis]; axis += 1
+                    if k.__class__ is slice:
+                        a, b, step = k.indices(n)
+                        shape.append(len(range(a, b, step))); strides.append(s * step); off += a * s
+                    else:
+                        if k < 0: k += n
+                        if not 0 <= k < n: raise IndexError(k)
+                        off += k * s
+                if axis < self.ndim:
+                    shape.extend(dims[axis:]); strides.extend(steps[axis:])
+                return Array(self._data, shape, self.dtype, strides, off), None
         key = tuple(array(k) if isinstance(k, list) else k for k in key)
         used = _b.sum(k is not None and k is not Ellipsis for k in key)
         if _b.any(k is Ellipsis for k in key):
@@ -181,27 +246,38 @@ class Array:
         fs = _broadcast(*(key[i].shape for i in fancy))
         first = fancy[0]
         separated = _b.any(isinstance(key[i], slice) for i in range(first, fancy[-1]))
-        dims, axes, axis = [], [], 0
+        # Offsets are built axis by axis: the fancy axes add up into one list over the broadcast
+        # shape, slices and None give the other output dimensions, plain integers a constant.
+        base, fl = self.offset, None
+        pre, post, axis = [[0]], [[0]], 0
+        errors = []
         for i, k in enumerate(key):
-            if k is None: dims.append((i, [0], 0)); continue
+            if k is None:
+                (post if separated or i >= first else pre).append([0]); continue
             n, stride = self.shape[axis], self.strides[axis]; axis += 1
-            axes.append((i, k, n, stride))
-            if isinstance(k, slice): dims.append((i, range(*k.indices(n)), stride))
-        pre = [] if separated else [d for d in dims if d[0] < first]
-        post = dims if separated else [d for d in dims if d[0] >= first]
-        shape = tuple(len(d[1]) for d in pre) + fs + tuple(len(d[1]) for d in post)
-        offsets = []
-        for coord in _coords(shape):
-            p, f = len(pre), len(fs)
-            fc = coord[p:p + f]
-            sc = dict((d[0], d[1][c]) for d, c in zip(pre + post, coord[:p] + coord[p + f:]))
-            off = self.offset
-            for i, k, n, stride in axes:
-                v = k._at(fc) if isinstance(k, Array) else sc[i] if isinstance(k, slice) else k
-                v = int(v); v = v + n if v < 0 else v
-                if not 0 <= v < n: raise IndexError(v)
-                off += v * stride
-            offsets.append(off)
+            if isinstance(k, Array):
+                vals = k._broadcast_values(fs)
+                out = []
+                for v in vals:
+                    v = int(v); v = v + n if v < 0 else v
+                    if not 0 <= v < n: errors.append(IndexError(v)); v = 0
+                    out.append(v * stride)
+                fl = out if fl is None else [x + y for x, y in zip(fl, out)]
+            elif isinstance(k, slice):
+                (post if separated or i >= first else pre).append([j * stride for j in range(*k.indices(n))])
+            else:
+                v = int(k); v = v + n if v < 0 else v
+                if not 0 <= v < n: errors.append(IndexError(v)); v = 0
+                base += v * stride
+        shape = tuple(len(d) for d in pre[1:]) + fs + tuple(len(d) for d in post[1:])
+        # An index is only checked where an element is actually selected.
+        if errors and _m.prod(shape): raise errors[0]
+        offsets = [base]
+        for d in pre[1:]:
+            offsets = [o + x for o in offsets for x in d]
+        offsets = [o + x for o in offsets for x in fl]
+        for d in post[1:]:
+            offsets = [o + x for o in offsets for x in d]
         return Array([self._data[i] for i in offsets], shape, self.dtype), offsets
 
     def __getitem__(self, key):
@@ -225,14 +301,19 @@ class Array:
         view, indices = self._selection(key)
         value = asarray(value)
         _broadcast(view.shape, value.shape)
-        values = value._values() if value.shape == view.shape else (value._at(c) for c in _coords(view.shape))
-        for off, v in zip(view._offsets() if indices is None else indices, list(values)):
-            self._data[off] = self.dtype(v)
+        values = list(value._values() if value.shape == view.shape else value._broadcast_values(view.shape))
+        data, dtype = self._data, self.dtype
+        offsets = view._offsets() if indices is None else indices
+        values = dtype.convert(values)
+        if offsets.__class__ is range and len(values) == len(offsets):
+            data[offsets.start:offsets.start + len(values)] = values
+        else:
+            for off, v in zip(offsets, values): data[off] = v
 
     def copy(self): return Array(list(self._values()), self.shape, self.dtype)
     def astype(self, dtype):
         d = _dtype(dtype)
-        return Array([d(v) for v in self._values()], self.shape, d)
+        return Array(d.convert(self._values()), self.shape, d)
     def tolist(self):
         if self.ndim == 1: return list(self._values())
         if self.ndim == 2 and self.strides == _strides(self.shape):
@@ -284,10 +365,11 @@ class Array:
             if d is float32: a = float32(a)
             vals = (op(b, a) if reverse else op(a, b) for b in other._values())
         else:
-            vals = (op(other._at(c), self._at(c)) if reverse else op(self._at(c), other._at(c)) for c in _coords(shape))
+            sv, ov = self._broadcast_values(shape), other._broadcast_values(shape)
+            vals = (op(b, a) if reverse else op(a, b) for a, b in zip(sv, ov))
         if d is float64 and op in (_op.add, _op.sub, _op.mul, _op.truediv, _op.floordiv, _op.pow, _op.mod):
             return Array(list(vals), shape, d)
-        return Array([d(v) for v in vals], shape, d)
+        return Array(d.convert(vals), shape, d)
 
     def __neg__(self): return self * -1
     def __abs__(self): return _unary(self, _b.abs)
@@ -324,9 +406,38 @@ for _name, _operation in [('add', _op.add), ('sub', _op.sub), ('mul', _op.mul), 
 ndarray = Array
 
 
+_type = type
+_PLAIN = {int, float, bool}
+
+
+def _regular(value):
+    """(shape, flat values) of a rectangular list/tuple of plain numbers, else None."""
+    shape, node = [], value
+    while node.__class__ in (list, tuple):
+        shape.append(len(node))
+        if not node: break
+        node = node[0]
+    nodes = [value]
+    for n in shape:
+        nxt = []
+        for x in nodes:
+            if x.__class__ not in (list, tuple) or len(x) != n: return None
+            nxt.extend(x)
+        nodes = nxt
+    if not shape or not set(map(_type, nodes)) <= _PLAIN: return None
+    return shape, nodes
+
+
 def array(value, dtype=None):
     if isinstance(value, Array): return value.copy() if dtype is None else value.astype(dtype)
     if hasattr(value, "tolist"): value = value.tolist()
+    regular = _regular(value)
+    if regular is not None:
+        shape, data = regular
+        types = set(map(_type, data))
+        d = _dtype(dtype) if dtype is not None else (float64 if float in types
+                                                    else bool_ if types == {bool} else int64)
+        return Array(d.convert(data), shape, d)
     shape, data = [], []
     def walk(v, depth):
         if isinstance(v, Array): v = v.tolist()
@@ -383,6 +494,10 @@ def _sum(values, cast=None):
     # NumPy's pairwise float64 reduction: eight parallel accumulators in blocks
     # of at most 128, followed by a balanced reduction. Integer addition is exact.
     n = len(values)
+    if n == 3 and cast is None:
+        # (-0.0 + a) is a, and (0 + a) too, so the left-to-right sum starts at a.
+        a, b, c = values
+        return (a + b) + c
     if n < 8:
         out = -0.0 if values and isinstance(values[0], float) else 0
         for v in values: out = cast(out + v) if cast else out + v
@@ -479,14 +594,22 @@ def matmul(a, b):
     m, k, n = a.shape[-2], a.shape[-1], b.shape[-1]
     vals = []
     # Avoid array slicing/temporary arrays inside the small-matrix hot loop.
+    arow = [[i * a.strides[-2] + t * a.strides[-1] for t in range(k)] for i in range(m)]
+    bcol = [[t * b.strides[-2] + j * b.strides[-1] for t in range(k)] for j in range(n)]
     for c in _coords(batch):
         ao = a.offset + _b.sum(v * s for v, s, d in zip(c[-(a.ndim - 2):] if a.ndim > 2 else (), a.strides[:-2], a.shape[:-2]) if d != 1)
         bo = b.offset + _b.sum(v * s for v, s, d in zip(c[-(b.ndim - 2):] if b.ndim > 2 else (), b.strides[:-2], b.shape[:-2]) if d != 1)
-        for i in range(m):
-            for j in range(n):
+        ad, bd = a._data, b._data
+        rows = [[ad[ao + o] for o in r] for r in arow]
+        cols = [[bd[bo + o] for o in cc] for cc in bcol]
+        if k == 3:
+            for r0, r1, r2 in rows:
+                vals.extend([((0.0 + r0 * c0) + r1 * c1) + r2 * c2 for c0, c1, c2 in cols])
+            continue
+        for row in rows:
+            for col in cols:
                 total = 0.0
-                for t in range(k):
-                    total += a._data[ao + i * a.strides[-2] + t * a.strides[-1]] * b._data[bo + t * b.strides[-2] + j * b.strides[-1]]
+                for x, y in zip(row, col): total += x * y
                 vals.append(total)
     shape = batch + (() if av else (m,)) + (() if bv else (n,))
     return Array(vals, shape, float64) if shape else vals[0]
@@ -517,8 +640,12 @@ def diag(a):
     return out
 
 def nonzero(a):
-    a = asarray(a); coords = [c for c, v in zip(_coords(a.shape), a._values()) if v]
-    return tuple(array([c[i] for c in coords], int64) for i in range(a.ndim))
+    a = asarray(a)
+    flat = [i for i, v in enumerate(a._values()) if v]
+    out = []
+    for n, st in zip(a.shape, _strides(a.shape)):
+        out.append(Array([(i // st) % n for i in flat] if a.ndim > 1 else flat, (len(flat),), int64))
+    return tuple(out)
 def flatnonzero(a): return nonzero(asarray(a).ravel())[0]
 def where(condition, yes, no):
     condition, yes, no = asarray(condition), asarray(yes), asarray(no)
