@@ -8432,7 +8432,10 @@
       "ticks": {
         "46": 45
       }
-    }
+    },
+    "authored_techniques": [
+      56
+    ]
   },
   "330": {
     "species": 330,

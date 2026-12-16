@@ -32,7 +32,7 @@ HOVER_MIN = 25.0
 CARE_SLOTS = (5, 7, 8, 10, 11, 12, 13)
 CARE_SPREAD = 130.0     # a care slot's lowest point may differ from the idle's by this much (mesh units)
 # species whose technique clips are still shared or static (docs/reference/technique-clips.md)
-KNOWN_OPEN = {263, 326, 332,                    # shared clips
+KNOWN_OPEN = {263, 332,                         # shared clips
               209, 239, 297, 306, 308, 400}     # held stand pose
 
 

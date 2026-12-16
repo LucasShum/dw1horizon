@@ -22,7 +22,6 @@ The exit status is 1 when a species that is not in `KNOWN_OPEN` fails.
 
 Shared clips:
 
-- **326 WarGrowlmon**: a native binding on Growlmon's rig. Its source game plays two technique clips, and `battle_originals.share` (which only accepts slots the source itself shares) keeps them at two. A third motion would have to be authored at the binding stage (`authored_techniques`), whose resident check runs before the mesh cleanup: 95,826 of 100,352 bytes there (93,370 on the final model), so about 4,500 bytes are free for it. Not done yet.
 - 263, 332: shared clips, still to be authored.
 
 Held stand pose (static): 209, 239, 297, 306, 308, 400.
@@ -32,3 +31,5 @@ Held stand pose (static): 209, 239, 297, 306, 308, 400.
 262 Flymon and 284 Crabmon played one clip for every technique on their final models: their raw import already has the species `slot_aliases` in it, and without `"aliases_applied": true` in their `models.json` row the aliases were applied a second time, which folded every technique slot into one clip. 275 Scorpiomon's `field_hover` now covers the care slots (5, 7, 8, 10-17, 19) as Magnadramon's does.
 
 407 Armageddemon (a plain import, not a native binding) played two clips across its 16 techniques. Three grouped motions were authored on its idle with `clip_repair` operations, each keeping the slot's length and sound events: it rears up with the head raised and the jaw open (Prominence Beam, All Range Beam, Pulse Laser, Crimson Flare), lashes its tail with a body twist (Poison Claw, Bug), and leaps with its legs spread and lands (DG Dimension, Full Potential, Reverse Prog, Mass Morph). Five clips in all; the final model is resident 99,574 of 100,352 bytes.
+
+326 WarGrowlmon is a native binding on Growlmon's rig, and its source game plays two technique clips. `battle_originals.share` accepts only slots the source itself shares, so it keeps them at two. A third motion is authored at the binding stage (`authored_techniques`, PROFILES[326] in `tools/models/authored_techniques.py`). Megaton Punch (slot 56) eases the lunge clip's keys, then twists the body and raises one arm into a wind-up before the strike. The resident check there runs before the mesh cleanup: 99,710 of 100,352 bytes (97,254 on the final model). Counter and Dynamite Kick still share the lunge.

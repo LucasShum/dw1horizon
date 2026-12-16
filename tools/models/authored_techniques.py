@@ -25,7 +25,11 @@ PROFILES = {241: {slot: dict(factor=1, final_frames=26, source_ticks=27,
                   54: dict(factor=1.2, mix=.25, source_ticks=37, tolerance=5,
                            ops=[dict(op='smooth', bone=16, passes=1),
                                 dict(op='smooth', bone=17, passes=1)],
-                           support_feet=(14, 17))}}
+                           support_feet=(14, 17))},
+            326: {56: dict(factor=1, mix=.25, source_ticks=53, tolerance=5,
+                           ops=[dict(op='turn', bone=1, axis='y', deg=25, ticks=[4, 14, 34, 48]),
+                                dict(op='turn', bone=9, axis='x', deg=-50, ticks=[4, 14, 34, 48]),
+                                dict(op='turn', bone=10, axis='x', deg=-30, ticks=[8, 16, 34, 48])])}}
 
 
 def author(data, skeleton, sid, raw):
