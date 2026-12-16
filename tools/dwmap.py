@@ -60,7 +60,7 @@ explains what to do when the sector count changes; recipes: docs/mods/maps.md):
                                                    disc) with the files inside, sector-aligned;
                                                    prints the absolute sector and size of each one
 """
-import base64, glob, json, math, os, re, struct, sys, zlib
+import base64, bisect, glob, json, math, os, re, struct, sys, zlib
 from bisect import bisect_left as _bisect_left
 from collections import Counter as _Counter
 
@@ -113,9 +113,13 @@ def png_read(path, alpha=False):
         elif f == 3:
             for i in range(stride): cur[i] = (cur[i] + ((cur[i - bpp] if i >= bpp else 0) + prev[i]) // 2) & 255
         elif f == 4:
-            for i in range(stride):
-                a = cur[i - bpp] if i >= bpp else 0; b = prev[i]; c = prev[i - bpp] if i >= bpp else 0
-                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+            for i in range(min(bpp, stride)): cur[i] = (cur[i] + prev[i]) & 255   # no left neighbour (a = c = 0): b wins
+            for i in range(bpp, stride):
+                a = cur[i - bpp]; b = prev[i]; c = prev[i - bpp]
+                pa = b - c; pb = a - c; pc = pa + pb            # |pa|, |pb|, |pc| are the distances of a, b, c to a + b - c
+                if pa < 0: pa = -pa
+                if pb < 0: pb = -pb
+                if pc < 0: pc = -pc
                 cur[i] = (cur[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
         rows.append(cur); prev = cur
     if ct == 3:
@@ -717,17 +721,25 @@ def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
         target = [bgr555_to_rgb(c) for c in t.cluts[0]]; mode = 'RGB'; pref = None
     else:
         target = t.palette_rgb(0); pref = orig
-    cache = {}
+    # nearest palette colour (weights 3, 4, 2; the lowest index on a tie), looked for outward from the colours whose
+    # green is closest: once the green gap alone costs more than the best so far, no colour further out can win
+    order = sorted(range(len(target)), key=lambda i: (target[i][1], i))
+    gs = [target[i][1] for i in order]; n_target = len(order)
     def nearest(r, g, b):
-        k = (r, g, b)
-        v = cache.get(k)
-        if v is None:
-            best = 1 << 30
-            for i, (pr, pg, pb) in enumerate(target):
-                dd = (pr - r) ** 2 * 3 + (pg - g) ** 2 * 4 + (pb - b) ** 2 * 2
-                if dd < best: best, v = dd, i
-            cache[k] = v
+        best = 1 << 30; v = None
+        up = bisect.bisect_left(gs, g); down = up - 1
+        while True:
+            gu = 4 * (gs[up] - g) ** 2 if up < n_target else best + 1
+            gd = 4 * (g - gs[down]) ** 2 if down >= 0 else best + 1
+            if gu > best and gd > best: break
+            if gu <= gd: i = order[up]; up += 1
+            else: i = order[down]; down -= 1
+            pr, pg, pb = target[i]
+            dd = (pr - r) ** 2 * 3 + (pg - g) ** 2 * 4 + (pb - b) ** 2 * 2
+            if dd < best or dd == best and i < v: best, v = dd, i
         return v
+    target_bytes = [bytes(c) if len(c) == 3 else None for c in target]   # the pixels compared as 3 bytes
+    by_rgb = {}
     out = []
     same_pal = mode == 'P' and pal is not None and [tuple(c) for c in pal[:256]] == [tuple(c) for c in target[:len(pal)]]
     for y in range(H):
@@ -737,12 +749,15 @@ def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
         if mode == 'P': r = bytearray(b for v in r for b in pal[v])
         line = bytearray(W)
         o = pref[y] if pref is not None else None
+        rb = bytes(r)
         for x in range(W):
-            rgb = (r[3 * x], r[3 * x + 1], r[3 * x + 2])
-            if o is not None and target[o[x]] == rgb:
+            rgb = rb[3 * x:3 * x + 3]
+            if o is not None and target_bytes[o[x]] == rgb:
                 line[x] = o[x]                        # unchanged pixel: keep the original index
             else:
-                line[x] = nearest(*rgb)
+                v = by_rgb.get(rgb)
+                if v is None: v = by_rgb[rgb] = nearest(*rgb)
+                line[x] = v
         out.append(line)
     pos, _, _ = t.layout(m)
     for (c, rr), tile in zip(pos, t.tiles):
