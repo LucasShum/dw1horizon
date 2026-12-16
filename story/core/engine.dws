@@ -38,5 +38,5 @@ pub group engine {
     pub alias flag medal_last_farewell = 638;      // medal 28, Last Farewell: a departed partner's spirit beaten in Overdell Cemetery (kept by New Game Plus)
     pub alias flag medal_chaos_breaker = 637;      // medal 27, Chaos Breaker: NeoCrimson beaten on the summit (kept by New Game Plus)
     pub alias flag medal_card_master = 639;        // medal 29, Card Master: the eight card rivals at the dispenser beaten (kept by New Game Plus)
-    pub alias flag machine_new_explained = 648;    // Jijimon told what the save machine gained with the island saved (kept by New Game Plus)
+    pub alias flag machine_new_explained = 648;    // Jijimon told what the save machine gained with the island saved (kept by New Game Plus. Also the bit of retired medal 26, which is hidden)
 }
