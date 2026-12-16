@@ -51,6 +51,43 @@ def can_z(m, x, z, d, r):                              # checkMapCollisionX
     e = row(z + d * r)
     return not any(blocked(m, t, e) for t in range(col(x - r // 2), col(x + r // 2) + 1))
 
+def _flood(blk, boxes, entity_blocked, q, seen, r, step):
+    """The flood of reach() on integer lattices: the same four moves in the same order and the same tests, with each
+    column / row of tiles turned into running totals (a stretch is free when its total does not grow) and the tile
+    ranges of a coordinate worked out once."""
+    pcol = [0] * (100 * 101); prow = [0] * (100 * 101)   # blocked tiles so far along column e / row e
+    for e in range(100):
+        a = b = 0; o = e * 101
+        for t in range(100):
+            if blk[t * 100 + e]: a += 1
+            if blk[e * 100 + t]: b += 1
+            pcol[o + t + 1] = a; prow[o + t + 1] = b
+    h = r // 2
+    xs = {}; zs = {}                                    # x -> (col(x + r), col(x - r), col(x - h), col(x + h)); z likewise
+    moves = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    seen_add = seen.add; push = q.append; pop = q.popleft
+    while q:
+        x, z = pop()
+        xi = xs.get(x)
+        if xi is None: xi = xs[x] = (col(x + r), col(x - r), col(x - h), col(x + h))
+        zi = zs.get(z)
+        if zi is None: zi = zs[z] = (row(z + r), row(z - r), row(z + h), row(z - h))
+        for dx, dz in moves:
+            nx = x + dx * step; nz = z + dz * step
+            n = (nx, nz)
+            if n in seen or not (-5000 <= nx < 5000 and -5000 <= nz < 5000): continue
+            if boxes is not None:
+                if n in boxes: continue
+            elif entity_blocked(nx, nz): continue
+            if dx:
+                e = xi[0] if dx > 0 else xi[1]; a = zi[2]; b = zi[3]
+                if a <= b and (not (0 <= e < 100) or a < 0 or b > 99 or pcol[e * 101 + b + 1] != pcol[e * 101 + a]): continue
+            else:
+                e = zi[0] if dz > 0 else zi[1]; a = xi[2]; b = xi[3]
+                if a <= b and (not (0 <= e < 100) or a < 0 or b > 99 or prow[e * 101 + b + 1] != prow[e * 101 + a]): continue
+            seen_add(n); push(n)
+
+
 def reach(m, starts=None, r=100, step=10, *, seed_policy="used_free_arrivals", footprints=()):
     """Flood with explicit author or walking seed behavior.
 
@@ -84,6 +121,9 @@ def reach(m, starts=None, r=100, step=10, *, seed_policy="used_free_arrivals", f
         p = (round(x / step) * step, round(z / step) * step)
         if seed_policy == 'used_free_arrivals' and blocked(m, col(p[0]), row(p[1])): continue
         seen.add(p); q.append(p)
+    if isinstance(r, int) and isinstance(step, int):
+        _flood(blk, boxes if exact else None, entity_blocked, q, seen, r, step)
+        return seen
     while q:
         x, z = q.popleft()
         for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -130,16 +170,36 @@ def _edge_z(m, x, z, dz, r):
     return not any(blocked(m, t, e) for t in range(col(x - r // 2), col(x + r // 2) + 1))
 
 
-def dead_points(m, tx, tz, r=100, lattice=5, blk=None):
+def dead_points(m, tx, tz, r=100, lattice=5, blk=None, memo=None):
     """Points of free tile (tx, tz) where no step in any of 32 directions is allowed: a tamer standing there can never
-    move again (walking a strip one tile wide between two props leaves him in one)."""
+    move again (walking a strip one tile wide between two props leaves him in one). memo, shared between the tiles of
+    one map, remembers each free-row / free-column answer (the same _step_ok test, asked far less often)."""
     out = []
     if blk is None: blk = _table(m)
+    if memo is None: memo = {}
     x0, z0 = (tx - 50) * 100, (49 - tz) * 100
+    h = r // 2
+    moves = _moves()
     for x in range(x0, x0 + 100, lattice):
+        if col(x) != tx: continue
         for z in range(z0, z0 + 100, lattice):
-            if (col(x), row(z)) != (tx, tz): continue
-            if not any(_step_ok(m, x + mx, z + mz, mx, mz, r, blk) for mx, mz in _moves()):
+            if row(z) != tz: continue
+            for mx, mz in moves:
+                px, pz = x + mx, z + mz                          # the destination of the step
+                if mx:
+                    e = col(px + r if mx > 0 else px - r); a = row(pz + h); b = row(pz - h)
+                    k = (0, e, a, b)
+                    ok = memo.get(k)
+                    if ok is None: ok = memo[k] = _free_row(blk, e, a, b)
+                    if not ok: continue
+                if mz:
+                    e = row(pz + r if mz > 0 else pz - r); a = col(px - h); b = col(px + h)
+                    k = (1, e, a, b)
+                    ok = memo.get(k)
+                    if ok is None: ok = memo[k] = _free_col(blk, e, a, b)
+                    if not ok: continue
+                break
+            else:
                 out.append((x, z))
     return out
 
@@ -151,14 +211,19 @@ def trap_tiles(m, reached=None):
     not listed: the original screens have those too. Only plain floor (0) counts: an exit tile warps whoever stands on
     it, and a script trigger is the script's business."""
     if reached is None: reached = reach(m)
-    visited = {(col(x), row(z)) for x, z in reached}
+    cx = {x: col(x) for x in {x for x, _ in reached}}; rz = {z: row(z) for z in {z for _, z in reached}}
+    visited = {(cx[x], rz[z]) for x, z in reached}
     blk = _table(m)
+    coll = m.collision
+    memo = {}
     out = []
     for tz in range(100):
         for tx in range(100):
-            if m.collision[tz * 100 + tx] != 0 or (tx, tz) in visited: continue
-            if all(not blocked(m, tx + a, tz + b) for a in range(-2, 3) for b in range(-2, 3)): continue
-            if dead_points(m, tx, tz, blk=blk): out.append((tx, tz))
+            if coll[tz * 100 + tx] != 0 or (tx, tz) in visited: continue
+            if 2 <= tx <= 97 and 2 <= tz <= 97 and not any(blk[(tz + b) * 100 + tx - 2:(tz + b) * 100 + tx + 3]
+                                                            for b in range(-2, 3)):
+                continue                                 # nothing blocking within two tiles: no dead point
+            if dead_points(m, tx, tz, blk=blk, memo=memo): out.append((tx, tz))
     return out
 
 
@@ -180,15 +245,28 @@ def walk_area(m):
     return reach(m) or from_spawn_coordinates(m)
 
 
+class TileCounts(dict):
+    """How many of the walked points stand on each model tile (model_tile); what pickup_room reads, made once per walk."""
+    def __init__(self, reached):
+        super().__init__()
+        tx = {x: tdiv(x) + 50 - (1 if x < 0 else 0) for x in {x for x, _ in reached}}
+        tz = {z: 50 - tdiv(z) - (1 if z > 0 else 0) for z in {z for _, z in reached}}
+        get = self.get
+        for x, z in reached:
+            k = (tx[x], tz[z]); self[k] = get(k, 0) + 1
+
+
 def pickup_room(m, tile, reached=None):
     """(points on the tile, points in its 3x3 window): how much of where the tamer really walks picks up an item lying
-    on tile (tamer.c checkItemPickup and checkChestCollision: the tamer's tile within one of it, both ways)."""
+    on tile (tamer.c checkItemPickup and checkChestCollision: the tamer's tile within one of it, both ways).
+    reached: the walked points, or their TileCounts when many tiles are asked of one walk."""
     if reached is None: reached = walk_area(m)
-    on = near = 0
-    for x, z in reached:
-        tx, tz = model_tile(x, z)
-        if abs(tx - tile[0]) <= 1 and abs(tz - tile[1]) <= 1:
-            near += 1; on += (tx, tz) == tuple(tile)
+    if not isinstance(reached, TileCounts): reached = TileCounts(reached)
+    tx0, tz0 = tile[0], tile[1]
+    if isinstance(tx0, int) and isinstance(tz0, int):
+        return reached.get((tx0, tz0), 0), sum(reached.get((tx0 + a, tz0 + b), 0) for a in (-1, 0, 1) for b in (-1, 0, 1))
+    on = sum(v for k, v in reached.items() if k == tuple(tile))
+    near = sum(v for k, v in reached.items() if abs(k[0] - tx0) <= 1 and abs(k[1] - tz0) <= 1)
     return on, near
 
 
@@ -210,7 +288,7 @@ def check_pickups(m, items=(), chests=()):
     the walk from the arrivals room to stand (PICKUP_TILE_MIN, PICKUP_WINDOW_MIN); a chest's opening tile, four tiles
     in front of it, the same with the chest's own block in the way. -> error strings."""
     errors = []
-    reached = walk_area(m) if items else None
+    reached = TileCounts(walk_area(m)) if items else None
     for label, tile in items:
         tx, tz = tile
         if not (0 <= tx < 100 and 0 <= tz < 100) or m.collision[tz * 100 + tx] != 0:
