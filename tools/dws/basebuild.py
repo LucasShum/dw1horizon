@@ -602,7 +602,8 @@ def build(sources, out, exe='original', lang='en', text=(), lock=None, update_lo
     # selects the original story, even with a developer main source.
     owner = os.path.join(ROOT, 'story', 'mods', recruitment.MOD)
     extended = mods != [] and any(os.path.commonpath((owner, os.path.abspath(p))) == owner for p in sources)
-    with recruitment.story(extended):
+    import species
+    with recruitment.story(extended), species.frozen_content():      # (the story build only reads content/: no stat at every call)
         return _build(sources, out, exe, lang, text, lock, update_lock, profile, base,
                       mods, refresh, log, mods_root, text_source, strict)
 
