@@ -18,6 +18,8 @@ and QuantHeap.c, step for step where the result depends on it:
 Standard library only.
 """
 
+from collections import Counter
+
 MAX_HASH_ENTRIES = 65536
 
 
@@ -129,14 +131,19 @@ def _split(node):
 
 def quantize(pixels, colors):
     """-> (palette [(r, g, b)], indices) as Pillow's quantize(colors, MEDIANCUT) of an RGB image of these pixels."""
+    try:
+        counts = Counter(pixels)                             # (each colour once, in the order first seen, with its count)
+    except TypeError:                                        # (pixels given as lists)
+        pixels = [tuple(p) for p in pixels]
+        counts = Counter(pixels)
     table = {}                                               # hash -> [r, g, b, count] (the first colour seen)
-    for p in pixels:
+    for p, n in counts.items():
         k = _hash(*p)
         e = table.get(k)
         if e is None:
-            table[k] = [p[0], p[1], p[2], 1]
+            table[k] = [p[0], p[1], p[2], n]
         else:
-            e[3] += 1
+            e[3] += n
     if len(table) > MAX_HASH_ENTRIES:
         raise ValueError(f'{len(table)} colours: Pillow rescales above {MAX_HASH_ENTRIES} (not ported)')
     root = _Box([tuple(e) for e in table.values()], len(pixels))
@@ -172,27 +179,24 @@ def quantize(pixels, colors):
     annotate(root)
     npal = entries[0]
     sums = [[0, 0, 0, 0] for _ in range(npal)]
-    for p in pixels:
+    for p, n in counts.items():
         s = sums[box_of[_hash(*p)]]
-        s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3] += 1
+        s[0] += p[0] * n; s[1] += p[1] * n; s[2] += p[2] * n; s[3] += n
     pal = [tuple(int(.5 + s[i] / s[3]) for i in range(3)) for s in sums]
     dist = [[(a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 for b in pal] for a in pal]
     order = [sorted(range(npal), key=lambda j, row=row: (row[j], j)) for row in dist]
-    seen, out = {}, []
-    for p in pixels:
-        v = seen.get(p)
-        if v is None:
-            box = box_of[_hash(*p)]
-            q = pal[box]
-            best = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
-            v, limit, row = box, best << 2, dist[box]
-            for j in order[box]:
-                if row[j] > limit:
-                    break
-                q = pal[j]
-                d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
-                if d < best:
-                    best, v = d, j
-            seen[p] = v
-        out.append(v)
-    return pal, out
+    seen = {}
+    for p in counts:
+        box = box_of[_hash(*p)]
+        q = pal[box]
+        best = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
+        v, limit, row = box, best << 2, dist[box]
+        for j in order[box]:
+            if row[j] > limit:
+                break
+            q = pal[j]
+            d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
+            if d < best:
+                best, v = d, j
+        seen[p] = v
+    return pal, [seen[p] for p in pixels]
