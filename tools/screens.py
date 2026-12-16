@@ -118,6 +118,8 @@ LABEL_RE = re.compile(r'^([A-Za-z_]\w*):')
 
 def code_part(line):
     """The line without its comment (a ';' outside quotes)."""
+    if ';' not in line: return line
+    if '"' not in line: return line[:line.index(';')]
     q = False
     for i, ch in enumerate(line):
         if ch == '"': q = not q

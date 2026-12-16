@@ -50,7 +50,7 @@ Usage:
 Every key of the format is in docs/mods/species.md. Other tools read species through load_content(),
 species_record(), table_rows(), extra_rows(), model_size(), wild_stats().
 """
-import argparse, collections, copy, csv, glob, json, os, re, struct, subprocess, sys
+import argparse, collections, contextlib, copy, csv, glob, json, os, re, struct, subprocess, sys
 try:
     from tools.derive import progress      # the build's news (nothing when off)
 except ImportError:                        # a lone run of this script has no `tools` package
@@ -798,8 +798,29 @@ def write_file(path, s):
 
 
 # ------------------------------------------------------------------ content
+FROZEN = None      # inside frozen_content(): {} of what the content folders held when the run began
+
+
+@contextlib.contextmanager
+def frozen_content():
+    """For a run that only reads the content folders (the story build): their file lists and files are read once, not
+    checked (glob, stat) at every call. Nothing may write to content/ meanwhile."""
+    global FROZEN
+    outer, FROZEN = FROZEN, {} if FROZEN is None else FROZEN
+    try: yield
+    finally: FROZEN = outer
+
+
 def content_files(content=None):
     content = content or CONTENT
+    if FROZEN is not None:
+        key = ('files', content)
+        if key not in FROZEN: FROZEN[key] = _content_files(content)
+        return list(FROZEN[key])
+    return _content_files(content)
+
+
+def _content_files(content):
     return sorted((f for d in content.split(os.pathsep) for f in glob.glob(os.path.join(d, '*.json'))),
                   key=lambda p: (int(re.match(r'\d+', os.path.basename(p)).group()) if re.match(r'\d+', os.path.basename(p)) else 1 << 30, p))
 
@@ -979,9 +1000,10 @@ _LOADED = {}      # path -> ((mtime_ns, size), validated file dict): what load_c
 def _load_cached(path):
     """The validated file at path, read and validated once per version of the file (mtime and size). The dict is shared:
     a caller that changes what it gets copies it first (_clone)."""
+    hit = _LOADED.get(path)
+    if FROZEN is not None and hit is not None: return hit[1]
     st = os.stat(path)
     key = (st.st_mtime_ns, st.st_size)
-    hit = _LOADED.get(path)
     if hit is None or hit[0] != key:
         hit = _LOADED[path] = (key, load_file(path))
     return hit[1]
