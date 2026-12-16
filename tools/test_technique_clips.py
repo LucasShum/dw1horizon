@@ -12,8 +12,8 @@ from tools.models import audit_technique_clips as audit
 
 class TechniqueClipList(unittest.TestCase):
     def test_fixed_species_are_not_listed_as_open(self):
-        # authored, or passing once the audit reads the final model (215 field_hover, 310, 479/480 twins), 262/284 aliases applied once, 275 care slots in its field_hover; listing them again would hide a regression.
-        self.assertFalse({193, 188, 197, 199, 245, 223, 217, 251, 312, 315, 316, 213, 215, 302, 303, 310, 479, 480, 262, 284, 275} & audit.KNOWN_OPEN)
+        # authored, or passing once the audit reads the final model (215 field_hover, 310, 479/480 twins), 262/284 aliases applied once, 275 care slots in its field_hover, 407 authored; listing them again would hide a regression.
+        self.assertFalse({193, 188, 197, 199, 245, 223, 217, 251, 312, 315, 316, 213, 215, 302, 303, 310, 479, 480, 262, 284, 275, 407} & audit.KNOWN_OPEN)
 
 
 @unittest.skipUnless(os.environ.get('TECHNIQUE_BUILD'), 'set TECHNIQUE_BUILD to a build (build/NAME)')
