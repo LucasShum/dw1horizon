@@ -1015,6 +1015,8 @@ def encode_instr(ins, labels, addr, opts, warn, sizing=False):
 
 
 def strip_comment(line):
+    if ';' not in line: return line.rstrip()
+    if '"' not in line: return line[:line.index(';')].rstrip()      # (no quote: the first ';' starts the comment)
     out = []; inq = False; i = 0
     while i < len(line):
         ch = line[i]
