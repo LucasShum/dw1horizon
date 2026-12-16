@@ -541,6 +541,8 @@ def check(row, rules):
         assert t == f or new > old, row
     for k, (new, old, t, f) in row.get('voice_after', {}).items():    # and its own ones are back after the fight
         assert t == f or old > new, row
+    for x in row.get('events', []):   # no blocking disc read while an evolution plays (that was the hitch)
+        assert not (x.startswith('sync read') and not x.endswith('active 0')), (x, row)
     if name.split('-')[-1] in ('flee', 'lose'):
         assert row['money_after'] == row['money_before'], row
         assert any(x in ' '.join(row['events']) for x in ('run selected', 'partner at 0 HP')), row
