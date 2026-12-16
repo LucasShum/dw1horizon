@@ -235,7 +235,7 @@ against, leave this list.
 | Equippable gear for the partner, and a blacksmith who upgrades it | 🆕 ⚖️ | Player suggestion (2026-11-09). A new system: stats, menus and save space. Lighter variant (SalvM, MiniOlala, 2026-12-13): the partner holds one item that gives a small bonus, no blacksmith. |
 | Babamon in File City, with errands to reconcile her with Jijimon before she moves in | 🆕 🎭 | Player suggestions (2026-12-07, 2026-12-10). Needs a model and a story hook. |
 | A "Negative File City" extended story: Analogman rewrites File Island from a negative server, with missions and bosses in place of recruiting | 🆕 | Player suggestion (2026-12-11). Very large. |
-| Renamon's own sounds and a few own animations: it uses Leomon's footsteps and roars, and Spit Fire shows a spin in the air | 🎭 | Player suggestion (2026-12-12, v0.0.12). Sounds are the main complaint; the animations are mostly fine. |
+| A different Renamon animation for Spit Fire, which shows a spin in the air | 🎭 | Player suggestion (2026-12-12, v0.0.12). The footsteps and cries were changed; the animations are mostly fine. |
 | The partner talks: touching it, or its follower lines, give its mood and state in its own words | 🎭 🆕 | Player suggestion (2026-12-12). Needs lines per species or per personality type, in every language. |
 | When Whamon brings you back from Factorial Town, arrive on the dock beside Whamon instead of below the map in front of Jijimon's house | 🛠️ | Player suggestion (2026-12-13). |
 | Plesiomon's Hydraulic Cannon should come out of its mouth, not its chest | 🎭 | Player suggestion (2026-12-13). Technique effect origin point. |

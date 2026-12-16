@@ -1,9 +1,11 @@
-# Tropical Jungle (screen 11): a Crabmon comes out of the water while it rains.
+# Tropical Jungle (screen 11): a Crabmon comes out of the water while it rains. It stands on the sand below the grass, in
+# the view the player gets on arriving: its first spot (350, -1150) was at the very bottom of the screen, under the care
+# bars, so it could only be seen by walking on top of it.
 from dw import *
 from dw.base.tropical_jungle_11 import jungle
 from ...state import daily_gifts
 
-rain_crabmon = jungle.npc(Species.Crabmon, at=(350, -1150), hp=1500, mp=2300, offense=420, defense=220, speed=100, brain=150, bits=500,
+rain_crabmon = jungle.npc(Species.Crabmon, at=(-450, -150), hp=1500, mp=2300, offense=420, defense=220, speed=100, brain=150, bits=500,
                             autotalk=True, flees=True, still=True, when=weather.rain)
 
 

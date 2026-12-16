@@ -445,11 +445,11 @@
     },
     {
       "id": 120, "name": "ladydevimon", "replaces": 6,
-      "_": "Devimon's cries 3 semitones down, muffled and doubled a shade lower.",
+      "_": "Devimon's cries 2 semitones up with a faint shrill overtone: a demoness, not a growl.",
       "cries": {
-        "53": [{"from": [6, 53], "tape": -48, "ops": [["lowpass", 111]], "vol": 92}, {"from": [6, 53], "tape": -54, "vol": 64, "ops": [["lowpass", 111]]}],
-        "54": [{"from": [6, 54], "tape": -48, "ops": [["lowpass", 111]], "vol": 92}, {"from": [6, 54], "tape": -54, "vol": 64, "ops": [["lowpass", 111]]}],
-        "55": [{"from": [6, 55], "tape": -48, "ops": [["lowpass", 111]], "vol": 92}, {"from": [6, 55], "tape": -54, "vol": 64, "ops": [["lowpass", 111]]}]
+        "53": [{"from": [6, 53], "tape": 32, "vol": 92}, {"from": [6, 53], "tape": 96, "vol": 34}],
+        "54": [{"from": [6, 54], "tape": 32, "vol": 92}, {"from": [6, 54], "tape": 96, "vol": 34}],
+        "55": [{"from": [6, 55], "tape": 32, "vol": 92}, {"from": [6, 55], "tape": 96, "vol": 34}]
       }
     },
     {
@@ -1471,11 +1471,11 @@
     },
     {
       "id": 234, "name": "renamon", "replaces": 42,
-      "_": "Leomon's cries 2 semitones up, a beaten growl.",
+      "_": "Gabumon's cries 2 semitones up, a bright fifth above: a light, lithe fox, not a growl.",
       "cries": {
-        "53": [{"from": [42, 53], "tape": 32, "ops": [["growl", 88, 38]]}],
-        "54": [{"from": [42, 54], "tape": 32, "ops": [["growl", 88, 38]]}],
-        "55": [{"from": [42, 55], "tape": 32, "ops": [["growl", 88, 38]]}]
+        "53": [{"from": [15, 53], "tape": 32, "vol": 92}, {"from": [15, 53], "tape": 128, "vol": 44}],
+        "54": [{"from": [15, 54], "tape": 32, "vol": 92}, {"from": [15, 54], "tape": 128, "vol": 44}],
+        "55": [{"from": [15, 55], "tape": 32, "vol": 92}, {"from": [15, 55], "tape": 128, "vol": 44}]
       }
     },
     {

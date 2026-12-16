@@ -732,10 +732,10 @@
     }
   },
   "312": {
-    "source_sha256": "cb2c44f105bed9934370f159284e1d46eaa8ed87327cf65afcfa5742add45df5",
+    "source_sha256": "fc46555c9baccdfac6ea79d80c9b03b019cb5bc372020937be232113d6a19ce8",
     "skeleton_sha256": "f38f88e006dc89c67e98bcd8e34992b7d49bb99b88115ed8f9e1a53a55e396d4",
     "base_generator": null,
-    "post_source_sha256": "cb2c44f105bed9934370f159284e1d46eaa8ed87327cf65afcfa5742add45df5",
+    "post_source_sha256": "fc46555c9baccdfac6ea79d80c9b03b019cb5bc372020937be232113d6a19ce8",
     "height": 563,
     "trim": 0.9324,
     "factors": {
@@ -821,11 +821,11 @@
     }
   },
   "315": {
-    "source_sha256": "25ad8d0f0f680cd5b6d36bdbc71047c134abacaaa01524d0455bae4f0043c72d",
+    "source_sha256": "abb7c1b136bd3292ad7753efa7c95dbf0335b1337a84a3535de50f9bdc798298",
     "skeleton_sha256": "22c2a086d655014526f47deb7b35e4cd3c912c0ff40afd5f770282e4172590b6",
     "base_generator": "tools.models.field_animations.imported_equipment",
     "post_generator": "tools.models.field_animations.taomon_arms",
-    "post_source_sha256": "77eea226e5e114c2ebff6c79e25a8d2f8ea477291870b2079434564784d8529a",
+    "post_source_sha256": "ea3cd046e705e998d6a92cb028b3c66ce440adf8a3803d27e44cff4f115b60d8",
     "height": 480.984,
     "fit": {
       "22": 0.9016,

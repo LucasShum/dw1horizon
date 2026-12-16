@@ -777,6 +777,17 @@
     ]
    },
    {
+    "script": "maps/omoc01-brick.py",
+    "args": [
+     "{retouch}"
+    ],
+    "step": "retouch",
+    "writes": [
+     "retouch/OMOC01.MAP",
+     "retouch/OMOC01.TFS"
+    ]
+   },
+   {
     "script": "maps/hunter_sightings.py",
     "args": [
      "{retouch}"

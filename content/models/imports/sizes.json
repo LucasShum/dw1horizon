@@ -103,7 +103,7 @@
  "335": {"name": "MegaGargomon", "target": 1.55, "factor": 0.9223, "after_cleanup": true},
  "336": {"name": "Raidenmon", "target": 1.6, "factor": 1.12, "bones": {"4": 0.8}},
  "351": {"name": "Kotemon", "target": 1.2, "factor": 1.2923},
- "352": {"name": "Monmon", "target": 0.9, "factor": 0.9844, "width": {"5": [1.6, 1.6, 2.24], "11": [1.6, 1.6, 2.24]}},
+ "352": {"name": "Monmon", "target": 0.9, "factor": 0.9844, "width": {"5": [1.5, 1.5, 1.95], "11": [1.5, 1.5, 1.95], "14": 1.1, "19": 1.1}},
  "353": {"name": "Bearmon", "target": 0.85, "factor": 1.0439},
  "354": {"name": "Renamon", "target": 1.06, "factor": 1.08, "width": {"1": [1.12, 1, 1.12], "2": [1.15, 1, 1.15], "3": [1.12, 1, 1.12], "7": [1.12, 1, 1.12], "4": [1.1, 1, 1.1], "8": [1.1, 1, 1.1], "15": [1.08, 1, 1.08], "16": [1.1, 1, 1.1], "19": [1.1, 1, 1.1]}},
  "373": {"name": "WarGreymon", "target": 1.42, "factor": 1.0941, "after_cleanup": true},

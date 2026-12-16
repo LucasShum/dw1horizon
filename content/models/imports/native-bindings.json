@@ -429,7 +429,7 @@
     "species": 197,
     "donor": 48,
     "model": "CHDAT/MMD1/LEOM.MMD",
-    "source_sha256": "46822d642739663627522e502cc4dbe20cc92f898b7140e2fa06434ebb483597",
+    "source_sha256": "10e093de7674d3bd0a87cd3c262aa278ec7427423f7a8b7bc7fe4773ce3237a0",
     "skeleton_sha256": "bad77cd7984976bcb3c63faafa7da22a28b65a38149d4a1fd4f81e64a369bd5b",
     "donor_sha256": "390092e3b3471adc84645a512f8671b2b036413d72e09d046fc982355f1488c7",
     "scale": 0.82,

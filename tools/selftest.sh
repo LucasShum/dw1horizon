@@ -81,6 +81,14 @@ fi
 run npc-originals-tests "$PY" -W ignore tools/test_npc_originals.py
 run battle-audit      $PY -W ignore tools/test_battle_audit.py
 run patch-series      $PY tools/patch_series.py check                     # mods/patches/series, the patch files and index.md agree
+# executable code that runs before an overlay is read reaches nothing in it (v0.0.13's two-wild battle freeze), and
+# the training overlays reach no other overlay (v0.0.13's training freeze after loading a save)
+run overlay-residency-tests $PY -m unittest tools.test_overlay_residency
+if [ -f "$PATCHED/build/us/psx/gcc/SLUS_010.32.elf" ]; then
+    run overlay-residency $PY tools/overlay_residency_check.py "$PATCHED/build/us/psx/gcc/SLUS_010.32.elf"
+else
+    skip overlay-residency "needs a linked executable ($PATCHED)"
+fi
 run caption-translations $PY -m tools.localize.captions
 run caption-translation-tests $PY -m unittest tools.test_caption_translations
 run technique-timing-tests $PY -m unittest tools.test_technique_timing
@@ -96,12 +104,15 @@ if [ -n "${DW_SELFTEST_DERIVE:-}" ] && [ -f "${DW_SELFTEST_DERIVE}/derived/exe-f
 else
     skip script-buffers-built "needs a derived build (DW_SELFTEST_DERIVE)"
 fi
+run update-edges-tests $PY -m unittest tools.update.test_release_discs tools.update.test_make_update   # disc cache + update edges gate
 run lang-slot-verify-tests $PY tools/test_lang_slot_verify.py
 if [ -f "$PATCHED/src/main/main_menu.c" ]; then
     run training-bonus-host $PY tools/dev/playtest/training_bonus_host.py "$PATCHED"
     run save-capacity $PY tools/dev/saves/capacity.py "$PATCHED"
     run save-inline $PY tools/dev/saves/inline.py "$PATCHED"
     run dirt-pile-collision $PY tools/dev/playtest/dirt_pile_collision.py "$PATCHED"
+    run tamer-step-out-host $PY tools/dev/playtest/tamer_step_out_host.py "$PATCHED"
+    run tamer-grace-host $PY tools/dev/playtest/tamer_grace_host.py "$PATCHED"
     run drop-reach-host $PY tools/dev/playtest/drop_reach_host.py "$PATCHED"
 else
     skip save-capacity "needs prepared patched decompilation"
@@ -179,6 +190,8 @@ run effect-targets    $PY -m unittest tools.test_effect_targets          # Night
 run npc-footprints   $PY tools/test_reach_policies.py
 run npc-routes       $PY tools/check_npc_routes.py                     # every authored new-screen visibility state
 run npc-route-mutations $PY tools/test_npc_routes.py
+run entry-overlap     $PY tools/check_entry_overlap.py                  # no arrival starts the Tamer inside a body with no way out
+run entry-overlap-test $PY tools/test_check_entry_overlap.py
 run pickup-reach      $PY tools/maps/check_pickups.py --authored         # every item and chest of a new screen within comfortable reach
 if [ -d "${DERIVED}-maps/screens" ]; then
     run npc-routes-built $PY tools/check_npc_routes.py --maps "${DERIVED}-maps/screens"

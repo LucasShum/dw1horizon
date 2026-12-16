@@ -463,6 +463,10 @@ it was made, the date and time, and the version.
   (asks). The cards are not reachable during an update or an error screen, nor before the game has started.
 - A slot loads as a snapshot only on the disc (SHA-1, worked out after the start and cached in `quicksaves/disc-id.txt`
   by size and time) and the program build it was made with, and it comes back exactly.
+  The build id is the core's hash, the picture width and the snapshot size. WIDE AUTO measures the screen once and keeps
+  the width in `settings.txt` (`wide_auto N`) until the shape is chosen again, because the size a phone or a desktop
+  reports can differ between starts and a slot only fits the width the game was started with. A slot that does not match
+  logs both build ids in `horizon-play.log`; the menu does not call a slot old before the disc id is worked out.
 - The game's own copy: the game keeps a mailbox in its memory (`MOD_QS`, patch "Quick saves in Horizon Play"). A save asks
   it for a fresh save image, which the game builds with its card-save code, but only when the player is free (no battle,
   no dialogue, no menu); otherwise the slot keeps the last image the player took in such a moment (asked every minute or so
@@ -471,7 +475,7 @@ it was made, the date and time, and the version.
   card-load code, which brings the map, the tamer's place, the partner, the money and the stats back as that version
   stores them (what this version no longer has is dropped). If the game is not free then (a battle, a dialogue), the
   screen says NOT NOW and nothing changes. A slot with no image still says THIS QUICK SAVE IS FROM AN OLDER VERSION.
-- Tests: `test_quicksave.py EXE` (format round trip, mismatch, delete, overwrite, damaged files); `--qs-script
+- Tests: `test_quicksave.py EXE` (format round trip, mismatch, delete, overwrite, damaged files); `test_quicksave_restart.py EXE CORE DISC.cue` (a save loads in the next run under another reported screen size); `--qs-script
   "frame:save|load|delete:N,frame:dump:FILE,frame:shot:FILE,frame:poke:ADDR=VALUE,frame:mailbox:x"` and `--qs-disc-id SHA1` drive a real run headless
   (`--frames N --press ...` to reach the menu); a RAM dump after a load is byte-equal to the dump at save time.
 
@@ -550,13 +554,14 @@ Players move from one release to the next without the source discs, using a delt
   the previous release's disc of the same base to this one, about 5 MB for a 938 MB disc), and `horizon-update.txt`, the
   manifest listing every edge ever published (`edge` lines), the latest version and the per-platform program archives
   (`player` lines). Both go up as release assets.
-- **Where the previous discs are cached.** `python3 tools/release.py vX.Y.Z --update-from DIR` reads the previous
-  release's discs from `DIR/<base>.bin` (and the previous `DIR/horizon-update.txt`), makes the deltas, checks every one
-  (it must apply to the cached disc and give the recorded SHA-1) and attaches the files. The cut keeps the output disc
-  of every base and source variant (`dwpatch make-release --keep-outputs`), so `DIR` holds one `<key>.bin` per key
-  (`us`, `de`, `eu`, `jp1`, `eu+dw3-us`, ...). With `--publish` it then stores this cut's discs in `DIR` for the next
-  cut. A key with no cached disc, or a disc that did not change, gets no edge; every disc of the release still gets a
-  `current` line, so it is recognised as up to date. `--player-assets DIR` records the program archives
+- **Where the previous discs are cached.** Every tagged cut copies its 14 output discs to the disc cache,
+  `CACHE/<version>/<key>.bin` (`us`, `de`, `eu`, `jp1`, `eu+dw3-us`, ...; `tools/update/release_discs.py`), and the next
+  tagged cut reads them from `CACHE/<previous version>/` (or from `--update-from DIR`, `DIR/<key>.bin` and
+  `DIR/horizon-update.txt`), makes the deltas, checks every one (it must apply to the cached disc and give the recorded
+  SHA-1) and attaches the files. The cut keeps the output disc of every base and source variant (`dwpatch make-release
+  --keep-outputs`). A disc that did not change gets no edge; every disc of the release still gets a `current` line, so it
+  is recognised as up to date. The update edges gate (docs/release/releasing.md) fails the cut when any disc of the
+  previous version has no path to the new one. `--player-assets DIR` records the program archives
   (`Horizon-Play-Linux-x86_64.tar.gz`, `-Windows.zip`, `-macOS.zip`, `Horizon-Play.apk`) as `player` lines; the
   workflows build them after the tag, so download them from the release first (or add them later with
   `make_update.py players`) and upload the manifest last.
@@ -570,4 +575,4 @@ Players move from one release to the next without the source discs, using a delt
   python3 tools/update/make_update.py plan OUT/horizon-update.txt FROM_SHA1            # shortest path to the latest
   ```
 
-  Tests: `python3 -m unittest tools.update.test_make_update`.
+  Tests: `python3 -m unittest tools.update.test_make_update tools.update.test_release_discs`.

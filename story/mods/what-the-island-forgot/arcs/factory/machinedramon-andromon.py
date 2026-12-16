@@ -9,7 +9,7 @@ from dw.base.factorial_town_157 import andromon
 def machinedramon_rebuilt():
     raw.call_digimon_routine(DigimonRoutine.new_digimon_check)
     if engine.arg == 0:
-        return andromon.talk()
+        return andromon.base_talk()
     face(tamer)
     say("Warning. The machines in the computer room have rebuilt Machinedramon.",
         "It waits behind the door of the next room. Be careful.")

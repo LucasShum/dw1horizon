@@ -23,7 +23,7 @@ import release
 
 
 def options(context):
-    return argparse.Namespace(**{k:(Path(v) if k in ('out','ending_card','derive_cache','record_save','update_from','player_assets') and v else v)
+    return argparse.Namespace(**{k:(Path(v) if k in ('out','ending_card','derive_cache','record_save','update_from','player_assets','release_discs') and v else v)
                                 for k,v in context['options'].items()})
 
 
@@ -215,6 +215,10 @@ def run_step(name,context):
     elif name=='update':
         shutil.rmtree(out/'update',ignore_errors=True)
         release.update_assets(r,a,out,context['frozen_identity']['version'],out/'reconstructed')
+    elif name=='release-discs':
+        release.store_release_discs(a,out,out/'reconstructed')
+    elif name=='update-edges':
+        release.audit_update_edges(a,out)
     elif name=='record-save':
         corpus=out/'save-corpus';shutil.rmtree(corpus,ignore_errors=True)
         shutil.copytree(ROOT/'tools/dev/saves/corpus',corpus)
@@ -231,6 +235,7 @@ def run_step(name,context):
     elif name=='publish':
         archive=out/('horizon-'+context['frozen_identity']['version']+'.tar.gz')
         r.cmd(['gh','release','create',a.tag,archive,*update_files(out,a),'--verify-tag','--title','Digimon World Horizon '+context['frozen_identity']['version'],'--notes-file',a.notes_file])
+        release.keep_published_manifest(a,out)
         steps.atomic(out/'published.json',steps.encoded({'commit':context['identity']['commit'],'tag':a.tag}))
     elif name=='engine-tree':
         release.publish_engine_tree(r,a)
@@ -278,6 +283,8 @@ def declared_outputs(name,context):
     if name=='package':return [out/'package',out/'reconstructed']
     if name=='script-buffers':return [out/'script-buffers.json']
     if name=='update':return [out/'update']
+    if name=='release-discs':return [out/'release-discs.json']
+    if name=='update-edges':return [out/'update-edges.json']
     if name in ('published-save','journey','ending'):return [out/name]
     if name.startswith('standalone/'):return [out/('standalone-'+name.split('/',1)[1])]
     if name=='engine':return [out/'engine']
@@ -483,7 +490,17 @@ def locked_driver(a):
         if a.record_save:add('record-save',safe,[a.record_save,ROOT/'tools/dev/saves',Path(str(build)+'.bin')])
         if not a.skip_browser:add('browser',['engine','package'],lambda:[engine,package,*web_inputs],values=a.browser_timeout)
         if a.update_from:add('update',['package'],lambda:[ROOT/'tools/update',out/'reconstructed'],values=a.player_assets and str(a.player_assets))
-        add('archive',['package','engine','script-buffers'],lambda:[package,engine])
+        if a.tag:
+            # every tagged cut keeps its 14 discs for the next cut, and may not finish without the update edges of all of
+            # the previous version's discs (tools/update/release_discs.py; --allow-missing-update-edges records an override)
+            add('release-discs',['package']+(['update'] if a.update_from else []),lambda:[ROOT/'tools/update',out/'reconstructed',package/'manifest.json'],
+                values=str(release.release_discs_root(a)))
+            add('update-edges',['package']+(['update'] if a.update_from else []),
+                lambda:[ROOT/'tools/update',package/'manifest.json',*([out/'update',*[a.update_from/n for n in ('horizon-update.txt','discs.json') if (a.update_from/n).is_file()]] if a.update_from else []),
+                        *([a.player_assets] if a.player_assets else [])],
+                values=dict(allow=bool(getattr(a,'allow_missing_update_edges',False)),cache=str(release.release_discs_root(a)),
+                            update_from=a.update_from and str(a.update_from)))
+        add('archive',['package','engine','script-buffers']+(['update-edges'] if a.tag else []),lambda:[package,engine])
         prior=[step.name for step in plan]
         add('checkout',['identity'],values=context['identity'],reuse=False,after=prior)
         add('complete',[step.name for step in plan],values=context['identity'])

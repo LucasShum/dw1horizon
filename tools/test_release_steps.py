@@ -148,6 +148,34 @@ class RecoveryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'required gate'):
                     release.main(['--resume','--skip-browser','--out',str(folder/'cut')])
 
+    def test_tagged_cut_keeps_its_discs_and_gates_the_update_edges(self):
+        from unittest.mock import patch
+        import release
+        from tools import release_recovery
+        from tools.update import release_discs
+        captured=[]
+        def plan_only(plan,store,workers):captured.extend(plan);return store.report()
+        with tempfile.TemporaryDirectory() as td:
+            folder=Path(td);prev=folder/'cache/1.2.2';prev.mkdir(parents=True)
+            info=dict(version='1.2.3',commit='a'*40,date='2026-12-14',tag='v1.2.3')
+            with patch.object(release,'identity',return_value=info),patch.object(release_recovery.steps,'run',side_effect=plan_only),\
+                 patch.object(release_discs,'previous_version',return_value='1.2.2'),patch.object(release_discs,'check_cache',return_value=[]):
+                self.assertEqual(release.main(['v1.2.3','--keep-going','--release-discs',str(folder/'cache'),'--out',str(folder/'cut')]),0)
+            by_name={step.name:step for step in captured}
+            self.assertEqual(set(by_name['update-edges'].deps),{'package','update'})
+            self.assertEqual(set(by_name['release-discs'].deps),{'package','update'})
+            self.assertIn('update-edges',by_name['archive'].deps)
+            self.assertIn('update-edges',by_name['complete'].deps)
+            self.assertIn('release-discs',by_name['complete'].deps)
+            context=json.loads((folder/'cut/recovery/context.json').read_text())
+            self.assertEqual(context['options']['update_from'],str(prev))
+            self.assertFalse(context['options']['allow_missing_update_edges'])
+            captured.clear()
+            # a dev cut (no tag) has neither step
+            with patch.object(release,'identity',return_value=dict(info,tag=None,version='0.0.0-dev.1')),patch.object(release_recovery.steps,'run',side_effect=plan_only):
+                self.assertEqual(release.main(['--keep-going','--out',str(folder/'dev')]),0)
+            self.assertFalse({'update-edges','release-discs'}&{step.name for step in captured})
+
     def test_blocked_attempt_preserves_an_earlier_successful_completion(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);calls=[]

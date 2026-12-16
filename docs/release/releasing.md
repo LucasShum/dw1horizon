@@ -120,6 +120,36 @@ and every declared regional/source-variant output pin. Whole manifests include
 measured times. Record cold timing during the real cut; validation uses one full
 keep-going pass and verified resumes.
 
+### Player updates: the disc cache and the update edges gate
+
+The in-game updater (`docs/player.md`, `tools/update/make_update.py`) can only update a disc that has a path of `edge`
+lines in `horizon-update.txt` to the new release's disc of the same key. Every tagged cut therefore:
+
+- **keeps its 14 output discs** (`us de es eu fr it jp1`, each also `+dw3-us`) in the disc cache, step `release-discs`:
+  `CACHE/<version>/<key>.bin` plus `discs.json` (each key's SHA-1, from the package manifest) and the cut's
+  `horizon-update.txt` (replaced by the published one when `--publish` publishes). `CACHE` is `--release-discs`, else
+  `$HORIZON_RELEASE_DISCS`, else `release-discs/cache` beside the main checkout. The discs are copied and checked, never
+  hardlinked, so a later rewrite of the cut folder cannot change them.
+- **reads the previous version's discs from there**: with no `--update-from`, a tagged cut uses
+  `CACHE/<previous tag's version>/` and stops at once, before building, when any of its 14 discs is missing. Older cached
+  versions whose discs have no path to the new disc get a direct edge too.
+- **fails without every edge** (step `update-edges`, before `archive`, `complete` and publishing; also in
+  `release_pages.py prepare --update OUT/update`, which copies the manifest and deltas into the prepared folder): for each
+  of the 14 previous-version discs the manifest must lead to the new disc of the same key (an unchanged disc needs no
+  edge), every edge of the previous manifest must still be there, each new disc needs its `current` line, `latest` must be
+  the new version and the four `player` lines must exist (checked against `--player-assets` when given). The failure
+  lists every `missing update edge: <previous version> <key> (<sha1>)`. Discs of older versions without a path are
+  warnings only. `--allow-missing-update-edges` (release.py and `release_pages.py prepare`) is the only way past it and
+  is recorded with the missing list in `update-edges.json`.
+
+When the previous version's discs are missing (a new machine, a lost cache), rebuild them from that release's
+`horizon-package.tar.gz`: `python3 -I dwpatch.py apply BASE.bin --source-disc dcb=... --source-disc dw2=...
+--source-disc dw2003=... -o OUT/<key>` for each base, with the World 2003 disc for `<base>` and the World 3 USA disc for
+`<base>+dw3-us`; name the images `<key>.bin` and run
+`python3 tools/update/release_discs.py store X.Y.Z DIR PACKAGE/manifest.json --manifest horizon-update.txt` with the
+release's published manifest. `release_discs.py check-cache X.Y.Z` and `release_discs.py gate MANIFEST
+PACKAGE/manifest.json` run the same checks by hand.
+
 Play the disc once: `tools/dev/playtest/journey.py DISC.cue OUTDIR` from a new game to a reload. The checks that need no
 emulator cannot see a story that is missing from a disc: a new game hung on main for a day with every gate green.
 

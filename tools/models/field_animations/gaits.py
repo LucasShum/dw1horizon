@@ -97,7 +97,7 @@ PROFILES.update({
           leans={2:3,3:7,4:20},trailing_run=True,tail_run_lift={11:12},arm_amplitudes={2:16,3:12,4:20},arm_bends={2:24,3:28,4:48},
           native_aux=[11,12,13,14,18,21],native_head=True,gaze_pitch=6,support_blend=.65,
           style='light fox steps, native tail/wrist/head acting; original idle preserved'),
- 197:dict(source='46822d642739663627522e502cc4dbe20cc92f898b7140e2fa06434ebb483597',bones=25,
+ 197:dict(source='10e093de7674d3bd0a87cd3c262aa278ec7427423f7a8b7bc7fe4773ce3237a0',bones=25,
           carrier=1,pelvis=1,chest=2,head=4,
           legs=[(5,6,7,[7],-1,0),(9,10,11,[11],1,.5)],arms=[(13,14,-1),(18,19,1)],
           periods={2:14,3:20,4:8},lifts={2:24,3:16,4:45},tracks=50,

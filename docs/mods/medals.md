@@ -21,7 +21,7 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 | 14 | 10th Anniversary | year 10 |
 | 15 | Curling Legend | winning the Legend Cup at the rink |
 | 16 | Horizon Master | raising every Digimon of the partner list (NEW DIGIMON on) |
-| 17 | Limit Breaker | HP and MP 15000, the other four stats 1500, on one Digimon |
+| 17 | Limit Breaker | HP and MP 12000, the other four stats 1200 (a Mega at the [partner's ceiling](../reference/partner.md#the-partners-ceiling)), on one Digimon |
 | 18 | Horizon City | every resident recruited (EXTENDED STORY on) |
 | 19 | Full Collection | every card (NEW CARDS on) |
 | 20 | Technique Master | the 57 original techniques and every technique of the new rows (kind `everyMove`) |

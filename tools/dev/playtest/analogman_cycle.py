@@ -14,7 +14,8 @@ on 2 MB, checking the saved state after each step, with screenshots.
   off: nothing of it: a door left open closes and the city rolls the original's portal; 158's door is the base's and
        the wrecked room has no Machinedramon.
   --ending-card CARD: from a save in front of the final fight, the game's own ending runs (the fight is won with the
-       HP poked), then the day's wait, the portal's opening and the three Generals.
+       HP poked), then the day's wait, the portal's opening and the three Generals; last, Continue on the clear save
+       again (its movie) and New Game+ from there with no fight.
 
   analogman_cycle.py DISC.cue --exe EXE --out DIR [--new-digimon-off | --ending-card CARD] [--port N]
 """
@@ -34,6 +35,7 @@ from tools.dev.playtest.qol import test_card
 from tools.langpatch import elf_symbols
 
 PORTAL, DAYS, MACHINE = 16, 28, 29
+NEO_THANKS = 238                     # Jijimon's thanks owed for the first NeoCrimson win (state.py)
 DOOR_OPEN = 4                        # the portal while the summit's door is open (state.py CHAOS_DOOR_OPEN)
 KOROMON, PUNIMON, TANEMON = 202, 215, 244    # their recruit triggers (200 + species)
 FRAGMENTS = (128, 129, 130)
@@ -56,6 +58,12 @@ class Run:
 
     def bag(self):
         return [t for t in struct.unpack('<30h', bytes(self.e.raw('INVENTORY', 60, self.e.ram()))) if t >= 0]
+
+    def count(self, item):
+        """How many of `item` the bag holds: a kind takes one slot and the stack's count is the byte after the 30 slots."""
+        raw = bytes(self.e.raw('INVENTORY', 90, self.e.ram()))
+        slots = struct.unpack('<30h', raw[:60])
+        return sum(raw[60 + i] for i, t in enumerate(slots) if t == item)
 
     def keep(self, items):
         """A 30-slot bag holding only these items, one each (no full-bag menu after a fight)."""
@@ -81,7 +89,25 @@ class Run:
         self.e.poke('PARTNER_ENTITY+0x38', struct.pack('<4h', *stats))
         self.e.poke('PARTNER_ENTITY+0x48', struct.pack('<4h', *[health] * 4))
 
+    def award_open(self, ram=None):
+        """UI box 1 is the medal / tamer level award (tamerTickAward, a tamer state of its own: the game stops its clock
+        and the tamer until CONFIRM). It can pop up in File City after a day passes or the bag changes."""
+        ram = ram or self.e.ram()
+        state, render = self.box(1, ram)
+        return state != 0 and render == self.e.A('renderAwardSomethingTextbox')
+
     def warp(self, screen, ex=0):
+        # a warp armed over the award's tamer state leaves its box on the next screen as a second window (the game never
+        # leaves with it open): answer it first
+        answered = False
+        for _ in range(10):
+            if not self.award_open():
+                break
+            self.e.press('CONFIRM', 8)
+            self.e.wait(1)
+            answered = True
+        if answered:
+            self.e.gs('set', 'gametime_running=0')       # the answer starts the game's clock again (startGameTime)
         if not self.e.warp(screen, ex):
             self.shot(f'warp-{screen}-failed')
             raise AssertionError(f'warp to {screen} failed')
@@ -243,7 +269,11 @@ def in_battle(r):
 
 
 def home(r):
-    return lambda ram: r.e.peek('CURRENT_SCREEN', 'h', ram) in range(168, 180) and r.free(ram)
+    """Back in File City, or in Jijimon's house (218, or 205 in the larger city) once his thanks for the first NeoCrimson
+    win (pstat 238, state.py NEO_THANKS) has played: the win's warp ends there the first time."""
+    return lambda ram: ((r.e.peek('CURRENT_SCREEN', 'h', ram) in range(168, 180)
+                         or (r.e.peek('CURRENT_SCREEN', 'h', ram) in (205, 218) and r.pstat(NEO_THANKS) == 0))
+                        and r.free(ram))
 
 
 def owed(r):
@@ -280,10 +310,10 @@ def generals(r, cycle, paid, visit=True):
         r.no_strays(f'{cycle} {name}')
         if visit or not nxt:
             while due:
-                melons = r.bag().count(CHAIN_MELON)
+                melons = r.count(CHAIN_MELON)
                 talk_jijimon(r, f'{cycle}-{name}-melon-{due}')
                 due -= 1
-                r.check(f'{cycle} {name}: Jijimon gives a Chain Melon', r.bag().count(CHAIN_MELON) == melons + 1, r.bag())
+                r.check(f'{cycle} {name}: Jijimon gives a Chain Melon', r.count(CHAIN_MELON) == melons + 1, (melons, r.count(CHAIN_MELON), r.bag()))
                 r.check(f'{cycle} {name}: {due} still owed', owed(r) == due, owed(r))
     r.check(f'{cycle}: the stations without repeats, one for each fragment missing',
             len(order) == len(paid) == len(set(order)) and {STATIONS[p][1] for p in order} == set(paid), order)
@@ -415,7 +445,12 @@ def machinedramon(r):
     r.shot('machinedramon-room')
     r.partner(True)
     r.step_on(2500, 600, ('LEFT', 'UP', 'DOWN'))
-    r.drive('machinedramon', lambda ram: r.free(ram) and r.e.peek('GAME_STATE', 'H', ram) == 0 and r.pstat(MACHINE) == 0, seconds=400)
+    # the emulator's clock runs fast: a long fight and its scenes let the night and a new day pass (the daily counter
+    # reads 1 by the time the win is looked at), so the game's clock is held at 10:00 for the whole fight
+    def won(ram):
+        r.e.gs('set', 'gametime_running=0', 'hour=10', 'minute=0')
+        return r.free(ram) and r.e.peek('GAME_STATE', 'H', ram) == 0 and r.pstat(MACHINE) == 0
+    r.drive('machinedramon', won, seconds=400)
     r.shot('machinedramon-after')
     r.check('the win starts its 20 days', r.pstat(MACHINE) == 0, r.pstat(MACHINE))
     r.warp(160)
@@ -437,29 +472,44 @@ def machinedramon(r):
     r.no_strays('Machinedramon')
 
 
+def start_new_game_plus(r):
+    """Jijimon's machine (218): New Game+, until the new game's path starts (MAIN_STATE changes). The game must be
+    beaten in this run (trigger 50) for the row to show."""
+    e = r.e
+    r.warp(218)
+    e.gs('move', '-650', '-550')
+    e.wait(1)
+    # the machine's rows: Use it / Rebirth / New Game+ / Don't use it; Jijimon explains, offers Start again / Not yet
+    # and asks once more. Each choice is read from the game (a fixed run of presses lost its place after the ending)
+    picks = [2, 0, 0]
+    start = (r.screen(), e.peek('MAIN_STATE', 'b'))
+    for _ in range(80):
+        ram = e.ram()
+        if (r.screen(), e.peek('MAIN_STATE', 'b', ram)) != start:
+            break
+        if picks and e.peek('ACTIVE_INSTRUCTION', 'B', ram) == 0x10:        # a choice is open
+            e.wait(0.7)
+            want = picks.pop(0)
+            for _ in range(12):
+                if e.peek('DIALOGUE_SELECTION+10', 'H') == want:
+                    break
+                e.press('DOWN', 6); e.wait(0.6)
+            r.shot(f'new-game-plus-choice-{want}')
+        e.press('CONFIRM', 8)
+        e.wait(1)
+    e.wait(5)
+    r.shot('new-game-plus-start')
+
+
 def new_game_plus(r):
     """New Game+ from Jijimon's machine (218) in the cycle (the Generals open, fragments in the bag and at the Keeper):
     the new run starts outside it."""
     e = r.e
+    keeper = e.has('MOD_KEEPER_NEW')         # not on discs older than the Item Keeper's fragments
     r.keep([128, 129])
-    e.poke('MOD_KEEPER_NEW', bytes([0, 0, 1]))
-    r.warp(218)
-    e.gs('move', '-650', '-550')
-    e.wait(1)
-    # the machine asks first, then its rows: Use it / Rebirth / New Game+ / Don't use it (the cursor needs a moment
-    # between presses); Jijimon explains, offers Start again / Not yet and asks once more
-    for b, pause in (('CONFIRM', 2), ('CONFIRM', 3), ('DOWN', 3), ('DOWN', 3)):
-        e.press(b, 8)
-        e.wait(pause)
-    r.shot('new-game-plus')
-    start = (r.screen(), e.peek('MAIN_STATE', 'b'))
-    for _ in range(40):
-        if (r.screen(), e.peek('MAIN_STATE', 'b')) != start:
-            break
-        e.press('CONFIRM', 8)
-        e.wait(2)
-    e.wait(5)
-    r.shot('new-game-plus-start')
+    if keeper:
+        e.poke('MOD_KEEPER_NEW', bytes([0, 0, 1]))
+    start_new_game_plus(r)
     ram = e.ram()
     r.check('New Game+ started', e.peek('MAIN_STATE', 'b', ram) == 0, e.peek('MAIN_STATE', 'b', ram))
     r.check('New Game+: the game beaten clear, the portal 0, Koromon not recruited',
@@ -467,8 +517,21 @@ def new_game_plus(r):
     r.check('New Game+: no melon owed', owed(r) == 0, owed(r))
     r.check('New Game+: the clocks start again', r.pstat(DAYS) < 20 and r.pstat(MACHINE) < 20, (r.pstat(DAYS), r.pstat(MACHINE)))
     r.check('New Game+: no fragment in the bag or at the Item Keeper',
-            not set(FRAGMENTS) & set(r.bag()) and list(e.raw('MOD_KEEPER_NEW', 3, ram)) == [0, 0, 0],
-            (r.bag(), list(e.raw('MOD_KEEPER_NEW', 3, ram))))
+            not set(FRAGMENTS) & set(r.bag()) and (not keeper or list(e.raw('MOD_KEEPER_NEW', 3, ram)) == [0, 0, 0]),
+            (r.bag(), keeper and list(e.raw('MOD_KEEPER_NEW', 3, ram))))
+    # the new run's opening: Jijimon's questions, the name, the dark scene, then the Start Village (screen 238) with
+    # control back (a freeze on the last question or the name was reported); CONFIRM takes every first answer
+    r.drive('opening', lambda ram: r.screen() == 238, seconds=400)
+    r.check('New Game+: the questions and the name lead to the Start Village', r.screen() == 238, r.screen())
+    # the base game's opening goes on after the name: the talk in Jijimon's house (218, a few minutes of boxes) ends with
+    # the tamer free outside it in File City (204; 238 is only the opening's own screen)
+    seen = []
+    def free_in_village(ram):
+        seen.append(r.screen())
+        return r.screen() == 204 and r.free(ram) and 218 in seen
+    r.drive('village', free_in_village, seconds=400)
+    r.check('New Game+: the opening ends with the player in control in File City', r.screen() == 204 and r.free(), r.screen())
+    r.shot('new-game-plus-village')
 
 
 def ending(r, card):
@@ -505,16 +568,7 @@ def ending(r, card):
         r.check('the ending saved the game', a.read() != b.read())
     shutil.copy(e.card_out(), r.out / 'after-the-ending.mcd')
     # the credits end on the title, where Continue loads the save the ending made: the same from a fresh start
-    e.stop()
-    e.start(str(r.out / 'after-the-ending.mcd'))
-    err = e.continue_game()
-    if err == 'no control after Continue':
-        # the clear save (MAIN_STATE 2) plays its movie first (main.c, playMovie(2)): START skips it
-        for _ in range(90):
-            if r.screen() != 0 and r.free():
-                err = 0
-                break
-            e.press('START' if r.screen() == 0 else 'CONFIRM', 8); e.wait(2)
+    err = continue_cleared(r)
     r.shot('after-the-ending')
     r.check('Continue after the credits: the game beaten, in the field', err == 0 and r.trigger(50) == 1 and r.free(),
             (err, r.screen(), r.trigger(50)))
@@ -536,6 +590,27 @@ def ending(r, card):
     r.drive('ending-city', lambda ram: r.free(ram), seconds=30)
     r.check('the next City visit: the portal opens on a General', r.pstat(PORTAL) in STATIONS, r.pstat(PORTAL))
     generals(r, 'after-ending', paid=FRAGMENTS)
+    # New Game+ right after Continue on the clear save, with no fight (a reported freeze on its last question): the
+    # clear save's movie loads over the title code at EVL's tail, which New Game+ must load again
+    err = continue_cleared(r)
+    r.check('Continue on the clear save again', err == 0 and r.trigger(50) == 1, (err, r.screen(), r.trigger(50)))
+    new_game_plus(r)
+
+
+def continue_cleared(r):
+    """Power on with the card the ending saved and Continue: the clear save (MAIN_STATE 2) plays its movie first
+    (main.c, playMovie(2)), which START skips. 0 once the tamer is free in the field."""
+    e = r.e
+    e.stop()
+    e.start(str(r.out / 'after-the-ending.mcd'))
+    err = e.continue_game()
+    if err == 'no control after Continue':
+        for _ in range(90):
+            if r.screen() != 0 and r.free():
+                err = 0
+                break
+            e.press('START' if r.screen() == 0 else 'CONFIRM', 8); e.wait(2)
+    return err
 
 
 def off(r):
@@ -589,7 +664,7 @@ def main():
             e.poke('MOD_OPT_NEW_DIGIMON', struct.pack('<i', 0 if a.new_digimon_off else 1))
             (off if a.new_digimon_off else on)(r)
     finally:
-        (out / 'results.json').write_text(json.dumps(r.results, indent=1) + '\n')
+        (out / 'results.json').write_text(json.dumps(r.results, indent=1, default=repr) + '\n')
         e.stop()
     bad = [x for x in r.results if not x['ok']]
     print(f'{len(r.results) - len(bad)} passed, {len(bad)} failed')

@@ -3,7 +3,9 @@
 Once the island is saved, the save machine in Jijimon's house (screens 218 and 205) offers **New Game+** next to saving
 and the rite of return. Jijimon explains it and asks twice; then the adventure starts again from the questions of the
 first day. Jijimon does not ask boy or girl, the tamer's name or the Look page: the tamer keeps the name and the look of
-the run before, and the questions go from the seven about the partner straight to naming it. Nothing is written to the memory card: the old save stays until the player saves the new run over it.
+the run before. As in a new game, he first asks whether the player already has a Digimon: No runs the seven questions
+about the partner, Yes opens the carousel of starters ([balance.md](balance.md#jijimons-starter-quiz)); either way the
+scene then goes straight to naming the partner. Nothing is written to the memory card: the old save stays until the player saves the new run over it.
 
 | Carries over | Starts again |
 |---|---|
@@ -34,14 +36,16 @@ number of rewinds each egg may make (below).
   fields into it from the live game, and loads it. The kept triggers are the macro `NG_PLUS_KEPT` (every medal trigger among them). The battle
   registrations wait in `saves[1]` (the backup copy the next save rewrites); the tamer's look, the extra cards and the
   raised species bits wait on the stack.
-- With trigger 642 set, `newGameStateMachine` (`script_menu.c`) does not clear the tamer's name at state 0, does not
-  ask whether a partner is in mind (state 2 goes straight to the questions), and
+- With trigger 642 set, `newGameStateMachine` (`script_menu.c`) does not clear the tamer's name at state 0 (the
+  question of a partner in mind and its carousel, states 0x29-0x2e, are asked as in a new game), and
   `lookPageQuiz` (`game_menu.c`) sends state 0x30 straight to 0x18, naming the partner: no boy or girl, tamer name or
   Look page.
 - It then sets `MOD_CHEATS_TRANSITION` to 3. The main loop leaves the world as it does for a save loaded from Cheats,
   fades out and enters the new-game path (`MAIN_STATE` 0). Before it, it reads MENU and EVL's tail again
   (`loadTitleMenuOverlays`, as the title does): `lookPageQuiz` lives in that tail, and a fight in the world overwrites
-  it, so without the read the game stopped on the questions' result box.
+  it, so without the read the game stopped on the questions' result box. The movie a clear save plays on every Continue
+  (`MAIN_STATE` 2, `playMovie(2)`) overwrites it too, with no fight at all. `analogman_cycle.py --ending-card` runs
+  New Game+ right after that Continue.
 
 A state that should carry over needs its place in `modNewGamePlusReset`; anything else is
 reset by default.

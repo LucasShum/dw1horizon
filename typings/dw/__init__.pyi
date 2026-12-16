@@ -107,7 +107,12 @@ class NPC(Entity):
         `scene=True`: they do not turn: a staged scene whose `walk`/`face` place them (trigger 44; 14 talks of the game)."""
     @overload
     def on_talk(self, *, when: Cond = ..., scene: bool = False) -> Callable[[_F], _F]: ...
-    def talk(self) -> None: """Its talk handler (`return tokomon.talk()`: go on there)."""
+    def talk(self) -> None:
+        """Its talk handler (`return tokomon.talk()`: go on there). From a handler added to a base NPC this is the whole
+        section again, that handler first: use `base_talk()` to go on into the game's own talk."""
+    def base_talk(self) -> None:
+        """From a handler added to this base NPC (`@tokomon.on_talk(when=...)`): `return tokomon.base_talk()` goes
+        on as if its guard had not held: the handlers added after it, then the game's own talk."""
     def shop(self, *items: 'Item') -> None:
         """This NPC opens its shop with these items, from any handler: a keeper behind a counter, talked to from the
         counter's use tile (`@shop_.on_use(1, ...)`). In `on_talk`, `shop(...)` alone is the NPC being talked to."""

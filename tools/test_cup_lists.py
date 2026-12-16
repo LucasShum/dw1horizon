@@ -11,7 +11,9 @@ original counts only at the species' own level.
 
 A list that begins with 253 states a rule instead (include/dw/cup_rules.h): `253, kind, value`, then the ids that enter
 whatever the rule says. Kind 0 is the list and nothing else (the Version cups: the twelve Digimon of that V-Pet), 1 a
-level, 2 an attribute, 3 a first specialty, 4 a Field; the rule reads the species' cup tag (species.cup_tag).
+level, 2 an attribute, 3 a first specialty, 4 a Field; the rule reads the species' cup tag (species.cup_tag). Kind 5 (the
+Version 0 Cup) takes the ids after it and every species of that level, and reads those ids as a list without the mark
+as well (the species that stand in for them).
 """
 import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))  # tools/ modules resolve under `python -m unittest tools.<name>`
 import json
@@ -34,8 +36,9 @@ RULE_MARK = 253
 VERSION_CUPS = {'Version1': range(3, 15), 'Version2': range(17, 29), 'Version3': range(31, 43), 'Version4': range(45, 57)}
 
 
-def cup_lists(text):
-    """[(over-level list, eligible list)] by cup, from one view of a script holding the cup table."""
+def cup_lists(text, parts=(1, 2)):
+    """[(over-level list, eligible list)] by cup, from one view of a script holding the cup table (`parts`: other entries of
+    the cup's record, 0 its requirement)."""
     start = text.index('shared L')    # the cup table is the last stretch of gotos before the data blocks
     data = text[start:]
     stream, labels = [], {}
@@ -53,7 +56,7 @@ def cup_lists(text):
         return out
     entries = re.findall(r'goto (L\d+);', text[:start])[-4 * len(CUPS):]
     assert len(entries) == 4 * len(CUPS), len(entries)
-    return [(read(entries[4 * c + 1]), read(entries[4 * c + 2])) for c in range(len(CUPS))]
+    return [tuple(read(entries[4 * c + p]) for p in parts) for c in range(len(CUPS))]
 
 
 class CupLists(unittest.TestCase):
@@ -67,7 +70,11 @@ class CupLists(unittest.TestCase):
 
     def holds(self, lst, t, over=False):
         s = self.species[t]
-        if lst[:1] == [RULE_MARK]:
+        if lst[:1] == [RULE_MARK] and lst[1] == 5:
+            if t in lst[3:] or (S.cup_tag(s) >> 15 & 7) == lst[2]:
+                return True
+            lst = lst[3:]
+        elif lst[:1] == [RULE_MARK]:
             kind, value, ids = lst[1], lst[2], lst[3:]
             tag = S.cup_tag(s)
             return t in ids or {0: False, 1: (tag >> 15 & 7) == value, 2: (tag >> 10 & 3) == value,
@@ -132,6 +139,27 @@ class CupLists(unittest.TestCase):
                     self.assertIn(t, over, (cup, s['name']))
 
 
+    def test_every_cup_opens_with_the_flags_the_build_can_set(self):
+        # A cup is listed only when its requirement (minimum, wins, kind) holds (isTournamentEnabled, dget.c): at least
+        # `minimum` of the triggers 200 + id of the cup's last list are set (an empty list counts them all), and for a kind
+        # of 3 or more, `wins` of those up to id `kind`. The build sets 200 + id below 112 only for city residents (lower.py,
+        # recruit and recruitable), so every requirement must be met by the residents alone. (Kind 2 also counts the
+        # screen's own list; that part is the original's and is not checked here.)
+        from dws import recruitment
+        set_ = {t for t in recruitment.roster() if t < 112}
+        for view in [SCRIPT] + COPIES:
+            for cup, ((least, wins, kind), last) in zip(CUPS, cup_lists(view.with_suffix('.py').read_text(), (0, 3))):
+                if least == 0:
+                    continue
+                self.assertGreaterEqual(len(set_.intersection(last) if last else set_), least, (view, cup))
+                if kind >= 3:
+                    upto = []
+                    for t in last:
+                        if t > kind:
+                            break
+                        upto.append(t)
+                    self.assertGreaterEqual(len(set_.intersection(upto)), wins, (view, cup))
+
     def test_a_version_cup_takes_only_its_v_pet(self):
         for cup, ids in VERSION_CUPS.items():
             self.assertEqual(sorted(self.entrants(cup)), [t for t in ids if 'partner' in self.species[t]], cup)
@@ -145,6 +173,23 @@ class CupLists(unittest.TestCase):
         # the arena draws seven rivals from the species the rule takes; a level cup has only its own level to draw from
         for cup in CUPS[23:]:
             self.assertGreaterEqual(len(self.entrants(cup)), 8, cup)
+
+    def test_version_0_takes_every_mega_and_keeps_its_eight_and_their_borrowers(self):
+        # the card names Penguinmon, Ninjamon, MegaSeadramon, IceLeomon and Gigadramon besides "any Mega"
+        version0 = self.lists[CUPS.index('Version0')][1]
+        self.assertEqual(version0[:3], [RULE_MARK, 5, 6])
+        eight = [57, 58, 59, 60, 61, 63, 64, 65]   # MetalEtemon (65), a Mega, enters by the rule: the list stays even (alignment)
+        entrants = set(self.entrants('Version0'))
+        before = {t for t in self.species if 'partner' in self.species[t] and self.level(t) >= 3
+                  and self.holds(eight, t)}
+        megas = {t for t in self.species if 'partner' in self.species[t] and self.level(t) == 6}
+        self.assertTrue(before <= entrants, sorted(before - entrants))
+        self.assertTrue(megas <= entrants, sorted(megas - entrants))
+        self.assertEqual(entrants, before | megas | {63})   # IceLeomon, a record original, matched by its id
+        self.assertNotIn(63, before)
+        for name in ('Agumon', 'Greymon', 'Gabumon', 'Garurumon'):
+            t = next(t for t, s in self.species.items() if s['name'] == name)
+            self.assertNotIn(t, entrants, name)
 
     def test_a_specialty_cup_takes_every_species_of_that_first_specialty(self):
         for cup, element in (('Fire', 'fire'), ('Grapple', 'battle'), ('ThunderWind', 'air'), ('Cool', 'ice'),

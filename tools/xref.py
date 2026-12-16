@@ -52,8 +52,12 @@ class Elf:
         return [s for s in self.sh if s['flags'] & 2 and s['size']]
 
 
-def graph(path):
-    """(size, kind, edges): size[(section, symbol)], kind 'func'/'data', edges[target] = {(site, how)}."""
+def graph(path, cross=None):
+    """(size, kind, edges): size[(section, symbol)], kind 'func'/'data', edges[target] = {(site, how)}.
+
+    cross: a list to collect what edges cannot hold, references from an overlay into another overlay's address range
+    (site, how, 'ADDR OV:sym|OV:sym'). An overlay's own targets resolve in that overlay only, so these are dropped from
+    edges; whatever is at such an address depends on which overlay was read there last."""
     e = Elf(path)
     secname = {i: s['name'] for i, s in enumerate(e.sh)}
     by_sec = collections.defaultdict(list)
@@ -98,6 +102,15 @@ def graph(path):
         hits = [r for r in (at(sec, addr) for sec in overlays) if r]   # from the executable: every overlay there
         return ('?overlay', '%08x ' % addr + '|'.join(f'{a[1:]}:{b}' for a, b in hits))
 
+    span = {s['name']: (s['addr'], s['addr'] + s['size']) for s in e.sh if s['name'] in by_sec}
+
+    def foreign(site_sec, addr):
+        lo, hi = span.get(site_sec, (0, 0))
+        if EXE_LO <= addr < EXE_HI or lo <= addr < hi:
+            return None
+        hits = [r for r in (at(sec, addr) for sec in overlays if sec != site_sec) if r]
+        return '%08x ' % addr + '|'.join(f'{a[1:]}:{b}' for a, b in hits) if hits else None
+
     edges = collections.defaultdict(set)
     for rs in e.sh:
         if rs['type'] != 9 or not rs['name'].startswith('.rel'):   # SHT_REL
@@ -134,6 +147,10 @@ def graph(path):
                 continue
             site = at(tsec, off) or (tsec, '?%08x' % off)
             tgt = target(tsec, a)
+            if cross is not None and tgt is None and tsec not in MAIN:
+                f = foreign(tsec, a)
+                if f:
+                    cross.append((site, how, f))
             if tgt and tgt != site:
                 edges[tgt].add((site, how))
     return size, kind, edges

@@ -1,0 +1,59 @@
+From d0cb11f32dcd7cd3238cd44ad1bd58f8c9202b99 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Tue, 15 Dec 2026 20:05:27 +0000
+Subject: [PATCH] Traits add up for life: the Rookie's raising trait keeps
+ working at Ultimate and Mega
+
+---
+ include/dw/traits.h |  2 +-
+ src/main/mod_qol.c  | 11 ++++-------
+ 2 files changed, 5 insertions(+), 8 deletions(-)
+
+diff --git a/include/dw/traits.h b/include/dw/traits.h
+index 7541546f..58c61efd 100644
+--- a/include/dw/traits.h
++++ b/include/dw/traits.h
+@@ -6,7 +6,7 @@
+ /*
+  * MOD (traits, docs/mods/traits.md): every Rookie has a raising trait and every Champion, Ultimate and Mega a battle
+  * one (DigimonPara.trait, from the species files). The partner keeps the trait of every form of its line
+- * (MOD_PARTNER_LINE): the raising one works while it is a Rookie or a Champion, the battle ones for life. Only the
++ * (MOD_PARTNER_LINE) for life, the Rookie's raising one too (at Ultimate and Mega as well). Only the
+  * partner has them; in VS each fighter has its own form's; an online battle has none (the referee does not know the
+  * lines). Finishers and Counter are never changed by a trait.
+  */
+diff --git a/src/main/mod_qol.c b/src/main/mod_qol.c
+index 5d805e73..3d76b67c 100644
+--- a/src/main/mod_qol.c
++++ b/src/main/mod_qol.c
+@@ -434,23 +434,20 @@ traits:
+ }
+ 
+ /* MOD (traits, traits.h): the traits the partner has now: its own form's and those of the forms of its line (a form
+- * the line does not hold, Sukamon, counts while the partner is it). The raising ones stop at Ultimate */
++ * the line does not hold, Sukamon, counts while the partner is it). They add up for life: the Rookie's raising trait
++ * keeps working at Ultimate and Mega (a road has at most three forms after the Rookie, so the line of MOD_LINE_MAX
++ * holds it; as for any old form, only a run of Sukamon detours could push it out) */
+ uint32_t MOD_TRAITS;
+ 
+ void modTraitsRefresh(void)
+ {
+ 	ModPartnerLine *l = &MOD_PARTNER_LINE;
+-	DigimonPara *para = &DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type);
+-	int32_t level = para->level;
+-	uint32_t m = 1 << para->trait;
++	uint32_t m = 1 << DIGI_PARA(PARTNER_ENTITY.digimonEntity.entity.type).trait;
+ 	int32_t i;
+ 
+ 	for (i = 0; i < l->count; i++) {
+ 		m |= 1 << DIGI_PARA(l->entry[i].species).trait;
+ 	}
+-	if (level > LEVEL_CHAMPION) {
+-		m &= ~TRAIT_RAISING_MASK;
+-	}
+ 	MOD_TRAITS = m & ~1;
+ }
+ 
+-- 
+2.55.0
+

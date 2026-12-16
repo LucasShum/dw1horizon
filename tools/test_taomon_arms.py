@@ -118,13 +118,13 @@ class TaomonArms(unittest.TestCase):
                 else:
                     self.assertEqual(diff[:, bone].max(), 0, (slot, bone))
         for slot in range(len(self.old.anims.table)):
-            if slot not in (0, 2, 3, 4, 33):
+            if slot not in (0, 2, 3, 4):
                 ia, ib = self.old.anims.table[slot], self.model.anims.table[slot]
                 self.assertEqual(ia, ib)
                 if ia is not None:
                     self.assertEqual(self.old.anims.anims[ia].build(), self.model.anims.anims[ib].build(), slot)
         self.assertEqual(self.model.tmd.build(), self.old.tmd.build())
-        self.assertEqual(self.model.anims.table[33], self.model.anims.table[0])
+        self.assertNotEqual(self.model.anims.table[33], self.model.anims.table[0])      # the battle idle is the source game's own clip, not the field idle's program
 
     def test_the_turns_are_smooth_and_the_loops_close(self):
         turns = json.loads(arms.TURNS.read_text())

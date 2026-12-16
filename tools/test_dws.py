@@ -2267,6 +2267,31 @@ class PythonMods(unittest.TestCase):
         t = self.lowered(p)
         self.assertIn('on talk(toko) replace {', t); self.assertIn('goto sec6;', t)
 
+    def test_added_talk_jump_loops(self):
+        """A handler added to a base NPC that ends `return npc.talk()` runs the section again from the top, itself first: with
+        its guard still holding the talk never ends (the sewer Numemon's hint, v0.0.13). Refused unless the path to the jump
+        changes what the guard reads; `return npc.base_talk()` goes on into the base's own talk (`secN_base`, past the added
+        code), and it builds."""
+        head = 'from dw import *\nfrom dw.base.jijimons_house import tokomon\nseen = flag()\n'
+        loop = '`return tokomon.talk()` runs this handler again'
+        root, (p,) = self.mod({'a.py': head + '@tokomon.on_talk(when=trigger(5))\ndef t():\n    say("x")\n    return tokomon.talk()\n'})
+        self.assertIn(loop, errors_of_py(p))
+        root, (p,) = self.mod({'a.py': head + '@tokomon.on_talk(when=not seen)\ndef t():\n    if ask(yes="a", no="b"):\n'
+                                              '        seen.set()\n    else:\n        return tokomon.talk()\n'})
+        self.assertIn(loop, errors_of_py(p))                                 # set on the other branch only (Myotismon, 55)
+        root, (p,) = self.mod({'a.py': head + '@tokomon.on_talk(when=not seen and pstat(139) != 4)\ndef t():\n'
+                                              '    pstat(139).set(4)\n    return tokomon.talk()\n'})
+        self.assertIn('goto sec6;', self.lowered(p))                        # the guard is false when it comes back: allowed
+        src = head + '@tokomon.on_talk(when=trigger(5))\ndef t():\n    say("x")\n    return tokomon.base_talk()\n'
+        root, (p,) = self.mod({'a.py': src})
+        self.assertRegex(self.lowered(p), r'goto (after_t_\w+);[^\n]*\n(.*\n)*?        \1:')
+        out = os.path.join(tempfile.mkdtemp(dir=TMP), 'DG.SCN')
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools/dws.py'), 'check', p, '--build', '-o', out],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        root, (p,) = self.mod({'a.py': head + 'toko = take_over(tokomon)\n@toko.on_talk\ndef t():\n    return tokomon.base_talk()\n'})
+        self.assertIn('tokomon.base_talk() goes on into the base\'s talk from a handler added to tokomon', errors_of_py(p))
+
     def test_third_review_quiet(self):
         """dws-python-intuitiveness-3.md 7: `check` says the files it was given and the events; `--build` leaves out the
         sections it adds for a new slot, the container's rearrangement and its size unless -v; `lower` prints one import block."""

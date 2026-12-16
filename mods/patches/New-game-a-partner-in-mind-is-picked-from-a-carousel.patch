@@ -446,8 +446,8 @@ index 44d921f2..e693cd68 100644
  	case 2:
  		question = 0;
 -		showNewGameDialogue(0x23, 0x23);
-+		/* MOD (partner in mind): after his word on the questions, whether a partner is in mind; not in New Game Plus */
-+		showNewGameDialogue(0x23, isTriggerSet(642) ? 0x23 : 0x29);
++		/* MOD (partner in mind): after his word on the questions, whether a partner is in mind; New Game Plus too */
++		showNewGameDialogue(0x23, 0x29);
 +		break;
 +	/* MOD (partner in mind): MAPHEAD 1238 line 0x3d (text/en.json name.quiz.choose.ask, whether a Digimon is already
 +	 * had), answered with line 0x3e's No/Yes: No first, where the cursor starts. No: question 1; Yes: the page of the

@@ -776,6 +776,10 @@ static int scripted_bits(int frame) {
  * "touch_size P", "touch_opacity P", "stick 0|1"), kept apart from options.txt (troubleshooting). Each save writes them all. */
 static int settings_scale;   /* 0: none chosen, the screen decides */
 static int settings_wide = WIDE_AUTO;
+/* "wide_auto N": what AUTO came to on this install's first start (0: 4:3), -1 none yet. A snapshot only fits the width
+ * the game was started with, and the screen size an Android or a desktop reports can differ from one start to the next
+ * (system bars, rotation, another monitor), so AUTO is measured once and kept until the shape is chosen again. */
+static int settings_auto_width = -1;
 /* menu_speed (menu.c): "speed 1|2|4" */
 static int settings_autoupdate = 1;   /* AUTO UPDATE: a newer release downloads while the game runs (default yes) */
 static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:10", "18:9", "20:9"};
@@ -790,6 +794,7 @@ static void settings_load(void) {
     char word[16];
     if (sscanf(line, "wide %15s", word) == 1)
       for (int i = 0; i < WIDE_CHOICES; i++) if (!strcmp(word, wide_names[i])) settings_wide = i;
+    if (sscanf(line, "wide_auto %d", &v) == 1 && v >= 0 && v <= 544) settings_auto_width = v;
     if (sscanf(line, "speed %d", &v) == 1 && (v == 1 || v == 2 || v == 4)) menu_speed = v;
     if (sscanf(line, "auto_pause %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_pause = v;
     if (sscanf(line, "auto_res %d", &v) == 1 && (v == 0 || v == 1)) menu_auto_res = v;
@@ -814,6 +819,7 @@ static void settings_save(void) {
   if (!f) return;
   if (settings_scale) fprintf(f, "scale %d\n", settings_scale);
   fprintf(f, "wide %s\n", wide_names[settings_wide]);
+  if (settings_auto_width >= 0) fprintf(f, "wide_auto %d\n", settings_auto_width);
   fprintf(f, "speed %d\n", menu_speed);
   fprintf(f, "volume %d\n", menu_volume);
   fprintf(f, "auto_pause %d\n", menu_auto_pause);
@@ -1573,7 +1579,11 @@ static void qs_refresh_menu(void) {
   char cid[64]; qs_core_id(cid, sizeof cid);
   for (int i = 0; i < QS_SLOTS; i++) {
     QsInfo in; qs_info(i, &in);
-    menu_qs_set(i, in.status, in.time, in.version, qs_same_build(&in, qs_disc, cid), in.compat_size > 0);
+    /* (until the disc's identity is worked out nothing is known: a slot is not called old for that) */
+    bool same = !SDL_AtomicGet(&qs_ready) || qs_same_build(&in, qs_disc, cid);
+    if (!same && in.status == QS_OK)
+      SDL_Log("quick save: slot %d differs: made on disc %.12s core %s, now disc %.12s core %s", i + 1, in.disc, in.core, qs_disc, cid);
+    menu_qs_set(i, in.status, in.time, in.version, same, in.compat_size > 0);
     if (in.status == QS_OK && qs_read_thumb(i, rgb, sizeof rgb) == QS_OK) overlay_set_thumb(i, rgb, (int)in.thumb_w, (int)in.thumb_h);
     else overlay_set_thumb(i, NULL, 0, 0);
   }
@@ -1966,6 +1976,7 @@ static int qs_do_load(int slot) {
     /* another version: the snapshot cannot be used, the game's own copy is loaded as best this version can */
     void *blob = NULL; size_t bn = 0;
     uint32_t *mb = qs_mailbox(), res = 0;
+    SDL_Log("quick save: slot %d is from another version: made on disc %.12s core %s, now disc %.12s core %s", slot + 1, in.disc, in.core, qs_disc, cid);
     SDL_Log("quick save: slot %d is from another version%s", slot + 1, in.compat_size ? "" : ", with no game copy");
     if (!in.compat_size || !mb || qs_read_compat(slot, &blob, &bn) != QS_OK) return QR_OLD;
     uint8_t *im = qs_mb_image(mb);
@@ -2306,6 +2317,10 @@ int main(int argc, char **argv) {
     if (force_w > 0 && force_h > 0) { sw = force_w; sh = force_h; }
 #endif
     wide_width = wide_width_for(settings_wide, sw, sh);
+    if (settings_wide == WIDE_AUTO) {
+      if (settings_auto_width >= 0) wide_width = settings_auto_width;
+      else { settings_auto_width = wide_width; settings_save(); }
+    }
     const char *on = get_option("swanstation_GPU_HorizonWide"), *width = get_option("swanstation_GPU_HorizonWideWidth");
     if (!on) set_option("swanstation_GPU_HorizonWide", wide_width ? "true" : "false");
     else if (strcmp(on, "true")) wide_width = 0;
@@ -2601,7 +2616,7 @@ int main(int argc, char **argv) {
         else if (a == MENU_LANGUAGE) settings_save();
         else if (a == MENU_EDIT) overlay_edit_start();
         else if (a == MENU_WIDE) {
-          settings_wide = menu_wide; settings_save();
+          settings_wide = menu_wide; settings_auto_width = -1; settings_save();
 #ifndef __ANDROID__
           /* the game reads its width at its start: the menu says so for a moment, then the program starts again */
           relaunch_at = settings_wide != started_wide ? SDL_GetTicks() + 2500 : 0;
