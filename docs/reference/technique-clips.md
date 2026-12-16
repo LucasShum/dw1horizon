@@ -23,12 +23,10 @@ The exit status is 1 when a species that is not in `KNOWN_OPEN` fails.
 Shared clips:
 
 - **326 WarGrowlmon and 407 Armageddemon**: native-binding species. Their `battle_originals.share` map forces shared clips, and giving them their own would exceed the storage budget.
-- 262, 263, 284, 332: shared clips, still to be authored. 262 and 284 lose their clips to the species `slot_aliases`: the raw import is already partly aliased, but their `models.json` row lacks `"aliases_applied": true`, so the aliases applied again fold every technique slot into one clip.
+- 263, 332: shared clips, still to be authored.
 
 Held stand pose (static): 209, 239, 297, 306, 308, 400.
 
-Care-slot hover:
-
-- **275 Scorpiomon**: its `field_hover` (see `field-hover.md`) covers the field idle and walks only, so the care slots still drop and rise.
-
 213, 302, 303, 310 and 479 were listed while the audit read the raw import: their final models pass. 213 and 479 pass with three distinct clips, the lowest count that passes. 215's care heights come from `field_hover`. The `unknown animation opcode` error of 479 and 480 came from `tools/models/edit.py get`, which rebuilt them from their own stale deltas: 479 and 480 are twins (another species' body, recoloured), and `edit.py` now follows the twin and refuses `put` for them.
+
+262 Flymon and 284 Crabmon played one clip for every technique on their final models: their raw import already has the species `slot_aliases` in it, and without `"aliases_applied": true` in their `models.json` row the aliases were applied a second time, which folded every technique slot into one clip. 275 Scorpiomon's `field_hover` now covers the care slots (5, 7, 8, 10-17, 19) as Magnadramon's does.
