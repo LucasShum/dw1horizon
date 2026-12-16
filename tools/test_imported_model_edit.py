@@ -63,6 +63,41 @@ class Put(unittest.TestCase):
             self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
 
 
+class Twin(unittest.TestCase):
+    """A twin species (another species' body, recoloured) is read through the twin and never stored on its own row."""
+    twin = {'species': 211, 'recolour': 'twin_recolour'}
+
+    def test_put_refuses_a_twin_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            manifest = Path(td) / 'models.json'
+            manifest.write_text(json.dumps({'models': [dict(id=479, name='ChaosSeadramon')]}))
+            before = manifest.read_bytes()
+            a = SimpleNamespace(id='479', mmd=str(Path(td) / 'none.MMD'), tim=None, force=False)
+            with patch.object(v, 'MODELS', manifest), \
+                    patch.object(v, 'import_records', return_value={'479': {'twin': self.twin}}):
+                with self.assertRaisesRegex(SystemExit, "species 211's body recoloured"):
+                    v.cmd_put(a)
+            self.assertEqual(before, manifest.read_bytes())
+
+    def test_get_writes_the_twin_body_recoloured(self):
+        with tempfile.TemporaryDirectory() as td:
+            manifest = Path(td) / 'models.json'
+            manifest.write_text(json.dumps({'models': [dict(id=211, name='MegaSeadramon'),
+                                                       dict(id=479, name='ChaosSeadramon')]}))
+            built = {211: (b'body', b'palette', None), 479: (b'stale own delta', b'stale', None)}
+            recolour = SimpleNamespace(recolour=lambda tim: tim + b' recoloured')
+            a = SimpleNamespace(id='479', out=td)
+            with patch.object(v, 'MODELS', manifest), \
+                    patch.object(v, 'import_records', return_value={'479': {'twin': self.twin}}), \
+                    patch.object(v, 'build', side_effect=lambda _a, row: built[row['id']]), \
+                    patch.object(v.importlib, 'import_module', return_value=recolour), \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                v.cmd_get(a)
+            self.assertEqual((Path(td) / '479-ChaosSeadramon.MMD').read_bytes(), b'body')
+            self.assertEqual((Path(td) / '479-ChaosSeadramon.TIM').read_bytes(), b'palette recoloured')
+            self.assertNotIn('store:', out.getvalue())
+
+
 class Repin(unittest.TestCase):
     """`edit.py repin` moves a species' reviewed-input pins and nothing else (the committed files, edited in memory)."""
     GAITS = v.ROOT / 'tools/models/field_animations/gaits.py'

@@ -9,9 +9,14 @@ tick 0, in body heights, root travel left out) and a fingerprint of the clip. It
 
   static   a technique whose clip never moves the body more than STATIC_EXCURSION: the attack plays as a held stand pose
   shared   a species whose six or more techniques play at most MAX_DISTINCT_SHARED different clips
-  hover    a species that hovers in its field idle (lowest mesh point above HOVER_MIN) whose care slots (5, 7-13) come
-           down to the ground or rise far above that hover: the height jumps when the partner is fed or praised
+  hover    a species that hovers in its field idle (lowest mesh point above HOVER_MIN, or a `field_hover` row for its
+           field idle, slot 0, in content/models/imports/models.json) whose care slots (5, 7-13) come down to the ground or rise far above
+           that hover: the height jumps when the partner is fed or praised
 
+It reads the model the disc gets: the file the build's species/<id>-*.json names (after the field overlays, native
+bindings, technique aliases, field_hover, care idles and sizes), on the skeleton that record gives, not the raw
+import in imported-models/. A record naming a missing file stops the audit (a moved build would otherwise measure
+the raw import again).
 Exit status 1 when a species not in KNOWN_OPEN fails; KNOWN_OPEN is the list still to be authored.
 Standard library and numpy (the card-game venv); the build must have imported-models/ and species/.
 """
@@ -26,11 +31,10 @@ MAX_DISTINCT_SHARED = 2
 HOVER_MIN = 25.0
 CARE_SLOTS = (5, 7, 8, 10, 11, 12, 13)
 CARE_SPREAD = 130.0     # a care slot's lowest point may differ from the idle's by this much (mesh units)
-# species whose technique clips are still shared or static (see docs/reference/technique-clips.md for the follow-up)
-KNOWN_OPEN = {213, 310, 326, 407, 479, 480,      # shared clips
-              239, 297, 302, 303, 306, 308, 400,                                                # held stand pose
-              215, 275}     # care-slot hover: the audit reads the raw import; 215 gets its care heights from field_hover in the
-                            # final provider (so this is a false positive there), 275's field_hover still lacks the care slots
+# species whose technique clips are still shared or static, or whose care slots still jump (docs/reference/technique-clips.md)
+KNOWN_OPEN = {262, 263, 284, 326, 332, 407,     # shared clips
+              209, 239, 297, 306, 308, 400,     # held stand pose
+              275}                              # care-slot hover: its field_hover row lacks the care slots
 
 
 def _verts(model, skeleton):
@@ -71,6 +75,9 @@ def lowest(model, skeleton, frames, local):
 
 def audit(build, ids=None):
     exe = mmd.exe()
+    # a species whose field idle has a field_hover row is checked whatever its final idle height (a size can bring it under HOVER_MIN)
+    hover_rows = {k for k, e in json.load(open(os.path.join(ROOT, 'content/models/imports/models.json'))).items()
+                  if '0' in (e.get('field_hover') or {})}
     rows = []
     for path in sorted(glob.glob(os.path.join(build, 'imported-models', '*.MMD'))):
         sid = os.path.basename(path)[:-4]
@@ -79,9 +86,18 @@ def audit(build, ids=None):
         sid = int(sid)
         sp = glob.glob(os.path.join(build, 'species', f'{sid}-*.json')) or glob.glob(
             os.path.join(ROOT, 'content', 'species', f'{sid}-*.json'))
-        techniques = len(json.load(open(sp[0])).get('techniques') or []) if sp else 0
-        nb, skeleton = exe.bone_count[sid], exe.skeleton[sid]
+        record = json.load(open(sp[0])) if sp else {}
+        techniques = len(record.get('techniques') or [])
+        final = (record.get('model') or {}).get('file') if isinstance(record.get('model'), dict) else None
+        if final:
+            # the model the disc gets (after field_hover, care idles, sizes...), not the raw import, on the rig the build
+            # wrote for it (a native binding's generated skeleton)
+            path = final if os.path.isabs(final) else os.path.join(ROOT, final)
+            if not os.path.isfile(path):
+                raise SystemExit(f'{sp[0]}: its model {final} is missing (rebuild, or the build was moved)')
+            exe.use_generated_skeleton(sid, record['model']['skeleton'])
         model = mmd.MMD.load(path, sid)
+        nb, skeleton = exe.bone_count[sid], exe.skeleton[sid]
         local = _verts(model, skeleton)
         row = dict(id=sid, techniques=techniques, static=[], clips=[], hover=[])
         if techniques >= 6:
@@ -94,7 +110,7 @@ def audit(build, ids=None):
                     row['static'].append(slot)
         idle = animsheet.slot_frames(model, nb, 0)[0]
         lo, _ = lowest(model, skeleton, idle, local)
-        if lo > HOVER_MIN:
+        if lo > HOVER_MIN or str(sid) in hover_rows:
             for slot in CARE_SLOTS:
                 if slot < len(model.anims.table) and model.anims.table[slot] is not None:
                     c0, c1 = lowest(model, skeleton, animsheet.slot_frames(model, nb, slot)[0], local)
