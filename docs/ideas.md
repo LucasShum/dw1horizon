@@ -92,7 +92,7 @@ against, leave this list.
 | Mega-level super bosses and special recruitments in the new areas, for endgame challenge | 🆕 ⚖️ | Player suggestion (2026-12-06). Related to the row above; each boss needs a Mega model, a place and a balance check. |
 | Unique recruitment scenes for more of the new Digimon, for example a task somewhere else that makes the Digimon appear, instead of standing in the middle of a map and joining after a fight | ✨ | Many new recruits join with a simple fight. Asked again by a player on 2026-11-23. |
 | Humanoid sizes growing by stage (Angemon < MagnaAngemon < Seraphimon, Devimon < Myotismon) | ✨ | A per-line size review. |
-| A minimap like Digimon World 3's, showing where each exit leads, and a wider camera view | 🛠️ | Needs screen space and per-screen exit data. |
+| A minimap like Digimon World 3's, showing where each exit leads, and a wider camera view | 🛠️ | Needs screen space and per-screen exit data. Asked again 2026-12-16 (a corner minimap to find your place and destination). |
 | Digimon World 3 style card tournaments, and rewards for completing card sets (e.g. a training boost for the eight Adventure cards) | 🆕 ⚖️ | Large; rewards need an economy and balance check. |
 | More maps in Beetle Land, with stronger Champion and Ultimate enemies | 🆕 | It takes a lot of effort to unlock and is small. |
 | Digimon that trade specific cards which booster packs don't give | 🆕 | Player suggestion (2026-11-21). Each would need its own scene and a check of which cards stay exclusive. |
@@ -239,3 +239,4 @@ against, leave this list.
 | The partner talks: touching it, or its follower lines, give its mood and state in its own words | 🎭 🆕 | Player suggestion (2026-12-12). Needs lines per species or per personality type, in every language. |
 | When Whamon brings you back from Factorial Town, arrive on the dock beside Whamon instead of below the map in front of Jijimon's house | 🛠️ | Player suggestion (2026-12-13). |
 | Plesiomon's Hydraulic Cannon should come out of its mouth, not its chest | 🎭 | Player suggestion (2026-12-13). Technique effect origin point. |
+| An underwater area (entered from the Secret Beach Cave or by a path left of the wooden bridge at its entrance), with Water-specialty Digimon, which are few on the island | 🆕 | Player suggestions (2026-12-16, two players). Needs new screens, wilds and art. |
