@@ -27,6 +27,8 @@ import runpy
 import sys
 import time
 
+from . import progress
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -239,6 +241,12 @@ class WorkerTraceback(Exception):
     """The traceback of an exception raised in a unit's worker (the cause of the one raised here)."""
 
 
+def _label(unit, i, n):
+    """What the patcher's window calls a unit while it runs: its name, with its place among the step's units when the
+    name does not already say it."""
+    return f'{unit.name} ({i + 1}/{n})' if n > 1 and f'/{n}' not in unit.name else unit.name
+
+
 def _sendable(e):
     """The exception as it can go back to the build: itself when it survives pickling, else a StepError with its text."""
     import pickle
@@ -262,11 +270,17 @@ def _worker(conn, once, spawned):
             return
         if task is None:
             return
+        fn, args, label = task
+        if progress.enabled():       # (its news goes to the build through the same pipe, before its result)
+            progress.set_sink(lambda text: conn.send(('progress', text)), [label])
+            progress.say()
         try:
-            res = ('ok',) + _in_worker(*task)
+            res = ('ok',) + _in_worker(fn, args)
         except BaseException as e:      # noqa: B902
             import traceback
             res = ('fail', _sendable(e), traceback.format_exc())
+        if progress.enabled():
+            progress.detach()            # (no news after its result: the pipe carries one message at a time)
         try:
             conn.send(res)
         except Exception as e:         # (a log text that cannot be pickled)
@@ -356,7 +370,8 @@ def run_units(ctx, units):
                 _install_hook(); _recording = (set(), set())
             t0 = time.perf_counter()
             try:
-                out = u.fn(*u.args)
+                with progress.section(_label(u, i, len(units))):
+                    out = u.fn(*u.args)
             finally:
                 if ctx.record:
                     ctx.note_inputs(*_recording)
@@ -385,16 +400,20 @@ def run_units(ctx, units):
                     p.start()
                     theirs.close()
                     procs.append(p)
-                c.send((units[i].fn, units[i].args))
+                c.send((units[i].fn, units[i].args, _label(units[i], i, len(units))))
                 busy[c] = (p, i)
             for c in wait(list(busy)):
-                p, i = busy.pop(c)
+                p, i = busy[c]
                 try:
                     res = c.recv()
                 except (EOFError, OSError):
                     p.join(5)
                     raise StepError(f'unit {units[i].name}: its worker stopped without a result (exit code '
                                     f'{p.exitcode})') from None
+                if res[0] == 'progress':    # (news, not the result: the unit is still running)
+                    progress.say(res[1])
+                    continue
+                del busy[c]
                 if res[0] == 'fail':
                     e, tb = res[1], res[2]
                     if isinstance(e, (SystemExit, StepError)) or not tb:

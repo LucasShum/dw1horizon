@@ -493,7 +493,13 @@ class App:
                 times = self.t('app.time', pct=int(st['fraction'] * 100), elapsed=desktop.clock(st['elapsed']),
                                left=desktop.clock(st['left'])) if st['fraction'] > 0.02 else \
                     self.t('app.timeStart', elapsed=desktop.clock(st['elapsed']))
-                self.stage.configure(text=f'{words}\n{times}', style='TLabel')
+                detail = st.get('detail') or ''            # (packages before 0.0.14 send none)
+                if len(detail) > 110:
+                    detail = '\u2026' + detail[-109:]
+                quiet = st.get('quiet', 0)
+                if quiet >= 30:                             # (derive says something every few seconds while it works)
+                    times += '\n' + self.t('app.quiet', ago=desktop.clock(quiet))
+                self.stage.configure(text='\n'.join(x for x in (words, detail, times) if x), style='TLabel')
         self.root.after(250, self._pump)
 
     def _phase_words(self, phase, fallback):
