@@ -112,6 +112,8 @@ jobs:
     # the release and puts the built disc into (tools/patcher/ipa.py). The player signs it on their own device.
     needs: openbios
     runs-on: macos-15
+    # The build takes about 3 minutes; the runner sometimes hangs until it is cancelled at 15, so fail fast instead.
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v6
         with:
