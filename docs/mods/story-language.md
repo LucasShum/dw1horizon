@@ -173,11 +173,17 @@ an `IF`'s clauses left to right: `flowcmp` compares one node per clause.)
 
   | You want | Write | The base keeps |
   |---|---|---|
-  | **add** lines to a base NPC or screen | import it, `@jijimon.on_talk(when=...)`, `@house.on_enter(when=...)` | everything: its talk answers whenever no guard of yours holds; its enter, step and use code runs after yours |
+  | **add** lines to a base NPC or screen | import it, `@jijimon.on_talk(when=...)`, `@house.on_enter(when=...)` | everything: its talk answers whenever no guard of yours holds (or where a handler of yours goes on into it: `return jijimon.base_talk()`); its enter, step and use code runs after yours |
   | **own** a base NPC | `jiji = take_over(jijimon)`, then `@jiji.on_talk` handlers | its slot, species and presence; its talk runs only where a handler of yours goes on into it (`return jijimon.talk()`: a line of yours, then the game's own talk) |
   | **swap** its species | `vegie = take_over(modokibetamon1, species=Species.RedVegiemon)` (+ `at=`, stats, `still=`) and its own `@vegie.on_talk` | its slot and presence; the base's talk would say and recruit the old species, so a taken-over NPC needs a handler |
   | **give its place** to another, under a condition of yours | `kyu = take_over(soulmon6, species=Species.Kyukimon, at=(x, z), when=weather.mist, flees=True)` and its own `@kyu.on_talk` | its slot only: the base's placements of the slot go, and it stands there whenever `when=` holds (as a new NPC's presence, with its `autotalk=` and `flees=`); for a screen with no free slot (Overdell Cemetery's mist visitor) |
   | a **new** NPC | `house.npc(Species.Gekomon, at=(x, z), ...)`: the next free slot | nothing to keep: the slot is the mod's |
+
+  In a handler added to a base NPC, `return jijimon.talk()` is the NPC's whole talk again, the added handlers first: while
+  the guard still holds the same handler answers again and the talk never ends (the sewer Numemon's hint in v0.0.13).
+  `return jijimon.base_talk()` goes on as if that guard had not held: the handlers added after it, then the game's own
+  talk. The compiler refuses a `return jijimon.talk()` there unless the path to it sets something the guard reads (the
+  card rivals' `pstat(139)`).
 
   A new NPC's `when=` is its presence: the compiler writes it into the screen's MAPHEAD setup (`IF ... LOAD/SET_DIGIMON`),
   which every engine runs. It tests saved state and **the clock**, as the game's own shopkeepers do: an NPC there only at

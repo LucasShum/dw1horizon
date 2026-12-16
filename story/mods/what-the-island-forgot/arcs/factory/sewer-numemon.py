@@ -40,4 +40,4 @@ def rookie_hint():
 @numemon0.on_talk(when=not root2 and sewer_numemon_met)
 def hint_then_original():
     rookie_hint()
-    return numemon0.talk()
+    return numemon0.base_talk()

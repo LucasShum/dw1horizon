@@ -20,4 +20,4 @@ def the_circle_can_close():
         mansion_door_unlocked.s53_s64.set()
         mansion_door_unlocked.s53_s232.set()
     else:
-        return myotismon.talk()
+        return myotismon.base_talk()

@@ -29,7 +29,7 @@ def numemon_wears_it():
             jump_to_script(219, 52)
         pstat(139).set(4)
     if partner.species != Species.Numemon:
-        return monzaemon.talk()
+        return monzaemon.base_talk()
     tamer.say(zipper.u1)
     hide_hud()
     engine.arg.set(14)
