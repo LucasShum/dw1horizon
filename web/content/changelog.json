@@ -3,7 +3,7 @@
   "versions": [
     {
       "version": "0.0.14",
-      "date": "2026-12-14",
+      "date": "2026-12-16",
       "en": {
         "new": [
           "Horizon Play for iPhone and iPad: a ready-made app with the game inside, to install with AltStore or SideStore. The web patcher has a new iPhone button.",
@@ -14,7 +14,11 @@
           "The Player's settings are grouped into four sections (Display, Game and sound, Touch, System) shown as rows with their current value; yes/no rows switch in place. Changing the aspect ratio restarts the program by itself on desktop.",
           "Traits now add up for life: the Rookie's raising trait is kept as you evolve.",
           "Weather visitors are easier to find: Crabmon now stands in view on the Tropical Jungle beach in the rain, Thundermon visits Path Thru Mt. Panorama in storms (not on Vademon's challenge days) and Ankylomon waits at the Fortress Entrance in sandstorms.",
-          "The Version 0 Cup now takes every Mega partner."
+          "The Version 0 Cup now takes every Mega partner.",
+          "The patcher shows live, item-by-item progress while it builds, so a slow computer can be told from a stuck one.",
+          "When a Digimon evolves in the wild, the new form now loads ahead in pieces, so the evolution no longer stalls waiting for the disc.",
+          "Musyamon, Armageddemon, WarGrowlmon, Flymon and Crabmon play their own technique animations.",
+          "The Hard Clear medal is retired: no medal asks for a difficulty any more."
         ],
         "fixed": [
           "Spanish with the CLASSIC font no longer hangs in File City: changing screen on the city's top map froze the game.",
@@ -28,7 +32,11 @@
           "Fixed the Version 0, Fire, Nature and Metalic Cups never appearing on the registration list.",
           "Fixed the Tamer being able to walk up onto the blue brick under the pavilion in Toy Town.",
           "Fixed new species briefly growing out of scattered bones when they appear in the starter carousel.",
-          "Fixed Horizon Play quick saves being treated as old after a restart when the screen size changed."
+          "Fixed Horizon Play quick saves being treated as old after a restart when the screen size changed.",
+          "Fixed Hagurumon's room menu opening nothing in release builds (online battles).",
+          "Phantomon at the Secret Item Shop no longer opens a shop: he only tells you your partner's remaining lifespan.",
+          "Angemon's Record Keeper now needs the whole roster for the gathered line and gives a clue for each new resident.",
+          "Scorpiomon's care slots hover again."
         ],
         "upgrade": "Saves from v0.0.13 work, and the required discs have not changed. Back up your memory card, boot the new disc from a fresh start and load the memory-card save; emulator save states do not carry across versions."
       },
@@ -42,7 +50,11 @@
           "Los ajustes del Player se agrupan en cuatro secciones (Pantalla, Juego y sonido, Táctil, Sistema) como filas con su valor actual; las filas de sí/no cambian en el sitio. Al cambiar la relación de aspecto el programa se reinicia solo en el escritorio.",
           "Los rasgos ahora se acumulan de por vida: el rasgo de crianza del Rookie se conserva al evolucionar.",
           "Los visitantes del clima son más fáciles de encontrar: Crabmon ahora se ve en la playa de la Jungla Tropical cuando llueve, Thundermon visita Path Thru Mt. Panorama durante las tormentas (no en los días de desafío de Vademon) y Ankylomon espera en la Entrada de la Fortaleza en las tormentas de arena.",
-          "La Copa Versión 0 ahora admite a cualquier compañero Mega."
+          "La Copa Versión 0 ahora admite a cualquier compañero Mega.",
+          "El parcheador muestra el progreso en vivo, elemento a elemento, mientras construye, para distinguir un ordenador lento de uno atascado.",
+          "Cuando un Digimon evoluciona en libertad, la nueva forma se carga por adelantado en trozos, así que la evolución ya no se detiene esperando al disco.",
+          "Musyamon, Armageddemon, WarGrowlmon, Flymon y Crabmon usan animaciones de técnica propias.",
+          "La medalla Hard Clear se retira: ninguna medalla pide ya una dificultad."
         ],
         "fixed": [
           "El juego en español con la fuente CLASSIC ya no se cuelga en File City: cambiar de pantalla en el mapa superior de la ciudad lo congelaba.",
@@ -56,7 +68,11 @@
           "Arreglado que las Copas Versión 0, Fuego, Naturaleza y Metálica nunca aparecían en la lista de inscripción.",
           "Arreglado que el Tamer podía subirse al ladrillo azul bajo el pabellón de Toy Town.",
           "Arreglado que las especies nuevas crecían un instante a partir de huesos dispersos al aparecer en el carrusel de iniciales.",
-          "Arreglado que las partidas rápidas de Horizon Play se tomaran por antiguas tras reiniciar cuando cambiaba el tamaño de pantalla."
+          "Arreglado que las partidas rápidas de Horizon Play se tomaran por antiguas tras reiniciar cuando cambiaba el tamaño de pantalla.",
+          "Arreglado: el menú de salas de Hagurumon no abría nada en las versiones publicadas (combates en línea).",
+          "Phantomon en la Tienda de Objetos Secretos ya no abre una tienda: solo te dice cuánta vida le queda a tu compañero.",
+          "El Guardián de Registros de Angemon ahora pide la plantilla completa para la frase de reunidos y da una pista por cada nuevo residente.",
+          "Las ranuras de cuidados de Scorpiomon vuelven a flotar."
         ],
         "upgrade": "Las partidas guardadas de la v0.0.13 funcionan, y los discos necesarios no han cambiado. Haz una copia de tu tarjeta de memoria, arranca el disco nuevo desde cero y carga la partida de la tarjeta; los estados de guardado del emulador no valen entre versiones."
       },
@@ -70,7 +86,11 @@
           "As configurações do Player ficam em quatro seções (Tela, Jogo e som, Toque, Sistema), como linhas com o valor atual; as linhas de sim/não mudam no lugar. Ao mudar a proporção da tela, o programa reinicia sozinho no desktop.",
           "As características agora se somam por toda a vida: a característica de criação do Rookie é mantida ao evoluir.",
           "Os visitantes do clima ficaram mais fáceis de achar: Crabmon agora aparece à vista na praia da Selva Tropical quando chove, Thundermon visita o Path Thru Mt. Panorama em tempestades (não nos dias de desafio do Vademon) e Ankylomon espera na Entrada da Fortaleza em tempestades de areia.",
-          "A Copa Versão 0 agora aceita qualquer parceiro Mega."
+          "A Copa Versão 0 agora aceita qualquer parceiro Mega.",
+          "O patcher mostra o progresso em tempo real, item por item, enquanto constrói, para distinguir um computador lento de um travado.",
+          "Quando um Digimon evolui na natureza, a nova forma agora carrega antecipadamente em partes, então a evolução não trava mais esperando o disco.",
+          "Musyamon, Armageddemon, WarGrowlmon, Flymon e Crabmon usam animações de técnica próprias.",
+          "A medalha Hard Clear foi aposentada: nenhuma medalha pede mais uma dificuldade."
         ],
         "fixed": [
           "O jogo em espanhol com a fonte CLASSIC não trava mais em File City: mudar de tela no mapa superior da cidade congelava o jogo.",
@@ -84,7 +104,11 @@
           "Corrigido: as Copas Versão 0, Fogo, Natureza e Metálica nunca apareciam na lista de inscrição.",
           "Corrigido o Tamer que conseguia subir no tijolo azul sob o pavilhão de Toy Town.",
           "Corrigido: espécies novas cresciam por um instante de ossos espalhados ao aparecer no carrossel de iniciais.",
-          "Corrigido: os saves rápidos do Horizon Play eram tratados como antigos após reiniciar quando o tamanho da tela mudava."
+          "Corrigido: os saves rápidos do Horizon Play eram tratados como antigos após reiniciar quando o tamanho da tela mudava.",
+          "Corrigido: o menu de salas do Hagurumon não abria nada nas versões publicadas (batalhas online).",
+          "O Phantomon na Loja de Itens Secretos não abre mais uma loja: ele só diz quanto tempo de vida resta ao seu parceiro.",
+          "O Guardião de Registros do Angemon agora exige o elenco completo para a fala de reunidos e dá uma pista para cada novo morador.",
+          "Os espaços de cuidados do Scorpiomon voltam a flutuar."
         ],
         "upgrade": "Os saves da v0.0.13 funcionam, e os discos necessários não mudaram. Faça backup do seu memory card, inicie o disco novo do zero e carregue o save do memory card; os save states do emulador não valem entre versões."
       },
@@ -98,7 +122,11 @@
           "Les réglages du Player sont regroupés en quatre sections (Affichage, Jeu et son, Tactile, Système) sous forme de lignes avec leur valeur actuelle ; les lignes oui/non basculent sur place. Changer le format d'image relance le programme tout seul sur ordinateur.",
           "Les traits se cumulent désormais pour la vie : le trait d'élevage du Rookie est conservé quand vous évoluez.",
           "Les visiteurs météo sont plus faciles à trouver : Crabmon se tient désormais bien en vue sur la plage de la Jungle Tropicale quand il pleut, Thundermon passe par Path Thru Mt. Panorama pendant les orages (pas les jours de défi de Vademon) et Ankylomon attend à l'Entrée de la Forteresse lors des tempêtes de sable.",
-          "La Coupe Version 0 accepte désormais tous les partenaires Mega."
+          "La Coupe Version 0 accepte désormais tous les partenaires Mega.",
+          "Le patcher affiche sa progression en direct, élément par élément, pendant la construction, pour distinguer un ordinateur lent d'un ordinateur bloqué.",
+          "Quand un Digimon évolue à l'état sauvage, la nouvelle forme se charge désormais à l'avance par morceaux : l'évolution n'attend plus le disque.",
+          "Musyamon, Armageddemon, WarGrowlmon, Flymon et Crabmon jouent leurs propres animations de technique.",
+          "La médaille Hard Clear est retirée : plus aucune médaille ne demande une difficulté."
         ],
         "fixed": [
           "Le jeu en espagnol avec la police CLASSIC ne plante plus à File City : changer d'écran sur la carte haute de la ville figeait le jeu.",
@@ -112,7 +140,11 @@
           "Correction des Coupes Version 0, Feu, Nature et Métallique qui n'apparaissaient jamais dans la liste d'inscription.",
           "Correction du Tamer qui pouvait monter sur la brique bleue sous le pavillon de Toy Town.",
           "Correction des nouvelles espèces qui poussaient un instant à partir d'os éparpillés en apparaissant dans le carrousel des starters.",
-          "Correction des sauvegardes rapides de Horizon Play prises pour anciennes après un redémarrage quand la taille d'écran changeait."
+          "Correction des sauvegardes rapides de Horizon Play prises pour anciennes après un redémarrage quand la taille d'écran changeait.",
+          "Corrigé : le menu des salles de Hagurumon n'ouvrait rien dans les versions publiées (combats en ligne).",
+          "Phantomon à la Boutique d'objets secrète n'ouvre plus de boutique : il indique seulement la durée de vie restante de votre partenaire.",
+          "Le Gardien des archives d'Angemon exige désormais tout l'effectif pour la réplique des rassemblés et donne un indice pour chaque nouveau résident.",
+          "Les emplacements de soins de Scorpiomon flottent de nouveau."
         ],
         "upgrade": "Les sauvegardes de la v0.0.13 fonctionnent, et les disques requis n'ont pas changé. Sauvegardez votre carte mémoire, démarrez le nouveau disque depuis zéro et chargez la sauvegarde de la carte ; les sauvegardes d'état de l'émulateur ne passent pas d'une version à l'autre."
       },
@@ -126,7 +158,11 @@
           "Die Einstellungen des Players sind in vier Bereiche gegliedert (Anzeige, Spiel und Ton, Touch, System) und erscheinen als Zeilen mit ihrem aktuellen Wert; Ja/Nein-Zeilen schalten direkt um. Beim Ändern des Seitenverhältnisses startet das Programm am Desktop von selbst neu.",
           "Eigenschaften summieren sich jetzt ein Leben lang: die Aufzuchteigenschaft des Rookies bleibt beim Digitieren erhalten.",
           "Wetterbesucher sind leichter zu finden: Crabmon steht bei Regen jetzt gut sichtbar am Strand des Tropischen Dschungels, Thundermon besucht bei Gewitter Path Thru Mt. Panorama (nicht an Vademons Herausforderungstagen) und Ankylomon wartet bei Sandstürmen am Festungseingang.",
-          "Der Version-0-Pokal nimmt jetzt jeden Mega-Partner auf."
+          "Der Version-0-Pokal nimmt jetzt jeden Mega-Partner auf.",
+          "Der Patcher zeigt beim Bauen den Fortschritt live, Element für Element, damit man einen langsamen von einem hängenden Rechner unterscheiden kann.",
+          "Entwickelt sich ein wildes Digimon, wird die neue Form jetzt vorab in Teilen geladen, sodass die Entwicklung nicht mehr auf die Disc wartet.",
+          "Musyamon, Armageddemon, WarGrowlmon, Flymon und Crabmon spielen eigene Techniken-Animationen ab.",
+          "Die Medaille Hard Clear entfällt: keine Medaille verlangt mehr einen Schwierigkeitsgrad."
         ],
         "fixed": [
           "Spanisch mit der CLASSIC-Schrift hängt in File City nicht mehr: Ein Bildschirmwechsel auf der oberen Karte der Stadt fror das Spiel ein.",
@@ -140,7 +176,11 @@
           "Der Version-0-, Feuer-, Natur- und Metall-Pokal erschienen nie in der Anmeldeliste; das ist behoben.",
           "Der Tamer konnte in Toy Town auf den blauen Block unter dem Pavillon steigen; das ist behoben.",
           "Neue Arten wuchsen beim Erscheinen im Starter-Karussell kurz aus verstreuten Knochen heraus; das ist behoben.",
-          "Schnellspeicherstände in Horizon Play galten nach einem Neustart als alt, wenn sich die Bildschirmgröße geändert hatte; das ist behoben."
+          "Schnellspeicherstände in Horizon Play galten nach einem Neustart als alt, wenn sich die Bildschirmgröße geändert hatte; das ist behoben.",
+          "Behoben: Hagurumons Raummenü öffnete in veröffentlichten Versionen nichts (Online-Kämpfe).",
+          "Phantomon im Geheimen Itemladen öffnet keinen Laden mehr: Er nennt nur noch die verbleibende Lebensdauer deines Partners.",
+          "Angemons Chronist verlangt für die Zeile der Versammelten jetzt die ganze Besetzung und gibt für jeden neuen Bewohner einen Hinweis.",
+          "Scorpiomons Pflegeplätze schweben wieder."
         ],
         "upgrade": "Spielstände der v0.0.13 funktionieren, und die benötigten Discs haben sich nicht geändert. Sichere deine Memory Card, starte die neue Disc von Grund auf und lade den Spielstand der Karte; Savestates des Emulators gelten nicht über Versionen hinweg."
       },
@@ -154,7 +194,11 @@
           "Le impostazioni del Player sono raggruppate in quattro sezioni (Schermo, Gioco e audio, Touch, Sistema) come righe con il valore attuale; le righe sì/no cambiano sul posto. Cambiando il rapporto d'aspetto il programma si riavvia da solo su desktop.",
           "I tratti ora si sommano per tutta la vita: il tratto di allevamento del Rookie viene mantenuto quando evolvi.",
           "I visitatori del meteo sono più facili da trovare: Crabmon ora si vede sulla spiaggia della Giungla Tropicale quando piove, Thundermon visita Path Thru Mt. Panorama durante i temporali (non nei giorni della sfida di Vademon) e Ankylomon aspetta all'Ingresso della Fortezza durante le tempeste di sabbia.",
-          "La Coppa Versione 0 ora accetta qualsiasi partner Mega."
+          "La Coppa Versione 0 ora accetta qualsiasi partner Mega.",
+          "Il patcher mostra l'avanzamento in tempo reale, elemento per elemento, durante la costruzione, così si distingue un computer lento da uno bloccato.",
+          "Quando un Digimon evolve allo stato selvatico, la nuova forma ora si carica in anticipo a pezzi, quindi l'evoluzione non resta più in attesa del disco.",
+          "Musyamon, Armageddemon, WarGrowlmon, Flymon e Crabmon usano animazioni di tecnica proprie.",
+          "La medaglia Hard Clear è stata ritirata: nessuna medaglia richiede più una difficoltà."
         ],
         "fixed": [
           "Il gioco in spagnolo con il font CLASSIC non si blocca più a File City: cambiare schermata sulla mappa alta della città bloccava il gioco.",
@@ -168,7 +212,11 @@
           "Corretto: le Coppe Versione 0, Fuoco, Natura e Metallica non comparivano mai nell'elenco d'iscrizione.",
           "Corretto il Tamer che poteva salire sul mattoncino blu sotto il padiglione di Toy Town.",
           "Corretto: le nuove specie crescevano per un istante da ossa sparse quando apparivano nel carosello degli starter.",
-          "Corretto: i salvataggi rapidi di Horizon Play venivano considerati vecchi dopo un riavvio se cambiava la dimensione dello schermo."
+          "Corretto: i salvataggi rapidi di Horizon Play venivano considerati vecchi dopo un riavvio se cambiava la dimensione dello schermo.",
+          "Corretto: il menu delle stanze di Hagurumon non apriva nulla nelle versioni pubblicate (battaglie online).",
+          "Phantomon al Negozio degli oggetti segreti non apre più un negozio: dice solo quanta vita resta al tuo partner.",
+          "Il Custode dei registri di Angemon ora richiede tutto il gruppo per la battuta dei riuniti e dà un indizio per ogni nuovo residente.",
+          "Gli slot di cura di Scorpiomon tornano a fluttuare."
         ],
         "upgrade": "I salvataggi della v0.0.13 funzionano e i dischi richiesti non sono cambiati. Fai una copia della memory card, avvia il disco nuovo da zero e carica il salvataggio della card; gli stati salvati dell'emulatore non valgono tra versioni."
       },
@@ -182,7 +230,11 @@
           "プレイヤーの設定は4つのセクション（表示、ゲームとサウンド、タッチ、システム）に分かれ、現在の値つきの行で表示されます。はい／いいえの行はその場で切り替わります。画面の縦横比を変えると、デスクトップではプログラムが自動で再起動します。",
           "特性が一生ぶん加算されるようになりました：成長期の育成特性は進化しても引き継がれます。",
           "天候で現れるデジモンを見つけやすくなりました：雨の日はトロピカルジャングルの浜辺にクラブモンが見える場所に立ち、嵐の日はサンダーモンがパノラマ山道を訪れ（ベーダモンの挑戦日を除く）、砂嵐の日はアンキロモンが要塞入口で待っています。",
-          "バージョン0カップに、すべての完全体パートナーが出場できるようになりました。"
+          "バージョン0カップに、すべての完全体パートナーが出場できるようになりました。",
+          "パッチャーはビルド中にアイテムごとの進行状況をリアルタイムで表示し、遅いだけなのか止まっているのかが分かります。",
+          "野生のデジモンが進化するとき、新しい姿を先に少しずつ読み込むようになり、進化がディスク待ちで止まらなくなりました。",
+          "ムシャモン、アーマゲモン、ウォーグレイモン、フライモン、カニモンが専用の必殺技アニメーションを使います。",
+          "ハードクリアのメダルを廃止しました。難易度を条件にするメダルはありません。"
         ],
         "fixed": [
           "スペイン語＋CLASSICフォントでFile Cityが固まる問題を修正：街の上のマップで画面を切り替えるとゲームが止まっていました。",
@@ -196,7 +248,11 @@
           "バージョン0・ファイア・ネイチャー・メタリックの各カップが、エントリー一覧に表示されない問題を修正しました。",
           "トイタウンのあずまやの下にある青いブロックの上に、テイマーが登れてしまう問題を修正しました。",
           "スターターのカルーセルに新しい種族が現れるとき、一瞬バラバラの骨から生えてくるように見える問題を修正しました。",
-          "画面サイズが変わると、再起動後にHorizon Playのクイックセーブが古いものとして扱われる問題を修正しました。"
+          "画面サイズが変わると、再起動後にHorizon Playのクイックセーブが古いものとして扱われる問題を修正しました。",
+          "公開版でハグルモンのルームメニューが何も開かない問題を修正しました（オンライン対戦）。",
+          "秘密のアイテムショップのファントモンはショップを開かなくなり、パートナーの残り寿命だけを教えてくれます。",
+          "エンジェモンの記録係は、集まった時のセリフに全員の登録が必要になり、新しい住人ごとにヒントをくれます。",
+          "スコルピオモンのお世話スロットが再び浮かびます。"
         ],
         "upgrade": "v0.0.13のセーブデータはそのまま使え、必要なディスクも変わっていません。メモリーカードをバックアップし、新しいディスクを最初から起動して、カードのセーブを読み込んでください。エミュレーターのステートセーブはバージョン間では使えません。"
       },
@@ -210,7 +266,11 @@
           "Els ajustos del Player s'agrupen en quatre seccions (Pantalla, Joc i so, Tàctil, Sistema) com a files amb el valor actual; les files de sí/no canvien al lloc. En canviar la relació d'aspecte, el programa es reinicia sol a l'escriptori.",
           "Els trets ara se sumen per tota la vida: el tret de criança del Rookie es conserva en evolucionar.",
           "Els visitants del temps són més fàcils de trobar: Crabmon ara es veu a la platja de la Selva Tropical quan plou, Thundermon visita Path Thru Mt. Panorama durant les tempestes (no els dies de repte de Vademon) i Ankylomon espera a l'Entrada de la Fortalesa en les tempestes de sorra.",
-          "La Copa Versió 0 ara admet qualsevol company Mega."
+          "La Copa Versió 0 ara admet qualsevol company Mega.",
+          "El parxejador mostra el progrés en directe, element per element, mentre construeix, per distingir un ordinador lent d'un d'encallat.",
+          "Quan un Digimon evoluciona en llibertat, la nova forma es carrega per avançat en trossos, així que l'evolució ja no s'atura esperant el disc.",
+          "Musyamon, Armageddemon, WarGrowlmon, Flymon i Crabmon fan servir animacions de tècnica pròpies.",
+          "La medalla Hard Clear es retira: cap medalla demana ja una dificultat."
         ],
         "fixed": [
           "El joc en espanyol amb la font CLASSIC ja no es penja a File City: canviar de pantalla al mapa superior de la ciutat el congelava.",
@@ -224,7 +284,11 @@
           "Arreglat que les Copes Versió 0, Foc, Natura i Metàl·lica no apareixien mai a la llista d'inscripció.",
           "Arreglat que el Tamer podia pujar al maó blau sota el pavelló de Toy Town.",
           "Arreglat que les espècies noves creixien un instant a partir d'ossos escampats en aparèixer al carrusel d'inicials.",
-          "Arreglat que les partides ràpides de Horizon Play es prenguessin per antigues després de reiniciar quan canviava la mida de pantalla."
+          "Arreglat que les partides ràpides de Horizon Play es prenguessin per antigues després de reiniciar quan canviava la mida de pantalla.",
+          "Arreglat: el menú de sales d'Hagurumon no obria res a les versions publicades (combats en línia).",
+          "Phantomon a la Botiga d'Objectes Secrets ja no obre una botiga: només et diu quanta vida li queda al teu company.",
+          "El Guardià de Registres d'Angemon ara demana la plantilla completa per a la frase dels reunits i dona una pista per cada nou resident.",
+          "Les ranures de cures de Scorpiomon tornen a flotar."
         ],
         "upgrade": "Les partides desades de la v0.0.13 funcionen, i els discos necessaris no han canviat. Fes una còpia de la targeta de memòria, arrenca el disc nou des de zero i carrega la partida de la targeta; els estats desats de l'emulador no valen entre versions."
       },
@@ -238,7 +302,11 @@
           "播放器的设置分为四个部分（显示、游戏与声音、触控、系统），以带当前值的行显示；是/否行就地切换。在桌面端更改画面比例时，程序会自动重启。",
           "特性现在会终生累加：幼年期的培育特性在进化后仍会保留。",
           "天气来访者更容易找到了：下雨时，蟹兽现在会出现在热带丛林海滩的视野内；暴风雨时，雷电兽会造访全景山路（维德兽挑战日除外）；沙尘暴时，甲龙兽会在要塞入口等候。",
-          "版本0杯现在接受所有完全体伙伴参赛。"
+          "版本0杯现在接受所有完全体伙伴参赛。",
+          "补丁程序在构建时逐项实时显示进度，让你能分辨电脑是慢还是卡住了。",
+          "野生数码兽进化时，新形态现在会分段提前加载，进化不再停下来等光盘。",
+          "武者兽、末日兽、战斗暴龙兽、飞蜂兽和蟹兽使用各自专属的招式动画。",
+          "通关困难勋章已取消：不再有勋章要求特定难度。"
         ],
         "fixed": [
           "西班牙语配 CLASSIC 字体时，File City 不再卡死：在城市上方地图切换画面曾会让游戏冻结。",
@@ -252,7 +320,11 @@
           "修复了版本0杯、火焰杯、自然杯和金属杯从不出现在报名列表中的问题。",
           "修复了驯兽师能爬上玩具镇凉亭下蓝色积木顶部的问题。",
           "修复了新物种出现在初始伙伴转盘时，会短暂地从散乱骨骼中长出来的问题。",
-          "修复了屏幕尺寸改变后重启，Horizon Play 的快速存档被当作旧存档的问题。"
+          "修复了屏幕尺寸改变后重启，Horizon Play 的快速存档被当作旧存档的问题。",
+          "修复了发行版中哈古鲁兽的房间菜单打不开任何内容的问题（在线对战）。",
+          "秘密道具店里的幻影兽不再开店：它只会告诉你搭档剩余的寿命。",
+          "天使兽的记录员现在需要全部名册才会说出聚齐的台词，并为每位新居民给出线索。",
+          "蝎子兽的照料格再次悬浮。"
         ],
         "upgrade": "v0.0.13 的存档可继续使用，所需光盘没有变化。请备份存储卡，从头启动新光盘并读取存储卡中的存档；模拟器的即时存档不能跨版本使用。"
       },
@@ -266,7 +338,11 @@
           "Pengaturan Player dikelompokkan menjadi empat bagian (Tampilan, Gim dan suara, Sentuh, Sistem) berupa baris dengan nilai saat ini; baris ya/tidak berubah di tempat. Mengubah rasio layar membuat program memulai ulang sendiri di desktop.",
           "Sifat kini terakumulasi seumur hidup: sifat pemeliharaan Rookie tetap dipertahankan saat berevolusi.",
           "Pengunjung cuaca lebih mudah ditemukan: Crabmon kini berdiri terlihat di pantai Hutan Tropis saat hujan, Thundermon mengunjungi Path Thru Mt. Panorama saat badai (bukan pada hari tantangan Vademon) dan Ankylomon menunggu di Pintu Masuk Benteng saat badai pasir.",
-          "Piala Versi 0 kini menerima semua partner Mega."
+          "Piala Versi 0 kini menerima semua partner Mega.",
+          "Patcher menampilkan kemajuan langsung, item demi item, saat membangun, sehingga komputer yang lambat bisa dibedakan dari yang macet.",
+          "Saat Digimon liar berevolusi, bentuk barunya kini dimuat lebih dulu secara bertahap, sehingga evolusi tidak lagi tersendat menunggu cakram.",
+          "Musyamon, Armageddemon, WarGrowlmon, Flymon, dan Crabmon memakai animasi teknik mereka sendiri.",
+          "Medali Hard Clear dihentikan: tidak ada lagi medali yang meminta tingkat kesulitan."
         ],
         "fixed": [
           "Gim berbahasa Spanyol dengan font CLASSIC tidak lagi macet di File City: berpindah layar di peta atas kota membuat gim membeku.",
@@ -280,7 +356,11 @@
           "Memperbaiki Piala Versi 0, Api, Alam, dan Metalik yang tidak pernah muncul di daftar pendaftaran.",
           "Memperbaiki Tamer yang bisa naik ke balok biru di bawah paviliun Toy Town.",
           "Memperbaiki spesies baru yang sesaat tumbuh dari tulang berserakan saat muncul di korsel Digimon awal.",
-          "Memperbaiki save cepat Horizon Play yang dianggap lama setelah restart ketika ukuran layar berubah."
+          "Memperbaiki save cepat Horizon Play yang dianggap lama setelah restart ketika ukuran layar berubah.",
+          "Diperbaiki: menu ruang Hagurumon tidak membuka apa pun di versi rilis (pertarungan online).",
+          "Phantomon di Toko Item Rahasia tidak lagi membuka toko: ia hanya memberi tahu sisa umur partnermu.",
+          "Penjaga Catatan Angemon kini membutuhkan seluruh daftar untuk kalimat terkumpul dan memberi petunjuk untuk tiap penghuni baru.",
+          "Slot perawatan Scorpiomon kembali melayang."
         ],
         "upgrade": "Save dari v0.0.13 tetap berfungsi, dan disk yang dibutuhkan tidak berubah. Cadangkan memory card, jalankan disk baru dari awal dan muat save dari kartu; save state emulator tidak berlaku antarversi."
       }
