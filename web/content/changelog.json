@@ -7,140 +7,280 @@
       "en": {
         "new": [
           "Horizon Play for iPhone and iPad: a ready-made app with the game inside, to install with AltStore or SideStore. The web patcher has a new iPhone button.",
-          "Play in portrait: on a phone held upright the picture sits on top and the touch controls below it."
+          "Play in portrait: on a phone held upright the picture sits on top and the touch controls below it.",
+          "New Game+: Jijimon asks again whether you already have a Digimon, so you can pick your starter from the carousel."
         ],
         "changed": [
-          "The Player's settings are grouped into four sections (Display, Game and sound, Touch, System) shown as rows with their current value; yes/no rows switch in place. Changing the aspect ratio restarts the program by itself on desktop."
+          "The Player's settings are grouped into four sections (Display, Game and sound, Touch, System) shown as rows with their current value; yes/no rows switch in place. Changing the aspect ratio restarts the program by itself on desktop.",
+          "Traits now add up for life: the Rookie's raising trait is kept as you evolve.",
+          "Weather visitors are easier to find: Crabmon now stands in view on the Tropical Jungle beach in the rain, Thundermon visits Path Thru Mt. Panorama in storms (not on Vademon's challenge days) and Ankylomon waits at the Fortress Entrance in sandstorms.",
+          "The Version 0 Cup now takes every Mega partner."
         ],
         "fixed": [
           "Spanish with the CLASSIC font no longer hangs in File City: changing screen on the city's top map froze the game.",
-          "With the wide picture on, skipping the opening movie no longer flashes video memory for a few seconds: the screen stays black until the first frame."
+          "With the wide picture on, skipping the opening movie no longer flashes video memory for a few seconds: the screen stays black until the first frame.",
+          "Fixed battles against groups of wild Digimon freezing or ending at once (Toy Mansion, the Yanmamon in Tropical Jungle) when QUICK BATTLES was off or after using the Cheats menu.",
+          "Fixed curling running very slowly in Horizon Play's wide picture (it made the Penguinmon recruit lag).",
+          "Fixed talks that never ended: the sewer Numemon repeating his Rookie warning, Monzaemon at Jijimon's house, Myotismon asking again after Not now, and Andromon after the ending with NEW DIGIMON off.",
+          "Fixed Hawkmon not appearing at the stone bridge.",
+          "Fixed the Tamer sliding into a Digimon at a wall corner and getting stuck.",
+          "Fixed the Green Gym training freezing at its end after loading a save.",
+          "Fixed the Version 0, Fire, Nature and Metalic Cups never appearing on the registration list.",
+          "Fixed the Tamer being able to walk up onto the blue brick under the pavilion in Toy Town.",
+          "Fixed new species briefly growing out of scattered bones when they appear in the starter carousel.",
+          "Fixed Horizon Play quick saves being treated as old after a restart when the screen size changed."
         ],
         "upgrade": "Saves from v0.0.13 work, and the required discs have not changed. Back up your memory card, boot the new disc from a fresh start and load the memory-card save; emulator save states do not carry across versions."
       },
       "es": {
         "new": [
           "Horizon Play para iPhone y iPad: una app ya hecha con el juego dentro, para instalar con AltStore o SideStore. El parcheador web tiene un botón nuevo para iPhone.",
-          "Juega en vertical: con el móvil de pie, la imagen va arriba y los controles táctiles debajo."
+          "Juega en vertical: con el móvil de pie, la imagen va arriba y los controles táctiles debajo.",
+          "Nueva partida+: Jijimon vuelve a preguntar si ya tienes un Digimon, así que puedes elegir tu inicial en el carrusel."
         ],
         "changed": [
-          "Los ajustes del Player se agrupan en cuatro secciones (Pantalla, Juego y sonido, Táctil, Sistema) como filas con su valor actual; las filas de sí/no cambian en el sitio. Al cambiar la relación de aspecto el programa se reinicia solo en el escritorio."
+          "Los ajustes del Player se agrupan en cuatro secciones (Pantalla, Juego y sonido, Táctil, Sistema) como filas con su valor actual; las filas de sí/no cambian en el sitio. Al cambiar la relación de aspecto el programa se reinicia solo en el escritorio.",
+          "Los rasgos ahora se acumulan de por vida: el rasgo de crianza del Rookie se conserva al evolucionar.",
+          "Los visitantes del clima son más fáciles de encontrar: Crabmon ahora se ve en la playa de la Jungla Tropical cuando llueve, Thundermon visita Path Thru Mt. Panorama durante las tormentas (no en los días de desafío de Vademon) y Ankylomon espera en la Entrada de la Fortaleza en las tormentas de arena.",
+          "La Copa Versión 0 ahora admite a cualquier compañero Mega."
         ],
         "fixed": [
           "El juego en español con la fuente CLASSIC ya no se cuelga en File City: cambiar de pantalla en el mapa superior de la ciudad lo congelaba.",
-          "Con la imagen ancha activada, saltarse el vídeo de apertura ya no muestra la memoria de vídeo durante unos segundos: la pantalla queda en negro hasta el primer fotograma."
+          "Con la imagen ancha activada, saltarse el vídeo de apertura ya no muestra la memoria de vídeo durante unos segundos: la pantalla queda en negro hasta el primer fotograma.",
+          "Arreglados los combates contra grupos de Digimon salvajes que se congelaban o terminaban de golpe (Toy Mansion, los Yanmamon de la Jungla Tropical) con COMBATES RÁPIDOS desactivado o tras usar el menú de trucos.",
+          "Arreglado el curling, que iba muy lento con la imagen ancha de Horizon Play (hacía que el reclutamiento de Penguinmon fuera a tirones).",
+          "Arreglados diálogos que no terminaban: el Numemon de las alcantarillas repitiendo su aviso de Rookie, Monzaemon en casa de Jijimon, Myotismon preguntando otra vez tras Ahora no, y Andromon tras el final con NUEVOS DIGIMON desactivado.",
+          "Arreglado que Hawkmon no aparecía en el puente de piedra.",
+          "Arreglado que el Tamer se deslizaba hacia un Digimon en una esquina de pared y se quedaba atascado.",
+          "Arreglado que el entrenamiento del Gimnasio Verde se congelaba al terminar tras cargar una partida.",
+          "Arreglado que las Copas Versión 0, Fuego, Naturaleza y Metálica nunca aparecían en la lista de inscripción.",
+          "Arreglado que el Tamer podía subirse al ladrillo azul bajo el pabellón de Toy Town.",
+          "Arreglado que las especies nuevas crecían un instante a partir de huesos dispersos al aparecer en el carrusel de iniciales.",
+          "Arreglado que las partidas rápidas de Horizon Play se tomaran por antiguas tras reiniciar cuando cambiaba el tamaño de pantalla."
         ],
         "upgrade": "Las partidas guardadas de la v0.0.13 funcionan, y los discos necesarios no han cambiado. Haz una copia de tu tarjeta de memoria, arranca el disco nuevo desde cero y carga la partida de la tarjeta; los estados de guardado del emulador no valen entre versiones."
       },
       "pt-br": {
         "new": [
           "Horizon Play para iPhone e iPad: um app pronto com o jogo dentro, para instalar com AltStore ou SideStore. O patcher web tem um novo botão para iPhone.",
-          "Jogue na vertical: com o celular em pé, a imagem fica em cima e os controles de toque embaixo."
+          "Jogue na vertical: com o celular em pé, a imagem fica em cima e os controles de toque embaixo.",
+          "New Game+: Jijimon pergunta de novo se você já tem um Digimon, e você pode escolher seu inicial no carrossel."
         ],
         "changed": [
-          "As configurações do Player ficam em quatro seções (Tela, Jogo e som, Toque, Sistema), como linhas com o valor atual; as linhas de sim/não mudam no lugar. Ao mudar a proporção da tela, o programa reinicia sozinho no desktop."
+          "As configurações do Player ficam em quatro seções (Tela, Jogo e som, Toque, Sistema), como linhas com o valor atual; as linhas de sim/não mudam no lugar. Ao mudar a proporção da tela, o programa reinicia sozinho no desktop.",
+          "As características agora se somam por toda a vida: a característica de criação do Rookie é mantida ao evoluir.",
+          "Os visitantes do clima ficaram mais fáceis de achar: Crabmon agora aparece à vista na praia da Selva Tropical quando chove, Thundermon visita o Path Thru Mt. Panorama em tempestades (não nos dias de desafio do Vademon) e Ankylomon espera na Entrada da Fortaleza em tempestades de areia.",
+          "A Copa Versão 0 agora aceita qualquer parceiro Mega."
         ],
         "fixed": [
           "O jogo em espanhol com a fonte CLASSIC não trava mais em File City: mudar de tela no mapa superior da cidade congelava o jogo.",
-          "Com a imagem larga ativada, pular o vídeo de abertura não mostra mais a memória de vídeo por alguns segundos: a tela fica preta até o primeiro quadro."
+          "Com a imagem larga ativada, pular o vídeo de abertura não mostra mais a memória de vídeo por alguns segundos: a tela fica preta até o primeiro quadro.",
+          "Corrigidas as batalhas contra grupos de Digimon selvagens que travavam ou terminavam de uma vez (Toy Mansion, os Yanmamon da Selva Tropical) com BATALHAS RÁPIDAS desativado ou depois de usar o menu de cheats.",
+          "Corrigido o curling que rodava muito devagar na imagem ampla do Horizon Play (isso fazia o recrutamento do Penguinmon engasgar).",
+          "Corrigidas conversas que nunca terminavam: o Numemon do esgoto repetindo seu aviso de Rookie, Monzaemon na casa do Jijimon, Myotismon perguntando de novo depois de Agora não, e Andromon depois do final com NOVOS DIGIMON desativado.",
+          "Corrigido o Hawkmon que não aparecia na ponte de pedra.",
+          "Corrigido o Tamer que escorregava para dentro de um Digimon na quina de uma parede e ficava preso.",
+          "Corrigido o treino da Academia Verde que travava no fim depois de carregar um save.",
+          "Corrigido: as Copas Versão 0, Fogo, Natureza e Metálica nunca apareciam na lista de inscrição.",
+          "Corrigido o Tamer que conseguia subir no tijolo azul sob o pavilhão de Toy Town.",
+          "Corrigido: espécies novas cresciam por um instante de ossos espalhados ao aparecer no carrossel de iniciais.",
+          "Corrigido: os saves rápidos do Horizon Play eram tratados como antigos após reiniciar quando o tamanho da tela mudava."
         ],
         "upgrade": "Os saves da v0.0.13 funcionam, e os discos necessários não mudaram. Faça backup do seu memory card, inicie o disco novo do zero e carregue o save do memory card; os save states do emulador não valem entre versões."
       },
       "fr": {
         "new": [
           "Horizon Play pour iPhone et iPad : une app prête à l'emploi avec le jeu dedans, à installer avec AltStore ou SideStore. Le patcheur web a un nouveau bouton iPhone.",
-          "Jouez en portrait : téléphone tenu droit, l'image est en haut et les commandes tactiles en dessous."
+          "Jouez en portrait : téléphone tenu droit, l'image est en haut et les commandes tactiles en dessous.",
+          "New Game+ : Jijimon demande à nouveau si vous avez déjà un Digimon, ce qui permet de choisir votre starter dans le carrousel."
         ],
         "changed": [
-          "Les réglages du Player sont regroupés en quatre sections (Affichage, Jeu et son, Tactile, Système) sous forme de lignes avec leur valeur actuelle ; les lignes oui/non basculent sur place. Changer le format d'image relance le programme tout seul sur ordinateur."
+          "Les réglages du Player sont regroupés en quatre sections (Affichage, Jeu et son, Tactile, Système) sous forme de lignes avec leur valeur actuelle ; les lignes oui/non basculent sur place. Changer le format d'image relance le programme tout seul sur ordinateur.",
+          "Les traits se cumulent désormais pour la vie : le trait d'élevage du Rookie est conservé quand vous évoluez.",
+          "Les visiteurs météo sont plus faciles à trouver : Crabmon se tient désormais bien en vue sur la plage de la Jungle Tropicale quand il pleut, Thundermon passe par Path Thru Mt. Panorama pendant les orages (pas les jours de défi de Vademon) et Ankylomon attend à l'Entrée de la Forteresse lors des tempêtes de sable.",
+          "La Coupe Version 0 accepte désormais tous les partenaires Mega."
         ],
         "fixed": [
           "Le jeu en espagnol avec la police CLASSIC ne plante plus à File City : changer d'écran sur la carte haute de la ville figeait le jeu.",
-          "Avec l'image large activée, passer la vidéo d'ouverture n'affiche plus la mémoire vidéo pendant quelques secondes : l'écran reste noir jusqu'à la première image."
+          "Avec l'image large activée, passer la vidéo d'ouverture n'affiche plus la mémoire vidéo pendant quelques secondes : l'écran reste noir jusqu'à la première image.",
+          "Correction des combats contre des groupes de Digimon sauvages qui se figeaient ou se terminaient d'un coup (Toy Mansion, les Yanmamon de la Jungle Tropicale) quand COMBATS RAPIDES était désactivé ou après l'usage du menu Cheats.",
+          "Correction du curling qui tournait très lentement dans l'image large de Horizon Play (le recrutement de Penguinmon saccadait).",
+          "Correction de dialogues qui ne finissaient jamais : le Numemon des égouts répétant son avertissement de Rookie, Monzaemon chez Jijimon, Myotismon qui redemandait après Pas maintenant, et Andromon après la fin avec NOUVEAUX DIGIMON désactivé.",
+          "Correction de Hawkmon qui n'apparaissait pas au pont de pierre.",
+          "Correction du Tamer qui glissait dans un Digimon à l'angle d'un mur et restait coincé.",
+          "Correction de l'entraînement du Gymnase Vert qui se figeait à la fin après le chargement d'une sauvegarde.",
+          "Correction des Coupes Version 0, Feu, Nature et Métallique qui n'apparaissaient jamais dans la liste d'inscription.",
+          "Correction du Tamer qui pouvait monter sur la brique bleue sous le pavillon de Toy Town.",
+          "Correction des nouvelles espèces qui poussaient un instant à partir d'os éparpillés en apparaissant dans le carrousel des starters.",
+          "Correction des sauvegardes rapides de Horizon Play prises pour anciennes après un redémarrage quand la taille d'écran changeait."
         ],
         "upgrade": "Les sauvegardes de la v0.0.13 fonctionnent, et les disques requis n'ont pas changé. Sauvegardez votre carte mémoire, démarrez le nouveau disque depuis zéro et chargez la sauvegarde de la carte ; les sauvegardes d'état de l'émulateur ne passent pas d'une version à l'autre."
       },
       "de": {
         "new": [
           "Horizon Play für iPhone und iPad: eine fertige App mit dem Spiel darin, zu installieren mit AltStore oder SideStore. Der Web-Patcher hat einen neuen iPhone-Knopf.",
-          "Im Hochformat spielen: Wird das Handy aufrecht gehalten, steht das Bild oben und die Touch-Steuerung darunter."
+          "Im Hochformat spielen: Wird das Handy aufrecht gehalten, steht das Bild oben und die Touch-Steuerung darunter.",
+          "New Game+: Jijimon fragt wieder, ob du schon ein Digimon hast, sodass du deinen Starter im Karussell wählen kannst."
         ],
         "changed": [
-          "Die Einstellungen des Players sind in vier Bereiche gegliedert (Anzeige, Spiel und Ton, Touch, System) und erscheinen als Zeilen mit ihrem aktuellen Wert; Ja/Nein-Zeilen schalten direkt um. Beim Ändern des Seitenverhältnisses startet das Programm am Desktop von selbst neu."
+          "Die Einstellungen des Players sind in vier Bereiche gegliedert (Anzeige, Spiel und Ton, Touch, System) und erscheinen als Zeilen mit ihrem aktuellen Wert; Ja/Nein-Zeilen schalten direkt um. Beim Ändern des Seitenverhältnisses startet das Programm am Desktop von selbst neu.",
+          "Eigenschaften summieren sich jetzt ein Leben lang: die Aufzuchteigenschaft des Rookies bleibt beim Digitieren erhalten.",
+          "Wetterbesucher sind leichter zu finden: Crabmon steht bei Regen jetzt gut sichtbar am Strand des Tropischen Dschungels, Thundermon besucht bei Gewitter Path Thru Mt. Panorama (nicht an Vademons Herausforderungstagen) und Ankylomon wartet bei Sandstürmen am Festungseingang.",
+          "Der Version-0-Pokal nimmt jetzt jeden Mega-Partner auf."
         ],
         "fixed": [
           "Spanisch mit der CLASSIC-Schrift hängt in File City nicht mehr: Ein Bildschirmwechsel auf der oberen Karte der Stadt fror das Spiel ein.",
-          "Bei eingeschaltetem Breitbild zeigt das Überspringen des Intro-Films nicht mehr einige Sekunden den Videospeicher: Der Bildschirm bleibt schwarz bis zum ersten Bild."
+          "Bei eingeschaltetem Breitbild zeigt das Überspringen des Intro-Films nicht mehr einige Sekunden den Videospeicher: Der Bildschirm bleibt schwarz bis zum ersten Bild.",
+          "Kämpfe gegen Gruppen wilder Digimon, die einfrieren oder sofort enden (Toy Mansion, die Yanmamon im Tropischen Dschungel), wenn SCHNELLE KÄMPFE aus war oder nach Benutzung des Cheat-Menüs, sind behoben.",
+          "Curling lief im Breitbild von Horizon Play sehr langsam; das ist behoben (die Rekrutierung von Penguinmon ruckelte dadurch).",
+          "Gespräche, die nie endeten, sind behoben: der Numemon in der Kanalisation, der seine Rookie-Warnung wiederholte, Monzaemon in Jijimons Haus, Myotismon, der nach Jetzt nicht erneut fragte, und Andromon nach dem Ende bei ausgeschalteten NEUEN DIGIMON.",
+          "Hawkmon erschien nicht an der Steinbrücke; das ist behoben.",
+          "Der Tamer rutschte an einer Mauerecke in ein Digimon hinein und blieb stecken; das ist behoben.",
+          "Das Training in der Grünen Sporthalle fror nach dem Laden eines Spielstands am Ende ein; das ist behoben.",
+          "Der Version-0-, Feuer-, Natur- und Metall-Pokal erschienen nie in der Anmeldeliste; das ist behoben.",
+          "Der Tamer konnte in Toy Town auf den blauen Block unter dem Pavillon steigen; das ist behoben.",
+          "Neue Arten wuchsen beim Erscheinen im Starter-Karussell kurz aus verstreuten Knochen heraus; das ist behoben.",
+          "Schnellspeicherstände in Horizon Play galten nach einem Neustart als alt, wenn sich die Bildschirmgröße geändert hatte; das ist behoben."
         ],
         "upgrade": "Spielstände der v0.0.13 funktionieren, und die benötigten Discs haben sich nicht geändert. Sichere deine Memory Card, starte die neue Disc von Grund auf und lade den Spielstand der Karte; Savestates des Emulators gelten nicht über Versionen hinweg."
       },
       "it": {
         "new": [
           "Horizon Play per iPhone e iPad: un'app già pronta con il gioco dentro, da installare con AltStore o SideStore. Il patcher web ha un nuovo pulsante iPhone.",
-          "Gioca in verticale: con il telefono in piedi l'immagine sta in alto e i controlli touch sotto."
+          "Gioca in verticale: con il telefono in piedi l'immagine sta in alto e i controlli touch sotto.",
+          "New Game+: Jijimon chiede di nuovo se hai già un Digimon, così puoi scegliere il tuo starter dal carosello."
         ],
         "changed": [
-          "Le impostazioni del Player sono raggruppate in quattro sezioni (Schermo, Gioco e audio, Touch, Sistema) come righe con il valore attuale; le righe sì/no cambiano sul posto. Cambiando il rapporto d'aspetto il programma si riavvia da solo su desktop."
+          "Le impostazioni del Player sono raggruppate in quattro sezioni (Schermo, Gioco e audio, Touch, Sistema) come righe con il valore attuale; le righe sì/no cambiano sul posto. Cambiando il rapporto d'aspetto il programma si riavvia da solo su desktop.",
+          "I tratti ora si sommano per tutta la vita: il tratto di allevamento del Rookie viene mantenuto quando evolvi.",
+          "I visitatori del meteo sono più facili da trovare: Crabmon ora si vede sulla spiaggia della Giungla Tropicale quando piove, Thundermon visita Path Thru Mt. Panorama durante i temporali (non nei giorni della sfida di Vademon) e Ankylomon aspetta all'Ingresso della Fortezza durante le tempeste di sabbia.",
+          "La Coppa Versione 0 ora accetta qualsiasi partner Mega."
         ],
         "fixed": [
           "Il gioco in spagnolo con il font CLASSIC non si blocca più a File City: cambiare schermata sulla mappa alta della città bloccava il gioco.",
-          "Con l'immagine larga attiva, saltare il filmato iniziale non mostra più la memoria video per qualche secondo: lo schermo resta nero fino al primo fotogramma."
+          "Con l'immagine larga attiva, saltare il filmato iniziale non mostra più la memoria video per qualche secondo: lo schermo resta nero fino al primo fotogramma.",
+          "Corretti i combattimenti contro gruppi di Digimon selvatici che si bloccavano o finivano subito (Toy Mansion, gli Yanmamon della Giungla Tropicale) con COMBATTIMENTI RAPIDI disattivati o dopo aver usato il menu Cheat.",
+          "Corretto il curling che andava molto lento nell'immagine larga di Horizon Play (faceva scattare il reclutamento di Penguinmon).",
+          "Corrette conversazioni che non finivano mai: il Numemon della fogna che ripeteva l'avviso sui Rookie, Monzaemon a casa di Jijimon, Myotismon che richiedeva dopo Non ora, e Andromon dopo il finale con NUOVI DIGIMON disattivati.",
+          "Corretto Hawkmon che non appariva al ponte di pietra.",
+          "Corretto il Tamer che scivolava dentro un Digimon all'angolo di un muro e restava bloccato.",
+          "Corretto l'allenamento della Palestra Verde che si bloccava alla fine dopo aver caricato un salvataggio.",
+          "Corretto: le Coppe Versione 0, Fuoco, Natura e Metallica non comparivano mai nell'elenco d'iscrizione.",
+          "Corretto il Tamer che poteva salire sul mattoncino blu sotto il padiglione di Toy Town.",
+          "Corretto: le nuove specie crescevano per un istante da ossa sparse quando apparivano nel carosello degli starter.",
+          "Corretto: i salvataggi rapidi di Horizon Play venivano considerati vecchi dopo un riavvio se cambiava la dimensione dello schermo."
         ],
         "upgrade": "I salvataggi della v0.0.13 funzionano e i dischi richiesti non sono cambiati. Fai una copia della memory card, avvia il disco nuovo da zero e carica il salvataggio della card; gli stati salvati dell'emulatore non valgono tra versioni."
       },
       "ja": {
         "new": [
           "iPhone・iPad向けHorizon Play：ゲーム入りの完成済みアプリで、AltStoreまたはSideStoreでインストールできます。WebパッチャーにiPhone用の新しいボタンが加わりました。",
-          "縦画面でプレイ：スマートフォンを縦に持つと、画面が上、タッチ操作が下に表示されます。"
+          "縦画面でプレイ：スマートフォンを縦に持つと、画面が上、タッチ操作が下に表示されます。",
+          "ニューゲーム+：ジジモンが「すでにデジモンを持っているか」をもう一度たずねるので、カルーセルから最初のパートナーを選べます。"
         ],
         "changed": [
-          "プレイヤーの設定は4つのセクション（表示、ゲームとサウンド、タッチ、システム）に分かれ、現在の値つきの行で表示されます。はい／いいえの行はその場で切り替わります。画面の縦横比を変えると、デスクトップではプログラムが自動で再起動します。"
+          "プレイヤーの設定は4つのセクション（表示、ゲームとサウンド、タッチ、システム）に分かれ、現在の値つきの行で表示されます。はい／いいえの行はその場で切り替わります。画面の縦横比を変えると、デスクトップではプログラムが自動で再起動します。",
+          "特性が一生ぶん加算されるようになりました：成長期の育成特性は進化しても引き継がれます。",
+          "天候で現れるデジモンを見つけやすくなりました：雨の日はトロピカルジャングルの浜辺にクラブモンが見える場所に立ち、嵐の日はサンダーモンがパノラマ山道を訪れ（ベーダモンの挑戦日を除く）、砂嵐の日はアンキロモンが要塞入口で待っています。",
+          "バージョン0カップに、すべての完全体パートナーが出場できるようになりました。"
         ],
         "fixed": [
           "スペイン語＋CLASSICフォントでFile Cityが固まる問題を修正：街の上のマップで画面を切り替えるとゲームが止まっていました。",
-          "ワイド画面オン時にオープニングムービーをスキップしても、数秒間ビデオメモリが表示されなくなりました。最初のフレームまで黒い画面のままです。"
+          "ワイド画面オン時にオープニングムービーをスキップしても、数秒間ビデオメモリが表示されなくなりました。最初のフレームまで黒い画面のままです。",
+          "「クイックバトル」がオフのとき、またはチートメニューを使った後に、野生デジモンの群れとの戦闘（トイマンション、トロピカルジャングルのヤンマモン）がフリーズしたり、すぐ終わってしまう問題を修正しました。",
+          "Horizon Playのワイド画面でカーリングが非常に遅くなる問題を修正しました（ペンギモンの仲間入りがカクついていました）。",
+          "会話が終わらない問題を修正しました：下水道のヌメモンが成長期の警告をくり返す、ジジモンの家のモンザエモン、「今はやめる」の後にまたたずねるミヤコモン、そして「新デジモン」をオフにしたエンディング後のアンドロモンです。",
+          "石橋にホークモンが現れない問題を修正しました。",
+          "壁の角でテイマーがデジモンに滑り込んで動けなくなる問題を修正しました。",
+          "セーブをロードした後、グリーンジムのトレーニングが終わりでフリーズする問題を修正しました。",
+          "バージョン0・ファイア・ネイチャー・メタリックの各カップが、エントリー一覧に表示されない問題を修正しました。",
+          "トイタウンのあずまやの下にある青いブロックの上に、テイマーが登れてしまう問題を修正しました。",
+          "スターターのカルーセルに新しい種族が現れるとき、一瞬バラバラの骨から生えてくるように見える問題を修正しました。",
+          "画面サイズが変わると、再起動後にHorizon Playのクイックセーブが古いものとして扱われる問題を修正しました。"
         ],
         "upgrade": "v0.0.13のセーブデータはそのまま使え、必要なディスクも変わっていません。メモリーカードをバックアップし、新しいディスクを最初から起動して、カードのセーブを読み込んでください。エミュレーターのステートセーブはバージョン間では使えません。"
       },
       "ca": {
         "new": [
           "Horizon Play per a iPhone i iPad: una app ja feta amb el joc a dins, per instal·lar amb AltStore o SideStore. El parxejador web té un botó nou per a iPhone.",
-          "Juga en vertical: amb el mòbil dret, la imatge va a dalt i els controls tàctils a sota."
+          "Juga en vertical: amb el mòbil dret, la imatge va a dalt i els controls tàctils a sota.",
+          "Nova partida+: Jijimon torna a preguntar si ja tens un Digimon, així que pots triar el teu inicial al carrusel."
         ],
         "changed": [
-          "Els ajustos del Player s'agrupen en quatre seccions (Pantalla, Joc i so, Tàctil, Sistema) com a files amb el valor actual; les files de sí/no canvien al lloc. En canviar la relació d'aspecte, el programa es reinicia sol a l'escriptori."
+          "Els ajustos del Player s'agrupen en quatre seccions (Pantalla, Joc i so, Tàctil, Sistema) com a files amb el valor actual; les files de sí/no canvien al lloc. En canviar la relació d'aspecte, el programa es reinicia sol a l'escriptori.",
+          "Els trets ara se sumen per tota la vida: el tret de criança del Rookie es conserva en evolucionar.",
+          "Els visitants del temps són més fàcils de trobar: Crabmon ara es veu a la platja de la Selva Tropical quan plou, Thundermon visita Path Thru Mt. Panorama durant les tempestes (no els dies de repte de Vademon) i Ankylomon espera a l'Entrada de la Fortalesa en les tempestes de sorra.",
+          "La Copa Versió 0 ara admet qualsevol company Mega."
         ],
         "fixed": [
           "El joc en espanyol amb la font CLASSIC ja no es penja a File City: canviar de pantalla al mapa superior de la ciutat el congelava.",
-          "Amb la imatge ampla activada, saltar-se el vídeo d'obertura ja no mostra la memòria de vídeo durant uns segons: la pantalla queda en negre fins al primer fotograma."
+          "Amb la imatge ampla activada, saltar-se el vídeo d'obertura ja no mostra la memòria de vídeo durant uns segons: la pantalla queda en negre fins al primer fotograma.",
+          "Arreglats els combats contra grups de Digimon salvatges que es congelaven o acabaven de cop (Toy Mansion, els Yanmamon de la Selva Tropical) amb COMBATS RÀPIDS desactivats o després d'usar el menú de trucs.",
+          "Arreglat el curling, que anava molt lent amb la imatge ampla de Horizon Play (feia que el reclutament de Penguinmon anés a batzegades).",
+          "Arreglades converses que no acabaven mai: el Numemon de la claveguera repetint el seu avís de Rookie, Monzaemon a casa de Jijimon, Myotismon preguntant de nou després d'Ara no, i Andromon després del final amb NOUS DIGIMON desactivats.",
+          "Arreglat que Hawkmon no apareixia al pont de pedra.",
+          "Arreglat que el Tamer es lliscava cap a un Digimon en una cantonada de paret i quedava encallat.",
+          "Arreglat que l'entrenament del Gimnàs Verd es congelava al final després de carregar una partida.",
+          "Arreglat que les Copes Versió 0, Foc, Natura i Metàl·lica no apareixien mai a la llista d'inscripció.",
+          "Arreglat que el Tamer podia pujar al maó blau sota el pavelló de Toy Town.",
+          "Arreglat que les espècies noves creixien un instant a partir d'ossos escampats en aparèixer al carrusel d'inicials.",
+          "Arreglat que les partides ràpides de Horizon Play es prenguessin per antigues després de reiniciar quan canviava la mida de pantalla."
         ],
         "upgrade": "Les partides desades de la v0.0.13 funcionen, i els discos necessaris no han canviat. Fes una còpia de la targeta de memòria, arrenca el disc nou des de zero i carrega la partida de la targeta; els estats desats de l'emulador no valen entre versions."
       },
       "zh-hans": {
         "new": [
           "iPhone 和 iPad 版 Horizon Play：内置游戏的现成应用，可用 AltStore 或 SideStore 安装。网页补丁工具新增了 iPhone 按钮。",
-          "竖屏游玩：手机竖着拿时，画面在上方，触控按键在下方。"
+          "竖屏游玩：手机竖着拿时，画面在上方，触控按键在下方。",
+          "新游戏+：地藏兽会再次询问你是否已有数码兽，因此可以在转盘中挑选初始伙伴。"
         ],
         "changed": [
-          "播放器的设置分为四个部分（显示、游戏与声音、触控、系统），以带当前值的行显示；是/否行就地切换。在桌面端更改画面比例时，程序会自动重启。"
+          "播放器的设置分为四个部分（显示、游戏与声音、触控、系统），以带当前值的行显示；是/否行就地切换。在桌面端更改画面比例时，程序会自动重启。",
+          "特性现在会终生累加：幼年期的培育特性在进化后仍会保留。",
+          "天气来访者更容易找到了：下雨时，蟹兽现在会出现在热带丛林海滩的视野内；暴风雨时，雷电兽会造访全景山路（维德兽挑战日除外）；沙尘暴时，甲龙兽会在要塞入口等候。",
+          "版本0杯现在接受所有完全体伙伴参赛。"
         ],
         "fixed": [
           "西班牙语配 CLASSIC 字体时，File City 不再卡死：在城市上方地图切换画面曾会让游戏冻结。",
-          "开启宽屏画面时，跳过开场动画不再有几秒钟显示显存内容：画面保持黑色直到第一帧。"
+          "开启宽屏画面时，跳过开场动画不再有几秒钟显示显存内容：画面保持黑色直到第一帧。",
+          "修复了在“快速战斗”关闭或使用作弊菜单后，与成群野生数码兽的战斗（玩具大宅、热带丛林的蜻蜓兽）会卡死或瞬间结束的问题。",
+          "修复了冰壶在 Horizon Play 宽屏画面下运行极慢的问题（它会让企鹅兽的招募变得卡顿）。",
+          "修复了对话无法结束的问题：下水道的赃泥兽反复说出幼年期警告、地藏兽家里的文左卫门、选择“现在不要”后又被重新询问的吸血魔兽，以及关闭“新数码兽”后通关结局之后的机械兽。",
+          "修复了石桥处鹰兽不出现的问题。",
+          "修复了驯兽师在墙角滑进数码兽身体里而被卡住的问题。",
+          "修复了读取存档后，绿色健身房的训练在结束时卡死的问题。",
+          "修复了版本0杯、火焰杯、自然杯和金属杯从不出现在报名列表中的问题。",
+          "修复了驯兽师能爬上玩具镇凉亭下蓝色积木顶部的问题。",
+          "修复了新物种出现在初始伙伴转盘时，会短暂地从散乱骨骼中长出来的问题。",
+          "修复了屏幕尺寸改变后重启，Horizon Play 的快速存档被当作旧存档的问题。"
         ],
         "upgrade": "v0.0.13 的存档可继续使用，所需光盘没有变化。请备份存储卡，从头启动新光盘并读取存储卡中的存档；模拟器的即时存档不能跨版本使用。"
       },
       "id": {
         "new": [
           "Horizon Play untuk iPhone dan iPad: aplikasi siap pakai dengan gim di dalamnya, dipasang lewat AltStore atau SideStore. Patcher web punya tombol iPhone baru.",
-          "Main dalam mode potret: saat ponsel dipegang tegak, gambar ada di atas dan kontrol sentuh di bawahnya."
+          "Main dalam mode potret: saat ponsel dipegang tegak, gambar ada di atas dan kontrol sentuh di bawahnya.",
+          "New Game+: Jijimon kembali menanyakan apakah kamu sudah punya Digimon, sehingga kamu bisa memilih Digimon awal dari korsel."
         ],
         "changed": [
-          "Pengaturan Player dikelompokkan menjadi empat bagian (Tampilan, Gim dan suara, Sentuh, Sistem) berupa baris dengan nilai saat ini; baris ya/tidak berubah di tempat. Mengubah rasio layar membuat program memulai ulang sendiri di desktop."
+          "Pengaturan Player dikelompokkan menjadi empat bagian (Tampilan, Gim dan suara, Sentuh, Sistem) berupa baris dengan nilai saat ini; baris ya/tidak berubah di tempat. Mengubah rasio layar membuat program memulai ulang sendiri di desktop.",
+          "Sifat kini terakumulasi seumur hidup: sifat pemeliharaan Rookie tetap dipertahankan saat berevolusi.",
+          "Pengunjung cuaca lebih mudah ditemukan: Crabmon kini berdiri terlihat di pantai Hutan Tropis saat hujan, Thundermon mengunjungi Path Thru Mt. Panorama saat badai (bukan pada hari tantangan Vademon) dan Ankylomon menunggu di Pintu Masuk Benteng saat badai pasir.",
+          "Piala Versi 0 kini menerima semua partner Mega."
         ],
         "fixed": [
           "Gim berbahasa Spanyol dengan font CLASSIC tidak lagi macet di File City: berpindah layar di peta atas kota membuat gim membeku.",
-          "Dengan gambar lebar aktif, melewati video pembuka tidak lagi menampilkan memori video selama beberapa detik: layar tetap hitam sampai bingkai pertama."
+          "Dengan gambar lebar aktif, melewati video pembuka tidak lagi menampilkan memori video selama beberapa detik: layar tetap hitam sampai bingkai pertama.",
+          "Memperbaiki pertarungan melawan kelompok Digimon liar yang macet atau langsung berakhir (Toy Mansion, Yanmamon di Hutan Tropis) saat PERTARUNGAN CEPAT mati atau setelah memakai menu Cheat.",
+          "Memperbaiki curling yang berjalan sangat lambat pada gambar lebar Horizon Play (membuat perekrutan Penguinmon tersendat).",
+          "Memperbaiki percakapan yang tak pernah selesai: Numemon di selokan yang mengulang peringatan Rookie-nya, Monzaemon di rumah Jijimon, Myotismon yang bertanya lagi setelah Nanti saja, dan Andromon setelah ending dengan DIGIMON BARU mati.",
+          "Memperbaiki Hawkmon yang tidak muncul di jembatan batu.",
+          "Memperbaiki Tamer yang meluncur ke dalam Digimon di sudut dinding dan tersangkut.",
+          "Memperbaiki latihan Green Gym yang macet di akhir setelah memuat save.",
+          "Memperbaiki Piala Versi 0, Api, Alam, dan Metalik yang tidak pernah muncul di daftar pendaftaran.",
+          "Memperbaiki Tamer yang bisa naik ke balok biru di bawah paviliun Toy Town.",
+          "Memperbaiki spesies baru yang sesaat tumbuh dari tulang berserakan saat muncul di korsel Digimon awal.",
+          "Memperbaiki save cepat Horizon Play yang dianggap lama setelah restart ketika ukuran layar berubah."
         ],
         "upgrade": "Save dari v0.0.13 tetap berfungsi, dan disk yang dibutuhkan tidak berubah. Cadangkan memory card, jalankan disk baru dari awal dan muat save dari kartu; save state emulator tidak berlaku antarversi."
       }
