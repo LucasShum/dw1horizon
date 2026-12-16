@@ -1,4 +1,4 @@
-"""Taomon's sleeves clear its legs in the idle, walk, tired walk and run (species 315, slots 0 and 33, 2, 3 and 4).
+"""Taomon's sleeves clear its legs in the idle, walk, tired walk and run (species 315, slots 0, 2, 3 and 4).
 
 Reproducible: the chibi overlay runs this on its own output (the manifest row's `post_generator`), so player builds make
 it again from the turns stored in content/models/imports/taomon-arms.json. `--search TURNS.json` finds those turns
@@ -40,7 +40,7 @@ from tools.models.field_animations.war_greymon import rotation  # noqa: E402
 SPECIES, NB = 315, 29
 SOURCE = '3afb5beed9e385774bb4cfd5af0eae65baa3ccf880203d348d65e5a6e7587519'   # the chibi overlay's output before this
 TURNS = ROOT / 'content/models/imports/taomon-arms.json'
-SLOTS = (0, 2, 3, 4)                                     # slot 33 shares the idle's program
+SLOTS = (0, 2, 3, 4)                                     # slot 33 (the battle idle) is the source game's own clip and is left alone
 ARMS = {'R': dict(bone=20, shoulder=19, parts=(20, 21, 22), sign=1), 'L': dict(bone=25, shoulder=24, parts=(25, 26, 27), sign=-1)}
 MUST_CLEAR = {'leg': (4, 5, 6, 12, 13, 14), 'apron': (7, 15, 16, 17, 18), 'tail': (8, 9, 10)}
 THIGH_TOP = (3, 11)                                           # the thighs' tops: the leaning torso puts the shoulders inside them on some run ticks
