@@ -9,6 +9,11 @@ MAX_PX = ROW_PIXELS
 NAME_PX = 80        # a name ({player}, {item N}...) in a font placed to the pixel: most are shorter (Agumon 35 px in b)
 
 
+COLOR_CODE = re.compile(r'\{color \d+\}')
+BRACE = re.compile(r'\{[^}]*\}')
+RAW03 = re.compile(r'\{raw 03[^}]*\}')
+
+
 def text_px(s, font):
     """Width in the text box (bytecode.line_metrics): each glyph's width from the font; a space
     is fontgen.SPACE_WIDTH px on the mod executable and as wide as the glyph before it on
@@ -17,12 +22,12 @@ def text_px(s, font):
     if font.get('chinese'):
         from tools.chinese import row_metrics, font_glyphs
         return row_metrics(s, font_glyphs(font['chinese']))[0]
-    s = re.sub(r'\{color \d+\}', '', s)               # a colour change draws nothing (bytecode.line_metrics)
+    s = COLOR_CODE.sub('', s)               # a colour change draws nothing (bytecode.line_metrics)
     if (font['name'] in ('a', 'b')):
-        adv = fontgen.metrics(font['name']); names = len(re.findall(r'\{[^}]*\}', s))
-        runs = re.split(r'\{[^}]*\}', s)                # a name breaks a kerned pair, like a space
+        adv = fontgen.metrics(font['name']); names = len(BRACE.findall(s))
+        runs = BRACE.split(s)                # a name breaks a kerned pair, like a space
         return names * NAME_PX + sum(adv.get(c, 12) for c in ''.join(runs)) + sum(fontgen.kerning(r, font['name']) for r in runs)
-    s = re.sub(r'\{[^}]*\}', 'XXXXXXXX', s)          # variable names: approximate width
+    s = BRACE.sub('XXXXXXXX', s)          # variable names: approximate width
     px = 0; prev = 12
     for c in s:
         if c == ' ':
@@ -43,17 +48,17 @@ def text_units(s):
     """2-byte units of a row in the row buffer: a glyph (the buttons ○ □ △ × too) or a colour change one each, a name
     ({player}...) about eight, a {raw 03 ...} two."""
     n = len(CODE_UNIT.findall(s)); s = CODE_UNIT.sub('', s)
-    n += 2 * len(re.findall(r'\{raw 03[^}]*\}', s)); s = re.sub(r'\{raw 03[^}]*\}', '', s)
-    return n + len(re.sub(r'\{[^}]*\}', 'XXXXXXXX', s))
+    n += 2 * len(RAW03.findall(s)); s = RAW03.sub('', s)
+    return n + len(BRACE.sub('XXXXXXXX', s))
 
 
 def text_bytes(s):
     """Bytes of a row in a packed row buffer (fonts a and b): a letter, digit, space or . , : ; ? ! ' " + - = one
     (showTextbox writes its ASCII form), any other glyph and a colour change two, a name about sixteen."""
     n = 2 * len(CODE_UNIT.findall(s)); s = CODE_UNIT.sub('', s)
-    n += 4 * len(re.findall(r'\{raw 03[^}]*\}', s)); s = re.sub(r'\{raw 03[^}]*\}', '', s)
-    n += 16 * len(re.findall(r'\{[^}]*\}', s))
-    return n + fontgen.row_bytes(re.sub(r'\{[^}]*\}', '', s))
+    n += 4 * len(RAW03.findall(s)); s = RAW03.sub('', s)
+    n += 16 * len(BRACE.findall(s))
+    return n + fontgen.row_bytes(BRACE.sub('', s))
 
 
 LAST_ROW_PX = LAST_ROW_PIXELS

@@ -1046,6 +1046,10 @@ def parse_string_literal(s, where):
     return body
 
 
+LABEL_LINE = re.compile(r'^([A-Za-z_][\w.]*):\s*(.*)$')
+INSTR_LINE = re.compile(r'^([A-Za-z_]\w*)\s*(.*)$')
+
+
 def parse_script_text(text, fname):
     """Returns (sections, items, meta) where items = [('label', name) | ('ins', Instr)]."""
     items = []; secs = []; meta = {}
@@ -1062,7 +1066,7 @@ def parse_script_text(text, fname):
                     'SHOW_TEXTBOX', 'SET_SELECTION', 'TEXT', 'SELECT'):
                 raise BytecodeError(f'{where}: stray string (it must go below SHOW_TEXTBOX or SET_SELECTION)')
             items[-1][1].strings.append(parse_string_literal(st, where)); continue
-        m = re.match(r'^([A-Za-z_][\w.]*):\s*(.*)$', st)
+        m = LABEL_LINE.match(st)
         if m and not st.startswith('.'):
             items.append(('label', m.group(1), where)); st = m.group(2).strip()
             if not st:
@@ -1085,7 +1089,7 @@ def parse_script_text(text, fname):
             else:
                 raise BytecodeError(f'{where}: unknown directive {d}')
             continue
-        m = re.match(r'^([A-Za-z_]\w*)\s*(.*)$', st)
+        m = INSTR_LINE.match(st)
         if not m:
             raise BytecodeError(f'{where}: cannot parse: {st}')
         nm, rest = m.group(1).upper(), m.group(2)

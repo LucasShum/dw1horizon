@@ -349,13 +349,18 @@ def label_refs(lines):
     return refs
 
 
+LABEL_DEF = re.compile(r'([A-Za-z_]\w*):')
+QUOTED_ROW = re.compile(r'^\s+"')
+LABEL_AT_START = re.compile(r'^\w+:')
+
+
 def prefixed(gen, prefix):
     """The labels a generated event defines, renamed `prefix + label` (the mod layer compiled on top has its own counter).
     Shared labels (`sh_NAME`, one namespace per script) keep their names: other events jump to them."""
-    defs = {m.group(1) for l in gen for m in [re.match(r'([A-Za-z_]\w*):', l)] if m and not m.group(1).startswith('sh_')}
+    defs = {m.group(1) for l in gen for m in [LABEL_DEF.match(l)] if m and not m.group(1).startswith('sh_')}
     if not defs: return gen
     rx = re.compile(r'\b(' + '|'.join(re.escape(d) for d in sorted(defs, key=len, reverse=True)) + r')\b')
-    return [l if re.match(r'^\s+"', l) else rx.sub(lambda m: prefix + m.group(1), l) for l in gen]
+    return [l if QUOTED_ROW.match(l) else rx.sub(lambda m: prefix + m.group(1), l) for l in gen]
 
 
 def splice_events(lines, events, genf, prefix='b', shared=()):
@@ -418,7 +423,7 @@ def repoint(lines, sec, code, lab):
 
 
 def is_jump_table(gen):
-    real = [l.strip().split()[0] for l in gen if l.strip() and not l.lstrip().startswith((';', '"')) and not re.match(r'^\w+:', l)]
+    real = [l.strip().split()[0] for l in gen if l.strip() and not l.lstrip().startswith((';', '"')) and not LABEL_AT_START.match(l)]
     return real[:2] == ['JUMP_TO', 'JUMP_TO']
 
 

@@ -363,10 +363,36 @@ def dis(src, outdir):
     if r.returncode: raise BackendError(f'bytecode dis {os.path.relpath(src, ROOT)}: {r.stderr.strip()}')
 
 
+def has_section(mh, scr):
+    """Whether the MAPHEAD text has a line starting `sec<scr>:` (a plain search, not a regex over the whole text)."""
+    lab = f'sec{scr}:'
+    return mh.startswith(lab) or f'\n{lab}' in mh
+
+
+NEXT_SECTION = re.compile(r'^sec\d+:', re.M)
+
+
+class SectionSpan:
+    """What `re.search(rf'^sec{n}:.*?(?=^sec\\d+:|\\Z)', mh, re.S | re.M)` finds: the text of a MAPHEAD section, up to the next
+    `sec<N>:` line or the end (group(0), start(), end()); None when there is none."""
+    def __init__(self, mh, a, b): self.mh, self.a, self.b = mh, a, b
+    def group(self, n=0): return self.mh[self.a:self.b]
+    def start(self): return self.a
+    def end(self): return self.b
+
+
+def find_section(mh, scr):
+    lab = f'sec{scr}:'
+    a = 0 if mh.startswith(lab) else mh.find(f'\n{lab}') + 1
+    if a <= 0 and not mh.startswith(lab): return None
+    m = NEXT_SECTION.search(mh, a + len(lab))
+    return SectionSpan(mh, a, m.start() if m else len(mh))
+
+
 def ensure_screen_section(mh, scr):
     """MAPHEAD text with a section for screen `scr`: a new screen (>= 255) without one gets the one its screen file
     describes (tools/screens.py synth_section), which the story then edits; tools/screens.py moves it into SCRN.DAT."""
-    if re.search(rf'^sec{scr}:', mh, re.M) or not SCR.is_new(scr): return mh
+    if has_section(mh, scr) or not SCR.is_new(scr): return mh
     if scr not in NEW_SCREENS:
         raise BackendError(f'screen {scr} is a new screen (>= 255) without a file: content/screens/{scr}-<name>.json '
                            '(tools/screens.py; SCREEN_CONTENT for a mod\'s own folder)')
@@ -733,7 +759,7 @@ def place_digimon(comp, mh, report):
             maps[rel] = m
         m = maps[rel]; screen_rel[screen] = rel
         mh = ensure_screen_section(mh, screen)
-        sec = re.search(rf'^sec{screen}:.*?(?=^sec\d+:|\Z)', mh, re.S | re.M)
+        sec = find_section(mh, screen)
         if not sec: raise BackendError(f'no MAPHEAD section for screen {screen}', ln)
         body = sec.group(0)
         if slot >= len(m.digimon):                          # empty slot: a new entry
@@ -932,7 +958,7 @@ def build_maphead(comp, workdir, report):
     if r.returncode:
         raise BackendError('MAPHEAD: ' + (r.stderr.strip() or r.stdout.strip()))
     size = os.path.getsize(out)
-    new = [i for i in NEW_SCREENS if re.search(rf'^sec{i}:', mh, re.M)]
+    new = [i for i in NEW_SCREENS if has_section(mh, i)]
     if new:                                                # their sections go to SCRN.DAT (tools/screens.py build): not resident
         rest, _ = SCR.split(mh, new)
         size = len(bytecode.assemble_script(rest, 'maphead.scn.txt', SCR.asm_opts(PACK_ASCII))[0])
@@ -965,7 +991,7 @@ def apply(comp, workdir):
                                  + '; compile them separately or merge them')
         for sec, replace, body, ents, path in info['events']:
             code = comp.gen_event(sec, replace, body, ents, path)
-            has = [k for k, l in enumerate(text) if re.match(rf'\.section\s+{sec}\s+(\S+)', l)]
+            has = [k for k, l in enumerate(text) if l.startswith('.section') and re.match(rf'\.section\s+{sec}\s+(\S+)', l)]
             if sec > 254 and not (has and replace):
                 raise BackendError(f'script {script} section {sec}: ids above 254 can only replace a section the script already has')
             if has and not replace:
@@ -993,7 +1019,7 @@ def apply(comp, workdir):
     for script, sec, dig, screen in comp.default_sections:  # new slots: a wild battle unless the program wrote one
         f = os.path.join(workdir, f'script_{script:03d}.scn.txt')
         text = open(f, encoding='utf-8').read().splitlines()
-        if any(re.match(rf'\.section\s+{sec}\s', l) for l in text):
+        if any(l.startswith('.section') and re.match(rf'\.section\s+{sec}\s', l) for l in text):
             report.append(f'script {script} section {sec}: already there, used by the new slot of screen {screen}')
             continue
         lab = f'dws_wild{sec}_{comp.label("w")}'
