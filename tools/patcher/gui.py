@@ -494,6 +494,9 @@ class App:
                                left=desktop.clock(st['left'])) if st['fraction'] > 0.02 else \
                     self.t('app.timeStart', elapsed=desktop.clock(st['elapsed']))
                 detail = st.get('detail') or ''            # (packages before 0.0.14 send none)
+                step = (st['phase'] or '')[5:] + ' \u203a ' if (st['phase'] or '').startswith('step:') else None
+                if step and detail.startswith(step):        # (the line above already names the step)
+                    detail = detail[len(step):]
                 if len(detail) > 110:
                     detail = '\u2026' + detail[-109:]
                 quiet = st.get('quiet', 0)

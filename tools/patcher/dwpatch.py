@@ -1738,7 +1738,8 @@ STEP_WORDS = dict(models='building the Digimon models', imports='importing the D
                   maps='building the new maps', retouch='retouching the maps', story='compiling the story',
                   screens='adding the new screens', localize='translating the images', signs='translating the map signs',
                   balance='placing the wild Digimon', storycopies='copying the story\'s maps',
-                  plan='listing the files')
+                  plan='listing the files', cards='drawing the cards', curling='drawing the curling banners',
+                  effects='aiming the technique effects', tamer='dressing the Tamer')
 TIMINGS = dict(check=2, tools=1, read=1, holes=0.2, write=15, result=0.3,
                steps=[['models', 20], ['overlays', 25], ['species', 17], ['sound', 2], ['title', 0], ['maps', 37],
                       ['retouch', 4], ['story', 17], ['screens', 7], ['localize', 6], ['signs', 18], ['balance', 4],
