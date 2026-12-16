@@ -602,6 +602,10 @@ def matmul(a, b):
         ad, bd = a._data, b._data
         rows = [[ad[ao + o] for o in r] for r in arow]
         cols = [[bd[bo + o] for o in cc] for cc in bcol]
+        if k == 3:
+            for r0, r1, r2 in rows:
+                vals.extend([((0.0 + r0 * c0) + r1 * c1) + r2 * c2 for c0, c1, c2 in cols])
+            continue
         for row in rows:
             for col in cols:
                 total = 0.0
