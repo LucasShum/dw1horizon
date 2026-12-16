@@ -1,0 +1,125 @@
+From 7e52164e1178d6976bda22a0b0d181f3837a872a Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Wed, 16 Dec 2026 14:35:18 +0000
+Subject: [PATCH] Medal 26, Hard Clear, retired: no medal asks for a difficulty
+
+---
+ include/dw/tournament.h |  2 +-
+ src/btl/battle_main.c   | 20 --------------------
+ src/main/game_menu.c    |  6 +++---
+ src/main/tamer.c        |  3 +++
+ 4 files changed, 7 insertions(+), 24 deletions(-)
+
+diff --git a/include/dw/tournament.h b/include/dw/tournament.h
+index 6e559a1..9ff233e 100644
+--- a/include/dw/tournament.h
++++ b/include/dw/tournament.h
+@@ -37,7 +37,7 @@ int32_t checkTournamentMedalConditions(void);
+ #define MOD_MEDAL_HIDE		64
+ /* where the original game's residents end: the ids from here on are Horizon's (the City page marks them) */
+ #define MOD_ORIGINAL_RESIDENTS_END	59
+-#define MOD_MEDAL_HARD_CLEAR	26 /* awarded by BTL_battleMain; no MOD_MEDALS row */
++#define MOD_MEDAL_HARD_CLEAR	26 /* retired: never awarded, never shown (modMedalHidden); a save that has it keeps the bit */
+ #define MOD_MEDAL_CHAOS_BREAKER	27 /* the story gives it (NeoCrimson beaten, trigger 637); its MOD_MEDALS row only hides it */
+ #define MOD_MEDAL_LAST_FAREWELL	28 /* the story gives it (a departed partner's spirit beaten, trigger 638); it has no MOD_MEDALS row */
+ #define MOD_MEDAL_CARD_MASTER	29 /* the story gives it (every card duel rival beaten, trigger 639); no MOD_MEDALS row */
+diff --git a/src/btl/battle_main.c b/src/btl/battle_main.c
+index fcbd48b..ef5e5f4 100644
+--- a/src/btl/battle_main.c
++++ b/src/btl/battle_main.c
+@@ -35,9 +35,6 @@ static int32_t BTL_FLOOR_PCT __attribute__((section(".bss.hard_zero")));
+ #include <dw/version.h>
+ #include <dw/mod_rules.h>
+ #include <dw/tournament.h> /* MOD (milestone medals) */
+-void unlockMedal(uint16_t medal); /* script_common.c */
+-int32_t hasMedal(uint16_t medal);
+-extern int32_t MEDAL_AWARD_PENDING; /* tamer.c */
+ #include <dw/level.h> /* MOD (wild evolution) */
+ #include <dw/fade.h> /* MOD (wild evolution) */
+ #include <dw/model.h> /* MOD (wild evolution) */
+@@ -3617,9 +3614,6 @@ int32_t BTL_battleMain(void)
+ 	int16_t remaining;
+ 	int32_t lateHP;
+ 	uint32_t traits; /* MOD (traits) */
+-#ifndef __wasm__
+-	int32_t hardClear; /* MOD (milestone medals): Machinedramon, on HARD from the first frame to the last */
+-#endif
+ 
+ 	timeLimit = readPStat(PSTAT_BATTLE_TIME_LIMIT) * 20;
+ 	timedOut = 0;
+@@ -3640,11 +3634,6 @@ int32_t BTL_battleMain(void)
+ 		COMBAT_DATA_PTR->player.entityIds[0] = enemies[0];
+ 		COMBAT_DATA_PTR->player.entityIds[1] = enemies[1];
+ 	}
+-#ifndef __wasm__
+-	/* read before wild evolution can change an enemy; an online fight never counts */
+-	hardClear = !BTL_OL.active && MOD_OPT_DIFFICULTY == MOD_DIFF_HARD &&
+-		    ENTITY_TABLE[COMBAT_DATA_PTR->player.entityIds[1]]->type == DIGIMON_MACHINEDRAMON;
+-#endif
+ 	BTL_initializeCombat();
+ 	weInit(timeLimit); /* MOD (wild evolution) */
+ 	BTL_handleBattleIntro();
+@@ -3692,9 +3681,6 @@ int32_t BTL_battleMain(void)
+ 			handlePause();
+ 		}
+ 		BATTLE_FRAME_COUNT++;
+-#ifndef __wasm__
+-		hardClear &= MOD_OPT_DIFFICULTY == MOD_DIFF_HARD;
+-#endif
+ 	}
+ 	BTL_onlineEnd();
+ 	MOD_TRAITS = traits; /* MOD (traits) */
+@@ -3721,12 +3707,6 @@ int32_t BTL_battleMain(void)
+ 		return 0;
+ 	}
+ 
+-#ifndef __wasm__
+-	if (hardClear && !hasMedal(MOD_MEDAL_HARD_CLEAR)) {
+-		unlockMedal(MOD_MEDAL_HARD_CLEAR);
+-		MEDAL_AWARD_PENDING = 1;
+-	}
+-#endif
+ 	return 1;
+ }
+ 
+diff --git a/src/main/game_menu.c b/src/main/game_menu.c
+index 1101261..75e765b 100644
+--- a/src/main/game_menu.c
++++ b/src/main/game_menu.c
+@@ -1901,7 +1901,7 @@ char *MEDAL_NAMES[MOD_MEDAL_COUNT] = {
+ 	STR_MEDAL_NAME_MASTER_TAMER, /* MOD (milestone medals) */
+ 	STR_MEDAL_NAME_FIELD_CUPS,
+ 	STR_MEDAL_NAME_SPECIALTY_CUPS,
+-	STR_MEDAL_NAME_HARD_CLEAR,
++	STR_MEDAL_NAME_MASTER_TAMER,
+ 	STR_MEDAL_NAME_CHAOS_BREAKER, /* MOD (Chaos Breaker medal) */
+ 	STR_MEDAL_NAME_LAST_FAREWELL, /* MOD (Last Farewell medal) */
+ 	STR_MEDAL_NAME_CARD_MASTER, /* MOD (Card Master medal) */
+@@ -2010,8 +2010,8 @@ char *MEDAL_DESCRIPTIONS[MOD_MEDAL_COUNT * 2] = {
+ 	STR_MEDAL_DESCRIPTION_FIELD_CUPS_2,
+ 	STR_MEDAL_DESCRIPTION_SPECIALTY_CUPS_1,
+ 	STR_MEDAL_DESCRIPTION_SPECIALTY_CUPS_2,
+-	STR_MEDAL_DESCRIPTION_HARD_CLEAR_1,
+-	STR_MEDAL_DESCRIPTION_HARD_CLEAR_2,
++	STR_MEDAL_DESCRIPTION_MASTER_TAMER_1,
++	STR_MEDAL_DESCRIPTION_MASTER_TAMER_2,
+ 	STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_1, /* MOD (Chaos Breaker medal) */
+ 	STR_MEDAL_DESCRIPTION_CHAOS_BREAKER_2,
+ 	STR_MEDAL_DESCRIPTION_LAST_FAREWELL_1, /* MOD (Last Farewell medal) */
+diff --git a/src/main/tamer.c b/src/main/tamer.c
+index f5635ef..8c34d80 100644
+--- a/src/main/tamer.c
++++ b/src/main/tamer.c
+@@ -724,6 +724,9 @@ int32_t modMedalHidden(int32_t medal)
+ {
+ 	int32_t i;
+ 
++	if (medal == MOD_MEDAL_HARD_CLEAR) {
++		return 1; /* no medal asks for a difficulty: slot 26 stays, never awarded and never shown */
++	}
+ 	for (i = 0; i < MOD_MEDAL_MAX; i++) {
+ 		if (MOD_MEDALS[i].medal == medal && (MOD_MEDALS[i].flags & MOD_MEDAL_HIDE) && !modMedalSwitchOn(&MOD_MEDALS[i])) {
+ 			return 1;
+-- 
+2.55.0
+

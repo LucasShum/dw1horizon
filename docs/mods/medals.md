@@ -30,7 +30,7 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
 | 23 | Master Tamer | tamer level 10 (kind `tamerLevel`; a save already there earns it at once) |
 | 24 | Field Cups | winning all eight Field cups (kind `allCups`) |
 | 25 | Specialty Cups | winning the seven attribute cups and the Dark, Holy, Aqua, Blade and Gaia cups (kind `allCups`) |
-| 26 | Hard Clear | beating Machinedramon on HARD (the battle gives it, no row) |
+| 26 | (retired) | was Hard Clear: no medal asks for a difficulty. Never awarded and never shown; a save that has it keeps the bit |
 | 27 | Chaos Breaker | beating NeoCrimson on the summit (the story gives it; its row only hides it: NEW DIGIMON and EXTENDED STORY on) |
 | 28 | Last Farewell | beating the spirit of a [departed partner](departed-partner.md) in Overdell Cemetery (the story gives it, no row) |
 | 29 | Card Master | beating every [card duel](card-duels.md) rival, in any order, each by talking to it where it stands (the story gives it, no row; the rivals offer only with EXTENDED STORY on) |
@@ -41,9 +41,6 @@ medal of the rink's hardest cup ([curling](curling.md)). The rules are data:
   Medals view, is not counted on the Player page and cannot be earned. A medal already earned is kept.
 - The Field cups and the Dark, Holy, Aqua, Blade and Gaia cups count from the version that added their win triggers
   (`modCupWonTrigger`, [ids](../reference/ids.md)): a win from before left no record.
-- Hard Clear asks for HARD from the first frame of the fight to the last, and an online battle never counts. It covers
-  the final fight and any later fight whose first enemy is Machinedramon. With NEW DIGIMON on, the rematch places hold
-  other bosses, which do not count.
 - Chaos Breaker is given by the summit's scene (`arcs/postgame/chaos-lord.py`) after the NeoCrimson fight is won, on
   any difficulty, with the base's medal line; the scene can be played again in the Analogman cycle and gives it once.
   A save that beat NeoCrimson before the medal existed does not get it: the win leaves no record of its own (it only
