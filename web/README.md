@@ -64,7 +64,7 @@ The project's site: a static page with no backend. The patcher runs in the visit
   `data/discs.json` (`tools/discs.py` from the selected release's everything recipe during deployment;
   `web-json --recipe FILE`, default: this checkout's recipe), also the "language" card's `{n}` and
   `{languages}`; it follows the recipe, never the page's own list.
-- `content/features.json`: the "What's new" entries, text in both languages and their media: loops, stills and side by sides in
+- `content/features.json`: the "What's new" entries, text in the ten page languages and their media: loops, stills and side by sides in
   `media/clips/` (optional local recordings, excluded from public Pages artifacts;
   `js/features.js` renders text-only cards when media is absent).
 - `js/changelog.js` renders `content/changelog.json`: translated release history, limited to the served engine's release tag; the English entry also supplies release notes.
@@ -410,7 +410,7 @@ ignored), the four slots ready,
 screenshots of those states in English and Spanish, desktop and phone width. `web/test/shots.mjs` takes the build's.
 `web/test/changelog-browser.mjs SITE [SHOTS]` checks release history on an isolated copy of a generated preview,
 including language changes, release filtering and loading failures, without discs.
-`web/test/langs.mjs URL [SHOTS]`: the first visit's language from the browser's, the menu, each of the eight switching
+`web/test/langs.mjs URL [SHOTS]`: the first visit's language from the browser's, the menu, each of the ten switching
 the whole page (no key left untranslated, the cards, the languages line), the choice kept after a reload; with SHOTS the
 hero and slots in ja, de and pt-br, desktop and phone.
 

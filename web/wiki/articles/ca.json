@@ -13,7 +13,7 @@
     "summary": "BIOS, fitxers, ajustos per joc i partides.",
     "paragraphs": [
       "Configura la teva BIOS de PlayStation i afegeix la carpeta de Horizon. Mantén el .cue al costat del .bin; si falta o canvia de nom, no trobarà la pista.",
-      "Fes servir els ajustos per joc de Horizon. Activa els 8 MB de RAM ampliada per al xinès simplificat; els altres idiomes funcionen amb 2 MB. AUTO adapta les imatges a cada escena i busca 60, 30 o 20 fps. Augmentar la velocitat de la CPU emulada pot ajudar a mantenir taxes altes, però AUTO no la necessita per provar-les.",
+      "Fes servir els ajustos per joc de Horizon. Activa els 8 MB de RAM ampliada per al xinès simplificat o tradicional; els altres idiomes funcionen amb 2 MB. AUTO adapta les imatges a cada escena i busca 60, 30 o 20 fps. Augmentar la velocitat de la CPU emulada pot ajudar a mantenir taxes altes, però AUTO no la necessita per provar-les.",
       "Assigna una targeta amb {save_blocks} blocs lliures. Una targeta per joc evita compartir espai. Després de canviar el nom del disc o actualitzar, comprova la targeta i carrega dins del joc després d’arrencar de nou."
     ]
   },
@@ -33,7 +33,7 @@
     "paragraphs": [
       "Configura la teva BIOS i la carpeta de Horizon. Mantén junts .cue i .bin. Si Android demana una carpeta base d’ePSXe, dona-hi accés per desar targetes i ajustos.",
       "Deixa {save_blocks} blocs lliures a la targeta assignada. Prova de desar dins del joc i Continua després de reiniciar abans d’una sessió llarga. Exporta una còpia abans de canviar l’emmagatzematge o actualitzar.",
-      "No totes les compilacions d’ePSXe tenen RAM ampliada o controls CPU equivalents. Vuit llengües funcionen amb 2 MB; el xinès necessita compatibilitat comprovada amb 8 MB. Si el títol no els detecta, tria una altra llengua o emulador."
+      "No totes les compilacions d’ePSXe tenen RAM ampliada o controls CPU equivalents. Nou llengües funcionen amb 2 MB; el xinès necessita compatibilitat comprovada amb 8 MB. Si el títol no els detecta, tria una altra llengua o emulador."
     ]
   },
   "retroarch": {
@@ -42,7 +42,7 @@
     "paragraphs": [
       "RetroArch és una interfície: el nucli determina BIOS, targetes i millores. Tria un nucli PlayStation, consulta’n la documentació oficial i posa la teva BIOS a la carpeta de sistema indicada. Carrega el .cue amb el .bin present.",
       "Comprova targeta i carpeta de partides. Deixa {save_blocks} blocs lliures, desa dins del joc, tanca el contingut correctament i prova Continua en tornar-lo a obrir. Fes còpia abans de canviar de nucli; els estats no són portables entre nuclis.",
-      "RAM ampliada i controls CPU depenen del nucli i poden faltar. Comprova el títol: vuit llengües fan servir 2 MB, el xinès 8 MB. L’avanç ràpid no substitueix l’overclock de CPU emulada."
+      "RAM ampliada i controls CPU depenen del nucli i poden faltar. Comprova el títol: nou llengües fan servir 2 MB, el xinès 8 MB. L’avanç ràpid no substitueix l’overclock de CPU emulada."
     ]
   },
   "iphone-web": {
@@ -67,7 +67,7 @@
     "title": "2 MB, xinès i 60 fps",
     "summary": "RAM i velocitat CPU emulada tenen funcions diferents.",
     "paragraphs": [
-      "Horizon funciona en una PlayStation original de 2 MB en vuit llengües. El xinès simplificat carrega fonts i mòdul per sobre de 2 MB i necessita 8 MB ampliats. Amb 2 MB el joc rebutja aquesta llengua i conserva l’actual.",
+      "Horizon funciona en una PlayStation original de 2 MB en nou llengües. El xinès simplificat i el tradicional carreguen fonts i mòduls per sobre de 2 MB i necessiten 8 MB ampliats. Amb 2 MB el joc rebutja aquestes llengües i conserva l’actual.",
       "AUTO adapta les imatges a cada escena: prova 60 fps i baixa a 30 o 20 amb intervals regulars quan cal. FRAME RATE a les OPTIONS del títol ofereix AUTO, 60 o 20. Forçar 60 pot donar menys imatges si l’escena exigeix massa. La lògica i els controls continuen a 20 Hz; la RAM extra no tria els fps.",
       "Canvia la CPU emulada, no l’avanç ràpid. Comprova els ajustos detectats al títol. El dispositiu ha de mantenir la velocitat triada. Reinicia després de canviar la RAM."
     ]
@@ -84,8 +84,8 @@
     "paragraphs": [
       "OPTIONS és la cinquena fila del menú del títol, sota BATTLE MODE. Els valors s’escriuen a cada partida desada, i el que fixes al títol preval sobre el que té la partida, així que pots canviar qualsevol fila i després triar CONTINUAR. Les barres de cura, el rellotge digital i les barres de vida dels enemics sempre són actius i no tenen fila.",
       "NOUS DIGIMON (SÍ) afegeix les espècies importades i el nivell Mega; NO deixa només les espècies originals, els quatre ous originals i els nou inicials originals, i un company d’espècie nova es mostra com un d’original semblant fins que ho tornis a activar. CARTES NOVES (SÍ) afegeix 240 cartes a l’àlbum; NO les amaga arreu i en conserva els recomptes. HIST. EXTRA (SÍ) afegeix les àrees i els habitants nous; si l’actives en una partida començada, tu i el teu company aneu a casa d’en Jijimon i es conserva el progrés. GUIA EVOL. (SÍ) mostra les línies de la taula d’evolució i la finestra de requisits.",
-      "DIFICULTAT és FÀCIL, NORMAL o DIFÍCIL. INICI RÀPID (SÍ) comença els combats de camp d’un cop, sense l’entrada llarga. ALERTA PERILL (SÍ) marca els Digimon salvatges molt més forts que el teu company. BOTONS JAP. intercanvia confirmar i cancel·lar a Cercle i Creu; comença en SÍ en un disc japonès. TRUCS (NO) afegeix un menú de proves a la pantalla de pausa.",
-      "FOTOGRAMES és AUTO, 60 o 20. FONT és NEW o CLASSIC; el xinès només té NEW. IDIOMA canvia tots els textos alhora. RÈTOLS tria entre els cartells tal com estaven dibuixats a l’original i les seves versions TRADUÏTS."
+      "DIFICULTAT és FÀCIL, NORMAL o DIFÍCIL. INICI RÀPID (SÍ) comença els combats de camp d’un cop, sense l’entrada llarga. ALERTA PERILL (SÍ) marca els Digimon salvatges molt més forts que el teu company. BOTONS JAP. intercanvia confirmar i cancel·lar a Cercle i Creu; comença en SÍ en un disc japonès. TRUCS (NO) afegeix un menú de proves a la pantalla de pausa. EVOLUCIÓ SALVATGE (SÍ) deixa que un Digimon salvatge més feble que el teu company evolucioni un nivell en plena lluita. COLORS DE DANY (SÍ) posa una fletxa cap amunt al costat del número de dany quan la tècnica és forta contra l’objectiu i una fletxa cap avall quan hi resisteix. CLIMA (SÍ) mostra la pluja, les tempestes, les ventades de neu, la boira i les tempestes de sorra de les pantalles a l’aire lliure. PASSEJAR DE ROOKIE (NO) mostra el teu company al camp com el Rookie d’on va partir la seva línia i el canvia a la seva forma real en els combats salvatges.",
+      "FOTOGRAMES és AUTO, 60 o 20. FONT és NEW o CLASSIC; els dos xinesos només tenen NEW. IDIOMA canvia tots els textos alhora. RÈTOLS tria entre els cartells tal com estaven dibuixats a l’original i les seves versions TRADUÏTS."
     ]
   },
   "controls": {
@@ -115,7 +115,7 @@
     "title": "El primer dia del company",
     "summary": "Una rutina petita per a la vida a File Island.",
     "paragraphs": [
-      "Tria el company amb les preguntes de Jijimon. Una partida nova comença amb 20 Carn i 1000 bits. Coneix indicadors de cures, inventari i serveis propers abans d’allunyar-te. Porta curacions i deixa espai per a troballes.",
+      "Tria el company amb les preguntes de Jijimon, o tria’l tu mateix si ja saps quin vols. Una partida nova comença amb 20 Carn i 1000 bits. Coneix indicadors de cures, inventari i serveis propers abans d’allunyar-te. Porta curacions i deixa espai per a troballes.",
       "Alimenta’l quan tingui gana, busca un lavabo i respecta el son. La fitxa indica menjar preferit i horaris. No entrenis tot el dia sense revisar les necessitats.",
       "Prova una sessió curta i revisa atributs i cansament. Explora, torna i desa a la targeta. L’evolució també depèn del pes i les cures: tria un objectiu abans d’entrenar-ho tot sense criteri."
     ]
@@ -141,7 +141,7 @@
     "paragraphs": [
       "Cinc barres són a baix a la dreta amb el rellotge i durant l’entrenament: felicitat, disciplina, gana, lavabo i energia. Una barra plena vol dir que tot va bé; una de buida, que aquella necessitat toca. La icona de felicitat parpelleja en un hàbitat que no agrada al company. El rellotge també mostra l’hora en xifres sota l’esfera.",
       "Una bombolla sobre el company diu què necessita: gana, lavabo, son, cansament, malaltia, ferida, PV baixos o PM baixos, tots dos per sota del 30%. Apareix una bombolla de Renyar quan una renyina és merescuda, després d’un menjar rebutjat o just abans d’un accident. La insígnia rosa de Quadrat vol dir que la cura ràpida té alguna cosa a oferir. Una bombolla de carn sobre el granger vol dir que hi ha una collita esperant.",
-      "La pàgina Estat mostra la felicitat i la disciplina de 0 a 100, el cansament i la barra de virus amb els seus números, els errors de cura de la forma actual i els combats guanyats. El menú de pausa mostra els PV i els PM del company. Als combats salvatges cada enemic té una barra de vida amb els seus PV; els rivals de l’arena i de la història, no.",
+      "La pàgina Estat mostra la felicitat i la disciplina de 0 a 100, el cansament i la barra de virus amb els seus números, els errors de cura de la forma actual i els combats guanyats. El menú de pausa mostra els PV i els PM del company. Als combats salvatges cada enemic té una barra de vida amb els seus PV; els rivals de l’arena i de la història, no. La pestanya Trets del menú d’estat enumera els trets passius de les formes per les quals ha passat el teu company, i la pàgina Avantatges de la vista Jugador mostra el que dona cada nivell de tamer.",
       "Amb ALERTA PERILL activada, un petit diable lila flota sobre un Digimon salvatge clarament més fort que el teu company: els seus PV × (Atac + Defensa) són almenys 2,5 vegades els del teu company. Només apareix als Digimon que inicien un combat en tocar-los, mai als personatges que només parlen, i únicament mentre et pots moure. És un avís, no una sentència."
     ]
   },
@@ -149,7 +149,7 @@
     "title": "Entrenar al gimnàs",
     "summary": "Equilibra els guanys i les necessitats diàries.",
     "paragraphs": [
-      "Cada gimnàs entrena un atribut. Els augments base de sota són valors base; company, millores, objectes i resultat poden canviar-los. La intel·ligència té llindars d’aprenentatge propis, separats del combat.",
+      "Cada gimnàs entrena un atribut. Els augments base de sota són valors base; company, millores, objectes i resultat poden canviar-los. La intel·ligència té llindars d’aprenentatge propis, separats del combat. L’Atac, la Defensa, la Velocitat i el Cervell d’un company criat s’aturen a 999 (PV i PM a 9999) fins a Perfecte, i a 1200 (12000) com a Mega.",
       "Entrenar consumeix temps, menjar, cansament i vida. Comprova gana, lavabo i son abans. Continuar cansat pot penalitzar; més guany no és temps gratuït.",
       "Cada menú del gimnàs ofereix també Entrenament normal x5, que fa cinc sessions normals amb comprovacions entre elles. Entrena sessions soltes quan vulguis aturar-te a prop d’un pes o d’un moment d’evolució. Descansa i atén les necessitats abans d’un altre bloc."
     ]
@@ -170,16 +170,19 @@
       "Vida i vides",
       "Renaixement",
       "Ous",
-      "Evolucionar en perdre una vida"
+      "Evolucionar en perdre una vida",
+      "Companys traspassats"
     ],
     "spoiler_paragraphs": [
-      3
+      3,
+      4
     ],
     "paragraphs": [
       "Un company neix amb 408 hores de vida. Una felicitat baixa l’escurça, i arribar a Perfecte n’afegeix 96 i a Mega 120; alguns menjars n’afegeixen més. L’avís vermell de la finestra d’evolució t’indica quan la vida s’acabarà abans d’una evolució. Un company també té tres vides al combat: una derrota en costa una i et torna a casa d’en Jijimon.",
       "La màquina de desar de casa d’en Jijimon té una entrada Renaixement per a un company que sigui Campió o superior. Ho pregunta dues vegades, no costa res i deixa marxar el company com ho faria una mort natural, de manera que triïs l’ou següent. El nou company conserva les tècniques apreses, els teus objectes, els bits i el nom, i hereta una part dels atributs que creix amb el nivell de tamer. Si la felicitat era de 20 o més, comença amb felicitat i disciplina a 80; si no, a 50.",
       "Després d’una mort natural o d’un Renaixement tries l’ou; Quadrat en tria un a l’atzar. Hi ha quatre ous amb NOUS DIGIMON desactivat i vuit amb l’opció activada: els nous naixen Pabumon, Pichimon, YukimiBotamon i Nyokimon. Un company que mor en combat o de malaltia sense vides restants rep un ou a l’atzar.",
-      "Quan un company perd una vida i encara en té una, pot evolucionar a casa d’en Jijimon. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon i Palmon es converteixen en Bakemon el 30% de les vegades; VirusGreymon i Megadramon es converteixen en SkullGreymon i Kokatorimon en Phoenixmon al 30%; Angemon amb disciplina per sota de 50 es converteix en Devimon al 50%. Amb els atributs de la forma nova ja assolits, 30% cadascun: Greymon a SkullGreymon, Meramon a SkullMeramon, Mammothmon a SkullMammothmon i Garudamon a Phoenixmon. Les espècies noves necessiten NOUS DIGIMON activat."
+      "Quan un company perd una vida i encara en té una, pot evolucionar a casa d’en Jijimon. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon i Palmon es converteixen en Bakemon el 30% de les vegades; VirusGreymon i Megadramon es converteixen en SkullGreymon i Kokatorimon en Phoenixmon al 30%; Angemon amb disciplina per sota de 50 es converteix en Devimon al 50%. Amb els atributs de la forma nova ja assolits, 30% cadascun: Greymon a SkullGreymon, Meramon a SkullMeramon, Mammothmon a SkullMammothmon i Garudamon a Phoenixmon. Les espècies noves necessiten NOUS DIGIMON activat.",
+      "Quan un company mor, el joc el guarda. De nit el seu esperit espera al Cementiri d’Overdell amb els atributs i les tècniques que tenia; parlar-hi inicia un combat sense fugida i sense objectes. Vèncer-lo dona bits i, de Campió endavant, xips, segons el nivell que tenia, i la medalla Últim adeu. Un Baby o In-Training no deixa res. Jijimon guarda un llibre dels traspassats."
     ]
   },
   "hidden-mechanics": {
@@ -219,7 +222,7 @@
       2
     ],
     "paragraphs": [
-      "Amb NOUS DIGIMON activat hi ha 291 Digimon per criar: els originals, 175 portats d’altres jocs de Digimon per a PlayStation i vuit Digimon In-Training dibuixats per a Horizon. Un cinquè nivell, Mega, és per sobre de Perfecte amb 54 espècies. Cada espècie té la seva pàgina aquí amb els requisits, les tècniques, el menjar preferit i les hores de son.",
+      "Amb NOUS DIGIMON activat hi ha 294 Digimon per criar: els originals, 178 portats d’altres jocs de Digimon per a PlayStation i vuit Digimon In-Training dibuixats per a Horizon. Un cinquè nivell, Mega, és per sobre de Perfecte amb 57 espècies. Cada espècie té la seva pàgina aquí amb els requisits, les tècniques, el menjar preferit i les hores de son.",
       "L’arbre és regular: cada In-Training té sis Novells, cada Novell almenys quatre Campions, cada Campió almenys dos Perfectes i cada Perfecte dos Megas. L’evolució natural mai se salta un nivell. Un Mega demana {mega_hours} hores com a Perfecte a més dels seus requisits. Amb l’opció desactivada només existeixen les espècies i rutes originals; un company d’espècie nova es mostra com un d’original semblant i torna quan tornes a activar l’opció.",
       "Dos habitants poden remodelar un Digimon en una altra forma: Guardromon a la Ciutat de les fàbriques i, de tant en tant, Andromon a la Ciutat File. Una remodelació canvia la forma i res més, sense pujar estadístiques ni donar més vida, i cada Digimon només es pot remodelar una vegada a la vida. Cada intent costa 3000, 5000 o 10000 bits segons la forma, amb entre un 30 i un 50 % d’èxit; alguns Digimon tenen a més un 10 % d’obtenir una forma especial, i un intent fallit no torna els diners. Guardromon diu si el teu company es pot remodelar; Andromon només treballa amb Mamemon."
     ]
@@ -230,7 +233,7 @@
     "paragraphs": [
       "La taula mostra punts per posició de resposta al qüestionari de Jijimon, en l’ordre del joc. Les puntuacions trien element, atribut i temperament; la combinació determina el company a la quadrícula.",
       "Guanya el màxim del grup. Els empats afavoreixen la resposta de suport més recent; si és la mateixa per als dos, guanya el primer del grup. Ordre: Foc, Gel, Natura, Aire; Vacuna, Dades, Virus; Agosarat, Calmat, Astut.",
-      "Jijimon manté el teu company en secret: el veuràs al teu costat quan et despertis. Posar-li nom és opcional i els missatges no revelen l’espècie. Les columnes mostren NOUS DIGIMON activat i desactivat. Les respostes, els punts i la taula de companys inicials són a l’espòiler de sota."
+      "Jijimon pregunta primer si ja tens un Digimon al cap. Si no, les set preguntes trien per tu i ell manté el teu company en secret: el veuràs al teu costat quan et despertis. Si sí, un carrusel et deixa triar tu mateix qualsevol inicial de la taula. Posar-li nom és opcional i els missatges no revelen l’espècie. Les columnes mostren NOUS DIGIMON activat i desactivat. Les respostes, els punts i la taula de companys inicials són a l’espòiler de sota."
     ],
     "spoiler_paragraphs": [
       0,
@@ -246,7 +249,7 @@
       "Tipus"
     ],
     "paragraphs": [
-      "Amb INICI RÀPID, un combat de camp comença tan bon punt toques l’enemic. R2 dobla la velocitat de qualsevol combat. Als combats salvatges cada enemic mostra una barra de vida amb els seus PV. Després d’una victòria, cada atribut té una probabilitat de créixer a partir dels de l’enemic més fort, i la llista d’objectes d’un combat només mostra el que s’hi pot usar.",
+      "Amb INICI RÀPID, un combat de camp comença tan bon punt toques l’enemic. R2 dobla la velocitat de qualsevol combat. Als combats salvatges cada enemic mostra una barra de vida amb els seus PV. Després d’una victòria, cada atribut té una probabilitat de créixer a partir dels de l’enemic més fort, i la llista d’objectes d’un combat només mostra el que s’hi pot usar. Un cop de tècnica de cada deu és crític i fa la meitat més de dany, tant al teu company com als enemics; els rematadors en queden fora. Sota la pluja, una tempesta, una ventada de neu, la boira o una tempesta de sorra, en els combats de camp un element pega un 20 % més fort i un altre un 20 % més fluix.",
       "La barra del remat s’omple mentre el company lluita, més de pressa com més Velocitat. Quan és plena, Quadrat llança el remat, i prémer L1 i R1 de pressa el carrega per fer fins al doble de dany. 179 espècies tenen un remat propi, més fort a cada nivell; alguns colpegen tots els enemics alhora i uns quants es poden esquivar. Un remat no gasta PM.",
       "El dany d’una tècnica depèn de la seva fila i del tipus del Digimon que colpeja. A la taula de sota la fila és la tècnica atacant i la columna el defensor; una cel·la buida és dany normal. Brutícia rep el doble de gairebé tot, i Foscor i Llum són fortes l’una contra l’altra."
     ]
@@ -256,7 +259,7 @@
     "summary": "Llistes d’espècies, caselles i tirades candidates.",
     "paragraphs": [
       "L’execució enemiga d’una tècnica normal la registra com a candidata, encara que no impacti. Després del combat ha de ser a la llista de l’espècie, coincidir amb especialitat i ser desconeguda. La primera casella coincident fixa la tirada.",
-      "La intel·ligència no canvia aquesta tirada. Repeticions no donen tirades addicionals. Si passen diverses candidates, se’n tria una a l’atzar; el percentatge no garanteix el premi final.",
+      "La intel·ligència no canvia aquesta tirada. Repeticions no donen tirades addicionals. Si passen diverses candidates, se’n tria una a l’atzar; el percentatge no garanteix el premi final. Cada probabilitat d’aprendre després d’un combat és 1,5 vegades més alta que la base, fins al 60 %.",
       "Entrenar intel·ligència segueix altres regles. Les fitxes mostren PM base abans de modificadors; els remats no gasten PM. Noms repetits conserven IDs i una espècie pot modificar el remat.",
       "Cada espècie que es pot criar té una tècnica potenciada, indicada a la seva fitxa i amb una fletxa al menú de tècniques. Quan aquest company la fa servir, la potència puja un vuitè més 30 i gasta una quarta part menys de PM; les taules d’espècie ja mostren aquests valors. La millora també val per als dos lluitadors del mode VS i mai per als enemics."
     ]
@@ -320,7 +323,7 @@
     "paragraphs": [
       "Una partida nova comença amb 20 Carn i 1000 bits, i la Carn costa 30 bits. Les botigues pregunten quants en vols amb un quadre de quantitat, i el Banc d’objectes mostra la icona de cada objecte. Els bits guanyats al combat són una vegada i mitja la quantitat original.",
       "La feina de Monochromon a la botiga és un torn de vint clients que acaba mostrant el teu benefici. Quan ja viu a la ciutat, Tuskmon porta la botiga i ofereix una oferta del dia que pots regatejar a la baixa dues vegades; un regateig fallit tanca l’oferta fins demà. Cada màquina expenedora té el seu estoc: bolets al Llac Ull de Drac, carns a la Regió glacial antiga, objectes de recuperació a la Sabana dels engranatges i un sorteig de premis de 1000 bits a la Selva tropical. Les botigues de cartes també venen cartes.",
-      "Els punts del terra que amaguen un objecte el donen una vegada per dia de joc. Els intercanvis de Mojyamon també són diaris; l’article de la Ciutat File té la taula. Sukamon neteja totes les caques de l’illa per 1000 bits. La Mansió del Senyor Gris i el Santuari de gel s’obren a qualsevol company quan el seu Digimon viu a la ciutat."
+      "Els punts del terra que amaguen un objecte el donen una vegada per dia de joc. Els intercanvis de Mojyamon donen un objecte cadascun i també són diaris, excepte un que només es pot fer una vegada per partida; l’article de la Ciutat File té la taula. Sukamon neteja totes les caques de l’illa per 1000 bits. La Mansió del Senyor Gris i el Santuari de gel s’obren a qualsevol company quan el seu Digimon viu a la ciutat."
     ]
   },
   "extended-story": {
@@ -332,7 +335,7 @@
     "paragraphs": [
       "HIST. EXTRA, activada per defecte, afegeix una segona història que corre al costat de l’original: 69 pantalles noves a les quals s’arriba des de les àrees que ja coneixes, i 22 habitants nous, de manera que la ciutat en té 72 en lloc de 50. La història original, els seus reclutes i el seu final no es toquen.",
       "Les àrees noves s’obren a mesura que avança la història. Cap decisió que prenguis tanca mai un recluta, un servei o una ruta, així que respon com vulguis. Activar l’opció en una partida començada porta tu i el teu company a casa d’en Jijimon i conserva tot el que tenies; amb l’opció desactivada les àrees i els habitants nous simplement no hi són, i les medalles que els necessiten s’amaguen.",
-      "La primera àrea nova, els Turons de Ferro, s’assoleix des de la Sabana dels engranatges un cop obert el camí cap al nord. Després del final, a l’Altra dimensió t’espera un combat opcional contra BlackWarGreymon; la primera victòria dona un Xip Atac i un Xip Defensa."
+      "La primera àrea nova, els Turons de Ferro, s’assoleix des de la Sabana dels engranatges un cop obert el camí cap al nord. Després del final, a l’Altra dimensió t’espera un combat opcional contra BlackWarGreymon; la primera victòria dona un Xip Atac i un Xip Defensa. Després del final, la màquina de desar de Jijimon pot començar un New Game+, que conserva el gràfic, les medalles, les cartes, les tècniques apreses, el nivell de tamer i l’aspecte; en aquesta partida una fila Desevolucionar porta el company a una forma anterior. Els habitants reclutats també esperen per torns on els vas reclutar, a punt per a una revenja que paga bits i un objecte."
     ]
   },
   "curling": {
@@ -357,7 +360,7 @@
     ],
     "paragraphs": [
       "L’àlbum conté les cartes originals amb el seu art original i, amb CARTES NOVES activat, 240 de noves, de la 66 a la 305. Es desplaça i compta les que tens sobre 305, o sobre 65 amb l’opció desactivada, que amaga les cartes noves arreu i en conserva els recomptes. Pots tenir fins a 99 còpies d’una carta.",
-      "Les botigues de cartes venen un sobre de tres cartes per 500 bits, i la màquina de cartes de la botiga d’objectes dona una carta per 100. Un taulell diari ofereix sis cartes al dia, amb preu segons la raresa de 50 a 5000 bits, i compra les teves a meitat de preu. ShogunGekomon canvia cartes repetides per punts de mèrit, d’1 a 100 per carta segons la raresa, i mèrit per objectes amb un quadre de quantitat: una Supercura costa 60, una Superregen. 250 i un xip d’atribut 800. Es mantenen els intercanvis de cartes dels personatges originals.",
+      "Les botigues de cartes venen un sobre de tres cartes per 500 bits, i la màquina de cartes de la botiga d’objectes dona una carta per 100. Un taulell diari ofereix sis cartes al dia, amb preu segons la raresa de 50 a 5000 bits, i compra les teves a meitat de preu. ShogunGekomon canvia cartes repetides per punts de mèrit, d’1 a 100 per carta segons la raresa, i mèrit per objectes amb un quadre de quantitat: una Supercura costa 60, una Superregen. 250 i un xip d’atribut 800. Es mantenen els intercanvis de cartes dels personatges originals. A la màquina de cartes de la botiga d’objectes també pots jugar duels de cartes a l’estil de Digital Card Battle: partides d’entrenament de tres nivells, un duel de pràctica i rivals amb nom i altres duelistes per l’illa i la ciutat.",
       "Dues cartes són especials. La carta 0 es dona en la primera visita a la botiga de cartes de la Sabana dels engranatges, i la carta 65 arriba amb el final."
     ]
   },
@@ -368,9 +371,9 @@
       2
     ],
     "paragraphs": [
-      "La pàgina de Medalles és a la pestanya Jugador del menú de pausa. Llista primer les medalles originals; una cantonada daurada marca les sis que afegeix Horizon. Les medalles són un registre: cap dona un objecte, tot i que criar tots els Digimon originals també puja el teu nivell de tamer, com sempre.",
+      "La pàgina de Medalles és a la pestanya Jugador del menú de pausa. Llista primer les medalles originals; una cantonada daurada marca les que afegeix Horizon. Les medalles són un registre: cap dona un objecte, tot i que criar tots els Digimon originals també puja el teu nivell de tamer, com sempre.",
       "Una medalla que necessita alguna cosa desactivada a OPTIONS s’amaga i no es pot obtenir mentrestant: Mestre Horizon amb NOUS DIGIMON desactivat, Ciutat Horizon amb HIST. EXTRA desactivada i Col·lecció completa amb CARTES NOVES desactivat. Les medalles ja obtingudes es conserven.",
-      "Medalles originals: les copes de Grau, de Versió, de Tipus i Especials de l’arena, 100 victòries, Tècniques clàssiques (les 57 tècniques originals), Mestre clàssic (tots els Digimon originals criats), Cim clàssic (PV i PM 9999, la resta d’atributs 999), Cúrling perfecte, 100 peixos, Game Clear, Ciutat clàssica (50 habitants), Col·lecció clàssica (les cartes originals), Bits al màxim (999999 bits) i 10è aniversari (300 dies des de l'inici). Medalles d’Horizon: Llegenda del cúrling (la Copa Llegenda), Mestre Horizon (tots els Digimon criats), Trencalímits (PV i PM 12000, la resta d’atributs 1200), Ciutat Horizon (tots els habitants), Col·lecció completa (totes les cartes) i Mestre de tècniques (les tècniques originals i 40 de les noves)."
+      "Medalles originals: les copes de Grau, de Versió, de Tipus i Especials de l’arena, 100 victòries, Tècniques clàssiques (les 57 tècniques originals), Mestre clàssic (tots els Digimon originals criats), Cim clàssic (PV i PM 9999, la resta d’atributs 999), Cúrling perfecte, 100 peixos, Game Clear, Ciutat clàssica (50 habitants), Col·lecció clàssica (les cartes originals), Bits al màxim (999999 bits) i 10è aniversari (300 dies des de l'inici). Medalles d’Horizon: Llegenda del cúrling (la Copa Llegenda), Mestre Horizon (tots els Digimon criats), Trencalímits (PV i PM 12000, la resta d’atributs 1200), Ciutat Horizon (tots els habitants), Col·lecció completa (totes les cartes) i Mestre de tècniques (les tècniques originals i 40 de les noves). Més medalles d’Horizon: Domador mestre (nivell de tamer 10), Copes de Camp (les vuit copes de Camp), Copes d'especialitat (les set copes d’especialitat i les copes Foscor, Llum, Aigua, Arma i Terra), Nou començament (començar un New Game+), Segon viatge (salvar l’illa una altra vegada en un New Game+), Últim adeu (vèncer l’esperit d’un company traspassat) i Mestre de cartes (vèncer tots els rivals dels duels de cartes)."
     ]
   },
   "tamer-looks": {

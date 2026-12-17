@@ -13,7 +13,7 @@
     "summary": "BIOS, file, impostazioni per gioco e salvataggi.",
     "paragraphs": [
       "Configura il tuo BIOS PlayStation e aggiungi la cartella di Horizon. Tieni .cue e .bin insieme: se il .bin manca o cambia nome, la traccia non viene trovata.",
-      "Usa le impostazioni per gioco di Horizon. Attiva gli 8 MB di RAM espansa per il cinese semplificato; le altre lingue funzionano con 2 MB. AUTO adatta la visualizzazione alla scena, puntando a 60, 30 o 20 fps. Aumentare la velocità della CPU emulata può aiutare a mantenere frequenze elevate, ma AUTO non ne ha bisogno per tentarle.",
+      "Usa le impostazioni per gioco di Horizon. Attiva gli 8 MB di RAM espansa per il cinese semplificato o tradizionale; le altre lingue funzionano con 2 MB. AUTO adatta la visualizzazione alla scena, puntando a 60, 30 o 20 fps. Aumentare la velocità della CPU emulata può aiutare a mantenere frequenze elevate, ma AUTO non ne ha bisogno per tentarle.",
       "Assegna una scheda con {save_blocks} blocchi liberi. Una scheda per gioco evita spazio condiviso. Dopo una rinomina o un aggiornamento verifica la scheda e carica nel gioco dopo un avvio pulito."
     ]
   },
@@ -33,7 +33,7 @@
     "paragraphs": [
       "Configura il tuo BIOS e la cartella di Horizon. Tieni insieme .cue e .bin. Se Android richiede una cartella base ePSXe, concedi accesso per schede e impostazioni.",
       "Lascia {save_blocks} blocchi liberi sulla scheda assegnata. Prova il salvataggio nel gioco e Continua dopo riavvio prima di una lunga sessione. Esporta una copia prima di modificare lo spazio o aggiornare.",
-      "Non tutte le build ePSXe hanno RAM espansa o controlli CPU equivalenti. Otto lingue funzionano con 2 MB; il cinese richiede supporto verificato a 8 MB. Se il titolo non lo rileva, usa un’altra lingua o emulatore."
+      "Non tutte le build ePSXe hanno RAM espansa o controlli CPU equivalenti. Nove lingue funzionano con 2 MB; il cinese richiede supporto verificato a 8 MB. Se il titolo non lo rileva, usa un’altra lingua o emulatore."
     ]
   },
   "retroarch": {
@@ -42,7 +42,7 @@
     "paragraphs": [
       "RetroArch è un’interfaccia: il core decide BIOS, schede e miglioramenti. Scegli un core PlayStation, leggi la documentazione ufficiale e metti il tuo BIOS nella cartella di sistema richiesta. Carica il .cue con il .bin presente.",
       "Controlla scheda e cartella dei salvataggi. Lascia {save_blocks} blocchi liberi, salva nel gioco, chiudi correttamente e prova Continua alla riapertura. Fai una copia prima di cambiare core; gli stati non sono portabili tra core.",
-      "RAM espansa e opzioni CPU dipendono dal core e possono mancare. Controlla il titolo: otto lingue usano 2 MB, il cinese 8 MB. L’avanzamento rapido non sostituisce l’overclock della CPU emulata."
+      "RAM espansa e opzioni CPU dipendono dal core e possono mancare. Controlla il titolo: nove lingue usano 2 MB, il cinese 8 MB. L’avanzamento rapido non sostituisce l’overclock della CPU emulata."
     ]
   },
   "iphone-web": {
@@ -67,7 +67,7 @@
     "title": "2 MB, cinese e 60 fps",
     "summary": "RAM e velocità CPU emulata hanno compiti diversi.",
     "paragraphs": [
-      "Horizon supporta otto lingue su PlayStation originale da 2 MB. Il cinese semplificato carica font e modulo sopra 2 MB e richiede 8 MB espansi. Con 2 MB il gioco rifiuta questa lingua e mantiene l’attuale.",
+      "Horizon supporta nove lingue su PlayStation originale da 2 MB. Il cinese semplificato e quello tradizionale caricano font e moduli sopra 2 MB e richiedono 8 MB espansi. Con 2 MB il gioco rifiuta queste lingue e mantiene l’attuale.",
       "AUTO adatta la visualizzazione alla scena: prova 60 fps, poi passa a 30 o 20 con intervalli regolari se necessario. FRAME RATE nelle OPTIONS del titolo offre AUTO, 60 o 20. Forzare 60 può produrre meno fotogrammi nelle scene troppo pesanti. Logica e comandi restano a 20 Hz; la RAM aggiuntiva non sceglie la frequenza.",
       "Cambia la CPU emulata, non l’avanzamento rapido. Verifica il rilevamento al titolo. Il dispositivo deve sostenere la velocità scelta. Riavvia dopo modifiche alla RAM."
     ]
@@ -84,8 +84,8 @@
     "paragraphs": [
       "OPTIONS è la quinta riga del menu del titolo, sotto BATTLE MODE. I valori vengono scritti in ogni salvataggio e quello che imposti al titolo prevale su quello salvato, quindi puoi cambiare qualsiasi riga e poi scegliere Continua. Le barre di cura, l’orologio digitale e le barre vita dei nemici sono sempre attivi e non hanno una riga.",
       "NUOVI DIGIMON (ON) aggiunge le specie importate e il livello Mega; OFF lascia solo le specie originali, le quattro uova originali e i nove compagni iniziali originali, e un compagno di una specie nuova appare come un originale simile finché non riattivi l’opzione. NUOVE CARTE (ON) aggiunge 240 carte all’album; OFF le nasconde ovunque e ne conserva il conteggio. STORIA EXTRA (ON) aggiunge le nuove aree e i nuovi residenti; attivarla su un salvataggio in corso porta te e il tuo compagno a casa di Jijimon e mantiene i tuoi progressi. GUIDA DIGIEV. (ON) mostra le linee della tabella delle evoluzioni e la finestra dei requisiti.",
-      "DIFFICOLTÀ può essere FACILE, NORMALE o DIFFICILE. AVVIO RAPIDO (ON) fa iniziare subito le battaglie sul campo, senza la lunga entrata. ALLARME RISCHIO (ON) segnala i Digimon selvatici molto più forti del tuo compagno. COMANDI GIAPP. scambia conferma e annulla con Cerchio e Croce; parte su ON con un disco giapponese. TRUCCHI (OFF) aggiunge un menu di prova alla schermata di pausa.",
-      "FOTOGRAMMI è AUTO, 60 o 20. FONT è NEW o CLASSIC; il cinese ha solo NEW. LINGUA cambia tutti i testi insieme. CARTELLI sceglie tra i cartelli come disegnati nell’originale e le loro versioni TRADOTTI."
+      "DIFFICOLTÀ può essere FACILE, NORMALE o DIFFICILE. AVVIO RAPIDO (ON) fa iniziare subito le battaglie sul campo, senza la lunga entrata. ALLARME RISCHIO (ON) segnala i Digimon selvatici molto più forti del tuo compagno. COMANDI GIAPP. scambia conferma e annulla con Cerchio e Croce; parte su ON con un disco giapponese. TRUCCHI (OFF) aggiunge un menu di prova alla schermata di pausa. DIGIEV. SELVAGGIA (ON) lascia che un Digimon selvatico più debole del tuo compagno evolva di un livello in piena battaglia. COLORI DANNO (ON) mette una freccia in su accanto al numero del danno quando la tecnica è forte contro il bersaglio e una freccia in giù quando resiste. METEO (ON) mostra pioggia, temporali, bufere di neve, nebbia e tempeste di sabbia nelle schermate all’aperto. PASSEGGIA DA ROOKIE (OFF) mostra il compagno sul campo come il Rookie da cui è partita la sua linea e lo cambia nella forma vera per le battaglie selvatiche.",
+      "FOTOGRAMMI è AUTO, 60 o 20. FONT è NEW o CLASSIC; i due cinesi hanno solo NEW. LINGUA cambia tutti i testi insieme. CARTELLI sceglie tra i cartelli come disegnati nell’originale e le loro versioni TRADOTTI."
     ]
   },
   "controls": {
@@ -115,7 +115,7 @@
     "title": "Il primo giorno del compagno",
     "summary": "Una piccola routine per la nuova vita su File Island.",
     "paragraphs": [
-      "Scegli il compagno con le domande di Jijimon. Una nuova partita inizia con 20 Carne e 1000 bit. Impara indicatori, inventario e servizi vicini prima di allontanarti. Porta cure e lascia spazio per gli oggetti trovati.",
+      "Scegli il compagno con le domande di Jijimon, oppure sceglilo tu se sai già quale vuoi. Una nuova partita inizia con 20 Carne e 1000 bit. Impara indicatori, inventario e servizi vicini prima di allontanarti. Porta cure e lascia spazio per gli oggetti trovati.",
       "Nutri quando ha fame, raggiungi un bagno e rispetta il sonno. La pagina della specie mostra cibo preferito e orari. Non allenare tutto il giorno senza controllare i bisogni.",
       "Prova una sessione breve e osserva statistiche e stanchezza. Esplora, torna e salva sulla scheda. L’evoluzione dipende anche da peso e cure: scegli un obiettivo prima di allenare tutto senza criterio."
     ]
@@ -141,7 +141,7 @@
     "paragraphs": [
       "Cinque barre stanno in basso a destra con l’orologio e durante l’allenamento: felicità, disciplina, fame, bagno ed energia. Una barra piena significa che tutto va bene; una vuota significa che quel bisogno è urgente. L’icona della felicità lampeggia in un habitat che al compagno non piace. L’orologio mostra anche l’ora in cifre sotto il quadrante.",
       "Un fumetto sopra il compagno dice di che cosa ha bisogno: fame, bagno, sonno, stanchezza, malattia, ferite, HP bassi o MP bassi, entrambi sotto il 30%. Un fumetto Sgrida compare quando un rimprovero è meritato, dopo un cibo rifiutato o poco prima di un incidente. Il distintivo rosa con il Quadrato indica che la cura rapida ha qualcosa da offrire. Un fumetto con la carne sopra il contadino indica che c’è un raccolto in attesa.",
-      "La pagina dello stato mostra felicità e disciplina da 0 a 100, la stanchezza e la barra virus con i loro numeri, gli errori di cura della forma attuale e le battaglie vinte. Il menu di pausa mostra HP e MP del compagno. Nelle battaglie selvatiche ogni nemico ha una barra vita con i suoi HP; gli avversari dell’arena e della storia no.",
+      "La pagina dello stato mostra felicità e disciplina da 0 a 100, la stanchezza e la barra virus con i loro numeri, gli errori di cura della forma attuale e le battaglie vinte. Il menu di pausa mostra HP e MP del compagno. Nelle battaglie selvatiche ogni nemico ha una barra vita con i suoi HP; gli avversari dell’arena e della storia no. La scheda Tratti del menu di stato elenca i tratti passivi delle forme che il tuo compagno ha avuto, e la pagina Vantaggi della vista Giocatore mostra cosa dà ogni livello di domatore.",
       "Con ALLARME RISCHIO attivo, un piccolo diavoletto viola fluttua sopra un Digimon selvatico nettamente più forte del tuo compagno: i suoi HP × (Attacco + Difesa) sono almeno 2,5 volte quelli del tuo compagno. Compare solo sui Digimon che avviano uno scontro al contatto, mai sui personaggi che si limitano a parlare, e solo finché puoi muoverti. È un avvertimento, non un verdetto."
     ]
   },
@@ -149,7 +149,7 @@
     "title": "Allenarsi in palestra",
     "summary": "Bilancia progressi e bisogni quotidiani.",
     "paragraphs": [
-      "Ogni palestra allena una statistica. I guadagni base sotto sono i valori di base; compagno, migliorie, oggetti e risultato possono modificarli. L’intelligenza ha soglie di apprendimento proprie, distinte dalle battaglie.",
+      "Ogni palestra allena una statistica. I guadagni base sotto sono i valori di base; compagno, migliorie, oggetti e risultato possono modificarli. L’intelligenza ha soglie di apprendimento proprie, distinte dalle battaglie. Attacco, Difesa, Velocità e Cervello di un compagno allevato si fermano a 999 (HP e MP a 9999) fino a Evoluto, e a 1200 (12000) come Mega.",
       "Allenarsi consuma tempo, cibo, stanchezza e vita. Controlla fame, bagno e sonno prima. Proseguire stanchi può penalizzare: più guadagno non significa tempo gratuito.",
       "Ogni menu della palestra offre anche Allenamento normale x5, che esegue cinque sessioni normali con verifiche tra una e l’altra. Allenati a sessioni singole quando devi fermarti vicino a un obiettivo di peso o di tempo per l’evoluzione. Riposa e soddisfa i bisogni prima di un altro blocco."
     ]
@@ -170,16 +170,19 @@
       "Durata della vita e vite",
       "Rinascita",
       "Uova",
-      "Evolvere dopo una vita persa"
+      "Evolvere dopo una vita persa",
+      "Compagni scomparsi"
     ],
     "spoiler_paragraphs": [
-      3
+      3,
+      4
     ],
     "paragraphs": [
       "Un compagno nasce con 408 ore di vita. Una felicità bassa la accorcia, mentre raggiungere Evoluto aggiunge 96 ore e Mega 120; alcuni cibi ne aggiungono altre. L’avviso rosso nella finestra delle evoluzioni ti dice quando la vita finirà prima di un’evoluzione. Un compagno ha anche tre vite in battaglia: una sconfitta ne costa una e ti rimanda a casa di Jijimon.",
       "La macchina del salvataggio a casa di Jijimon ha una voce Rinascita per un compagno che sia almeno Campione. Chiede conferma due volte, non costa nulla e lascia andare il compagno come farebbe una morte naturale, così scegli il prossimo uovo. Il nuovo compagno conserva le tecniche apprese, i tuoi oggetti, i bit e il nome, ed eredita una parte delle statistiche che cresce con il livello del tuo domatore. Se la felicità era almeno 20, parte con felicità e disciplina a 80; altrimenti a 50.",
       "Dopo una morte naturale o una Rinascita scegli l’uovo; Quadrato ne sceglie uno a caso. Le uova sono quattro con NUOVI DIGIMON disattivato e otto con l’opzione attiva: quelle nuove si schiudono in Pabumon, Pichimon, YukimiBotamon e Nyokimon. Un compagno che muore in battaglia o di malattia senza vite rimaste riceve un uovo a caso.",
-      "Quando un compagno perde una vita e gliene resta ancora una, può evolvere a casa di Jijimon. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon e Palmon diventano Bakemon il 30% delle volte; VirusGreymon e Megadramon diventano SkullGreymon e Kokatorimon diventa Phoenixmon al 30%; Angemon con disciplina sotto 50 diventa Devimon al 50%. Se le statistiche della nuova forma sono già soddisfatte, al 30% ciascuna: Greymon in SkullGreymon, Meramon in SkullMeramon, Mammothmon in SkullMammothmon e Garudamon in Phoenixmon. Le nuove specie richiedono NUOVI DIGIMON attivo."
+      "Quando un compagno perde una vita e gliene resta ancora una, può evolvere a casa di Jijimon. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon e Palmon diventano Bakemon il 30% delle volte; VirusGreymon e Megadramon diventano SkullGreymon e Kokatorimon diventa Phoenixmon al 30%; Angemon con disciplina sotto 50 diventa Devimon al 50%. Se le statistiche della nuova forma sono già soddisfatte, al 30% ciascuna: Greymon in SkullGreymon, Meramon in SkullMeramon, Mammothmon in SkullMammothmon e Garudamon in Phoenixmon. Le nuove specie richiedono NUOVI DIGIMON attivo.",
+      "Quando un compagno muore, il gioco lo conserva. Di notte il suo spirito aspetta nel Cimitero di Overdell con le statistiche e le tecniche che aveva; parlargli avvia uno scontro senza fuga e senza oggetti. Batterlo dà bit e, da Campione in su, chip, secondo il livello che aveva, e la medaglia Ultimo addio. Un Baby o un Primario non lascia nulla. Jijimon tiene un libro degli scomparsi."
     ]
   },
   "hidden-mechanics": {
@@ -219,7 +222,7 @@
       2
     ],
     "paragraphs": [
-      "Con NUOVI DIGIMON attivo ci sono 291 Digimon da allevare: gli originali, 175 portati da altri giochi Digimon per PlayStation e otto Digimon Primari disegnati per Horizon. Un quinto livello, Mega, sta sopra Evoluto con 54 specie. Ogni specie ha qui una pagina con i suoi requisiti, le tecniche, il cibo preferito e le ore di sonno.",
+      "Con NUOVI DIGIMON attivo ci sono 294 Digimon da allevare: gli originali, 178 portati da altri giochi Digimon per PlayStation e otto Digimon Primari disegnati per Horizon. Un quinto livello, Mega, sta sopra Evoluto con 57 specie. Ogni specie ha qui una pagina con i suoi requisiti, le tecniche, il cibo preferito e le ore di sonno.",
       "L’albero è regolare: ogni Digimon Primario ha sei Intermedi, ogni Intermedio almeno quattro Campioni, ogni Campione almeno due Evoluti e ogni Evoluto due Mega. L’evoluzione naturale non salta mai un livello. Un Mega richiede {mega_hours} ore come Evoluto oltre ai suoi requisiti. Con l’opzione disattivata esistono solo le specie e i percorsi originali; un compagno di una specie nuova appare come un originale simile e torna quando riattivi l’opzione.",
       "Due residenti possono trasformare un Digimon in un’altra forma: Guardromon a Città fabbrica e, ogni tanto, Andromon a Città File. La modifica cambia la forma e nient’altro, senza aumenti di statistiche né vita in più, e ogni Digimon può essere modificato una sola volta nella vita. Un tentativo costa 3000, 5000 o 10000 bit a seconda della forma, con il 30-50 % di probabilità di riuscita; alcuni Digimon hanno anche il 10 % di probabilità di ottenere una forma speciale, e un tentativo fallito non viene rimborsato. Guardromon dice se il tuo compagno può essere modificato; Andromon lavora solo su Mamemon."
     ]
@@ -230,7 +233,7 @@
     "paragraphs": [
       "La tabella mostra punti per posizione di risposta nel quiz di Jijimon, nell’ordine del gioco. I punteggi scelgono elemento, attributo e temperamento; la combinazione seleziona il compagno nella griglia.",
       "Vince il massimo nel gruppo. I pareggi favoriscono l’ultima risposta di sostegno; se sostiene entrambi, vince il primo del gruppo. Ordine: Fuoco, Ghiaccio, Natura, Aria; Vaccino, Dati, Virus; Audace, Calmo, Astuto.",
-      "Jijimon mantiene la sorpresa: vedrai il tuo compagno accanto a te al risveglio. Dargli un nome è facoltativo e i dialoghi non ne rivelano la specie. Le colonne mostrano NUOVI DIGIMON attivo e disattivo. Risposte, punti e tabella dei partner iniziali sono nello spoiler qui sotto."
+      "Jijimon chiede prima se hai già un Digimon in mente. Se no, le sette domande scelgono per te e lui mantiene la sorpresa: vedrai il tuo compagno accanto a te al risveglio. Se sì, una giostra ti lascia scegliere da te qualsiasi partner iniziale della tabella. Dargli un nome è facoltativo e i dialoghi non ne rivelano la specie. Le colonne mostrano NUOVI DIGIMON attivo e disattivo. Risposte, punti e tabella dei partner iniziali sono nello spoiler qui sotto."
     ],
     "spoiler_paragraphs": [
       0,
@@ -246,7 +249,7 @@
       "Tipi"
     ],
     "paragraphs": [
-      "Con AVVIO RAPIDO, una battaglia sul campo inizia appena tocchi il nemico. R2 raddoppia la velocità di qualsiasi battaglia. Nelle battaglie selvatiche ogni nemico mostra una barra vita con i suoi HP. Dopo una vittoria, ogni statistica ha una probabilità di crescere in base a quella del nemico più forte, e l’elenco oggetti di una battaglia mostra solo ciò che si può usare lì.",
+      "Con AVVIO RAPIDO, una battaglia sul campo inizia appena tocchi il nemico. R2 raddoppia la velocità di qualsiasi battaglia. Nelle battaglie selvatiche ogni nemico mostra una barra vita con i suoi HP. Dopo una vittoria, ogni statistica ha una probabilità di crescere in base a quella del nemico più forte, e l’elenco oggetti di una battaglia mostra solo ciò che si può usare lì. Un colpo di tecnica su dieci è critico e fa la metà di danno in più, per il tuo compagno come per i nemici; i finali sono esclusi. Sotto pioggia, temporale, bufera, nebbia o tempesta di sabbia, nelle battaglie sul campo un elemento colpisce il 20% più forte e un altro il 20% più debole.",
       "La barra del colpo finale si riempie mentre il compagno combatte, più in fretta con più Velocità. Quando è piena, Quadrato lancia il colpo finale, e premere rapidamente L1 e R1 lo carica fino a un danno doppio. 179 specie hanno un colpo finale tutto loro, più forte a ogni livello; alcuni colpiscono tutti i nemici insieme e pochi si possono schivare. Un colpo finale non costa MP.",
       "Il danno di una tecnica dipende dalla sua fila e dal tipo del Digimon che colpisce. Nella tabella qui sotto la riga è la tecnica che attacca e la colonna chi si difende; una cella vuota è danno normale. Sporcizia subisce il doppio da quasi tutto, e Oscurità e Luce sono forti l’una contro l’altra."
     ]
@@ -256,7 +259,7 @@
     "summary": "Liste specie, spazi specialità e tentativi.",
     "paragraphs": [
       "L’esecuzione nemica di una tecnica normale la registra come candidata, anche senza colpire. Dopo la battaglia deve essere nella lista specie, avere specialità compatibile ed essere sconosciuta. Il primo spazio compatibile determina il tiro.",
-      "L’intelligenza non cambia questo tiro. Ripetizioni non danno tentativi aggiuntivi. Se più candidate passano, se ne sceglie una casualmente; la percentuale non garantisce il premio finale.",
+      "L’intelligenza non cambia questo tiro. Ripetizioni non danno tentativi aggiuntivi. Se più candidate passano, se ne sceglie una casualmente; la percentuale non garantisce il premio finale. Ogni probabilità di imparare dopo la battaglia è 1,5 volte più alta della base, fino al 60%.",
       "Allenare intelligenza segue altre regole. Le pagine mostrano MP base prima dei modificatori; i finalizzatori non costano MP. Nomi uguali mantengono gli ID e una specie può modificare il proprio finalizzatore.",
       "Ogni specie allevabile ha una tecnica potenziata, indicata nella sua pagina e con una freccia nel menu delle tecniche. Quando quel partner la usa, la potenza sale di un ottavo più 30 e costa un quarto di MP in meno; le tabelle della specie mostrano già questi valori. Il potenziamento vale anche per entrambi i lottatori della modalità VS e mai per i nemici."
     ]
@@ -320,7 +323,7 @@
     "paragraphs": [
       "Una nuova partita inizia con 20 Carne e 1000 bit, e la Carne costa 30 bit. I negozi chiedono quanti ne vuoi con una finestra della quantità, e il Deposito oggetti mostra l’icona di ogni oggetto. I bit vinti in battaglia sono una volta e mezza la somma originale.",
       "Il lavoro di Monochromon al negozio è un turno di venti clienti che finisce mostrando il tuo guadagno. Quando vive in città, Tuskmon tiene il negozio e propone un’offerta del giorno su cui puoi trattare due volte; una trattativa fallita chiude l’offerta fino a domani. Ogni distributore ha il suo assortimento: funghi al Lago Occhio di Drago, carni nell’Antica zona glaciale, oggetti di recupero nella Savana ingranaggi e un’estrazione a premi da 1000 bit nella Giungla tropicale. Anche i negozi di carte vendono carte.",
-      "I punti a terra che nascondono un oggetto lo danno una volta per giorno di gioco. Anche gli scambi di Mojyamon sono giornalieri; l’articolo su File City ha la tabella. Sukamon ripulisce ogni cacca dell’isola per 1000 bit. La Villa del Signore Grigio e il Santuario del ghiaccio si aprono a qualsiasi compagno quando il loro Digimon vive in città."
+      "I punti a terra che nascondono un oggetto lo danno una volta per giorno di gioco. Gli scambi di Mojyamon danno un oggetto ciascuno e sono anch’essi giornalieri, tranne uno che vale una volta per partita; l’articolo su File City ha la tabella. Sukamon ripulisce ogni cacca dell’isola per 1000 bit. La Villa del Signore Grigio e il Santuario del ghiaccio si aprono a qualsiasi compagno quando il loro Digimon vive in città."
     ]
   },
   "extended-story": {
@@ -332,7 +335,7 @@
     "paragraphs": [
       "STORIA EXTRA, attiva per impostazione predefinita, aggiunge una seconda storia che corre accanto all’originale: 69 nuove schermate raggiungibili dalle aree che già conosci e 22 nuovi residenti, che portano a 72 quelli della città invece di 50. La storia originale, i suoi reclutamenti e il suo finale restano intatti.",
       "Le nuove aree si aprono man mano che la storia avanza. Nessuna decisione che prendi chiude mai un reclutamento, un servizio o un percorso, quindi rispondi come preferisci. Attivare l’opzione su un salvataggio in corso porta te e il tuo compagno a casa di Jijimon e mantiene tutto quello che avevi; con l’opzione disattivata le nuove aree e i nuovi residenti semplicemente non ci sono, e le medaglie che li richiedono sono nascoste.",
-      "La prima nuova area, le Colline di Ferro, si raggiunge dalla Savana ingranaggi quando la strada verso nord è aperta. Dopo il finale, nell’Altra dimensione ti aspetta uno scontro facoltativo contro BlackWarGreymon; la prima vittoria dà un Chip Attacco e un Chip Difesa."
+      "La prima nuova area, le Colline di Ferro, si raggiunge dalla Savana ingranaggi quando la strada verso nord è aperta. Dopo il finale, nell’Altra dimensione ti aspetta uno scontro facoltativo contro BlackWarGreymon; la prima vittoria dà un Chip Attacco e un Chip Difesa. Dopo il finale, la macchina del salvataggio di Jijimon può iniziare un New Game+, che conserva grafico, medaglie, carte, tecniche imparate, livello di domatore e aspetto; in quella partita una voce Devolvi riporta il compagno a una forma precedente. I residenti reclutati aspettano inoltre a turno dove li hai reclutati, pronti per una rivincita che paga bit e un oggetto."
     ]
   },
   "curling": {
@@ -357,7 +360,7 @@
     ],
     "paragraphs": [
       "L’album contiene le carte originali con la loro grafica originale e, con NUOVE CARTE attivo, 240 carte nuove, dal numero 66 al 305. Scorre e conta quelle che hai su 305, o su 65 con l’opzione disattivata, che nasconde ovunque le carte nuove e ne conserva il conteggio. Puoi avere fino a 99 copie di una carta.",
-      "I negozi di carte vendono una bustina da tre carte per 500 bit, e il distributore di carte nel negozio di oggetti ne dà una per 100. Un banco giornaliero offre sei carte al giorno, con prezzi per rarità da 50 a 5000 bit, e compra le tue a metà prezzo. ShogunGekomon scambia le carte in più con punti merito, da 1 a 100 a carta in base alla rarità, e il merito con oggetti tramite una finestra della quantità: una Supercura costa 60, un Superrigenera 250 e un chip statistica 800. Gli scambi di carte dei personaggi originali restano.",
+      "I negozi di carte vendono una bustina da tre carte per 500 bit, e il distributore di carte nel negozio di oggetti ne dà una per 100. Un banco giornaliero offre sei carte al giorno, con prezzi per rarità da 50 a 5000 bit, e compra le tue a metà prezzo. ShogunGekomon scambia le carte in più con punti merito, da 1 a 100 a carta in base alla rarità, e il merito con oggetti tramite una finestra della quantità: una Supercura costa 60, un Superrigenera 250 e un chip statistica 800. Gli scambi di carte dei personaggi originali restano. Alla macchina delle carte del negozio di oggetti puoi anche giocare duelli di carte nello stile di Digital Card Battle: partite di allenamento a tre livelli, un duello di prova, rivali con nome e altri duellanti per l’isola e la città.",
       "Due carte sono speciali. La carta 0 si riceve alla prima visita al negozio di carte della Savana ingranaggi, e la carta 65 arriva con il finale."
     ]
   },
@@ -368,9 +371,9 @@
       2
     ],
     "paragraphs": [
-      "La pagina Medaglie si trova nella scheda Giocatore del menu di pausa. Elenca per prime le medaglie originali; un angolo dorato segna le sei che aggiunge Horizon. Le medaglie sono un registro: nessuna dà un oggetto, anche se allevare tutti i Digimon originali alza anche il livello del tuo domatore, come è sempre stato.",
+      "La pagina Medaglie si trova nella scheda Giocatore del menu di pausa. Elenca per prime le medaglie originali; un angolo dorato segna quelle che aggiunge Horizon. Le medaglie sono un registro: nessuna dà un oggetto, anche se allevare tutti i Digimon originali alza anche il livello del tuo domatore, come è sempre stato.",
       "Una medaglia che richiede qualcosa disattivato in OPTIONS è nascosta e non si può ottenere nel frattempo: Maestro Horizon con NUOVI DIGIMON disattivato, Città Horizon con STORIA EXTRA disattivata e Collezione completa con NUOVE CARTE disattivate. Le medaglie già ottenute si conservano.",
-      "Medaglie originali: le Coppe di grado, di versione, di tipo e speciali dell’arena, 100 vittorie, Tecniche classiche (le 57 tecniche originali), Maestro classico (ogni Digimon originale allevato), Vetta classica (HP e MP 9999, le altre statistiche 999), Curling perfetto, 100 pesci, Game Clear, Città classica (50 residenti), Collezione classica (le carte originali), Bits al massimo (999999 bit) e 10 anni (300 giorni dall'inizio). Medaglie Horizon: Leggenda del curling (la Coppa Leggenda), Maestro Horizon (ogni Digimon allevato), Oltre il limite (HP e MP 12000, le altre statistiche 1200), Città Horizon (ogni residente), Collezione completa (ogni carta) e Maestro delle tecniche (le tecniche originali e 40 di quelle nuove)."
+      "Medaglie originali: le Coppe di grado, di versione, di tipo e speciali dell’arena, 100 vittorie, Tecniche classiche (le 57 tecniche originali), Maestro classico (ogni Digimon originale allevato), Vetta classica (HP e MP 9999, le altre statistiche 999), Curling perfetto, 100 pesci, Game Clear, Città classica (50 residenti), Collezione classica (le carte originali), Bits al massimo (999999 bit) e 10 anni (300 giorni dall'inizio). Medaglie Horizon: Leggenda del curling (la Coppa Leggenda), Maestro Horizon (ogni Digimon allevato), Oltre il limite (HP e MP 12000, le altre statistiche 1200), Città Horizon (ogni residente), Collezione completa (ogni carta) e Maestro delle tecniche (le tecniche originali e 40 di quelle nuove). Altre medaglie Horizon: Domatore maestro (livello di domatore 10), Coppe Campo (le otto coppe Campo), Coppe specialità (le sette coppe specialità e le coppe Oscurità, Luce, Acqua, Arma e Terra), Nuovo inizio (iniziare un New Game+), Secondo viaggio (salvare di nuovo l’isola in un New Game+), Ultimo addio (battere lo spirito di un compagno scomparso) e Maestro di carte (battere tutti i rivali dei duelli di carte)."
     ]
   },
   "tamer-looks": {
