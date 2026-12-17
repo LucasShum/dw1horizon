@@ -64,7 +64,8 @@ import base64, bisect, glob, hashlib, json, math, os, re, struct, sys, zlib
 from bisect import bisect_left as _bisect_left
 from collections import Counter as _Counter
 from itertools import accumulate as _accumulate
-from operator import add as _add
+from itertools import compress as _compress
+from operator import add as _add, ne as _ne
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE_BASE = 0x80090000            # ram = file_offset + 0x80090000
@@ -759,7 +760,7 @@ def apply_model(M, c):
     return tuple(max(0, min(255, int(round(g[ch] * (y + sat * (c[ch] - y)))))) for ch in range(3))
 
 
-_GRID = 16        # the side in colour values of the cells _grid_nearest keeps its candidates for
+_GRID = 8        # the side in colour values of the cells _grid_nearest keeps its candidates for
 
 
 def _grid_nearest(target):
@@ -771,18 +772,23 @@ def _grid_nearest(target):
     rows = [(i, c[0], c[1], c[2]) for i, c in enumerate(target)]
     cells = {}
 
+    axis_cells = {}                                         # (axis, cell) -> ([weight * distance to the cell squared], [... to its farthest end])
+
+    def along(axis, cell):
+        t = axis_cells.get((axis, cell))
+        if t is None:
+            lo = cell * _GRID; hi = lo + _GRID - 1; w = (3, 4, 2)[axis]
+            ps = [c[axis] for c in target]
+            t = axis_cells[(axis, cell)] = (
+                [(lo - p if p < lo else p - hi if p > hi else 0) ** 2 * w for p in ps],
+                [max(p - lo, hi - p) ** 2 * w for p in ps])
+        return t
+
     def candidates(key):
-        lo_r, lo_g, lo_b = key[0] * _GRID, key[1] * _GRID, key[2] * _GRID
-        hi_r, hi_g, hi_b = lo_r + _GRID - 1, lo_g + _GRID - 1, lo_b + _GRID - 1
-        near = []; far = 1 << 60
-        for i, pr, pg, pb in rows:
-            dr = lo_r - pr if pr < lo_r else pr - hi_r if pr > hi_r else 0
-            dg = lo_g - pg if pg < lo_g else pg - hi_g if pg > hi_g else 0
-            db = lo_b - pb if pb < lo_b else pb - hi_b if pb > hi_b else 0
-            f = (max(pr - lo_r, hi_r - pr)) ** 2 * 3 + (max(pg - lo_g, hi_g - pg)) ** 2 * 4 + (max(pb - lo_b, hi_b - pb)) ** 2 * 2
-            if f < far: far = f
-            near.append((dr * dr * 3 + dg * dg * 4 + db * db * 2, i, pr, pg, pb))
-        return [(i, pr, pg, pb) for d, i, pr, pg, pb in near if d <= far]       # (in index order)
+        (r0, r1), (g0, g1), (b0, b1) = along(0, key[0]), along(1, key[1]), along(2, key[2])
+        near = list(map(_add, map(_add, r0, g0), b0))
+        far = min(map(_add, map(_add, r1, g1), b1))
+        return [rows[i] for i, d in enumerate(near) if d <= far]            # (in index order)
 
     def nearest(r, g, b):
         key = (r // _GRID, g // _GRID, b // _GRID)
@@ -871,15 +877,14 @@ def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
         olds = [target_bytes[v] for v in o] if o is not None else None
         if olds is not None and news == olds:
             out.append(bytearray(o)); continue                # (the row is the original's)
-        get = by_rgb.get
-        for x in range(W):
-            rgb = news[x]
-            if olds is not None and olds[x] == rgb:
-                line[x] = o[x]                        # unchanged pixel: keep the original index
-            else:
-                v = get(rgb)
-                if v is None: v = by_rgb[rgb] = nearest(*rgb)
-                line[x] = v
+        if olds is None:
+            for rgb in set(news).difference(by_rgb): by_rgb[rgb] = nearest(*rgb)
+            line = bytearray(map(by_rgb.__getitem__, news))
+        else:
+            line = bytearray(o)                           # (a pixel that is the original's keeps its index)
+            changed = list(_compress(range(W), map(_ne, news, olds)))
+            for rgb in {news[x] for x in changed}.difference(by_rgb): by_rgb[rgb] = nearest(*rgb)
+            for x in changed: line[x] = by_rgb[news[x]]
         out.append(line)
     pos, _, _ = t.layout(m)
     for (c, rr), tile in zip(pos, t.tiles):
