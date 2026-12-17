@@ -154,7 +154,7 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   face buttons, L2 with L1 and R2 with R1 move and grow together; SPLIT frees each one of a group (JOIN groups
   it again). RESET
   puts the chosen window shape's controls back, DONE (or Escape) returns to the menu. Landscape and portrait keep
-  separate layouts (turn the phone upright and the picture goes on top with the controls below it; the shoulder buttons and the menu button sit under the picture; a wide picture shows its 4:3 middle there; an iPhone keeps clear of the island and the home bar) (`touch_item SHAPE CONTROL SET X Y SCALE`, one line per changed control, `touch_split SHAPE GROUP` per split group; `--edit-layout`
+  separate layouts (turn the phone upright with auto-rotate on and the picture goes on top with the controls below it; the shoulder buttons and the menu button sit under the picture; a wide picture shows its 4:3 middle there; an iPhone keeps clear of the island and the home bar; with auto-rotate off an Android phone keeps the game sideways) (`touch_item SHAPE CONTROL SET X Y SCALE`, one line per changed control, `touch_split SHAPE GROUP` per split group; `--edit-layout`
   opens it at start, for tests). The menu button never moves.
   **Auto update** (where the update is offered, last card): YES (the default) or NO, kept as `auto_update 0|1` in
   `settings.txt`; see "Auto update" below.
