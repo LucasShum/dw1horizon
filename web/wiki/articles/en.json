@@ -13,7 +13,7 @@
     "summary": "BIOS, game files, per-game settings and saves.",
     "paragraphs": [
       "Configure your own PlayStation BIOS in DuckStation. Add the directory containing Horizon, keeping the .cue beside its .bin. Launch the .cue; a renamed or missing .bin prevents the cue sheet from finding its track.",
-      "Use per-game settings for Horizon. Enable expanded 8 MB RAM for Simplified Chinese; other languages work with standard 2 MB RAM. AUTO adjusts drawing to the scene, aiming for 60, 30 or 20 fps. More emulated CPU speed can help sustain higher frame rates; AUTO does not need it to try them.",
+      "Use per-game settings for Horizon. Enable expanded 8 MB RAM for Simplified or Traditional Chinese; other languages work with standard 2 MB RAM. AUTO adjusts drawing to the scene, aiming for 60, 30 or 20 fps. More emulated CPU speed can help sustain higher frame rates; AUTO does not need it to try them.",
       "Assign a memory card, leaving {save_blocks} free blocks. A per-game card avoids sharing space with other games. When changing disc filenames or updating Horizon, verify the card assignment and load an in-game save after a fresh boot."
     ]
   },
@@ -33,7 +33,7 @@
     "paragraphs": [
       "Configure a BIOS dumped from your own console and the folder containing the patched Horizon files. Keep the .cue and .bin together. On Android versions that require an ePSXe base folder, grant access so the app can store its cards and settings.",
       "Check the assigned memory card and leave {save_blocks} free blocks. Test an in-game save and a fresh Continue before a long session; export a backup before changing app storage or updating the game.",
-      "Do not assume every ePSXe build has expanded RAM or equivalent CPU controls. The ordinary eight languages work with 2 MB. Chinese requires verified 8 MB support. If the title does not detect it, use another supported language or an emulator with that capability."
+      "Do not assume every ePSXe build has expanded RAM or equivalent CPU controls. The ordinary nine languages work with 2 MB. Chinese requires verified 8 MB support. If the title does not detect it, use another supported language or an emulator with that capability."
     ]
   },
   "retroarch": {
@@ -42,7 +42,7 @@
     "paragraphs": [
       "RetroArch is a frontend: the selected core determines BIOS, memory-card and enhancement behavior. Choose a PlayStation core, read its official core documentation and place your own BIOS in the required system directory. Load the Horizon cue sheet with its .bin present.",
       "Check the core’s memory-card settings and the directory where saves are written. Leave {save_blocks} free blocks, save in the game, close content cleanly and confirm Continue after reopening. Back up the card before changing cores; save-state formats are not portable between cores.",
-      "Expanded RAM and CPU options belong to the core and may be unavailable. Use the title’s detected settings. Standard 2 MB works for eight languages; Chinese needs 8 MB. Do not substitute a fast-forward setting for emulated CPU overclock."
+      "Expanded RAM and CPU options belong to the core and may be unavailable. Use the title’s detected settings. Standard 2 MB works for nine languages; Chinese needs 8 MB. Do not substitute a fast-forward setting for emulated CPU overclock."
     ]
   },
   "iphone-web": {
@@ -67,7 +67,7 @@
     "title": "2 MB, Chinese and 60 fps",
     "summary": "RAM and emulated CPU speed do different jobs.",
     "paragraphs": [
-      "Horizon targets an original 2 MB PlayStation for eight languages. Simplified Chinese loads its extra fonts and language module above 2 MB and requires expanded 8 MB RAM. On a 2 MB system the game refuses that language and keeps the current one.",
+      "Horizon targets an original 2 MB PlayStation for nine languages. Simplified and Traditional Chinese load their extra fonts and language modules above 2 MB and require expanded 8 MB RAM. On a 2 MB system the game refuses those languages and keeps the current one.",
       "AUTO adapts drawing to the scene, trying 60, then evenly spaced 30 and 20 fps as needed. FRAME RATE in title OPTIONS offers AUTO, 60 or 20. Forced 60 can show fewer frames when the scene is too costly. Logic and controls remain at 20 Hz; extra RAM does not select the frame rate.",
       "Change emulated CPU speed rather than fast-forward speed. The title reports detected settings; use it to check your emulator configuration. The host device must still run the selected emulation speed fast enough. Restart after changing RAM."
     ]
@@ -84,8 +84,8 @@
     "paragraphs": [
       "OPTIONS is the fifth row of the title menu, under BATTLE MODE. The values are written into every save, and what you set at the title wins over what the save holds, so you can change any row and then Continue. The care bars, the digital clock and the enemy life bars are always on and have no row.",
       "NEW DIGIMON (ON) adds the imported species and the Mega level; OFF leaves only the original species, the four original eggs and the nine original starters, and a partner of a new species is shown as a similar original one until you switch it back. NEW CARDS (ON) adds 240 cards to the album; OFF hides them everywhere and keeps their counts. EXTENDED STORY (ON) adds the new areas and residents; switching it on a save in progress moves you and your partner to Jijimon’s house and keeps your progress. EVOLVE GUIDE (ON) shows the evolution chart’s lines and the requirements popup.",
-      "DIFFICULTY is EASY, NORMAL or HARD. QUICK BATTLE START (ON) begins field battles at once, without the long entrance. DANGER ALERT (ON) marks wild Digimon much stronger than your partner. JP CONTROLS swaps confirm and cancel to Circle and Cross; it starts ON on a Japanese disc. CHEATS (OFF) adds a test menu to the pause screen.",
-      "FRAME RATE is AUTO, 60 or 20. FONT is NEW or CLASSIC; Chinese has only NEW. LANGUAGE changes every text at once. MAP SIGNS chooses between the signs as drawn in the original and their TRANSLATED versions."
+      "DIFFICULTY is EASY, NORMAL or HARD. QUICK BATTLE START (ON) begins field battles at once, without the long entrance. DANGER ALERT (ON) marks wild Digimon much stronger than your partner. JP CONTROLS swaps confirm and cancel to Circle and Cross; it starts ON on a Japanese disc. CHEATS (OFF) adds a test menu to the pause screen. WILD EVOLUTION (ON) lets a wild Digimon weaker than your partner evolve one stage up in the middle of a fight. DAMAGE COLORS (ON) puts an up arrow beside a damage number when the technique is strong against the target and a down arrow when it resists. WEATHER (ON) shows the rain, storms, blizzards, mist and sandstorms of the outdoor screens. WALK AS ROOKIE (OFF) shows your partner on the field as the Rookie its line started from and changes it into its real form for wild battles.",
+      "FRAME RATE is AUTO, 60 or 20. FONT is NEW or CLASSIC; the two Chinese languages have only NEW. LANGUAGE changes every text at once. MAP SIGNS chooses between the signs as drawn in the original and their TRANSLATED versions."
     ]
   },
   "controls": {
@@ -115,7 +115,7 @@
     "title": "Your partner’s first day",
     "summary": "A small routine for a new life on File Island.",
     "paragraphs": [
-      "Choose your partner through Jijimon’s new-game questions. A new game starts with 20 Meat and 1000 bits. Get familiar with the care indicators, inventory and nearby city services before heading farther out. Keep healing supplies and leave room for useful finds.",
+      "Choose your partner through Jijimon’s new-game questions, or pick it yourself if you already know which one you want. A new game starts with 20 Meat and 1000 bits. Get familiar with the care indicators, inventory and nearby city services before heading farther out. Keep healing supplies and leave room for useful finds.",
       "Feed your partner when hungry, reach a toilet when needed and allow sleep when tired. Check the species page for its favourite food and sleep cycle. Avoid spending the whole day training without checking needs.",
       "Try a short gym session and inspect the stat and tiredness changes. Explore, return to town and make an in-game memory-card save. Evolution requirements depend on care and weight as well as stats, so decide which target you want before training every stat indiscriminately."
     ]
@@ -141,7 +141,7 @@
     "paragraphs": [
       "Five bars sit at the bottom right with the clock and during training: happiness, discipline, hunger, toilet and energy. A full bar means all is well; an empty one means that need is due. The happiness icon flickers in a habitat the partner dislikes. The clock also shows the hour in digits under the dial.",
       "A bubble over the partner names what it needs: hungry, toilet, sleepy, tired, sick, injured, low HP or low MP, both under 30%. A Scold bubble appears when a scolding is deserved, after refused food or just before an accident. The pink Square badge means quick care has something to offer. A meat bubble over the farmer means a harvest is waiting.",
-      "The Status page shows happiness and discipline from 0 to 100, tiredness and the virus bar with their numbers, the care mistakes of the current form and the battles won. The pause menu shows the partner’s HP and MP. In wild battles each enemy has a life bar with its HP; arena and story opponents do not.",
+      "The Status page shows happiness and discipline from 0 to 100, tiredness and the virus bar with their numbers, the care mistakes of the current form and the battles won. The pause menu shows the partner’s HP and MP. In wild battles each enemy has a life bar with its HP; arena and story opponents do not. The Traits tab of the status menu lists the passive traits of the forms your partner has been, and the Perks page of the Player view shows what each tamer level gives.",
       "With DANGER ALERT on, a small purple devil floats over a wild Digimon that is clearly stronger than your partner: its HP × (Offense + Defense) is at least 2.5 times your partner’s. It appears only on Digimon that start a battle when touched, never on characters who just talk, and only while you are free to move. It is a warning, not a verdict."
     ]
   },
@@ -149,7 +149,7 @@
     "title": "Training at the gym",
     "summary": "Balance gains with the partner’s daily needs.",
     "paragraphs": [
-      "Each gym trains a particular stat. The base gains below are base values; the final award can also depend on the partner, upgrades, items and the training result. Brains training has its own learning thresholds, separate from learning after a battle.",
+      "Each gym trains a particular stat. The base gains below are base values; the final award can also depend on the partner, upgrades, items and the training result. Brains training has its own learning thresholds, separate from learning after a battle. A raised partner’s Offense, Defense, Speed and Brains stop at 999 (HP and MP at 9999) up to Ultimate, and at 1200 (12000) as a Mega.",
       "Training advances time and costs food, tiredness and lifetime. Check hunger, toilet and sleep before starting. Continuing while tired can carry penalties; a larger stat gain is not free time.",
       "Every gym menu also offers Normal training x5, which runs five ordinary sessions with care checks between them. Train single sessions when you need to stop near an evolution weight or timing target. Rest and meet care needs before another block."
     ]
@@ -170,16 +170,19 @@
       "Lifetime and lives",
       "Rebirth",
       "Eggs",
-      "Evolving on a lost life"
+      "Evolving on a lost life",
+      "Departed partners"
     ],
     "spoiler_paragraphs": [
-      3
+      3,
+      4
     ],
     "paragraphs": [
       "A partner is born with 408 hours of life. Low happiness shortens it, and reaching Ultimate adds 96 hours and Mega 120; some foods add more. The red warning in the evolution popup tells you when life will end before an evolution. A partner also has three lives in battle: a defeat costs one and sends you back to Jijimon’s house.",
       "The save machine in Jijimon’s house has a Rebirth entry for a partner that is Champion or higher. It asks twice, costs nothing and lets the partner go as a natural death would, so you choose the next egg. The new partner keeps the learned techniques, your items, bits and name, and inherits a share of the stats that grows with your tamer level. If happiness was 20 or more it starts with happiness and discipline at 80; otherwise at 50.",
       "After a natural death or a Rebirth you choose the egg; Square picks one at random. There are four eggs with NEW DIGIMON off and eight with it on: the new ones hatch Pabumon, Pichimon, YukimiBotamon and Nyokimon. A partner that dies in battle or of sickness with no lives left gets a random egg.",
-      "When a partner loses a life and still has one left, it may evolve in Jijimon’s house. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon and Palmon become Bakemon 30% of the time; VirusGreymon and Megadramon become SkullGreymon and Kokatorimon becomes Phoenixmon at 30%; Angemon with discipline under 50 becomes Devimon at 50%. With the stats of the new form already met, 30% each: Greymon into SkullGreymon, Meramon into SkullMeramon, Mammothmon into SkullMammothmon and Garudamon into Phoenixmon. The new species need NEW DIGIMON on."
+      "When a partner loses a life and still has one left, it may evolve in Jijimon’s house. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon and Palmon become Bakemon 30% of the time; VirusGreymon and Megadramon become SkullGreymon and Kokatorimon becomes Phoenixmon at 30%; Angemon with discipline under 50 becomes Devimon at 50%. With the stats of the new form already met, 30% each: Greymon into SkullGreymon, Meramon into SkullMeramon, Mammothmon into SkullMammothmon and Garudamon into Phoenixmon. The new species need NEW DIGIMON on.",
+      "When a partner dies, the game keeps it. At night its spirit waits in Overdell Cemetery with the stats and techniques it had; talking to it starts a fight with no running away and no items. Beating it pays bits and, from Champion up, chips, by the level it had, and gives the Last Farewell medal. A Baby or In-Training partner leaves nothing. Jijimon keeps a book of the departed."
     ]
   },
   "hidden-mechanics": {
@@ -219,7 +222,7 @@
       2
     ],
     "paragraphs": [
-      "With NEW DIGIMON on there are 291 Digimon to raise: the originals, 175 brought from other Digimon games on PlayStation and eight In-Training Digimon drawn for Horizon. A fifth level, Mega, sits above Ultimate with 54 species. Every species has its own page here with its requirements, techniques, favourite food and sleep hours.",
+      "With NEW DIGIMON on there are 294 Digimon to raise: the originals, 178 brought from other Digimon games on PlayStation and eight In-Training Digimon drawn for Horizon. A fifth level, Mega, sits above Ultimate with 57 species. Every species has its own page here with its requirements, techniques, favourite food and sleep hours.",
       "The tree is regular: each In-Training Digimon has six Rookies, every Rookie at least four Champions, every Champion at least two Ultimates and every Ultimate two Megas. Natural evolution never skips a level. A Mega asks for {mega_hours} hours as an Ultimate besides its requirements. With the option off, only the original species and routes exist; a partner of a new species is shown as a similar original one and returns when you switch the option on again.",
       "Two residents can remodel a Digimon into another form: Guardromon in Factorial Town and, now and then, Andromon in File City. A remodel changes the form and nothing else, with no stat gains and no extra lifetime, and each Digimon can be remodelled only once in its life. A try costs 3000, 5000 or 10000 bits depending on the form, with a 30 to 50 % chance of success; some Digimon also have a 10 % chance of a special form, and a failed try keeps the fee. Guardromon says whether your partner can be remodelled; Andromon works only on Mamemon."
     ]
@@ -230,7 +233,7 @@
     "paragraphs": [
       "The table lists points for each answer position in Jijimon’s new-game quiz. Answer positions follow the order shown in the game. Scores select an element, an attribute and a temperament; the combination selects a starter from the grid below.",
       "The highest score wins within each group. Ties favour the most recent supporting answer; if that answer supports both tied choices, the earlier choice in the group wins. The order is Fire, Ice, Nature, Air; Vaccine, Data, Virus; Bold, Calm, Cunning.",
-      "Jijimon keeps your partner a surprise: you first see them beside you when you wake up. Naming is optional, and its prompts do not reveal the species. The starter columns show NEW DIGIMON on and off. Quiz answers, scores and the starter grid are inside the spoiler below."
+      "Jijimon first asks whether you already have a Digimon in mind. If not, the seven questions choose for you and he keeps your partner a surprise: you first see them beside you when you wake up. If so, a carousel lets you pick any starter of the grid yourself. Naming is optional, and its prompts do not reveal the species. The starter columns show NEW DIGIMON on and off. Quiz answers, scores and the starter grid are inside the spoiler below."
     ],
     "spoiler_paragraphs": [
       0,
@@ -246,7 +249,7 @@
       "Types"
     ],
     "paragraphs": [
-      "With QUICK BATTLE START, a field battle begins as soon as you touch the enemy. R2 doubles the speed of any battle. In wild battles each enemy shows a life bar with its HP. After a win, every stat has a chance to grow from the strongest enemy’s, and the item list of a battle shows only what can be used in it.",
+      "With QUICK BATTLE START, a field battle begins as soon as you touch the enemy. R2 doubles the speed of any battle. In wild battles each enemy shows a life bar with its HP. After a win, every stat has a chance to grow from the strongest enemy’s, and the item list of a battle shows only what can be used in it. One technique hit in ten is critical and deals half as much again, for your partner and for enemies alike; finishers are excepted. Under rain, a storm, a blizzard, mist or a sandstorm, one element hits 20% harder and another 20% weaker in field battles.",
       "The finisher gauge fills as the partner fights, faster with more Speed. When it is full, Square fires the finisher, and pressing L1 and R1 quickly charges it for up to double damage. 179 species have a finisher of their own, stronger at each level; some hit every enemy at once and a few can be dodged. A finisher costs no MP.",
       "A technique’s damage depends on its row and on the type of the Digimon it hits. In the chart below the row is the attacking technique and the column the defender; an empty cell is normal damage. Filth takes double from almost everything, and Darkness and Light are strong against each other."
     ]
@@ -256,7 +259,7 @@
     "summary": "Species lists, specialty slots and candidate rolls.",
     "paragraphs": [
       "An enemy executing a normal technique records it as a learning candidate; it does not need to hit your partner. After battle, the move must be on the species list, have a matching specialty and not already be known. The first matching specialty slot selects its roll.",
-      "Brains does not change that battle learning roll. Repeated uses of the same move do not create extra candidate rolls. If multiple candidates pass, one is chosen at random; a displayed percentage is not a guaranteed final award.",
+      "Brains does not change that battle learning roll. Repeated uses of the same move do not create extra candidate rolls. If multiple candidates pass, one is chosen at random; a displayed percentage is not a guaranteed final award. Every battle learn chance is 1.5 times higher than its base, up to 60%.",
       "Brains training uses separate rules. Technique pages show base battle MP cost before condition and Brains modifiers; finishers cost no MP. Shared move names retain their IDs, and a species-specific finisher can override the ordinary move’s values.",
       "Each species that can be raised has one boosted technique, marked on its page and with an arrow in the Tech menu. When that partner uses it, its power rises by one eighth plus 30 and it costs a quarter less MP; species tables already show those values. The boost also applies to both fighters in VS mode and never to enemies."
     ]
@@ -320,7 +323,7 @@
     "paragraphs": [
       "A new game starts with 20 Meat and 1000 bits, and Meat costs 30 bits. Shops ask how many you want with an amount box, and the Item Bank shows the icon of every item. Bits won in battle are one and a half times the original amount.",
       "Monochromon’s shop job is a shift of twenty customers that ends showing your profit. Once he lives in the city, Tuskmon keeps the shop and offers a deal of the day that you can haggle down twice; a failed haggle closes the deal until tomorrow. Each vending machine has its own stock: mushrooms at Dragon Eye Lake, meats in the Ancient Glacial Region, recovery items in Gear Savanna and a 1000-bit prize draw in the Tropical Jungle. Card shops sell cards as well.",
-      "The spots on the ground that hide an item give it once per in-game day. Mojyamon’s exchanges are daily too; File City’s article has the table. Sukamon clears every poop on the island for 1000 bits. Grey Lord’s Mansion and the Ice Sanctuary open to any partner once their Digimon lives in the city."
+      "The spots on the ground that hide an item give it once per in-game day. Mojyamon’s exchanges give one item each and are daily too, except one that is once per save; File City’s article has the table. Sukamon clears every poop on the island for 1000 bits. Grey Lord’s Mansion and the Ice Sanctuary open to any partner once their Digimon lives in the city."
     ]
   },
   "extended-story": {
@@ -332,7 +335,7 @@
     "paragraphs": [
       "EXTENDED STORY, on by default, adds a second story that runs beside the original one: 69 new screens reached from the areas you already know, and 22 new residents, which makes 72 for the city instead of 50. The original story, its recruits and its ending are untouched.",
       "New areas open as the story advances. No decision you take ever closes a recruit, a service or a route, so answer as you like. Switching the option on a save in progress moves you and your partner to Jijimon’s house and keeps everything you had; with it off the new areas and residents are simply not there, and the medals that need them are hidden.",
-      "The first new area, the Iron Hills, is reached from Gear Savanna once the road north is open. After the ending, an optional fight against BlackWarGreymon waits in the Back Dimension; the first win gives an Offense Chip and a Defense Chip."
+      "The first new area, the Iron Hills, is reached from Gear Savanna once the road north is open. After the ending, an optional fight against BlackWarGreymon waits in the Back Dimension; the first win gives an Offense Chip and a Defense Chip. After the ending, Jijimon’s save machine can start New Game+, which keeps your chart, medals, cards, learned techniques, tamer level and look; in that run a Devolve row returns the partner to an earlier form. Recruited residents also take turns waiting where you recruited them, ready for a rematch that pays bits and an item."
     ]
   },
   "curling": {
@@ -357,7 +360,7 @@
     ],
     "paragraphs": [
       "The album holds the original cards with their original art and, with NEW CARDS on, 240 new ones, numbers 66 to 305. It scrolls and counts what you have out of 305, or out of 65 with the option off, which hides the new cards everywhere and keeps their counts. You can hold up to 99 copies of a card.",
-      "Card shops sell a pack of three cards for 500 bits, and the card machine in the item shop gives one card for 100. A daily counter offers six cards a day, priced by rarity from 50 to 5000 bits, and buys yours at half price. ShogunGekomon trades spare cards for merit points, from 1 to 100 a card by rarity, and merit for items with an amount box: a Sup. Recovery costs 60, a Sup. Restore 250 and a stat chip 800. The card trades of the original characters remain.",
+      "Card shops sell a pack of three cards for 500 bits, and the card machine in the item shop gives one card for 100. A daily counter offers six cards a day, priced by rarity from 50 to 5000 bits, and buys yours at half price. ShogunGekomon trades spare cards for merit points, from 1 to 100 a card by rarity, and merit for items with an amount box: a Sup. Recovery costs 60, a Sup. Restore 250 and a stat chip 800. The card trades of the original characters remain. At the card dispenser in the item shop you can also play card duels in the style of Digital Card Battle: training games at three levels, a practice duel, and named rivals and other duellists around the island and the city.",
       "Two cards are special. Card 0 is given on your first visit to the card shop of Gear Savanna, and card 65 comes with the ending."
     ]
   },
@@ -368,9 +371,9 @@
       2
     ],
     "paragraphs": [
-      "The Medals page is on the Player tab of the pause menu. It lists the original medals first; a gold corner marks the six that Horizon adds. Medals are a record: none gives an item, though raising all the original Digimon also raises your tamer level, as it always did.",
+      "The Medals page is on the Player tab of the pause menu. It lists the original medals first; a gold corner marks the ones that Horizon adds. Medals are a record: none gives an item, though raising all the original Digimon also raises your tamer level, as it always did.",
       "A medal that needs something switched off in OPTIONS is hidden and cannot be earned meanwhile: Horizon Master with NEW DIGIMON off, Horizon City with EXTENDED STORY off and Full Collection with NEW CARDS off. Medals already earned are kept.",
-      "Original medals: the Grade, Version, Type and Special cups of the arena, 100 Wins, Classic Techniques (the 57 original techniques), Classic Master (every original Digimon raised), Classic Peak (HP and MP 9999, the other stats 999), Perfect Curling, 100 Fish, Game Clear, Classic City (50 residents), Classic Collection (the original cards), Bits Maxed (999999 bits) and 10th Anniversary (300 days since you began). Horizon medals: Curling Legend (the Legend Cup), Horizon Master (every Digimon raised), Limit Breaker (HP and MP 12000, the other stats 1200), Horizon City (every resident), Full Collection (every card) and Technique Master (the original techniques and 40 of the new ones)."
+      "Original medals: the Grade, Version, Type and Special cups of the arena, 100 Wins, Classic Techniques (the 57 original techniques), Classic Master (every original Digimon raised), Classic Peak (HP and MP 9999, the other stats 999), Perfect Curling, 100 Fish, Game Clear, Classic City (50 residents), Classic Collection (the original cards), Bits Maxed (999999 bits) and 10th Anniversary (300 days since you began). Horizon medals: Curling Legend (the Legend Cup), Horizon Master (every Digimon raised), Limit Breaker (HP and MP 12000, the other stats 1200), Horizon City (every resident), Full Collection (every card) and Technique Master (the original techniques and 40 of the new ones). More Horizon medals: Master Tamer (tamer level 10), Field Cups (all eight Field cups), Specialty Cups (the seven specialty cups and the Dark, Holy, Aqua, Blade and Gaia cups), New Beginning (start New Game+), Second Journey (save the island again in New Game+), Last Farewell (beat the spirit of a departed partner) and Card Master (beat every card-duel rival)."
     ]
   },
   "tamer-looks": {

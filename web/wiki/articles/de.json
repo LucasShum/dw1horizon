@@ -13,7 +13,7 @@
     "summary": "BIOS, Spieldateien, Spieleinstellungen und Spielstände.",
     "paragraphs": [
       "Richte dein eigenes PlayStation-BIOS ein und füge den Horizon-Ordner hinzu. Die .cue muss bei ihrer .bin bleiben; fehlt diese oder wurde sie umbenannt, wird die Spur nicht gefunden.",
-      "Verwende die spielbezogenen Einstellungen für Horizon. Aktiviere für vereinfachtes Chinesisch 8 MB erweiterten RAM; die anderen Sprachen funktionieren mit 2 MB. AUTO passt die Darstellung an die Szene an und strebt 60, 30 oder 20 fps an. Eine höhere emulierte CPU-Geschwindigkeit kann höhere Bildraten stabilisieren; AUTO braucht sie nicht, um sie zu versuchen.",
+      "Verwende die spielbezogenen Einstellungen für Horizon. Aktiviere für vereinfachtes oder traditionelles Chinesisch 8 MB erweiterten RAM; die anderen Sprachen funktionieren mit 2 MB. AUTO passt die Darstellung an die Szene an und strebt 60, 30 oder 20 fps an. Eine höhere emulierte CPU-Geschwindigkeit kann höhere Bildraten stabilisieren; AUTO braucht sie nicht, um sie zu versuchen.",
       "Weise eine Karte mit {save_blocks} freien Blöcken zu. Karten pro Spiel vermeiden geteilten Platz. Prüfe nach Umbenennen oder Update die Kartenzuweisung und lade nach einem frischen Start im Spiel."
     ]
   },
@@ -33,7 +33,7 @@
     "paragraphs": [
       "Richte dein BIOS und den Horizon-Ordner ein. Lass .cue und .bin zusammen. Verlangt Android einen ePSXe-Basisordner, erlaube dessen Zugriff für Karten und Einstellungen.",
       "Lass {save_blocks} Blöcke auf der zugewiesenen Karte frei. Teste Speichern im Spiel und Fortsetzen nach Neustart vor einer langen Sitzung. Sichere die Karte vor Speicheränderungen oder Updates.",
-      "Nicht jeder ePSXe-Build bietet erweiterten RAM oder entsprechende CPU-Regler. Acht Sprachen laufen mit 2 MB; Chinesisch braucht nachgewiesene 8 MB. Erkennt der Titel sie nicht, nutze eine andere Sprache oder einen geeigneten Emulator."
+      "Nicht jeder ePSXe-Build bietet erweiterten RAM oder entsprechende CPU-Regler. Neun Sprachen laufen mit 2 MB; Chinesisch braucht nachgewiesene 8 MB. Erkennt der Titel sie nicht, nutze eine andere Sprache oder einen geeigneten Emulator."
     ]
   },
   "retroarch": {
@@ -42,7 +42,7 @@
     "paragraphs": [
       "RetroArch ist die Oberfläche; der Core bestimmt BIOS, Karten und Erweiterungen. Wähle einen PlayStation-Core, lies seine offizielle Dokumentation und lege dein BIOS im geforderten Systemordner ab. Lade die Horizon-.cue mit vorhandener .bin.",
       "Prüfe Kartenoptionen und Speicherordner. Lass {save_blocks} Blöcke frei, speichere im Spiel, schließe den Inhalt sauber und teste Fortsetzen nach erneutem Öffnen. Sichere vor Core-Wechseln; Speicherzustände sind nicht zwischen Cores übertragbar.",
-      "RAM- und CPU-Optionen hängen vom Core ab und können fehlen. Prüfe die Erkennung am Titel. Acht Sprachen brauchen 2 MB, Chinesisch 8 MB. Schnellvorlauf ersetzt keine emulierte CPU-Übertaktung."
+      "RAM- und CPU-Optionen hängen vom Core ab und können fehlen. Prüfe die Erkennung am Titel. Neun Sprachen brauchen 2 MB, Chinesisch 8 MB. Schnellvorlauf ersetzt keine emulierte CPU-Übertaktung."
     ]
   },
   "iphone-web": {
@@ -67,7 +67,7 @@
     "title": "2 MB, Chinesisch und 60 fps",
     "summary": "RAM und emulierte CPU-Geschwindigkeit haben andere Aufgaben.",
     "paragraphs": [
-      "Horizon unterstützt acht Sprachen auf einer originalen PlayStation mit 2 MB. Vereinfachtes Chinesisch lädt zusätzliche Schrift und Sprachmodul oberhalb von 2 MB und braucht 8 MB. Bei 2 MB lehnt das Spiel diese Sprache ab und behält die aktuelle.",
+      "Horizon unterstützt neun Sprachen auf einer originalen PlayStation mit 2 MB. Vereinfachtes und Traditionelles Chinesisch laden zusätzliche Schrift und Sprachmodul oberhalb von 2 MB und brauchen 8 MB. Bei 2 MB lehnt das Spiel diese Sprachen ab und behält die aktuelle.",
       "AUTO passt die Darstellung an die Szene an: Es versucht 60 fps und wechselt bei Bedarf zu gleichmäßigen 30 oder 20 fps. FRAME RATE in den OPTIONS des Titelbildschirms bietet AUTO, 60 oder 20. Erzwungene 60 können bei aufwendigen Szenen weniger Bilder liefern. Spiellogik und Steuerung bleiben bei 20 Hz; zusätzlicher RAM bestimmt die Bildrate nicht.",
       "Ändere die emulierte CPU statt Schnellvorlauf. Prüfe erkannte Einstellungen am Titel. Das Gerät muss die gewählte Emulationsgeschwindigkeit halten können. Starte nach RAM-Änderungen neu."
     ]
@@ -84,8 +84,8 @@
     "paragraphs": [
       "OPTIONEN ist die fünfte Zeile des Titelmenüs, unter dem Kampfmodus. Die Werte stehen in jedem Spielstand, und was du am Titel einstellst, gilt vor dem im Spielstand Gespeicherten: Du kannst jede Zeile ändern und dann Fortsetzen wählen. Die Pflegebalken, die Digitaluhr und die Lebensbalken der Gegner sind immer an und haben keine Zeile.",
       "NEUE DIGIMON (AN) fügt die importierten Arten und die Mega-Stufe hinzu; AUS lässt nur die Originalarten, die vier Original-Eier und die neun Original-Starter übrig, und ein Partner einer neuen Art wird als ähnliche Originalart gezeigt, bis du die Option wieder einschaltest. NEUE KARTEN (AN) fügt dem Album 240 Karten hinzu; AUS blendet sie überall aus und behält ihre Zähler. EXTRA-STORY (AN) fügt die neuen Gebiete und Bewohner hinzu; schaltest du sie in einem laufenden Spielstand ein, versetzt sie dich und deinen Partner in Jijimons Haus und behält deinen Fortschritt. DIGIT.-HILFE (AN) zeigt die Linien der Entwicklungstabelle und das Fenster mit den Voraussetzungen.",
-      "SCHWIERIGKEIT ist LEICHT, NORMAL oder SCHWER. SCHNELLSTART (AN) beginnt Feldkämpfe sofort, ohne den langen Auftritt. GEFAHR-ALARM (AN) markiert wilde Digimon, die viel stärker sind als dein Partner. JAPAN-TASTEN tauscht Bestätigen und Abbrechen auf Kreis und Kreuz; auf einer japanischen Disc steht die Zeile zu Beginn auf AN. CHEATS (AUS) fügt dem Pausenbildschirm ein Testmenü hinzu.",
-      "BILDRATE ist AUTO, 60 oder 20. SCHRIFT ist NEU oder KLASSISCH; Chinesisch hat nur NEU. SPRACHE ändert alle Texte auf einmal. SCHILDER wählt zwischen den Schildern wie im Original gezeichnet und ihren ÜBERSETZT-Fassungen."
+      "SCHWIERIGKEIT ist LEICHT, NORMAL oder SCHWER. SCHNELLSTART (AN) beginnt Feldkämpfe sofort, ohne den langen Auftritt. GEFAHR-ALARM (AN) markiert wilde Digimon, die viel stärker sind als dein Partner. JAPAN-TASTEN tauscht Bestätigen und Abbrechen auf Kreis und Kreuz; auf einer japanischen Disc steht die Zeile zu Beginn auf AN. CHEATS (AUS) fügt dem Pausenbildschirm ein Testmenü hinzu. WILDE DIGITATION (AN) lässt ein wildes Digimon, das schwächer ist als dein Partner, mitten im Kampf eine Stufe aufsteigen. SCHADENSFARBEN (AN) setzt einen Pfeil nach oben neben die Schadenszahl, wenn die Technik gegen das Ziel stark ist, und einen Pfeil nach unten, wenn es widersteht. WETTER (AN) zeigt Regen, Gewitter, Schneesturm, Nebel und Sandsturm auf den Außenbildschirmen. ALS ROOKIE LAUFEN (AUS) zeigt deinen Partner auf dem Feld als den Rookie, von dem seine Linie ausging, und wechselt für wilde Kämpfe in die echte Form.",
+      "BILDRATE ist AUTO, 60 oder 20. SCHRIFT ist NEU oder KLASSISCH; beide Chinesisch-Varianten haben nur NEU. SPRACHE ändert alle Texte auf einmal. SCHILDER wählt zwischen den Schildern wie im Original gezeichnet und ihren ÜBERSETZT-Fassungen."
     ]
   },
   "controls": {
@@ -115,7 +115,7 @@
     "title": "Der erste Tag deines Partners",
     "summary": "Ein kleiner Tagesplan für File Island.",
     "paragraphs": [
-      "Wähle den Partner mit Jijimons Fragen. Ein neues Spiel beginnt mit 20 Fleisch und 1000 Bits. Lerne Pflegeanzeigen, Inventar und nahe Dienste kennen, bevor du weiterziehst. Nimm Heilmittel mit und lass Platz für Funde.",
+      "Wähle den Partner mit Jijimons Fragen oder such ihn selbst aus, wenn du schon weißt, welchen du willst. Ein neues Spiel beginnt mit 20 Fleisch und 1000 Bits. Lerne Pflegeanzeigen, Inventar und nahe Dienste kennen, bevor du weiterziehst. Nimm Heilmittel mit und lass Platz für Funde.",
       "Füttere bei Hunger, erreiche Toiletten rechtzeitig und lass ihn schlafen. Lieblingsessen und Schlafzeiten stehen auf der Artseite. Trainiere nicht den ganzen Tag ohne Pflegekontrolle.",
       "Teste eine kurze Einheit und prüfe Werte und Müdigkeit. Erkunde, kehre zurück und speichere auf Karte. Entwicklung hängt auch von Gewicht und Pflege ab; wähle ein Ziel vor wahllosem Training."
     ]
@@ -141,7 +141,7 @@
     "paragraphs": [
       "Fünf Balken sitzen unten rechts bei der Uhr und beim Training: Zufriedenheit, Disziplin, Hunger, Toilette und Energie. Ein voller Balken bedeutet, dass alles gut ist; ein leerer, dass dieser Bedarf fällig ist. Das Zufriedenheitssymbol flackert in einem Lebensraum, den der Partner nicht mag. Die Uhr zeigt unter dem Zifferblatt auch die Stunde in Ziffern.",
       "Eine Blase über dem Partner nennt, was er braucht: hungrig, Toilette, schläfrig, müde, krank, verletzt, wenig KP oder wenig MP, beide unter 30 %. Eine Schimpfen-Blase erscheint, wenn Schimpfen verdient ist, nach verweigertem Futter oder kurz vor einem Missgeschick. Das rosa Quadrat-Abzeichen bedeutet, dass die Schnellpflege etwas anzubieten hat. Eine Fleisch-Blase über dem Bauern bedeutet, dass eine Ernte wartet.",
-      "Die Statusseite zeigt Zufriedenheit und Disziplin von 0 bis 100, Müdigkeit und den Virusbalken mit ihren Zahlen, die Pflegefehler der aktuellen Form und die gewonnenen Kämpfe. Das Pausenmenü zeigt KP und MP des Partners. In wilden Kämpfen hat jeder Gegner einen Lebensbalken mit seinen KP; Arena- und Story-Gegner nicht.",
+      "Die Statusseite zeigt Zufriedenheit und Disziplin von 0 bis 100, Müdigkeit und den Virusbalken mit ihren Zahlen, die Pflegefehler der aktuellen Form und die gewonnenen Kämpfe. Das Pausenmenü zeigt KP und MP des Partners. In wilden Kämpfen hat jeder Gegner einen Lebensbalken mit seinen KP; Arena- und Story-Gegner nicht. Der Reiter Eigenschaften im Statusmenü listet die passiven Eigenschaften der Formen auf, die dein Partner hatte, und die Seite Vorteile der Spieleransicht zeigt, was jedes Tamer-Level gibt.",
       "Bei aktivem GEFAHR-ALARM schwebt ein kleiner lila Teufel über einem wilden Digimon, das deutlich stärker ist als dein Partner: Seine KP × (Angriff + Verteidigung) betragen mindestens das 2,5-Fache der deines Partners. Er erscheint nur bei Digimon, die bei Berührung einen Kampf beginnen, nie bei Figuren, die nur reden, und nur solange du dich frei bewegen kannst. Er ist eine Warnung, kein Urteil."
     ]
   },
@@ -149,7 +149,7 @@
     "title": "Training im Fitnessstudio",
     "summary": "Zuwachs und tägliche Bedürfnisse ausgleichen.",
     "paragraphs": [
-      "Jedes Gerät trainiert einen Wert. Die Basiswerte unten sind die Grundwerte; Partner, Verbesserungen, Gegenstände und Trainingsergebnis können sie verändern. Intelligenztraining hat eigene Lernschwellen, getrennt vom Kampf.",
+      "Jedes Gerät trainiert einen Wert. Die Basiswerte unten sind die Grundwerte; Partner, Verbesserungen, Gegenstände und Trainingsergebnis können sie verändern. Intelligenztraining hat eigene Lernschwellen, getrennt vom Kampf. Angriff, Abwehr, Tempo und Köpfchen eines aufgezogenen Partners enden bei 999 (KP und MP bei 9999) bis Ultra und bei 1200 (12000) als Mega.",
       "Training verbraucht Zeit, Nahrung, Müdigkeit und Lebensdauer. Prüfe Hunger, Toilette und Schlaf vorher. Müde weiterzumachen kann Strafen auslösen; größere Zuwächse sind keine kostenlose Zeit.",
       "Jedes Studiomenü bietet auch Normales Training x5, das fünf gewöhnliche Einheiten mit Prüfungen dazwischen ausführt. Trainiere einzelne Einheiten, wenn du nahe einem Gewichts- oder Entwicklungsziel anhalten musst. Ruhe dich aus und erfülle Bedürfnisse vor einem neuen Block."
     ]
@@ -170,16 +170,19 @@
       "Lebensdauer und Leben",
       "Wiedergeburt",
       "Eier",
-      "Entwicklung bei Verlust eines Lebens"
+      "Entwicklung bei Verlust eines Lebens",
+      "Verstorbene Partner"
     ],
     "spoiler_paragraphs": [
-      3
+      3,
+      4
     ],
     "paragraphs": [
       "Ein Partner wird mit 408 Lebensstunden geboren. Geringe Zufriedenheit verkürzt sie, das Erreichen von Ultra gibt 96 Stunden dazu und Mega 120; manche Speisen geben mehr. Die rote Warnung im Entwicklungsfenster zeigt, wann das Leben vor einer Entwicklung endet. Ein Partner hat außerdem drei Leben im Kampf: Eine Niederlage kostet eines und schickt dich zurück in Jijimons Haus.",
       "Die Speichermaschine in Jijimons Haus hat für einen Partner ab Champion einen Eintrag Wiedergeburt. Sie fragt zweimal nach, kostet nichts und lässt den Partner gehen wie bei einem natürlichen Tod, sodass du das nächste Ei wählst. Der neue Partner behält die gelernten Techniken, deine Items, Bits und seinen Namen und erbt einen Anteil der Werte, der mit deinem Tamer-Level wächst. Betrug die Zufriedenheit 20 oder mehr, beginnt er mit Zufriedenheit und Disziplin bei 80, sonst bei 50.",
       "Nach einem natürlichen Tod oder einer Wiedergeburt wählst du das Ei; Quadrat wählt zufällig eines. Es gibt vier Eier mit NEUE DIGIMON aus und acht mit NEUE DIGIMON an: Die neuen schlüpfen als Pabumon, Pichimon, YukimiBotamon und Nyokimon. Ein Partner, der im Kampf oder an Krankheit ohne verbleibende Leben stirbt, bekommt ein zufälliges Ei.",
-      "Verliert ein Partner ein Leben und hat noch eines übrig, kann er sich in Jijimons Haus entwickeln. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon und Palmon werden zu 30 % zu Bakemon; VirusGreymon und Megadramon werden zu SkullGreymon und Kokatorimon wird zu Phoenixmon, zu 30 %; Angemon mit Disziplin unter 50 wird zu 50 % zu Devimon. Sind die Werte der neuen Form bereits erfüllt, gilt je 30 %: Greymon zu SkullGreymon, Meramon zu SkullMeramon, Mammothmon zu SkullMammothmon und Garudamon zu Phoenixmon. Die neuen Arten brauchen NEUE DIGIMON an."
+      "Verliert ein Partner ein Leben und hat noch eines übrig, kann er sich in Jijimons Haus entwickeln. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon und Palmon werden zu 30 % zu Bakemon; VirusGreymon und Megadramon werden zu SkullGreymon und Kokatorimon wird zu Phoenixmon, zu 30 %; Angemon mit Disziplin unter 50 wird zu 50 % zu Devimon. Sind die Werte der neuen Form bereits erfüllt, gilt je 30 %: Greymon zu SkullGreymon, Meramon zu SkullMeramon, Mammothmon zu SkullMammothmon und Garudamon zu Phoenixmon. Die neuen Arten brauchen NEUE DIGIMON an.",
+      "Stirbt ein Partner, behält das Spiel ihn. Nachts wartet sein Geist auf dem Overdell-Friedhof mit den Werten und Techniken, die er hatte; spricht man ihn an, beginnt ein Kampf ohne Flucht und ohne Items. Ihn zu besiegen bringt je nach seinem Level Bits und ab Champion Chips und gibt die Medaille Letzter Abschied. Ein Baby oder In-Training hinterlässt nichts. Jijimon führt ein Buch der Verstorbenen."
     ]
   },
   "hidden-mechanics": {
@@ -219,7 +222,7 @@
       2
     ],
     "paragraphs": [
-      "Mit NEUE DIGIMON an gibt es 291 Digimon aufzuziehen: die Originale, 175 aus anderen Digimon-Spielen für PlayStation und acht In-Training-Digimon, die für Horizon gezeichnet wurden. Eine fünfte Stufe, Mega, sitzt mit 54 Arten über Ultra. Jede Art hat hier ihre eigene Seite mit Voraussetzungen, Techniken, Lieblingsessen und Schlafzeiten.",
+      "Mit NEUE DIGIMON an gibt es 294 Digimon aufzuziehen: die Originale, 178 aus anderen Digimon-Spielen für PlayStation und acht In-Training-Digimon, die für Horizon gezeichnet wurden. Eine fünfte Stufe, Mega, sitzt mit 57 Arten über Ultra. Jede Art hat hier ihre eigene Seite mit Voraussetzungen, Techniken, Lieblingsessen und Schlafzeiten.",
       "Der Baum ist regelmäßig: Jedes In-Training-Digimon hat sechs Rookies, jeder Rookie mindestens vier Champions, jeder Champion mindestens zwei Ultras und jeder Ultra zwei Megas. Natürliche Entwicklung überspringt nie eine Stufe. Ein Mega verlangt neben seinen Voraussetzungen {mega_hours} Stunden als Ultra. Mit der Option aus gibt es nur die Originalarten und -wege; ein Partner einer neuen Art wird als ähnliche Originalart gezeigt und kehrt zurück, wenn du die Option wieder einschaltest.",
       "Zwei Bewohner können ein Digimon in eine andere Form umbauen: Guardromon in der Fabrikstadt und gelegentlich Andromon in File City. Ein Umbau ändert die Form und sonst nichts, ohne Wertezuwachs und ohne zusätzliche Lebenszeit, und jedes Digimon kann nur einmal in seinem Leben umgebaut werden. Ein Versuch kostet je nach Form 3000, 5000 oder 10000 Bits und gelingt mit 30 bis 50 % Wahrscheinlichkeit; manche Digimon haben außerdem eine Chance von 10 % auf eine Sonderform, und bei einem Fehlschlag ist die Gebühr verloren. Guardromon sagt, ob dein Partner umgebaut werden kann; Andromon bearbeitet nur Mamemon."
     ]
@@ -230,7 +233,7 @@
     "paragraphs": [
       "Die Tabelle zeigt Punkte je Antwortposition in Jijimons Quiz, in Spielreihenfolge. Punkte wählen Element, Attribut und Temperament; die Kombination bestimmt den Startpartner.",
       "Der höchste Gruppenwert gewinnt. Gleichstände bevorzugen die zuletzt unterstützende Antwort; unterstützt dieselbe Antwort beide, gewinnt der frühere Gruppeneintrag. Reihenfolge: Feuer, Eis, Natur, Luft; Impfstoff, Daten, Virus; Mutig, Ruhig, Listig.",
-      "Jijimon verrät deinen Partner noch nicht: Du siehst ihn erst beim Aufwachen neben dir. Einen Namen zu vergeben ist optional; die Dialoge verraten die Art nicht. Die Spalten gelten für NEUE DIGIMON ein und aus. Antworten, Punkte und Startpartner stehen im Spoiler unten."
+      "Jijimon fragt zuerst, ob du schon ein Digimon im Sinn hast. Wenn nicht, wählen die sieben Fragen für dich und er verrät deinen Partner nicht: Du siehst ihn erst beim Aufwachen neben dir. Wenn ja, lässt dich ein Karussell jeden Startpartner der Tabelle selbst wählen. Einen Namen zu vergeben ist optional; die Dialoge verraten die Art nicht. Die Spalten gelten für NEUE DIGIMON ein und aus. Antworten, Punkte und Startpartner stehen im Spoiler unten."
     ],
     "spoiler_paragraphs": [
       0,
@@ -246,7 +249,7 @@
       "Typen"
     ],
     "paragraphs": [
-      "Mit SCHNELLSTART beginnt ein Feldkampf, sobald du den Gegner berührst. R2 verdoppelt das Tempo jedes Kampfes. In wilden Kämpfen zeigt jeder Gegner einen Lebensbalken mit seinen KP. Nach einem Sieg kann jeder Wert anhand des stärksten Gegners wachsen, und die Itemliste eines Kampfes zeigt nur, was dort benutzt werden kann.",
+      "Mit SCHNELLSTART beginnt ein Feldkampf, sobald du den Gegner berührst. R2 verdoppelt das Tempo jedes Kampfes. In wilden Kämpfen zeigt jeder Gegner einen Lebensbalken mit seinen KP. Nach einem Sieg kann jeder Wert anhand des stärksten Gegners wachsen, und die Itemliste eines Kampfes zeigt nur, was dort benutzt werden kann. Jeder zehnte Techniktreffer ist kritisch und richtet die Hälfte mehr Schaden an, bei deinem Partner wie bei Gegnern; Finisher sind ausgenommen. Bei Regen, Gewitter, Schneesturm, Nebel oder Sandsturm trifft in Feldkämpfen ein Element 20 % stärker und ein anderes 20 % schwächer.",
       "Die Finisher-Anzeige füllt sich, während der Partner kämpft, schneller mit mehr Tempo. Ist sie voll, löst Quadrat den Finisher aus, und schnelles Drücken von L1 und R1 lädt ihn für bis zu doppelten Schaden auf. 179 Arten haben einen eigenen Finisher, auf jeder Stufe stärker; manche treffen alle Gegner auf einmal und einige lassen sich ausweichen. Ein Finisher kostet keine MP.",
       "Der Schaden einer Technik hängt von ihrer Reihe und vom Typ des getroffenen Digimon ab. In der Tabelle unten ist die Reihe die angreifende Technik und die Spalte der Verteidiger; eine leere Zelle ist normaler Schaden. Schmutz erhält von fast allem doppelten Schaden, und Finsternis und Licht sind stark gegeneinander."
     ]
@@ -256,7 +259,7 @@
     "summary": "Artenlisten, Spezialitätsplätze und Kandidatenwürfe.",
     "paragraphs": [
       "Eine normale gegnerische Technik wird durch Ausführen zum Kandidaten, auch ohne Treffer. Nach dem Kampf muss sie in der Artenliste stehen, eine passende Spezialität haben und unbekannt sein. Der erste passende Platz bestimmt den Wurf.",
-      "Intelligenz ändert diesen Kampfwurf nicht. Wiederholungen geben keine Zusatzwürfe. Bestehen mehrere Kandidaten, wird einer zufällig gewählt; die Prozentzahl garantiert keine endgültige Belohnung.",
+      "Intelligenz ändert diesen Kampfwurf nicht. Wiederholungen geben keine Zusatzwürfe. Bestehen mehrere Kandidaten, wird einer zufällig gewählt; die Prozentzahl garantiert keine endgültige Belohnung. Jede Lernchance nach dem Kampf ist 1,5-mal so hoch wie der Grundwert, höchstens 60 %.",
       "Intelligenztraining folgt anderen Regeln. Seiten zeigen Basis-MP vor Modifikatoren; Finisher kosten keine MP. Gleiche Namen behalten IDs, und artspezifische Finisher können Werte überschreiben.",
       "Jede aufziehbare Art hat eine verstärkte Technik, die auf ihrer Seite und mit einem Pfeil im Technikmenü markiert ist. Setzt dieser Partner sie ein, steigt ihre Stärke um ein Achtel plus 30 und sie kostet ein Viertel weniger MP; die Arttabellen zeigen bereits diese Werte. Die Verstärkung gilt auch für beide Kämpfer im VS-Modus und nie für Gegner."
     ]
@@ -320,7 +323,7 @@
     "paragraphs": [
       "Ein neues Spiel beginnt mit 20 Fleisch und 1000 Bits, und Fleisch kostet 30 Bits. Läden fragen mit einem Mengenfeld, wie viele du willst, und die Itembank zeigt das Symbol jedes Items. Im Kampf gewonnene Bits sind anderthalbmal so viele wie im Original.",
       "Monochromons Ladenjob ist eine Schicht von zwanzig Kunden, die mit der Anzeige deines Gewinns endet. Sobald er in der Stadt lebt, führt Tuskmon den Laden und bietet ein Tagesangebot, das du zweimal herunterhandeln kannst; ein gescheitertes Handeln schließt das Angebot bis morgen. Jeder Automat hat sein eigenes Sortiment: Pilze am Drachenaugensee, Fleisch in der Uralten Eisregion, Heilitems in der Zahnradsavanne und eine Verlosung für 1000 Bits im Tropischen Dschungel. Kartenläden verkaufen auch Karten.",
-      "Die Stellen am Boden, die ein Item verbergen, geben es einmal pro Spieltag. Auch Mojyamons Tausch gilt täglich; der Artikel über File City hat die Tabelle. Sukamon räumt für 1000 Bits jeden Haufen der Insel weg. Das Herrenhaus des Grauen Lords und das Eisheiligtum stehen jedem Partner offen, sobald ihr Digimon in der Stadt lebt."
+      "Die Stellen am Boden, die ein Item verbergen, geben es einmal pro Spieltag. Mojyamons Tausch gibt je ein Item und gilt auch täglich, bis auf einen, der nur einmal pro Spielstand möglich ist; der Artikel über File City hat die Tabelle. Sukamon räumt für 1000 Bits jeden Haufen der Insel weg. Das Herrenhaus des Grauen Lords und das Eisheiligtum stehen jedem Partner offen, sobald ihr Digimon in der Stadt lebt."
     ]
   },
   "extended-story": {
@@ -332,7 +335,7 @@
     "paragraphs": [
       "EXTRA-STORY, standardmäßig an, fügt eine zweite Geschichte neben der ursprünglichen hinzu: 69 neue Bildschirme, erreichbar von den Gebieten, die du schon kennst, und 22 neue Bewohner, womit es 72 für die Stadt gibt statt 50. Die ursprüngliche Geschichte, ihre Rekruten und ihr Ende bleiben unberührt.",
       "Neue Gebiete öffnen sich mit dem Fortschritt der Geschichte. Keine Entscheidung, die du triffst, schließt je einen Rekruten, einen Dienst oder einen Weg, also antworte, wie du willst. Schaltest du die Option in einem laufenden Spielstand ein, versetzt sie dich und deinen Partner in Jijimons Haus und behält alles, was du hattest; mit der Option aus sind die neuen Gebiete und Bewohner schlicht nicht da, und die Medaillen, die sie brauchen, sind ausgeblendet.",
-      "Das erste neue Gebiet, die Eisenhügel, erreicht man von der Zahnradsavanne, sobald der Weg nach Norden offen ist. Nach dem Ende wartet in der Anderen Dimension ein optionaler Kampf gegen BlackWarGreymon; der erste Sieg gibt einen Angriffs-Chip und einen Abwehr-Chip."
+      "Das erste neue Gebiet, die Eisenhügel, erreicht man von der Zahnradsavanne, sobald der Weg nach Norden offen ist. Nach dem Ende wartet in der Anderen Dimension ein optionaler Kampf gegen BlackWarGreymon; der erste Sieg gibt einen Angriffs-Chip und einen Abwehr-Chip. Nach dem Ende kann Jijimons Speichermaschine ein New Game+ starten, das deine Tabelle, Medaillen, Karten, gelernten Techniken, dein Tamer-Level und dein Aussehen behält; in diesem Durchgang bringt eine Zeile Zurückentwickeln den Partner in eine frühere Form. Angeworbene Bewohner warten außerdem abwechselnd dort, wo du sie angeworben hast, bereit für einen Rückkampf, der Bits und ein Item zahlt."
     ]
   },
   "curling": {
@@ -357,7 +360,7 @@
     ],
     "paragraphs": [
       "Das Album enthält die Originalkarten mit ihrer Originalgrafik und, mit NEUE KARTEN an, 240 neue, Nummern 66 bis 305. Es scrollt und zählt, was du hast, von 305 oder mit der Option aus von 65; sie blendet die neuen Karten überall aus und behält ihre Zähler. Du kannst bis zu 99 Exemplare einer Karte halten.",
-      "Kartenläden verkaufen ein Päckchen mit drei Karten für 500 Bits, und der Kartenautomat im Itemladen gibt eine Karte für 100. Ein Tagesschalter bietet sechs Karten am Tag an, je nach Seltenheit zwischen 50 und 5000 Bits, und kauft deine für die Hälfte. ShogunGekomon tauscht überzählige Karten gegen Verdienstpunkte, je nach Seltenheit 1 bis 100 pro Karte, und Verdienst gegen Items mit einem Mengenfeld: Eine Superheilung kostet 60, ein Super-Regen. 250 und ein Wertechip 800. Die Kartentauschs der Originalfiguren bleiben.",
+      "Kartenläden verkaufen ein Päckchen mit drei Karten für 500 Bits, und der Kartenautomat im Itemladen gibt eine Karte für 100. Ein Tagesschalter bietet sechs Karten am Tag an, je nach Seltenheit zwischen 50 und 5000 Bits, und kauft deine für die Hälfte. ShogunGekomon tauscht überzählige Karten gegen Verdienstpunkte, je nach Seltenheit 1 bis 100 pro Karte, und Verdienst gegen Items mit einem Mengenfeld: Eine Superheilung kostet 60, ein Super-Regen. 250 und ein Wertechip 800. Die Kartentauschs der Originalfiguren bleiben. Am Kartenautomaten im Itemshop kannst du auch Kartenduelle im Stil von Digital Card Battle spielen: Trainingsspiele auf drei Stufen, ein Übungsduell sowie benannte Rivalen und weitere Duellanten auf der Insel und in der Stadt.",
       "Zwei Karten sind besonders. Karte 0 gibt es beim ersten Besuch im Kartenladen der Zahnradsavanne, und Karte 65 kommt mit dem Ende."
     ]
   },
@@ -368,9 +371,9 @@
       2
     ],
     "paragraphs": [
-      "Die Medaillenseite liegt im Reiter Spieler des Pausenmenüs. Sie listet zuerst die Originalmedaillen; eine goldene Ecke markiert die sechs, die Horizon hinzufügt. Medaillen sind eine Aufzeichnung: Keine gibt ein Item, doch das Aufziehen aller Original-Digimon erhöht auch dein Tamer-Level, wie es immer war.",
+      "Die Medaillenseite liegt im Reiter Spieler des Pausenmenüs. Sie listet zuerst die Originalmedaillen; eine goldene Ecke markiert die, die Horizon hinzufügt. Medaillen sind eine Aufzeichnung: Keine gibt ein Item, doch das Aufziehen aller Original-Digimon erhöht auch dein Tamer-Level, wie es immer war.",
       "Eine Medaille, die etwas in den OPTIONEN Ausgeschaltetes braucht, ist ausgeblendet und kann währenddessen nicht verdient werden: Horizon-Meister mit NEUE DIGIMON aus, Horizon-Stadt mit EXTRA-STORY aus und Volle Sammlung mit NEUE KARTEN aus. Bereits verdiente Medaillen bleiben.",
-      "Originalmedaillen: die Klassen-, Versions-, Typ- und Spezialpokale der Arena, 100 Siege, Klassik-Techniken (die 57 Originaltechniken), Klassik-Meister (jedes Original-Digimon aufgezogen), Klassik-Gipfel (KP und MP 9999, die anderen Werte 999), Perfektes Curling, 100 Fische, Spiel beendet, Klassik-Stadt (50 Bewohner), Klassik-Sammlung (die Originalkarten), Maximale Bits (999999 Bits) und 10. Jubiläum (300 Tage seit Spielbeginn). Horizon-Medaillen: Curling-Legende (der Legenden-Cup), Horizon-Meister (jedes Digimon aufgezogen), Grenzbrecher (KP und MP 12000, die anderen Werte 1200), Horizon-Stadt (jeder Bewohner), Volle Sammlung (jede Karte) und Technikmeister (die Originaltechniken und 40 der neuen)."
+      "Originalmedaillen: die Klassen-, Versions-, Typ- und Spezialpokale der Arena, 100 Siege, Klassik-Techniken (die 57 Originaltechniken), Klassik-Meister (jedes Original-Digimon aufgezogen), Klassik-Gipfel (KP und MP 9999, die anderen Werte 999), Perfektes Curling, 100 Fische, Spiel beendet, Klassik-Stadt (50 Bewohner), Klassik-Sammlung (die Originalkarten), Maximale Bits (999999 Bits) und 10. Jubiläum (300 Tage seit Spielbeginn). Horizon-Medaillen: Curling-Legende (der Legenden-Cup), Horizon-Meister (jedes Digimon aufgezogen), Grenzbrecher (KP und MP 12000, die anderen Werte 1200), Horizon-Stadt (jeder Bewohner), Volle Sammlung (jede Karte) und Technikmeister (die Originaltechniken und 40 der neuen). Weitere Horizon-Medaillen: Meister-Tamer (Tamer-Level 10), Feld-Cups (alle acht Feld-Cups), Spezial-Cups (die sieben Spezial-Cups und die Cups Dunkelheit, Licht, Wasser, Waffe und Erde), Neuanfang (ein New Game+ beginnen), Zweite Reise (die Insel in einem New Game+ erneut retten), Letzter Abschied (den Geist eines verstorbenen Partners besiegen) und Kartenmeister (jeden Rivalen der Kartenduelle besiegen)."
     ]
   },
   "tamer-looks": {
