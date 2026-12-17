@@ -1510,10 +1510,17 @@ def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_di
     argv += ['--record'] if record else ['--jobs', str(derive_jobs(jobs))]
     for source in source_discs or []:
         argv += ['--source-disc', source]
-    # (PYTHONDONTWRITEBYTECODE: every module's source is opened, the record sees it; unbuffered: its lines as they come;
-    # UTF-8 mode: the logs' Spanish text on a console whose code page is not UTF-8)
-    env = dict(os.environ if release_env is None else release_env,
-               PYTHONDONTWRITEBYTECODE='1', PYTHONUNBUFFERED='1', PYTHONUTF8='1')
+    # (unbuffered: its lines as they come; UTF-8 mode: the logs' Spanish text on a console whose code page is not UTF-8)
+    env = dict(os.environ if release_env is None else release_env, PYTHONUNBUFFERED='1', PYTHONUTF8='1')
+    if record:
+        # The record sees every module's source being opened: a cached .pyc would hide it, so nothing is cached.
+        env['PYTHONDONTWRITEBYTECODE'] = '1'
+        env.pop('PYTHONPYCACHEPREFIX', None)
+    else:
+        # The ~500 worker processes would each compile the tools they import. Their compiled modules go to one folder
+        # of the build area, never into the tool tree (which stays as it was unpacked), and are shared by all workers.
+        env.pop('PYTHONDONTWRITEBYTECODE', None)
+        env['PYTHONPYCACHEPREFIX'] = os.path.join(root, 'build', '.pycache')
     if SCREEN is not None and not record:
         env['DERIVE_PROGRESS'] = '1'                   # what exactly it is doing, item by item (shown, not logged)
     # Packages replay in their private tree, independent of developer caches.
