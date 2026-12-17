@@ -1485,7 +1485,11 @@ def available_memory_mib():
     return None
 
 
-DERIVE_WORKER_MIB = 1024   # what one derive worker can need (measured: 3 GB of RAM at 16 workers is killed, 5 GB passes)
+# What one derive worker can need. Measured on a full build with 16 jobs: the whole process tree (steps, idle step processes
+# and workers, 82 processes under fork, 91 under spawn) peaked at 9.0 GB resident (7.9 GB shared pages counted once) with fork
+# and 9.6 GB (8.5 GB) with spawn, about 600 MiB per job, the largest single process 275 MiB; per-unit peaks 100-335 MiB.
+# 768 MiB per job leaves 28 % over the worst measured (older measure: 3 GB at 16 workers was killed, 5 GB passed).
+DERIVE_WORKER_MIB = 768
 
 
 def derive_jobs(jobs=None):
