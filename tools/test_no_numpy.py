@@ -90,7 +90,8 @@ assert not any(n == 'PIL' or n.startswith('PIL.') for n in sys.modules)
             (src / 'ETCNA').mkdir(parents=True)
             (src / 'ETCNA/TITLE256.TIM').write_bytes(tim(256, clut, [(x, y) for x in range(120) for y in range(241, 251) if (x + y) % 3]))
             (src / 'ETCNA/TITLE2.TIM').write_bytes(tim(240, clut))
-            result = subprocess.run([sys.executable, '-I', '-S', str(ROOT / 'tools/title_stamp.py'), str(out), '--extracted', str(src)],
+            bundle = Path(os.environ.get('DW_PLAYER_BUNDLE', str(ROOT)))
+            result = subprocess.run([sys.executable, '-I', '-S', str(bundle / 'tools/title_stamp.py'), str(out), '--extracted', str(src)],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             for name, size in (('TITLE256', 82464), ('TITLE2', 77344), ('TITLEW1', 54304), ('TITLEW2', 54304)):
