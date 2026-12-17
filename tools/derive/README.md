@@ -45,8 +45,9 @@ and `DERIVE_STEPS=serial`.
 
 The bytes, the manifest (its keys in build order) and each step's log are those
 of the one-step-at-a-time build, provided `AFTER` names every step whose files a
-step reads or writes. `WAITS` names a step whose files only a check reads (story
-measures species' `DIGI.DAT`): it orders the build without being a byte input,
+step reads or writes. `WAITS` names a step whose files only a check reads (storyheap
+measures the story's screens with species' `DIGI.DAT`; the story leaves that
+check to it, so it does not wait for species): it orders the build without being a byte input,
 which `tools/patcher/variantreuse.py` reads from `AFTER`. Only the
 `derive STEP:` lines come in the order the steps end. A new read of another
 step's file needs its `AFTER` entry; an audit hook that logs each step's opens,
