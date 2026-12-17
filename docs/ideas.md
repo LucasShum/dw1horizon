@@ -25,7 +25,7 @@ against, leave this list.
 | Evolve early on purpose (paid, through an NPC, or from the menu) once the requirements are met | 🎭 ⚖️ | Would satisfy both sides of the Rookie wait debate. |
 | Delay or block an evolution (an item, an NPC, or marking a route in the evolution chart) | 🎭 | Same mechanism as evolving early. |
 | Randomizer | 🆕 | A patcher option; large: what to randomize, and keeping the game completable. |
-| Unique finishers for the new Digimon | ✨ | Many imports reuse another Digimon's finisher; a lot of animation and effect work. |
+| Unique finishers for the new Digimon | ✨ | Many imports reuse another Digimon's finisher; a lot of animation and effect work. Players single out Tentomon, which still uses Palmon's finisher (2026-12-17). |
 | DarkSuperStarmon as an alternative Starmon evolution, with its own Battle/Machine/Fire identity | 🆕 | Once one of its Megas is in the game. |
 | Item icons in the Item Bank list | 🛠️ | The menu code is close to its size limit; needs measuring. |
 | Using a Portable Potty directly instead of the partner eating it | 🛠️ | Small. |
@@ -245,3 +245,5 @@ against, leave this list.
 | Make the tamer level rise more slowly (for example a level per Mega and fewer for Ultimates), now that it has more effects | ⚖️ 🎭 | Player suggestion (2026-12-14). Needs the tamer-level curve and its perks audited together. |
 | Give Megadramon and Gigadramon (and MetalGreymon Vaccine and Virus) different technique lists, for example fire against ice, or darkness against earth; Mega Digimon such as WarGreymon and MetalSeadramon also lack a stat-boosting technique | ⚖️ 🎭 | Player suggestions (2026-12-14 and 12-16). Needs a moveset review per species and a balance check. |
 | In the City menu, show what each resident does beside its prosperity number (for example Centaurmon opens a clinic, Biyomon improves the shop, Elecmon turns on the lights) | 🛠️ | Player suggestion (2026-12-14). Needs a short text per resident in every language and menu room. |
+| Shops keep the Buy or Sell list open after each purchase or sale, instead of going back to the Buy / Sell / Exit menu | 🛠️ | Player suggestion (2026-12-17). |
+| Hagurumon as a starter: its first technique costs a lot of MP, the early Native Forest bosses (Agumon) interrupt it, MP is hard to restore at the start, and it eats three pieces of meat | ⚖️ | Player suggestion (2026-12-17); needs a look at its starting technique and hunger. |
