@@ -73,8 +73,9 @@ def rot_of(v):
     return mmd.rot_matrix(*v[3:6])
 
 
-def world_rots(skel, pose):
-    """World rotation of every bone (bone 0 included: the entity's facing)."""
+def world_rots(skel, pose, bones=None):
+    """World rotation of every bone (bone 0 included: the entity's facing), or of the
+    given bones and their ancestors only (the others stay None)."""
     out = [None] * len(skel)
 
     def get(b):
@@ -83,7 +84,7 @@ def world_rots(skel, pose):
             par = skel[b][1]
             out[b] = m3mul(get(par), R) if par >= 0 else R
         return out[b]
-    for b in range(len(skel)):
+    for b in range(len(skel)) if bones is None else bones:
         get(b)
     return out
 
@@ -102,7 +103,7 @@ def world_pos(skel, pose):
     return [[get(b)[i][3] for i in range(3)] for b in range(len(skel))]
 
 
-def world_transform(skel, pose):
+def world_transform(skel, pose, bones=None):
     """World rotations and positions together, with the same sums as above.
 
     Retargeting with hips or chords needs both. Chaining an affine transform
@@ -125,7 +126,7 @@ def world_transform(skel, pose):
             rotations[b] = m3mul(parent, local)
             positions[b] = [sum((r[0] * v[6], r[1] * v[7], r[2] * v[8], origin[i]))
                             for i, r in enumerate(parent)]
-    for b in range(len(skel)):
+    for b in range(len(skel)) if bones is None else bones:
         get(b)
     return rotations, positions
 
@@ -216,17 +217,18 @@ def rest_pose(m, nb, slot=0):
 
 
 def transfer(src, src_type, slot, tgt_type, tgt_rest, bone_map, hips=None, root_scale=1.0,
-             ref_slot=0, layered=None):
+             ref_slot=0, layered=None, played=None):
     """Retargets one source slot. bone_map: {target bone: (source bone, weight)}.
     tgt_rest: target pose list (26 entries of 9 values) used as rest. hips: (target bone,
     source bone, k). layered(t) -> {target bone: 3x3 local rotation} for unmapped target
     bones (applied before the mapped children are solved), or None.
     Returns dict(rot={T: [(rx, ry, rz) per tick]}, hips=[(dx, dy, dz)], root=[(x, y, z)],
-    loop=loop sample, events=[...], n=ticks)."""
+    loop=loop sample, events=[...], n=ticks). played: this slot's play() result, when the
+    caller already has it (it is not modified)."""
     e = mmd.exe()
     snb, tnb = e.bone_count[src_type], e.bone_count[tgt_type]
     sskel, tskel = e.skeleton[src_type], e.skeleton[tgt_type]
-    smp, loop, events = play(src.anims.anims[src.anims.table[slot]], snb, slot)
+    smp, loop, events = played or play(src.anims.anims[src.anims.table[slot]], snb, slot)
     ref = rest_pose(src, snb, ref_slot)
     need_positions = hips is not None or any(isinstance(s, tuple) for s, _ in bone_map.values())
     Wref, Pref = world_transform(sskel, ref) if need_positions else (world_rots(sskel, ref), None)
@@ -242,6 +244,10 @@ def transfer(src, src_type, slot, tgt_type, tgt_rest, bone_map, hips=None, root_
     # including the previous Euler solution and any layered motion. Root travel
     # is accumulated separately. Bound this to 128 frames, within one slot.
     frame_cache = OrderedDict()
+    # Per tick only the source bones the map, chords and hips read (and their
+    # ancestors, computed on the way) are needed.
+    used = sorted({b for s, _ in bone_map.values() for b in (s if isinstance(s, tuple) else (s,))}
+                  | ({hips[1]} if hips else set()))
     for t, pose in enumerate(smp):
         p0 = [list(v) for v in pose]
         root = p0[0][6:9]
@@ -260,7 +266,7 @@ def transfer(src, src_type, slot, tgt_type, tgt_rest, bone_map, hips=None, root_
                 out['hips'].append(position)
             out['root'].append(tuple(root_scale * x for x in root))
             continue
-        Ws, Ps = world_transform(sskel, p0) if need_positions else (world_rots(sskel, p0), None)
+        Ws, Ps = world_transform(sskel, p0, used) if need_positions else (world_rots(sskel, p0, used), None)
         Wt = [None] * tnb
         for b in order:
             par = tskel[b][1]
@@ -273,7 +279,7 @@ def transfer(src, src_type, slot, tgt_type, tgt_rest, bone_map, hips=None, root_
                     D = scale_rot(m3mul(Ws[s], inverse_ref[s]), w)
                 Wt[b] = m3mul(D, Wt_rest[b])
                 L = m3mul(m3t(Wp), Wt[b])
-                eul = mmd.matrix_euler(L, prev[b])
+                eul = mmd.matrix_euler_floats(L, prev[b])
                 prev[b] = eul
                 out['rot'][b].append(tuple(eul))
             else:

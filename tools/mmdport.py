@@ -427,7 +427,7 @@ class Layer:
     def eulers(self, t):
         out = {}
         for b, q in self.quats(t).items():
-            e = mmd.matrix_euler(mmd.quat_matrix(q), self.prev.get(b))
+            e = mmd.matrix_euler_floats(mmd.quat_matrix(q), self.prev.get(b))
             self.prev[b] = e
             out[b] = [round(x) for x in e]
         return out
@@ -507,10 +507,12 @@ def build_partner(model, spec, out_mmd, out_tex, workdir, log=print):
             base.anims.table += [None] * (s + 1 - len(base.anims.table))
             base.anims.table[s] = cache[idx]
             continue
-        smp_src, src_loop, _ = retarget.play(src.anims.anims[idx], e.bone_count[src_t], ss)
+        played = retarget.play(src.anims.anims[idx], e.bone_count[src_t], ss)
+        smp_src, src_loop, _ = played
         lay = layer.for_slot(len(smp_src), src_loop) if layer and (layer.slots is None or s in layer.slots) else None
         r = retarget.transfer(src, src_t, ss, typ, trest, bone_map, hips, spec.get('root_scale', 1.0),
-                              num(spec.get('ref_slot', 0)), layered=lay.matrices if lay else None)
+                              num(spec.get('ref_slot', 0)), layered=lay.matrices if lay else None,
+                              played=played)
         smp = []
         for t in range(r['n']):
             pose = [list(v) for v in trest]

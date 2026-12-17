@@ -43,7 +43,7 @@ def _pi(p):
     return (16 * atan_inv(5) - 4 * atan_inv(239)) >> 32
 
 
-def _sincos(r, p):
+def _sincos_taylor(r, p):
     """(sin r, cos r) * 2^p for r = R / 2^p, |r| <= ~0.8 (Taylor)."""
     one = 1 << p
     s, c = r, one
@@ -58,7 +58,7 @@ def _sincos(r, p):
     return s, c
 
 
-def _atan_small(t, p):
+def _atan_taylor(t, p):
     """atan(t) * 2^p for t = T / 2^p, 0 <= t <= 1: halved until small (atan t = 2 atan(t / (1 + sqrt(1 + t^2)))),
     then Taylor."""
     one = 1 << p
@@ -73,6 +73,59 @@ def _atan_small(t, p):
         k += 2
         s += term // k
     return s << halvings
+
+
+# Table-based reduction: the argument is split as c + d, c the nearest multiple of 1/2^STEP, so the series above
+# only runs on a small |d| (a few terms instead of tens). The tables hold sin, cos and atan of every c at TABLE_P bits
+# (made once, by the series above); a call that needs more bits than they hold takes the series alone. Either way the
+# value is within a few units of 2^-P of the exact one (far inside SLACK), so _round picks the same double.
+TABLE_P = 384
+_SC_STEP, _AT_STEP = 7, 8
+
+
+def _sincos_table():
+    out = {}
+    for j in range(-((4 << _SC_STEP) // 5) - 2, ((4 << _SC_STEP) // 5) + 3):   # |c| <= ~0.8
+        out[j] = _sincos_taylor(j << (TABLE_P - _SC_STEP), TABLE_P)
+    return out
+
+
+def _atan_table():
+    return [_atan_taylor(j << (TABLE_P - _AT_STEP), TABLE_P) for j in range((1 << _AT_STEP) + 1)]
+
+
+_SC = _sincos_table()
+_AT = _atan_table()
+
+
+def _sincos(r, p):
+    """(sin r, cos r) * 2^p for r = R / 2^p, |r| <= ~0.8: sin(c + d), cos(c + d) from the table's c."""
+    if p > TABLE_P - 16:
+        return _sincos_taylor(r, p)
+    sh = p - _SC_STEP
+    j = (r + (1 << (sh - 1))) >> sh                 # c = j / 2^STEP, |d| <= 2^-(STEP+1)
+    sc, cc = _SC[j]
+    k = TABLE_P - p
+    sc, cc = sc >> k, cc >> k
+    sd, cd = _sincos_taylor(r - (j << sh), p)
+    return (sc * cd + cc * sd) >> p, (cc * cd - sc * sd) >> p
+
+
+def _atan_small(t, p):
+    """atan(t) * 2^p for t = T / 2^p, 0 <= t <= 1: atan c + atan((t - c) / (1 + t c)) from the table's c."""
+    if p > TABLE_P - 16:
+        return _atan_taylor(t, p)
+    sh = p - _AT_STEP
+    j = (t + (1 << (sh - 1))) >> sh                 # c = j / 2^STEP, |u| <= 2^-(STEP+1)
+    c = j << sh
+    n = t - c
+    u = (abs(n) << p) // ((1 << p) + (t * c >> p))
+    s, term, u2, k = u, u, u * u >> p, 1
+    while term:
+        term = -(term * u2 >> p)
+        k += 2
+        s += term // k
+    return (_AT[j] >> (TABLE_P - p)) + (s if n >= 0 else -s)
 
 
 def _atan_frac(n, d, p):

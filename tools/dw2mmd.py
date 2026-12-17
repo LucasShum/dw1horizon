@@ -634,14 +634,20 @@ def load(code, scale=None, height=None, maxp=MAX_PALETTES, log=print):
     flat = bytearray(idx.astype(np.uint8).tobytes())
     # animations
     anims = {}
+    converted = {}             # (bank, bone, key) -> (q, t, s): a key is read and decomposed once
     def convert_frames(an):
         frames = []
         for f in range(len(an.frames)):
             fr = []
             for b in range(B):
-                rot, t = key(an, f, b)
-                q, s = decompose(rot)
-                fr.append((tuple(float(x) for x in q), tuple(float(x) * S for x in t), tuple(float(x) for x in s)))
+                k = (an.bank, b, an.frames[f][b])
+                e = converted.get(k)
+                if e is None:
+                    rot, t = key(an, f, b)
+                    q, s = decompose(rot)
+                    e = converted[k] = (tuple(float(x) for x in q), tuple(float(x) * S for x in t),
+                                        tuple(float(x) for x in s))
+                fr.append(e)
             frames.append(fr)
         return frames
     for an in m.animations:
@@ -704,9 +710,17 @@ def reparent(model, child, parent, log=print):
     q, t, _ = local(p.get('rest', mmdport.IDENTITY_Q), p['offset'], (1, 1, 1), c.get('rest', mmdport.IDENTITY_Q),
                     c['offset'], (1, 1, 1))
     c['rest'], c['offset'], c['parent'] = q, t, parent
+    done = {}
+
     def edit(frames):
+        # A frame repeats the keys of other frames and animations: each pair is solved once, on its
+        # exact values (a negative zero included).
         for f in frames:
-            f[child] = local(*f[parent], *f[child])
+            pair = (*f[parent], *f[child])
+            key = struct.pack('<20d', *(x for part in pair for x in part))
+            if key not in done:
+                done[key] = local(*pair)
+            f[child] = done[key]
         return frames
     for a in model.anims.values():
         a.map_frames(edit)

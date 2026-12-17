@@ -153,14 +153,20 @@ def _face_pixels(p):
     return out
 
 
-def _pack_shrunk(prims, fps, src, f, newuvs, page):
+def _all_islands(prims, fps):
+    """Every face's UV island with its union mask: [(faces, (x0, y0, mask))]."""
+    import dw2mmd
+    return [(grp, dw2mmd._union_mask([fps[i] for i in grp])) for grp in dw2mmd._islands(fps, list(range(len(prims))))]
+
+
+def _pack_shrunk(prims, fps, src, f, newuvs, page, islands=None):
     """repack_page's last resort: every UV island scaled by f (nearest texel, one texel of border) and packed
-    again from scratch, largest first. Fills `page` and `newuvs`; False when it does not fit."""
+    again from scratch, largest first. Fills `page` and `newuvs`; False when it does not fit. islands:
+    _all_islands(prims, fps), when the caller has it (it is not modified)."""
     import numeric as np
     import dw2mmd
     items = []
-    for grp in dw2mmd._islands(fps, list(range(len(prims)))):
-        X0, Y0, M = dw2mmd._union_mask([fps[i] for i in grp])
+    for grp, (X0, Y0, M) in islands if islands is not None else _all_islands(prims, fps):
         h, w = M.shape
         nh, nw = max(1, math.ceil(h * f)), max(1, math.ceil(w * f))
         sy = np.minimum(h - 1, ((np.arange(nh) + 0.5) / f).astype(int))
@@ -223,14 +229,15 @@ def repack_page(prims, pix, log=print):
     occ = np.zeros((128, 256), bool)
     page = src[:128].copy()
     newuvs = {}
+    moved = set(crossing)
     for i, (x0, y0, m) in enumerate(fps):
-        if i not in set(crossing):
+        if i not in moved:
             occ[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] |= m
     if not pack(items, occ, page, newuvs):
         log('  texture: free texels too scattered, every island packed again from scratch')
         items = []
-        for grp in dw2mmd._islands(fps, list(range(len(prims)))):
-            M = dw2mmd._union_mask([fps[i] for i in grp])
+        islands = _all_islands(prims, fps)
+        for grp, M in islands:
             if M[2].shape[0] > 128:
                 items += [([i], fps[i]) for i in grp]
             else:
@@ -246,7 +253,7 @@ def repack_page(prims, pix, log=print):
             for f in (0.9, 0.8, 0.7, 0.6, 0.5, 0.45):
                 page = np.zeros((128, 256), np.uint8)
                 newuvs = {}
-                if _pack_shrunk(prims, fps, src, f, newuvs, page):
+                if _pack_shrunk(prims, fps, src, f, newuvs, page, islands):
                     log(f'  texture: used texels exceed the 256x128 slot: every island shrunk to x{f}')
                     ok = True
                     break
@@ -409,15 +416,25 @@ def load(name, height=600.0, fps=30.0, maxp=MAX_PALETTES, quad_angle=8.0, normal
         n = sum(merge_normals(b, normal_angle) for b in bones)
         log(f'  {n} normals merged into one within {normal_angle} degrees')
     anims = {}
+    from dw3.pose import _sample, _rotation, rotation_key
+    poses = {}                 # timeline frame -> the bones' (q, t, s): every animation samples the one timeline
+    def pose(f):
+        # local_trs on plain values: the same floats, without arrays
+        row = []
+        for b in m.bones:
+            k = rotation_key(_sample(b.rotation, f))
+            R = _rotation(*k)
+            row.append((mmdport.quat_of_matrix((R[0:3], R[3:6], R[6:9])),
+                        tuple(x * S for x in _sample(b.translation, f)),
+                        tuple(v / 4096 for v in _sample(b.scale, f))))
+        return row
     def convert_frames(a):
         frames = []
         for f in timeline_frames(a):
-            row = []
-            for b in m.bones:
-                t, R, s = local_trs(b, f)
-                row.append((mmdport.quat_of_matrix(R.tolist()), tuple(float(x) * S for x in t),
-                            tuple(float(x) for x in s)))
-            frames.append(row)
+            row = poses.get(f)
+            if row is None:
+                row = poses[f] = pose(f)
+            frames.append(list(row))
         return frames
     for a in m.animations:
         anims[f'anim_{a.slot:02d}'] = mmdport.Anim(lambda a=a: convert_frames(a), fps, bool(a.loop))

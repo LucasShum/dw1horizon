@@ -157,14 +157,21 @@ def load(fid, log=print, max_palettes=16):
                           verts=[tuple(v) for v in b.mesh.vertices], norms=[tuple(n) for n in b.mesh.normals],
                           prims=prims))
     anims = {}
+    quats = {}                 # rotation key -> quaternion (bone rotations repeat across frames)
+    offsets = [[float(v) for v in b.offset] for b in m.bones]
+    rotation_key, rotation = dcb.pose.rotation_key, dcb.pose._rotation
     def convert_frames(fr):
+        # dcb.pose.local_trs on plain values: the same floats, without an array per bone and frame
         frames = []
-        for f in fr:
+        for f in fr.tolist():
             row = []
-            for i, b in enumerate(m.bones):
-                t, R, s = dcb.pose.local_trs(b, f[i])        # R = Ry·Rx·Rz (the card game's order)
-                row.append((mmdport.quat_of_matrix(R.tolist()), tuple(float(x) for x in t),
-                            tuple(float(x) for x in s)))
+            for off, ch in zip(offsets, f):
+                k = rotation_key(ch[:3])                    # R = Ry·Rx·Rz (the card game's order)
+                q = quats.get(k)
+                if q is None:
+                    q = quats[k] = mmdport.quat_of_matrix(rotation(*k))
+                row.append((q, (off[0] + ch[3], off[1] + ch[4], off[2] + ch[5]),
+                            (ch[6] / 4096, ch[7] / 4096, ch[8] / 4096)))
             frames.append(row)
         return frames
     for aid, raw in sorted(m.animations.items()):
