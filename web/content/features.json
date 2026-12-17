@@ -1150,7 +1150,24 @@
   },
   {
    "slug": "weather",
-   "media": [],
+   "media": [
+    {
+     "type": "image",
+     "src": "media/clips/weather-en.jpg",
+     "alt": {
+      "en": "Rain falling on File City while Agumon and the tamer walk",
+      "es": "Lluvia cayendo sobre File City mientras Agumon y el tamer caminan",
+      "pt-br": "Chuva caindo sobre File City enquanto Agumon e o domador caminham",
+      "fr": "La pluie tombe sur File City pendant qu'Agumon et le dresseur marchent",
+      "de": "Regen fällt auf File City, während Agumon und der Tamer laufen",
+      "it": "Pioggia su File City mentre Agumon e il tamer camminano",
+      "ja": "アグモンとテイマーが歩くファイルシティに降る雨",
+      "ca": "Pluja caient sobre File City mentre Agumon i el tamer caminen",
+      "zh-hans": "雨落在文件城上，亚古兽和驯兽师正在行走",
+      "id": "Hujan turun di File City saat Agumon dan tamer berjalan"
+     }
+    }
+   ],
    "en": {
     "title": "Weather on the island",
     "body": "Rain, storms, blizzards, mist and sandstorms fall on outdoor screens, following each area's climate. Each brings a wild visitor that only fights if you walk into it, and in field battles it makes one element hit 20% harder and another 20% weaker. A WEATHER switch in OPTIONS turns it off."
@@ -1258,7 +1275,27 @@
   },
   {
    "slug": "duels",
-   "media": [],
+   "media": [
+    {
+     "type": "image",
+     "src": {
+      "en": "media/clips/duel-en.jpg",
+      "es": "media/clips/duel-es.jpg"
+     },
+     "alt": {
+      "en": "A card duel: your hand of Rookie cards against the rival's Digimon",
+      "es": "Un duelo de cartas: tu mano de cartas Novato contra el Digimon del rival",
+      "pt-br": "Um duelo de cartas: sua mão de cartas Rookie contra o Digimon do rival",
+      "fr": "Un duel de cartes : ta main de cartes Rookie face au Digimon du rival",
+      "de": "Ein Kartenduell: deine Rookie-Karten gegen das Digimon des Rivalen",
+      "it": "Un duello di carte: la tua mano di carte Rookie contro il Digimon del rivale",
+      "ja": "カードデュエル。手札のRookieカードとライバルのデジモン",
+      "ca": "Un duel de cartes: la teva mà de cartes Rookie contra el Digimon del rival",
+      "zh-hans": "卡片对决：你手中的成长期卡牌对阵对手的数码兽",
+      "id": "Duel kartu: kartu Rookie di tanganmu melawan Digimon rival"
+     }
+    }
+   ],
    "en": {
     "title": "Card duels",
     "body": "At the card dispenser in the item shop you can play Digital Card Battle-style duels: eight named rivals with their own decks, twenty-two more duellists around the island and the city, training games at three levels and a practice duel. Beat every rival to earn the Card Master medal."
@@ -1346,7 +1383,27 @@
   },
   {
    "slug": "newgame",
-   "media": [],
+   "media": [
+    {
+     "type": "image",
+     "src": {
+      "en": "media/clips/look-en.jpg",
+      "es": "media/clips/look-es.jpg"
+     },
+     "alt": {
+      "en": "The Look page: dressing the tamer with skin, hair, cap, shirt, trousers, shoes and backpack",
+      "es": "La página Aspecto: vestir al tamer con piel, pelo, gorra, camiseta, pantalón, zapatos y mochila",
+      "pt-br": "A página Visual: vestir o domador com pele, cabelo, boné, camisa, calça, sapatos e mochila",
+      "fr": "La page Apparence : habiller le dresseur (peau, coiffure, casquette, haut, pantalon, chaussures, sac)",
+      "de": "Die Look-Seite: den Tamer mit Haut, Haar, Mütze, Hemd, Hose, Schuhen und Rucksack einkleiden",
+      "it": "La pagina Aspetto: vestire il tamer con pelle, capelli, cappello, maglia, pantaloni, scarpe e zaino",
+      "ja": "見た目ページ。肌・髪・帽子・シャツ・ズボン・靴・リュックを選ぶ",
+      "ca": "La pàgina Aspecte: vestir el tamer amb pell, cabell, gorra, samarreta, pantalons, sabates i motxilla",
+      "zh-hans": "外观页面：为驯兽师选择肤色、发型、帽子、上衣、裤子、鞋子和背包",
+      "id": "Halaman Penampilan: mendandani tamer dengan kulit, rambut, topi, baju, celana, sepatu, dan ransel"
+     }
+    }
+   ],
    "en": {
     "title": "Your tamer, your next run",
     "body": "A Look page lets you dress your tamer: boy or girl, skin, hair, face, clothes and backpack in many colours. You choose it in Jijimon's scene when a game starts, where you can also pick your starter from a carousel of 3D models if you already have one in mind. Once the island is saved, Jijimon's save machine starts New Game+ and keeps your chart, medals, cards, learned techniques, tamer level and look."
