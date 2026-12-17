@@ -130,6 +130,13 @@ class Ctx:
             self.note_inputs(*rec)
 
 
+# A spawned step process (where fork is not safe: runner.start_method) finds Ctx by its module's name; run as
+# `python -m tools.derive`, this module is __main__, which a spawned process does not import.
+if __name__ == '__main__':
+    sys.modules.setdefault('tools.derive.__main__', sys.modules[__name__])
+    Ctx.__module__ = 'tools.derive.__main__'
+
+
 def _facts(a, out, need=True):
     if getattr(a, 'facts', None):
         return F.load(a.facts)
