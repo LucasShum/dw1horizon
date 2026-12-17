@@ -153,14 +153,20 @@ def _face_pixels(p):
     return out
 
 
-def _pack_shrunk(prims, fps, src, f, newuvs, page):
+def _all_islands(prims, fps):
+    """Every face's UV island with its union mask: [(faces, (x0, y0, mask))]."""
+    import dw2mmd
+    return [(grp, dw2mmd._union_mask([fps[i] for i in grp])) for grp in dw2mmd._islands(fps, list(range(len(prims))))]
+
+
+def _pack_shrunk(prims, fps, src, f, newuvs, page, islands=None):
     """repack_page's last resort: every UV island scaled by f (nearest texel, one texel of border) and packed
-    again from scratch, largest first. Fills `page` and `newuvs`; False when it does not fit."""
+    again from scratch, largest first. Fills `page` and `newuvs`; False when it does not fit. islands:
+    _all_islands(prims, fps), when the caller has it (it is not modified)."""
     import numeric as np
     import dw2mmd
     items = []
-    for grp in dw2mmd._islands(fps, list(range(len(prims)))):
-        X0, Y0, M = dw2mmd._union_mask([fps[i] for i in grp])
+    for grp, (X0, Y0, M) in islands if islands is not None else _all_islands(prims, fps):
         h, w = M.shape
         nh, nw = max(1, math.ceil(h * f)), max(1, math.ceil(w * f))
         sy = np.minimum(h - 1, ((np.arange(nh) + 0.5) / f).astype(int))
@@ -223,14 +229,15 @@ def repack_page(prims, pix, log=print):
     occ = np.zeros((128, 256), bool)
     page = src[:128].copy()
     newuvs = {}
+    moved = set(crossing)
     for i, (x0, y0, m) in enumerate(fps):
-        if i not in set(crossing):
+        if i not in moved:
             occ[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] |= m
     if not pack(items, occ, page, newuvs):
         log('  texture: free texels too scattered, every island packed again from scratch')
         items = []
-        for grp in dw2mmd._islands(fps, list(range(len(prims)))):
-            M = dw2mmd._union_mask([fps[i] for i in grp])
+        islands = _all_islands(prims, fps)
+        for grp, M in islands:
             if M[2].shape[0] > 128:
                 items += [([i], fps[i]) for i in grp]
             else:
@@ -246,7 +253,7 @@ def repack_page(prims, pix, log=print):
             for f in (0.9, 0.8, 0.7, 0.6, 0.5, 0.45):
                 page = np.zeros((128, 256), np.uint8)
                 newuvs = {}
-                if _pack_shrunk(prims, fps, src, f, newuvs, page):
+                if _pack_shrunk(prims, fps, src, f, newuvs, page, islands):
                     log(f'  texture: used texels exceed the 256x128 slot: every island shrunk to x{f}')
                     ok = True
                     break

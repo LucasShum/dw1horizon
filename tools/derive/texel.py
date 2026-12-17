@@ -5,7 +5,9 @@ import math
 from .arraymath import Array, bool_
 
 
-@lru_cache(maxsize=512)
+# A DW2/DW3 texture repack measures a model's primitives more than once: room
+# for all of one model's (up to about 1300).
+@lru_cache(maxsize=4096)
 def _footprint(uvs):
     x0 = math.floor(min(p[0] for p in uvs)); y0 = math.floor(min(p[1] for p in uvs))
     x1 = math.floor(max(p[0] for p in uvs)); y1 = math.floor(max(p[1] for p in uvs))
