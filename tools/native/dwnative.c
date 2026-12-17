@@ -937,6 +937,9 @@ PyInit_dwnative(void)
         for (int i = 0; i < 9; i++) S(s_ch[i], ch[i]);
     }
 #undef S
+#ifdef DW_SOURCE_HASH
+    PyModule_AddStringConstant(m, "SOURCE_HASH", DW_SOURCE_HASH);   /* tools/derive/crmath.py source_hash() at build */
+#endif
     PyModule_AddIntConstant(m, "SUM_VERSION", PY_VERSION_HEX >= 0x030E0000 ? 314 : 312);
     return m;
 }

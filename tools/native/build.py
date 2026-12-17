@@ -30,7 +30,9 @@ def main():
     a = ap.parse_args()
     inc = a.include or [sysconfig.get_paths()['include']]
     out = os.path.join(a.out, 'dwnative' + sysconfig.get_config_var('EXT_SUFFIX'))
-    cmd = [a.cc, *FLAGS, *a.extra, *('-I' + i for i in inc), *(os.path.join(HERE, s) for s in SOURCES), '-o', out, '-lm']
+    sys.path.insert(0, TOOLS)
+    from derive.crmath import source_hash
+    cmd = [a.cc, *FLAGS, '-DDW_SOURCE_HASH="%s"' % source_hash(TOOLS), *a.extra, *('-I' + i for i in inc), *(os.path.join(HERE, s) for s in SOURCES), '-o', out, '-lm']
     print(' '.join(cmd))
     subprocess.check_call(cmd)
     print(out)
