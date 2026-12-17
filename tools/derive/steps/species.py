@@ -293,12 +293,26 @@ def outputs(ctx):
     return [('DIGI.DAT', 'DIGI.DAT'), ('ALLTIM.TIM', 'CHDAT/ALLTIM.TIM'), ('species', None), ('derived/species.env', None)]
 
 
+@contextlib.contextmanager
+def no_new_screens():
+    """rule: the species read no map. The finishers' names are fitted by the executable's text bank (exe_bank), whose
+    tools/dws/backend loads the new screens of SCREEN_CONTENT (the maps step's folder) when it is imported: without the
+    variable it loads none, as a clean build always did (the maps step came later), whether or not the maps step, which
+    may run side by side with this one (schedule.py), has written them yet."""
+    saved = os.environ.pop('SCREEN_CONTENT', None)
+    try:
+        yield
+    finally:
+        if saved is not None:
+            os.environ['SCREEN_CONTENT'] = saved
+
+
 def build(ctx):
     env = ctx.env
     sel = env.get('SPECIES') or ('' if env.get('IMPORTS', '1') == '0' else DEFAULT_SELECTION)
     log = io.StringIO()
     ctx.pin_notes = []
-    with ctx.calling(), species_tools() as S, contextlib.redirect_stdout(log):
+    with ctx.calling(), no_new_screens(), species_tools() as S, contextlib.redirect_stdout(log):
         S.configure(env, **settings(ctx))
         for name in providers(env):
             p = PROVIDERS[name](S)

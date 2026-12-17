@@ -263,6 +263,9 @@ def _worker(conn, once, spawned):
     once: one unit and out (forked workers: a fresh process per unit); else until it receives None."""
     if spawned:
         _spawned()
+    if os.name == 'posix':           # (a step's process stops its workers with SIGTERM: they end there, schedule.py)
+        import signal
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
     while True:
         try:
             task = conn.recv()
@@ -328,6 +331,13 @@ def group_waits(units):
     return waits
 
 
+# The job budget concurrent steps share (derive build --jobs N with steps side by side, schedule.py): a semaphore of N
+# tokens. A step's process holds one token for itself (its scheduler took it), which its first unit worker uses while
+# the step waits; every further worker takes one more and gives it back when it ends. None: a step alone, ctx.jobs.
+_budget = None
+BUDGET_POLL = 0.05         # seconds between two looks at the budget while a unit is ready and no token is free
+
+
 def run_units(ctx, units):
     """Runs a step's units -> [Done] in the units' order, whatever order they finished in.
 
@@ -354,10 +364,10 @@ def run_units(ctx, units):
     waits = group_waits(units)
     results = [None] * len(units)
 
-    def ready():
+    def ready(pop=True):
         for k, i in enumerate(todo):
             if all(results[j] is not None for j in waits[i]):
-                return todo.pop(k)
+                return todo.pop(k) if pop else i
         return None
 
     if ctx.jobs <= 1 or strict() or ctx.record or len(units) <= 1:
@@ -386,12 +396,19 @@ def run_units(ctx, units):
     busy = {}                  # connection -> (process, unit index)
     idle = []                  # spawned workers waiting for a unit: (process, connection)
     procs = []
+    extra = 0                  # tokens of the shared budget (_budget) held besides this step's own, one per worker
     try:
         while todo or busy:
+            starved = False        # a unit could start but the budget has no token free: look again soon
             while todo and len(busy) < ctx.jobs:
-                i = ready()
-                if i is None:          # all remaining units wait for a writer still running
+                if ready(pop=False) is None:   # all remaining units wait for a writer still running
                     break
+                if _budget is not None and len(busy) >= 1 + extra:
+                    if not _budget.acquire(False):
+                        starved = True
+                        break
+                    extra += 1
+                i = ready()
                 if idle:
                     p, c = idle.pop()
                 else:
@@ -402,7 +419,7 @@ def run_units(ctx, units):
                     procs.append(p)
                 c.send((units[i].fn, units[i].args, _label(units[i], i, len(units))))
                 busy[c] = (p, i)
-            for c in wait(list(busy)):
+            for c in wait(list(busy), BUDGET_POLL if starved else None):
                 p, i = busy[c]
                 try:
                     res = c.recv()
@@ -424,12 +441,16 @@ def run_units(ctx, units):
                     c.close(); p.join()
                 else:
                     idle.append((p, c))
+                if extra > max(0, len(busy) - 1):    # (its token back to the budget: another step may need it)
+                    _budget.release(); extra -= 1
         for p, c in idle:               # (spawned workers: no more units)
             c.send(None); c.close()
         for p, c in idle:
             p.join(10)
         return results
     finally:
+        for _ in range(extra):
+            _budget.release()
         for p in procs:                 # (after a failure, the units still running are stopped)
             if p.is_alive():
                 p.terminate()
