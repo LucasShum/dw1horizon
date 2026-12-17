@@ -31,17 +31,17 @@
  ],
  "s049.sec81.u12": "Só meio dia. Seu salário aumenta com as vendas. Você entende a língua, e eu tenho a sensação de que você tem um talento para isso.",
  "s049.sec81.u13": "Hmm. Não me culpe se perder dinheiro...",
- "s049.sec81.u14": "Não se preocupe com isso. Aconteça o que acontecer, aprenderei algo com isso. São cerca de oito horas. Você vai fazer isso?",
+ "s049.sec81.u14": "Não se preocupe com isso. Preciso de 2560 Bits de lucro e, aconteça o que acontecer, aprenderei algo. São cerca de oito horas. Você vai fazer isso?",
  "s049.sec81.u15": "Entendo... isso não pode ser evitado. Quando tiver tempo, volte.",
  "s049.sec81.u16": "Topa o trabalho de meio período?",
  "s049.sec82.u0": "Bem, estamos apenas passando da metade do caminho.",
- "s049.sec82.u1": "Do jeito que as coisas estão indo... podemos não ter lucro. Continue.",
- "s049.sec82.u2": "Bem, as vendas estão indo bem. Afinal de contas, podemos lucrar.",
+ "s049.sec82.u1": "Nesse ritmo, não chegaremos a 2560 Bits de lucro. Continue.",
+ "s049.sec82.u2": "Bem, as vendas vão bem, mas precisamos de 2560 Bits de lucro. Continue.",
  "s049.sec82.u3": [
   [
-   "Nossa! Vendas tão boas são",
-   "raras. Vamos continuar assim",
-   "até o fim."
+   "Nossa! Estamos no ritmo para",
+   "2560 Bits de lucro. Vamos",
+   "continuar até o fim."
   ]
  ],
  "s049.sec82.u4": "Bem, parece que o tempo acabou.",
@@ -51,7 +51,7 @@
    "Ganhou 500 Bits!"
   ]
  ],
- "s049.sec82.u7": "Sim, as vendas saíram como eu esperava. Mas para alguém de sua habilidade, isso ainda não é suficiente. Por favor, me ajude de novo.",
+ "s049.sec82.u7": "Sim, as vendas saíram como eu esperava. Mas para alguém de sua habilidade, isso ainda não é suficiente. O lucro da loja precisa chegar a 2560 Bits para mais. Por favor, me ajude de novo.",
  "s049.sec82.u8": [
   [
    "Ganhou 1500 Bits!"

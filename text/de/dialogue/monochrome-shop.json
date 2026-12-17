@@ -100,11 +100,12 @@
  ],
  "s049.sec81.u14": [
   [
-   "Keine Sorge. Ich lerne auf",
-   "jeden Fall etwas daraus. Es",
-   "dauert etwa acht Stunden."
+   "Keine Sorge. Ich brauche 2560",
+   "Bits Gewinn und lerne auf jeden",
+   "Fall etwas daraus."
   ],
   [
+   "Es dauert etwa acht Stunden.",
    "Machst du mit?"
   ]
  ],
@@ -129,22 +130,21 @@
  ],
  "s049.sec82.u1": [
   [
-   "Hm, wenn es so weitergeht...",
-   "machen wir vielleicht keinen",
-   "Gewinn. Bleib dran."
+   "Hm, so erreichen wir die 2560",
+   "Bits Gewinn nicht. Bleib dran."
   ]
  ],
  "s049.sec82.u2": [
   [
    "Gut, die Verkäufe laufen recht",
-   "ordentlich. Vielleicht machen",
-   "wir doch noch Gewinn."
+   "ordentlich, aber wir brauchen",
+   "2560 Bits Gewinn. Bleib dran."
   ]
  ],
  "s049.sec82.u3": [
   [
-   "Donnerwetter! So gute",
-   "Verkäufe sind selten. Weiter so",
+   "Donnerwetter! Wir liegen im Plan",
+   "für 2560 Bits Gewinn. Weiter so",
    "bis zum Schluss!"
   ]
  ],
@@ -176,8 +176,9 @@
    "jemanden mit deinem Können"
   ],
   [
-   "reicht das noch nicht. Hilf mir",
-   "bitte wieder."
+   "reicht das noch nicht. Für mehr",
+   "muss der Gewinn 2560 Bits",
+   "erreichen. Hilf mir wieder."
   ]
  ],
  "s049.sec82.u8": [
