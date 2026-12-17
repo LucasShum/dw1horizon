@@ -2497,7 +2497,10 @@ class PythonMods(unittest.TestCase):
         t = self.lowered(p)
         from dws.py import lower as PL
         k = lambda w: f'text("{PL.text_key("m-a", w)}")'
-        self.assertIn('battle(foes: [koromon]);\n            if (won) {\n                say(koromon, ' + k('W') + ');\n'
+        # a won fight brings the camera back to the tamer before the scene goes on (he watched it from aside)
+        self.assertIn('battle(foes: [koromon]);\n            if (won) {\n                camera_on(tamer, speed: 10);\n'
+                      '                await camera;\n            }\n'
+                      '            if (won) {\n                say(koromon, ' + k('W') + ');\n'
                       '            } else if (lost) {\n                say(koromon, ' + k('L') + ');\n            } else {\n'
                       '                say(koromon, ' + k('F') + ');\n            }\n', t)
         self.assertIn('if (won || fled) {', t)

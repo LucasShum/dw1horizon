@@ -480,6 +480,34 @@ def adpcm_decode(vag, with_loop=False):
     return (out, loop, end) if with_loop else out
 
 
+def _adpcm_block(blk, s1, s2):
+    """One block's (filter, shift, nibbles, s1, s2): the filter and shift with the smallest squared error"""
+    best = None
+    for fi, (f0, f1) in enumerate(FILTERS):
+        # ideal residual with the true signal to choose the shift
+        p1, p2 = s1, s2; mx = 0
+        for x in blk:
+            r = x - ((p1 * f0 + p2 * f1 + 32) >> 6); mx = max(mx, abs(r)); p2 = p1; p1 = x
+        sh0 = 12
+        while sh0 > 0 and (mx >> (12 - sh0)) > 7:
+            sh0 -= 1
+        for sh in {max(0, sh0 - 1), sh0, min(12, sh0 + 1)}:
+            p1, p2 = s1, s2; err = 0; nibs = []
+            for x in blk:
+                pred = (p1 * f0 + p2 * f1 + 32) >> 6
+                r = x - pred
+                q = int(round(r * (1 << sh) / 4096.0))     # decoder: (nibble << 12) >> shift
+                q = max(-8, min(7, q))
+                v = (((q << 12) & 0xFFFF) - (0x10000 if q < 0 else 0)) >> sh
+                v = max(-32768, min(32767, v + pred))
+                err += (x - v) ** 2; nibs.append(q & 0xF); p2 = p1; p1 = v
+            if best is None or err < best[0]:
+                best = (err, fi, sh, nibs, p1, p2)
+            if err == 0:
+                break
+    return best[1:]
+
+
 def adpcm_encode(samples, loop_start=None):
     """PCM s16 list → SPU ADPCM in the layout of the game's VAGs:
     a zero block, data blocks (first one flag 4 for one-shots / 2 for loops, loop start 6, last
@@ -495,31 +523,7 @@ def adpcm_encode(samples, loop_start=None):
     for bi in range(nblocks):
         if bi % 256 == 0:
             progress.say(f'encoding sound block {bi}/{nblocks}')
-        blk = pcm[bi * 28:bi * 28 + 28]
-        best = None
-        for fi, (f0, f1) in enumerate(FILTERS):
-            # ideal residual with the true signal to choose the shift
-            p1, p2 = s1, s2; mx = 0
-            for x in blk:
-                r = x - ((p1 * f0 + p2 * f1 + 32) >> 6); mx = max(mx, abs(r)); p2 = p1; p1 = x
-            sh0 = 12
-            while sh0 > 0 and (mx >> (12 - sh0)) > 7:
-                sh0 -= 1
-            for sh in {max(0, sh0 - 1), sh0, min(12, sh0 + 1)}:
-                p1, p2 = s1, s2; err = 0; nibs = []
-                for x in blk:
-                    pred = (p1 * f0 + p2 * f1 + 32) >> 6
-                    r = x - pred
-                    q = int(round(r * (1 << sh) / 4096.0))     # decoder: (nibble << 12) >> shift
-                    q = max(-8, min(7, q))
-                    v = (((q << 12) & 0xFFFF) - (0x10000 if q < 0 else 0)) >> sh
-                    v = max(-32768, min(32767, v + pred))
-                    err += (x - v) ** 2; nibs.append(q & 0xF); p2 = p1; p1 = v
-                if best is None or err < best[0]:
-                    best = (err, fi, sh, nibs, p1, p2)
-                if err == 0:
-                    break
-        _, fi, sh, nibs, s1, s2 = best
+        fi, sh, nibs, s1, s2 = _adpcm_block(pcm[bi * 28:bi * 28 + 28], s1, s2)
         if loop_start is None:
             flags = 4 if bi == 0 else 0
             if bi == nblocks - 1:
@@ -1621,6 +1625,30 @@ def main():
     except SoundError as e:
         sys.exit(f'sound.py: {e}')
 
+
+def _use_native():
+    """With the C module dwnative present (tools/native/build.py), each ADPCM block is encoded in C for s16-range ints:
+    the same filter, shift and nibbles; anything else stays here."""
+    global _adpcm_block
+    try:
+        from derive import crmath
+    except ImportError:
+        try:
+            from tools.derive import crmath
+        except ImportError:
+            return
+    n = crmath.native()
+    if n is None:
+        return
+    c_block, py_block = n.adpcm_block, _adpcm_block
+
+    def _adpcm_block(blk, s1, s2):
+        r = c_block(blk, s1, s2, FILTERS)
+        return py_block(blk, s1, s2) if r is None else r
+    _adpcm_block.__doc__ = py_block.__doc__
+
+
+_use_native()
 
 if __name__ == '__main__':
     main()

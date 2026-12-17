@@ -64,6 +64,12 @@ def m3mul(a, b):
              sum((r[0] * x2, r[1] * y2, r[2] * z2))] for r in a]
 
 
+_native = sys.modules.get('dwnative')
+if _native is not None:       # mmd loaded it (tools/native): m3mul in C, this one its fallback
+    _native.register('m3mul', m3mul)
+    m3mul = _native.m3mul
+
+
 def m3t(a):
     return [[a[j][i] for j in range(3)] for i in range(3)]
 
@@ -187,6 +193,11 @@ def play(anim, nb, slot, max_ticks=6000):
         snap[0][6:9] = list(root)
         out.append(snap)
     return out, p.loop_sample(), list(p.events)
+
+
+if _native is not None:       # the player in C (integer-exact), this one its fallback
+    _native.register('play', play)
+    play = _native.play
 
 
 def normalize_near_unit_support(pose, bones, tolerance=0):

@@ -124,7 +124,7 @@ class RecordSourceVariants(unittest.TestCase):
         holes = [dict(id=0, file='DIGI.DAT'), dict(id=1, file='ETCNA/T.TIM')]
         base_holes = {'us': {0: b'digi', 1: b'usa'}, 'eu': {0: b'digi', 1: b'europe'}}
         with tempfile.TemporaryDirectory() as td:
-            def derive_holes(out, m, v, bd, work, jobs=None, source_discs=None, cache=None, slot=None):
+            def derive_holes(out, m, v, bd, work, jobs=None, source_discs=None, cache=None, slot=None, extra=()):
                 calls.append((bd.key, jobs))
                 got = {}
                 for h in holes:

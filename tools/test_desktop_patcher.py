@@ -1196,5 +1196,53 @@ class SharedApkKey(unittest.TestCase):
         self.assertEqual(seen, [apk.SHARED_KEY])
 
 
+class NativeModule(unittest.TestCase):
+    """apply copies the frozen app's C module (tools/native) into the build tree, and builds again in Python (with
+    DW_NATIVE=0, in a fresh tree) when a file then comes out different from the release."""
+
+    def test_copied_only_from_the_frozen_app(self):
+        with tempfile.TemporaryDirectory() as d:
+            app, root = Path(d, 'app'), Path(d, 'root')
+            (app / 'native').mkdir(parents=True)
+            (app / 'native' / 'dwnative.so').write_bytes(b'module')
+            (app / 'native' / 'notes.txt').write_text('x')
+            (root / 'tools').mkdir(parents=True)
+            with patch.dict(os.environ, {'DW_NATIVE': '1'}):
+                self.assertEqual(dw.copy_native(str(root)), [])               # (a checkout: not frozen)
+                self.assertFalse(dw.has_native(str(root)))
+                with patch.object(sys, 'frozen', True, create=True), patch.object(sys, '_MEIPASS', str(app), create=True):
+                    with patch.dict(os.environ, {'DW_NATIVE': '0'}):
+                        self.assertEqual(dw.copy_native(str(root)), [])
+                    self.assertEqual(dw.copy_native(str(root)), ['dwnative.so'])
+            self.assertEqual((root / 'tools' / 'dwnative.so').read_bytes(), b'module')
+            self.assertTrue(dw.has_native(str(root)))
+
+    def test_a_different_file_is_built_again_in_python(self):
+        good = b'release bytes'
+        v = dict(holes=[dict(id=0, file='A.BIN', sha1=hashlib.sha1(good).hexdigest())], local=dict(builder='derive'))
+        base = type('Base', (), dict(key='us'))()
+        runs = []
+
+        def derive_holes(rel, m, v, base, work, source_discs=None, store=None):
+            runs.append((work, os.environ.get('DW_NATIVE')))
+            root = os.path.join(work, 'root')
+            os.makedirs(os.path.join(root, 'tools'), exist_ok=True)
+            first = len(runs) == 1
+            if first:
+                Path(root, 'tools', 'dwnative.so').write_bytes(b'')
+            path = os.path.join(root, 'A.BIN')
+            Path(path).write_bytes(b'other bytes' if first else good)
+            return {'A.BIN': path}
+        with tempfile.TemporaryDirectory() as work, patch.object(dw, 'derive_holes', derive_holes), \
+                patch.object(dw.StepStore, 'for_apply', staticmethod(lambda *x: None)), \
+                patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('DW_NATIVE', None)
+            holes = dw.local_holes3({}, v, base, 'rel', work, type('A', (), {})())
+            self.assertEqual(holes, {0: good})
+            self.assertEqual(runs, [(work, None), (os.path.join(work, 'python'), '0')])
+            self.assertFalse(os.path.exists(os.path.join(work, 'root')))   # (the first tree is gone)
+            self.assertNotIn('DW_NATIVE', os.environ)
+
+
 if __name__ == '__main__':
     unittest.main()

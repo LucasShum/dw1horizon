@@ -128,3 +128,23 @@ def place(occ, mask, align=None):
         if candidates:
             return (candidates & -candidates).bit_length() - 1, y
     return None
+
+
+def _use_native():
+    """With the C module dwnative present (tools/native/build.py), a footprint is rasterized in C for plain ints and
+    floats under 2**20: the same mask; anything else stays here."""
+    global _footprint
+    from . import crmath
+    n = crmath.native()
+    if n is None:
+        return
+    c_footprint, py_footprint = n.footprint, _footprint.__wrapped__
+
+    @lru_cache(maxsize=4096)
+    def _footprint(uvs):
+        r = c_footprint(uvs)
+        return py_footprint(uvs) if r is None else r
+    _footprint.__doc__ = py_footprint.__doc__
+
+
+_use_native()

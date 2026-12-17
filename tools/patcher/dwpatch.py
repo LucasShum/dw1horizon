@@ -1255,11 +1255,68 @@ def write_cue(out_bin):
 
 
 def local_holes3(m, v, base, rel, work, a):
-    """{hole id: bytes}: the locally built files of a variant, checked against their SHA-1."""
+    """{hole id: bytes}: the locally built files of a variant, checked against their SHA-1. With the step store
+    (StepStore: the steps' files kept from an earlier run), a file that comes out different builds everything again
+    without it before it is an error; with the C speed-up module (copy_native), a file still different builds once more
+    in Python alone."""
     builder = v['local'].get('builder')
     if builder != 'derive':
         raise PatchError(f'this patcher requires the derive builder, got "{builder}"; use the patcher of the release.')
-    files = derive_holes(rel, m, v, base, work, source_discs=getattr(a, 'source_disc', None))
+    store = StepStore.for_apply(a, rel, getattr(base, 'pin', base.key))
+    try:
+        return _local_holes3(m, v, base, rel, work, a, store)
+    finally:
+        if store:
+            store.release()
+
+
+def _local_holes3(m, v, base, rel, work, a, store):
+    discs = getattr(a, 'source_disc', None)
+    tree = os.path.join(store.tree, 'root') if store else os.path.join(work, 'root')
+    try:
+        files = derive_holes(rel, m, v, base, work, source_discs=discs, store=store)
+        holes, bad = check_holes(v, base, files)
+        again = bad and store and store.reused()
+    except PatchError as e:
+        if not (store and store.use and store.had_files) and not has_native(tree):
+            raise
+        holes, bad = {}, [str(e)]
+        again = bool(store and store.use and store.had_files)   # (derive stopped with the kept steps: once more without them)
+    if again:
+        say(f'   the build with the steps kept from an earlier run went wrong ({len(bad)}): building every step again')
+        store.forget()
+        try:
+            files = derive_holes(rel, m, v, base, work, source_discs=discs, store=store)
+            holes, bad = check_holes(v, base, files)
+        except PatchError as e:
+            if not has_native(tree):
+                raise
+            holes, bad = {}, [str(e)]
+    python = bool(bad) and has_native(tree)
+    if python:
+        # (the C module is checked against Python in CI, but a player's machine has the last word)
+        say('   some files came out different with the C speed-up: building again in Python.')
+        if store:
+            store.forget()                                   # (not twice the player's disk space)
+        else:
+            shutil.rmtree(tree, ignore_errors=True)
+        saved = os.environ.get('DW_NATIVE')
+        os.environ['DW_NATIVE'] = '0'
+        try:
+            files = derive_holes(rel, m, v, base, os.path.join(work, 'python'), source_discs=discs)
+        finally:
+            if saved is None: os.environ.pop('DW_NATIVE', None)
+            else: os.environ['DW_NATIVE'] = saved
+        holes, bad = check_holes(v, base, files)
+    if bad:
+        raise PatchError('these files came out different from the release: ' + ', '.join(bad) + '. Nothing was written.')
+    if store and not python:
+        store.tidy()
+    return holes
+
+
+def check_holes(v, base, files):
+    """({hole id: bytes}, [the files whose SHA-1 is not the release's]) of what derive made (files: derive_files)."""
     holes, bad = {}, []
     if SCREEN is not None: SCREEN.start('holes')
     for i, h in enumerate(v['holes']):
@@ -1270,9 +1327,243 @@ def local_holes3(m, v, base, rel, work, a):
         if hashlib.sha1(b).hexdigest() != pinned_for(h.get('sha1_by_base'), getattr(base, 'pin', base.key), h['sha1']):
             bad.append(h['file'])
         holes[h['id']] = b
-    if bad:
-        raise PatchError('these files came out different from the release: ' + ', '.join(bad) + '. Nothing was written.')
-    return holes
+    return holes, bad
+
+
+# ---------------------------------------------------------------- steps kept between runs (docs/patcher.md)
+# apply keeps each derive step's files as the step left them (derive build --keep, tools/derive/stepstore.py) in a
+# folder of the player's own (step_store_dir), and on the next run derive puts in place, instead of making, every step
+# whose files are there with the SHA-1 the release has for them (derive-steps.json, made by make-release: step_tables).
+# So a run after a stopped or failed one, or after an update that left most steps' files as they were, makes only the
+# rest. The bytes are the same: a kept file is the release's own (its SHA-1), and every hole is still checked; a hole
+# that comes out different builds everything again without the store. The folder never leaves the player's machine.
+# The build itself runs in the store's tree/ (not apply's temporary folder) and keeps its build/ between runs: a kept
+# step's other files, the ones it writes for a later step without naming them, are there as its last run left them
+# (derive keeps a step only when that run made the release's files: derived/kept/STEP.json).
+STEP_TABLES = 'derive-steps.json'
+STORE_FREE = 4 * 1024 ** 3        # free space the store's disk must keep (the tree about 2.3 GB, the files 0.6 GB)
+
+
+def step_store_dir():
+    """The folder of the kept steps: the desktop app's cache folder's derive-steps (desktop.cache_dir; on macOS
+    ~/Library/Caches), HORIZON_PATCHER_HOME/cache/derive-steps when that is set (tests)."""
+    home = os.environ.get('HORIZON_PATCHER_HOME')
+    if home:
+        return os.path.join(home, 'cache', 'derive-steps')
+    if os.name == 'nt':
+        base = os.path.join(os.environ.get('LOCALAPPDATA') or os.environ.get('APPDATA') or os.path.expanduser('~'),
+                            'Horizon Patcher')
+    elif sys.platform == 'darwin':
+        base = os.path.expanduser('~/Library/Caches/Horizon Patcher')
+    else:
+        base = os.path.join(os.environ.get('XDG_CACHE_HOME') or os.path.expanduser('~/.cache'), 'horizon-patcher')
+    return os.path.join(base, 'derive-steps')
+
+
+def step_table(manifest):
+    """{step: {output: SHA-1}} of a derive build with --hashes (its manifest), or None when a step has none."""
+    steps = manifest.get('steps') or {}
+    if not steps or any(not isinstance(st.get('sha1'), dict) for st in steps.values()):
+        return None
+    return {name: dict(st['sha1']) for name, st in steps.items()}
+
+
+def write_step_tables(out, tables):
+    """derive-steps.json in the package: {"format": 1, "tables": [table...], "pins": {pin key: index}}, each distinct
+    table once (the bases whose build reads the USA bytes share the USA one)."""
+    distinct, pins = [], {}
+    for pin, table in sorted(tables.items()):
+        if table is None:
+            continue
+        if table not in distinct:
+            distinct.append(table)
+        pins[pin] = distinct.index(table)
+    with open(os.path.join(out, STEP_TABLES), 'w') as f:
+        json.dump(dict(format=1, tables=distinct, pins=pins), f, separators=(',', ':'), sort_keys=True)
+    return pins
+
+
+def collect_step_tables(work, recipe, keys, regional, vids):
+    """{pin key: step table or None} of make-release's derive runs (derive build --hashes): the isolated verification
+    for the bases that read the USA bytes, each regional base's own run, and the same per source variant (a regional
+    base whose variant files variantreuse made without a run of its own gets none)."""
+    def table(root):
+        try:
+            with open(derived_manifest(root, recipe)) as f:
+                return step_table(json.load(f))
+        except (OSError, ValueError):
+            return None
+    us = table(os.path.join(work, 'verify'))
+    tables = {k: table(os.path.join(work, k, 'derive', 'root')) if k in regional else us for k in keys}
+    for vid in vids:
+        vus = table(os.path.join(work, vid, 'us', 'derive', 'root'))
+        tables.update({pin_key(k, vid): table(os.path.join(work, vid, k, 'derive', 'root')) if k in regional else vus
+                       for k in keys})
+    return tables
+
+
+def load_step_table(rel, pin):
+    """The package's {step: {output: SHA-1}} for the pin key, or None (a package without them, a pin without one)."""
+    try:
+        with open(os.path.join(rel, STEP_TABLES)) as f:
+            data = json.load(f)
+        if data.get('format') != 1:
+            return None
+        index = data['pins'].get(pin)
+        return data['tables'][index] if index is not None else None
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return None
+
+
+class StepStore:
+    """The player's kept steps for one apply: the folder (objects/<2>/<SHA-1>, tools/derive/stepstore.py) and the
+    release's table for the disc's pin. arguments(): derive build's --keep and --reuse; kept: the steps derive put in
+    place (None before the run); forget(): the next run makes every step; tidy(): after a good run, every file the
+    release does not name goes (the store holds one release's build)."""
+    def __init__(self, folder, table, pin=''):
+        self.folder, self.table, self.pin, self.kept, self.use = folder, table, pin, None, True
+        self.tree, self.lock = os.path.join(folder, 'tree'), None
+        objects = os.path.join(folder, 'objects')
+        self.had_files = any(fs for _, _, fs in os.walk(objects))     # (an empty store: nothing to blame on it)
+
+    @classmethod
+    def for_apply(cls, a, rel, pin):
+        """The store of this apply, or None: --no-cache, a package without step checksums for the pin, a store that
+        cannot be made, one another apply is using (store_lock; held until release()), or a disk with less than STORE_FREE
+        free (the store is emptied then, to give its space back)."""
+        if getattr(a, 'no_cache', False):
+            return None
+        table = load_step_table(rel, pin)
+        if not table:
+            return None
+        folder = os.path.abspath(getattr(a, 'cache', None) or step_store_dir())
+        try:
+            os.makedirs(folder, exist_ok=True)
+            free = shutil.disk_usage(folder).free
+        except OSError as e:
+            say(f'   (no steps kept between runs: {e})')
+            return None
+        lock = store_lock(folder)
+        if lock is None:
+            say(f'   (no steps kept between runs: another apply is using {folder})')
+            return None
+        if free < STORE_FREE:
+            say(f'   (no steps kept between runs: {free // 2**20} MB free on the disk of {folder})')
+            clear_step_store(folder)
+            lock.close()
+            return None
+        store = cls(folder, table, pin)
+        store.lock = lock
+        return store
+
+    def release(self):
+        """Lets another apply use the folder (the lock this one held: store_lock)."""
+        lock, self.lock = getattr(self, 'lock', None), None
+        if lock is not None:
+            lock.close()
+
+    def root(self):
+        """The build's tree, ready for derive_tree: the build/ of the last run of this pin kept (everything else goes,
+        so the bundle and the player's files are written afresh); a tree of another pin, or none, starts empty."""
+        root, mark = os.path.join(self.tree, 'root'), os.path.join(self.tree, 'pin.txt')
+        try:
+            with open(mark) as f:
+                same = f.read() == self.pin
+        except OSError:
+            same = False
+        if not same:
+            shutil.rmtree(self.tree, ignore_errors=True)
+            os.makedirs(self.tree)
+            with open(mark, 'w') as f:
+                f.write(self.pin)
+        os.makedirs(root, exist_ok=True)
+        for e in os.listdir(root):
+            if e != 'build':
+                q = os.path.join(root, e)
+                shutil.rmtree(q) if os.path.isdir(q) and not os.path.islink(q) else os.remove(q)
+        return root
+
+    def arguments(self, work):
+        args = ['--keep', self.folder]
+        if self.use:
+            path = os.path.join(work, 'derive-reuse.json')
+            with open(path, 'w') as f:
+                json.dump(self.table, f)
+            args += ['--reuse', path]
+        return args
+
+    def reused(self):
+        return bool(self.use and self.kept)
+
+    def forget(self):
+        """The next run makes every step, in an empty tree."""
+        self.use, self.kept = False, None
+        shutil.rmtree(self.tree, ignore_errors=True)
+
+    def tidy(self):
+        """Removes every file of the store the table does not name (an earlier release's, a stopped copy's) and the
+        tree's files but build/."""
+        want = {sha for files in self.table.values() for sha in files.values()}
+        objects = os.path.join(self.folder, 'objects')
+        removed = 0
+        for dp, _, fs in os.walk(objects):
+            for f in fs:
+                if f not in want:
+                    try:
+                        os.remove(os.path.join(dp, f)); removed += 1
+                    except OSError:
+                        pass
+        if os.path.isdir(os.path.join(self.tree, 'root')):
+            self.root()                                      # (the bundle and the disc's files: written again next run)
+        if self.kept:
+            say(f'   steps kept from an earlier run: {", ".join(self.kept)}')
+        say(f'   the steps\' files are kept for the next run in {self.folder}' + (f' ({removed} old files removed)' if removed else ''))
+
+
+def store_lock(folder):
+    """The open lock file of the step store's folder, held by this process alone (the system frees it when the process
+    ends, however it ends), or None while another apply (the window's, a command line's) holds it."""
+    f = open(os.path.join(folder, 'lock'), 'a+b')
+    try:
+        if os.name == 'nt':
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except OSError:
+        f.close()
+        return None
+
+
+def cmd_clear_cache(a):
+    folder = os.path.abspath(getattr(a, 'cache', None) or step_store_dir())
+    lock = store_lock(folder) if os.path.isdir(folder) else None
+    if os.path.isdir(folder) and lock is None:
+        raise PatchError(f'an apply is using {folder}: let it finish, then clear it')
+    try:
+        freed = clear_step_store(folder)
+    finally:
+        if lock is not None:
+            lock.close()
+    say(f'deleted the steps kept between runs in {folder}: {freed / 2**20:.0f} MB')
+
+
+def clear_step_store(folder=None):
+    """Empties the folder of the kept steps and their build tree (dwpatch.py clear-cache) -> the bytes freed."""
+    folder = os.path.abspath(folder or step_store_dir())
+    freed = 0
+    for part in ('objects', 'tree'):
+        for dp, _, fs in os.walk(os.path.join(folder, part)):
+            for f in fs:
+                try:
+                    freed += os.path.getsize(os.path.join(dp, f))
+                except OSError:
+                    pass
+        shutil.rmtree(os.path.join(folder, part), ignore_errors=True)
+    return freed
 
 
 # ---------------------------------------------------------------- format 3: the derive builder (tools/derive)
@@ -1413,15 +1704,16 @@ def release_cache_environment(environment):
 
 
 def release_derive(root, recipe, facts, cache=None, slot=None, record=False, jobs=None, log=None,
-                   source_discs=None):
-    """Release-only caching; isolated verification and player replay use derive_run directly."""
+                   source_discs=None, extra=()):
+    """Release-only caching; isolated verification and player replay use derive_run directly. extra: more arguments
+    of derive build (--hashes: the package's step checksums, step_tables)."""
     _check_cancel()
     if log:
         from pathlib import Path
         Path(log).parent.mkdir(parents=True,exist_ok=True)
         Path(log).write_text('Release derive: '+str(slot)+'\n')
     if not cache:
-        return derive_run(root, recipe, facts, record, jobs, log, source_discs, measure_worker=True)
+        return derive_run(root, recipe, facts, record, jobs, log, source_discs, measure_worker=True, extra=extra)
     if REPO not in sys.path:
         sys.path.insert(0, REPO)
     from tools.derive import release_cache as rc
@@ -1455,7 +1747,7 @@ def release_derive(root, recipe, facts, cache=None, slot=None, record=False, job
         else:
             _check_cancel()
             man, made = derive_run(str(staged), recipe, staged_facts, record, jobs, log, source_discs,
-                                   release_env=env, measure_worker=True, worker_label=slot)
+                                   release_env=env, measure_worker=True, worker_label=slot, extra=extra)
             if snapshot is not None:
                 rc.save(snapshot, staged)
         relative = os.path.relpath(made, staged)
@@ -1503,10 +1795,11 @@ def derive_jobs(jobs=None):
 
 
 
-def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_discs=None, release_env=None, measure_worker=False, worker_label='derive'):
+def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_discs=None, release_env=None, measure_worker=False, worker_label='derive', extra=()):
     """tools/derive of `root` builds the recipe into root/build/NAME (the recipe's NAME: the build's own paths, so the
     same bytes) -> (its manifest, the folder). Its output goes to `log` (a file) and, while apply's screen runs, to the
-    screen's log, each step's end moving the bar (the step's line, STEP_DONE)."""
+    screen's log, each step's end moving the bar (the step's line, STEP_DONE). extra: more arguments of derive build
+    (--hashes; the player's --keep and --reuse: StepStore)."""
     with open(os.path.join(root, 'tools', 'derive', 'recipes', f'{recipe}.json')) as source:
         rec = json.load(source)
     out = os.path.join(root, 'build', rec['environment']['NAME'])
@@ -1514,6 +1807,7 @@ def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_di
     argv += ['--record'] if record else ['--jobs', str(derive_jobs(jobs))]
     for source in source_discs or []:
         argv += ['--source-disc', source]
+    argv += list(extra)
     # (unbuffered: its lines as they come; UTF-8 mode: the logs' Spanish text on a console whose code page is not UTF-8)
     env = dict(os.environ if release_env is None else release_env, PYTHONUNBUFFERED='1', PYTHONUTF8='1')
     if record:
@@ -1643,6 +1937,24 @@ def derive_tree(root, files, extract, data, phase=None):
         if SCREEN is not None and k % 10 == 0: SCREEN.part(k / len(extract))
 
 
+def copy_native(root):
+    """The frozen app's optional C module (tools/native, shipped by tools/patcher/app/build.py --native) into the tree's
+    tools/: tools/derive/crmath.py loads it only when the tree's sources are the ones it was built from, else
+    everything runs in Python (the reference). Not with DW_NATIVE=0, nor outside the frozen app. -> names copied."""
+    if os.environ.get('DW_NATIVE', '1') == '0' or not getattr(sys, 'frozen', False):
+        return []
+    folder = os.path.join(getattr(sys, '_MEIPASS', os.path.dirname(sys.executable)), 'native')
+    names = sorted(n for n in os.listdir(folder) if n.startswith('dwnative.')) if os.path.isdir(folder) else []
+    for n in names:
+        shutil.copyfile(os.path.join(folder, n), os.path.join(root, 'tools', n))
+    return names
+
+
+def has_native(root):
+    tools = os.path.join(root, 'tools')
+    return os.path.isdir(tools) and any(n.startswith('dwnative.') for n in os.listdir(tools))
+
+
 def publication_bundle_files(files):
     """Exclude normalization data for source releases the player cannot select.
 
@@ -1687,6 +1999,8 @@ def make_bundle_derive(usa, work, out, recipe, facts, source_discs=None, cache=N
     if 'tools/tamer_pack.py' in files:       # the tamer step imports these the same way
         bundle |= {r for r in files if r.startswith('tools/tamer_looks/') and r.endswith('.py')}
         bundle |= {'tools/tamer_pack.py', 'tools/coldsplit.py', 'tools/mmd.py', 'tools/species.py', 'tools/content.py'} & set(files)
+    from derive.crmath import MIRRORED     # the sources whose hash lets the app's C module run (copy_native)
+    bundle |= {'tools/' + r for r in MIRRORED} & set(files)
     if source_discs:
         bundle |= {r for r in files if r.startswith('content/imports/releases/')}
         bundle.add('tools/discs.py')
@@ -1715,9 +2029,10 @@ def regional_derive(mapping, extract):
         mapping['files'].get(q, {}).get('how') == 'own' for q in extract)))
 
 
-def derive_holes(rel, m, v, base, work, jobs=None, source_discs=None, cache=None, slot=None):
-    """The derive builder on the player's disc: {disc path: the file made}."""
-    root = os.path.join(work, 'root')
+def derive_holes(rel, m, v, base, work, jobs=None, source_discs=None, cache=None, slot=None, extra=(), store=None):
+    """The derive builder on the player's disc: {disc path: the file made}. extra: more arguments of derive build;
+    store: a StepStore (the player's apply: steps kept between runs; the build runs in its tree)."""
+    root = store.root() if store is not None else os.path.join(work, 'root')
     supplied = {s.split('=', 1)[0] for s in source_discs or []}
     missing = set(m.get('source_discs', [])) - supplied
     if missing:
@@ -1728,15 +2043,19 @@ def derive_holes(rel, m, v, base, work, jobs=None, source_discs=None, cache=None
              for dp, _, fs in os.walk(bundle) for f in fs}
     phase = SCREEN.start if SCREEN is not None else None
     derive_tree(root, files, m['extract'], lambda q: base.data(q), phase)
+    copy_native(root)
     if SCREEN is not None:
         SCREEN.start(next(k for k in SCREEN.keys if k.startswith('step:')))
     if cache is not None or slot is not None:
         man, out = release_derive(root, v['local']['recipe'], os.path.join(root, 'exe-facts.json'),
-                                  cache=cache, slot=slot, jobs=jobs, source_discs=source_discs, log=os.path.join(work,'derive.log'))
+                                  cache=cache, slot=slot, jobs=jobs, source_discs=source_discs, log=os.path.join(work,'derive.log'),
+                                  extra=extra)
     else:
-        # The shipped reader has no release-only helpers or caches.
+        # The shipped reader has no release-only helpers or caches (the player's step store is its own: StepStore).
         man, out = derive_run(root, v['local']['recipe'], os.path.join(root, 'exe-facts.json'),
-                              jobs=jobs, source_discs=source_discs)
+                              jobs=jobs, source_discs=source_discs, extra=list(extra) + (store.arguments(work) if store else []))
+        if store is not None:
+            store.kept = [n for n, st in man['steps'].items() if st.get('kept')]
     return derive_files(man, out)
 
 
@@ -2258,7 +2577,8 @@ def compute_source_variant(a, out, m, local, holes, base_paths, mappings, work, 
     bd = BaseDisc(key, base_paths[key], mappings.get(key), tool_root=REPO, work=folder, source_discs=sources)
     os.makedirs(folder, exist_ok=True)
     got = derive_holes(out, m, dict(local=local), bd, os.path.join(folder, 'derive'), jobs=jobs,
-                       source_discs=sources, cache=getattr(a, 'derive_cache', None), slot=vid + '/' + key)
+                       source_discs=sources, cache=getattr(a, 'derive_cache', None), slot=vid + '/' + key,
+                       extra=['--hashes'])
     return key, {hh['id']: open(got[hh['file']], 'rb').read() for hh in holes}
 
 
@@ -2470,7 +2790,7 @@ def cmd_make_release3(a):
             derive_tree(ver,{},extract,usa.read)
             read=time.time()
             manifest,folder=derive_run(ver,a.recipe,os.path.join(ver,'exe-facts.json'),log=os.path.join(work,'derive-verify.log'),
-                                      source_discs=getattr(a,'source_disc',None))
+                                      source_discs=getattr(a,'source_disc',None),extra=['--hashes'])
             return manifest,folder,round(copied-begin,1),round(read-copied,1)
         vman,vout,copy_seconds,read_seconds=recovery_step('isolated-verification',verify_bundle,
             lambda:dict(bundle=recovery_tree(vb),extract=extract),lambda value:[ver],worker_log=os.path.join(work,'derive-verify.log'))
@@ -2656,7 +2976,7 @@ def cmd_make_release3(a):
                     say(f'    tools/derive on {key}\'s own files (its regional artwork)')
                     got = derive_holes(out, m, dict(local=local), bd, os.path.join(work, key, 'derive'),
                                        source_discs=getattr(a, 'source_disc', None), jobs=share,
-                                       cache=getattr(a, 'derive_cache', None), slot='base/' + key)
+                                       cache=getattr(a, 'derive_cache', None), slot='base/' + key, extra=['--hashes'])
                     hb = dict(hole_bytes); nb = 0
                     for hh in holes:
                         b = open(got[hh['file']], 'rb').read()
@@ -2759,6 +3079,10 @@ def cmd_make_release3(a):
         open(os.path.join(out, 'audit.txt'), 'w').write('\n'.join(audit_txt) + '\n')
         if errors:
             raise SystemExit('make-release refused (see audit.txt):\n  ' + '\n  '.join(errors))
+        regional = {k for k in base_paths if k != 'us' and regional_derive(mappings.get(k), m['extract'])}
+        pins = write_step_tables(out, collect_step_tables(work, a.recipe, list(base_paths), regional,
+                                                          list(m.get('source_variants') or {})))
+        say(f'  {STEP_TABLES}: the steps\' checksums for {len(pins)} pins (steps kept between the player\'s runs)')
         json.dump(m, open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8'), indent=2)
     finally:
         if RELEASE_STATE is None:shutil.rmtree(work, ignore_errors=True)
@@ -2815,6 +3139,12 @@ def _main(argv=None):
     p.add_argument('--release', help='the release folder (default: this script\'s folder)')
     p.add_argument('-v', '--verbose', action='store_true', help='print every detail instead of the progress bar (they '
                    'always go to the log file next to the patched disc)')
+    p.add_argument('--no-cache', action='store_true', help='build every step, and keep nothing for the next run '
+                   '(by default each step\'s files are kept, so a run after a stopped one or an update makes only what changed)')
+    p.add_argument('--cache', metavar='DIR', help='the folder of the kept steps (default: your cache folder\'s '
+                   'horizon-patcher/derive-steps; about 1.3 GB)')
+    p = sub.add_parser('clear-cache', help='delete the steps kept between runs')
+    p.add_argument('--cache', metavar='DIR', help='the folder of the kept steps (default: as apply)')
     p = sub.add_parser('check', help='check a disc only'); p.add_argument('disc'); p.add_argument('--release')
     p = sub.add_parser('info', help='what the release contains'); p.add_argument('--release')
     p = sub.add_parser('make-release', help='(developers) build a release')
@@ -2853,7 +3183,8 @@ def _main(argv=None):
     if not a.cmd:
         ap.print_help(); return 2
     try:
-        {'apply': cmd_apply, 'check': cmd_check, 'info': cmd_info, 'make-release': cmd_make_release}[a.cmd](a)
+        {'apply': cmd_apply, 'check': cmd_check, 'info': cmd_info, 'make-release': cmd_make_release,
+         'clear-cache': cmd_clear_cache}[a.cmd](a)
     except PatchError as e:
         return _stop(f'ERROR: {e}')
     except KeyboardInterrupt:

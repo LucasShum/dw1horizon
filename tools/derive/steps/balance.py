@@ -14,6 +14,7 @@ already matches content/maps. The recorded package must retain those producers.
 import os
 import shutil
 
+from .. import paths
 from . import story as ST
 
 NAME = 'balance'
@@ -30,9 +31,11 @@ def passes(ctx):
 
 
 def files(ctx, v=''):
-    """[DEST=SRC] of one pass, in the order build_maps made them."""
+    """[DEST=SRC] of one pass, in the order build_maps made them (SRC: the file's path here; files.txt has it
+    relative to the tree, paths.portable)."""
     p = ctx.path(OUT, v, 'files.txt')
-    return [l for l in open(p).read().split('\n') if l] if os.path.isfile(p) else []
+    lines = [l.split('=', 1) for l in open(p).read().split('\n') if l] if os.path.isfile(p) else []
+    return [f'{d}={paths.local(ctx.root, x)}' for d, x in lines]
 
 
 def outputs(ctx):
@@ -57,7 +60,7 @@ def build(ctx):
             made = balance.build_maps(os.path.join(d, 'maps'), sources, map_overrides(ctx, story))
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, 'files.txt'), 'w') as f:
-            f.write(''.join(f'{rel}={dst}\n' for rel, dst in made))
+            f.write(''.join(f'{rel}={paths.portable(ctx.root, dst)}\n' for rel, dst in made))
         ctx.log(f'{OUT}/{v}: {len(made)} maps with the wild Digimon of content/maps')
 
 

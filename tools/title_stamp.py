@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Our own pictures for the Press Start screen (TITLE256) and the title menu (TITLE2, also the VS mode's background):
-no logo, no DIGIMON WORLD, no HORIZON word. Everything is drawn from content/title/*.png, ours.
+nothing of the disc's pictures is kept. Everything is drawn from content/title/*.png, ours: each background carries
+the HORIZON logo where the disc's picture had its logo.
 
   title_stamp.py OUTDIR [--extracted DIR]    OUTDIR/ETCNA/TITLE256.TIM, TITLE2.TIM and the two wide-mode side strips
                                              TITLEW1.TIM, TITLEW2.TIM
@@ -29,6 +30,8 @@ moves the European line to the middle of those 121 columns and clears the rest o
 import argparse, hashlib, os, struct, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)        # tools.image and tools.mediancut: plain Python, the player's derive has no Pillow
 
 # the Press Start Button line our executable shows (main.c PRESS_START_QUAD: u, v, w, h), and per release (by the SHA-1
 # of TITLE256 as its disc has it) the width of that release's own line, which starts at u 0 of the same rows
@@ -56,6 +59,10 @@ START_BACKGROUND = os.path.join(TITLE_ART, 'start-background.png')
 # the side strips' file -> (their art, the picture they continue, dithered like it: START's is, the menu's is not)
 SIDES = {'ETCNA/TITLEW1.TIM': (os.path.join(TITLE_ART, 'start-sides.png'), 'ETCNA/TITLE256.TIM', True),
          'ETCNA/TITLEW2.TIM': (os.path.join(TITLE_ART, 'menu-sides.png'), 'ETCNA/TITLE2.TIM', False)}
+# the logo's box (left, top, right, bottom) on each picture: a share of the palette is chosen from it alone, as a
+# palette chosen over the whole picture gives the small logo few colours of its own
+LOGO_BOX = {MENU_BACKGROUND: (172, 160, 296, 218), START_BACKGROUND: (55, 32, 265, 130)}
+LOGO_COLOURS = 80
 SIDE_W, SIDE_H = 112, 240       # each side strip; the file holds the left one, then the right one
 SIDES_XY, SIDES_CLUT = (64, 0), (0, 255)     # VRAM places (halfwords) of the strips' image and CLUT: main.c MOD_TITLE_SIDES_*
 
@@ -85,69 +92,119 @@ def _tim8(data, path):
 
 
 def _art(path, size):
-    from PIL import Image   # the build's venv; the patcher never reaches this
-    im = Image.open(path).convert('RGB')
+    """the RGB pixels of one of our pictures, [(r, g, b)] row by row (tools/image.py: no Pillow on the player's path)"""
+    from tools import image
+    im = image.open_image(path).convert('RGB')
     if im.size != size:
         sys.exit(f'{path}: expected {size[0]}x{size[1]}, found {im.size}')
-    return im
+    d = im.data
+    return [tuple(d[i:i + 3]) for i in range(0, len(d), 3)]
 
 
-def to_palette(img, colours, dither):
-    """img (PIL RGB) -> uint8 array of indices into colours ([(r, g, b)]: the nearest of them by exact distance, as
-    Pillow's own matching to a given palette is coarse in the darks), Floyd-Steinberg error diffusion when dither"""
-    import numpy as np
-    px = np.array(img, np.float64)
-    pal = np.array(colours, np.float64)
-    h, w, _ = px.shape
-    out = np.zeros((h, w), np.uint8)
+def _nearest(colours):
+    """-> nearest(c): the index of the colour of colours ([(r, g, b)]) nearest to c, by squared distance summed in r, g,
+    b order, the lowest index among equals: what NumPy's ((pal - c) ** 2).sum(1).argmin() gives, also for the dither's
+    fractional colours. Only the entries whose red alone is no farther than the best so far are measured."""
+    pal = [tuple(float(v) for v in c) for c in colours]
+    order = sorted(range(len(pal)), key=lambda i: (pal[i][0], i))
+    reds = [pal[i][0] for i in order]
+    from bisect import bisect_left
+
+    def nearest(c):
+        c0, c1, c2 = c
+        best, bi = float('inf'), -1
+        start = bisect_left(reds, c0)
+        for step, run in ((1, range(start, len(order))), (-1, range(start - 1, -1, -1))):
+            for k in run:
+                i = order[k]
+                p = pal[i]
+                d = p[0] - c0
+                d = d * d
+                if d > best:
+                    break
+                e = p[1] - c1
+                d += e * e
+                e = p[2] - c2
+                d += e * e
+                if d < best or d == best and i < bi:
+                    best, bi = d, i
+        return bi
+    return nearest
+
+
+def to_palette(pixels, w, colours, dither):
+    """pixels ([(r, g, b)] row by row, w wide) -> bytes of indices into colours ([(r, g, b)]: the nearest of them by
+    exact distance, as Pillow's own matching to a given palette is coarse in the darks), Floyd-Steinberg error diffusion
+    when dither. Plain Python, the same float64 arithmetic in the same order as the NumPy version it replaces."""
+    nearest = _nearest(colours)
     if not dither:
-        for y in range(h):
-            out[y] = ((px[y][:, None, :] - pal[None]) ** 2).sum(2).argmin(1)
-        return out
-    err = np.zeros((h + 1, w + 2, 3))
+        seen = {}
+        return bytes(seen[p] if p in seen else seen.setdefault(p, nearest(p)) for p in pixels)
+    pal = [tuple(float(v) for v in c) for c in colours]
+    h = len(pixels) // w
+    out = bytearray(w * h)
+    nxt = [0.0] * (3 * (w + 2))
     for y in range(h):
+        cur, nxt = nxt, [0.0] * (3 * (w + 2))
+        row = pixels[y * w:(y + 1) * w]
         for x in range(w):
-            c = px[y, x] + err[y, x + 1]
-            i = int(((pal - c) ** 2).sum(1).argmin())
-            out[y, x] = i
-            e = c - pal[i]
-            err[y, x + 2] += e * 7 / 16
-            err[y + 1, x] += e * 3 / 16
-            err[y + 1, x + 1] += e * 5 / 16
-            err[y + 1, x + 2] += e / 16
-    return out
+            r, g, b = row[x]
+            k = 3 * (x + 1)
+            c = (r + cur[k], g + cur[k + 1], b + cur[k + 2])
+            i = nearest(c)
+            out[y * w + x] = i
+            p = pal[i]
+            for j in range(3):
+                e = c[j] - p[j]
+                cur[k + 3 + j] += e * 7 / 16
+                nxt[k - 3 + j] += e * 3 / 16
+                nxt[k + j] += e * 5 / 16
+                nxt[k + 3 + j] += e / 16
+    return bytes(out)
 
 
 def wide_canvas(picture, sides):
-    """the wide picture as one image, 544x240: the left strip, the 320 px picture, the right strip. The palette is chosen
-    over all of it, so the strips' colours (their own file's CLUT is the picture's) match the picture at the joins."""
-    from PIL import Image
+    """the wide picture as one image, 544x240 ([(r, g, b)] row by row): the left strip, the 320 px picture, the right
+    strip. The palette is chosen over all of it, so the strips' colours (their own file's CLUT is the picture's) match
+    the picture at the joins."""
     s = _art(sides, (2 * SIDE_W, SIDE_H))
-    canvas = Image.new('RGB', (2 * SIDE_W + 320, SIDE_H))
-    canvas.paste(s.crop((0, 0, SIDE_W, SIDE_H)), (0, 0))
-    canvas.paste(_art(picture, (320, 240)), (SIDE_W, 0))
-    canvas.paste(s.crop((SIDE_W, 0, 2 * SIDE_W, SIDE_H)), (SIDE_W + 320, 0))
-    return canvas
+    p = _art(picture, (320, 240))
+    out = []
+    for y in range(SIDE_H):
+        out += s[y * 2 * SIDE_W:y * 2 * SIDE_W + SIDE_W] + p[y * 320:(y + 1) * 320] + s[y * 2 * SIDE_W + SIDE_W:(y + 1) * 2 * SIDE_W]
+    return out
+
+
+def _quantize(pixels, colors):
+    """Pillow's quantize(colors, MEDIANCUT, no dither).getpalette()[:3 * colors], zero-padded (tools/mediancut.py)"""
+    from tools import mediancut
+    pal, _ = mediancut.quantize(pixels, colors)
+    flat = [v for c in pal for v in c][:3 * colors]
+    return flat + [0] * (3 * colors - len(flat))
+
+
+def choose_palette(picture, sides, count):
+    """count colours ([r, g, b, ...]) for a picture and its side strips: LOGO_COLOURS of them from the logo's box alone,
+    the others from the wide picture"""
+    x0, y0, x1, y1 = LOGO_BOX[picture]
+    p = _art(picture, (320, 240))
+    box = [c for y in range(y0, y1) for c in p[y * 320 + x0:y * 320 + x1]]
+    return _quantize(box, LOGO_COLOURS) + _quantize(wide_canvas(picture, sides), count - LOGO_COLOURS)
 
 
 def menu_background(data, path):
     """data (bytearray of an 8-bit TIM) with its picture and palette replaced by our own title menu background
     (content/title/menu-background.png, 320x240; the palette is chosen over the wide picture, see wide_canvas): the TIM keeps its header, CLUT place and size, so every release's
-    TITLE2 takes it. The art has no logo and no word on it, so nothing of the disc's picture is kept."""
-    import numpy as np
-    from PIL import Image
+    TITLE2 takes it. Nothing of the disc's picture is kept."""
     clut, pix, w, h = _tim8(data, path)
     if h != 240:
         sys.exit(f'{path}: expected 240 rows, found {h}')
-    canvas = wide_canvas(MENU_BACKGROUND, SIDES['ETCNA/TITLEW2.TIM'][0])
-    pal = canvas.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:768]
-    pal += [0] * (768 - len(pal))
+    pal = choose_palette(MENU_BACKGROUND, SIDES['ETCNA/TITLEW2.TIM'][0], 256)
     final = [rgb15(pal[3 * i:3 * i + 3]) or 0x0421 for i in range(256)]     # 0x0000 draws transparent
     usable = [i for i in range(256) if final[i] != 0x8000]
-    im = _art(MENU_BACKGROUND, (320, 240))
-    q = np.array(usable, np.uint8)[to_palette(im, [rgb24(final[i]) for i in usable], False)]
+    q = to_palette(_art(MENU_BACKGROUND, (320, 240)), 320, [rgb24(final[i]) for i in usable], False)
     struct.pack_into('<256H', data, clut, *final)
-    data[pix:pix + 320 * 240] = q.tobytes()
+    data[pix:pix + 320 * 240] = bytes(usable[i] for i in q)
     return data
 
 
@@ -155,19 +212,12 @@ def start_background(data, path='ETCNA/TITLE256.TIM'):
     """data (bytearray of a release's TITLE256, with its Press Start line in rows 240+, in any language) with rows 0-239
     replaced by content/title/start-background.png: the palette entries rows 240+ use stay as they are, the picture
     takes the others (dithered), and no pixel of it is drawn with a clear colour (0x8000 or 0x0000: transparent)."""
-    import numpy as np
-    from PIL import Image
     clut, pix, w, h = _tim8(data, path)
-    idx = np.frombuffer(bytes(data[pix:pix + w * h]), np.uint8).reshape(h, w).copy()
     vals = struct.unpack_from('<256H', data, clut)
-    keep = sorted(set(idx[240:].flatten().tolist()))
+    keep = sorted(set(data[pix + 240 * w:pix + w * h]))
     free = [i for i in range(256) if i not in keep]
     kept = {vals[i] for i in keep}
-    src = _art(START_BACKGROUND, (320, 240))
-    canvas = wide_canvas(START_BACKGROUND, SIDES['ETCNA/TITLEW1.TIM'][0])
-    q = canvas.quantize(len(free), method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    qp = q.getpalette()[:3 * len(free)]
-    qp += [0] * (3 * len(free) - len(qp))
+    qp = choose_palette(START_BACKGROUND, SIDES['ETCNA/TITLEW1.TIM'][0], len(free))
     pal = [None] * 256
     for n, i in enumerate(free):
         c = list(qp[3 * n:3 * n + 3])
@@ -176,8 +226,8 @@ def start_background(data, path='ETCNA/TITLE256.TIM'):
         pal[i] = tuple(c)
     final = [vals[i] if i in keep else rgb15(pal[i]) or 0x0421 for i in range(256)]
     usable = [i for i in range(256) if final[i] not in (0, 0x8000)]     # a clear colour would draw transparent
-    idx[:240] = np.array(usable, np.uint8)[to_palette(src, [rgb24(final[i]) for i in usable], True)]
-    data[pix:pix + w * h] = idx.tobytes()
+    q = to_palette(_art(START_BACKGROUND, (320, 240)), 320, [rgb24(final[i]) for i in usable], True)
+    data[pix:pix + 320 * 240] = bytes(usable[i] for i in q)
     struct.pack_into('<256H', data, clut, *final)
     return data
 
@@ -187,17 +237,15 @@ def sides_tim(path, centre, dither=True):
     of their own (image at SIDES_XY, CLUT at SIDES_CLUT in VRAM). centre: the finished TITLE256 or TITLE2 they continue:
     its 256 colours are the strips' too, so a strip's tone at the join is the picture's own, Floyd-Steinberg dithered
     like the picture."""
-    import numpy as np
-    from PIL import Image
     sides = _art(path, (2 * SIDE_W, SIDE_H))
     vals = struct.unpack_from('<256H', centre, 20)
     usable = [i for i, v in enumerate(vals) if v not in (0, 0x8000)]     # a clear colour would draw transparent
-    q = np.array(usable, np.uint8)[to_palette(sides, [rgb24(vals[i]) for i in usable], dither)]
+    q = to_palette(sides, 2 * SIDE_W, [rgb24(vals[i]) for i in usable], dither)
     out = struct.pack('<II', 0x10, 9)
     out += struct.pack('<IHHHH', 12 + 512, *SIDES_CLUT, 256, 1)
     out += struct.pack('<256H', *vals)
     out += struct.pack('<IHHHH', 12 + SIDE_W * 2 * SIDE_H, *SIDES_XY, SIDE_W, SIDE_H)
-    return out + q.tobytes()
+    return out + bytes(usable[i] for i in q)
 
 
 def press_start_fit(data):

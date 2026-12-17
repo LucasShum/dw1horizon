@@ -1,17 +1,18 @@
 """The desktop app's self-test, for CI on the frozen app (no discs, no window unless --gui):
 
-    Horizon Patcher --self-test [--package DIR | --download] [--gui] [--report FILE]
+    Horizon Patcher --self-test [--package DIR [--expect-native] | --download] [--gui] [--report FILE]
 
 1. this Python (frozen or not, UTF-8 mode);
 2. the app as Python: `-c CODE` (argv, UTF-8 output), `-m MODULE` and `-c` running a module (dwpatch's Windows
    gate) whose module spawns multiprocessing workers (what tools/derive does on Windows and macOS), `SCRIPT.py`;
 3. dwpatch.derive_run itself on a stand-in tools/derive (its Windows gate and job object, or its POSIX process
    group): the stand-in spawns workers and writes a manifest;
-4. TLS: a certificate store that is not empty;
+4. TLS: a certificate store that is not empty; the C speed-up module (tools/native) the app ships, if any, loads
+   (macOS: signed like the app) and gives CORE-MATH's sin;
 5. with a package (--package, or --download: the latest release, verified): every standard-library module its
    Python files import can be imported here; dwpatch info; check and apply_disc on a file that is not a disc give
    the player's message, not a crash; the real tools/derive starts and stops at its first missing disc file
-   (not at a missing module);
+   (not at a missing module); --expect-native: the package's sources take the app's C module (a release's own app);
 6. --gui: the window is made and closed.
 Exit 0 when everything passed; each check's line goes to stdout and to --report.
 """
@@ -231,6 +232,20 @@ def main(argv):
             return f'{n} CA certificates loaded'
         ok &= check('TLS certificates', tls)
 
+        shipped = os.path.join(sys._MEIPASS, 'native') if getattr(sys, '_MEIPASS', None) else None
+        shipped = [os.path.join(shipped, n) for n in sorted(os.listdir(shipped)) if n.startswith('dwnative.')] \
+            if shipped and os.path.isdir(shipped) else []
+
+        def native():
+            if not shipped:
+                return 'none shipped: derive runs in Python'
+            code = ('import importlib.util, sys; s = importlib.util.spec_from_file_location("dwnative", sys.argv[1]); '
+                    'm = importlib.util.module_from_spec(s); s.loader.exec_module(m); print(len(m.SOURCE_HASH), m.sin(1.0).hex())')
+            status, out = child(['-c', code, shipped[0]])
+            assert status == 0 and out.split()[-2:] == ['64', (0.8414709848078965).hex()], (status, out)
+            return os.path.basename(shipped[0])
+        ok &= check('the C speed-up module', native)
+
         if '--download' in argv:
             os.environ['HORIZON_PATCHER_HOME'] = os.path.join(work, 'home')
 
@@ -344,6 +359,15 @@ print('names.dws loaded once through', len(aliases) + 1, 'path spellings')
             def real_derive():
                 root = os.path.join(work, 'bundle')
                 shutil.copytree(os.path.join(package, 'bundle'), root)
+                for path in shipped:                     # (what apply does: dwpatch.copy_native)
+                    shutil.copyfile(path, os.path.join(root, 'tools', os.path.basename(path)))
+                if shipped:
+                    status, out = child(['-c', 'import sys; sys.path.insert(0, "tools"); from derive import crmath; '
+                                         'print("C module", "loaded" if getattr(crmath, "native", lambda: None)() else "not loaded")'], cwd=root)
+                    assert status == 0, (status, out)
+                    say('    ' + out.strip().splitlines()[-1])
+                    assert '--expect-native' not in argv or 'not loaded' not in out, \
+                        'the package\'s sources do not take the app\'s C module: ' + out
                 buf = io.StringIO(); saved = sys.stdout; sys.stdout = buf
                 try:
                     dw.derive_run(root, 'everything', os.path.join(root, 'exe-facts.json'), jobs=2,
