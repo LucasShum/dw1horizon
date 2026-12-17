@@ -183,6 +183,8 @@ def main(argv=None):
     p.add_argument('--text-zones', metavar='ZONE,...', help='a test build of only these zones of the text source (default: $TEXT_ZONES)')
     p.add_argument('--read-only-locks', action='store_true', help='the mods\' save.lock files are only read: a story that would '
                    'add a number to one stops (the player\'s build: tools/derive)')
+    p.add_argument('--write-base-views', metavar='DIR', help=argparse.SUPPRESS)   # (tools/derive's story step: lower.write_views)
+    p.add_argument('--views-target', choices=('original', 'mods', 'species', 'story-state'), help=argparse.SUPPRESS)
     p = sub.add_parser('story-base', help='make story/base (the readable original story) from your disc, if missing or out of date')
     p.add_argument('--refresh', action='store_true'); p.add_argument('--base', default=None, help='another folder in place of story/base')
     p.add_argument('--check', action='store_true', help='make it again and prove its Python view: every view lowered and compared with the disc')
@@ -389,6 +391,10 @@ def cmd_story(a):
     if a.cmd == 'story-verify':
         sys.exit(1 if BB.verify(*a.scn) else 0)
     if a.profile is None: a.profile = 'extended-save' if a.exe == 'story-state' else 'original'
+    if a.write_base_views:
+        for p in BB.write_views(mod_files(a.files), a.write_base_views, a.exe, base=os.path.abspath(a.base) if a.base else BB.BASE,
+                                mods=BB.parse_mods(a.mods), text_source=a.text_source, target=a.views_target): print(f'views: {p}')
+        return
     try:
         prog, report, run, maphead = BB.build(mod_files(a.files), a.o, a.exe, a.lang, a.text, a.lock, a.update_lock, a.profile,
                                               mods=BB.parse_mods(a.mods), refresh=a.refresh,

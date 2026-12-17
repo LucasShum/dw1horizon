@@ -2457,6 +2457,7 @@ def font_problems(text):
     ` . , ? ! ' " : ; + - = \\`; the mod executables add á é ñ ¿ ¡ ç · « » and ( ) & % / … [ ] # * ~ @ – — ♪, as many as the
     target's build has, BE.set_font) lacks -> ([(message, hint)], [characters drawn plain]). Escapes ({player}) are skipped."""
     from dws import bytecode
+    _VIEW_READS.add('font')
     words = re.sub(r'\{[^}]*\}', '', text)
     bad = []; plain = []
     for c in words:
@@ -2627,7 +2628,12 @@ def _stamp(base):
 
 def _lower_views(base):
     """{path relative to `base`: DWS text} of every view of `base` lowered: zones/<zone>/sNNN-.../script.dws and
-    maphead/hooks.dws (MAPHEAD_DWS)."""
+    maphead/hooks.dws (MAPHEAD_DWS); the build's shared lowering of the same inputs when it has one (VIEWS)."""
+    shared = _shared_views(base)
+    return shared if shared is not None else _lower_views_here(base)
+
+
+def _lower_views_here(base):
     out = {}
     for p in progress.items(_views(base)[:-1], 'base view', name=lambda p: os.path.basename(os.path.dirname(p))):
         _, s, h = lower_file(p, base=base)
@@ -2638,6 +2644,75 @@ def _lower_views(base):
         _, s, h = lower_file(_views(base)[-1], base=base)
         if h: out[MAPHEAD_DWS] = h
     return out
+
+
+# The base views lowered once for a whole build (tools/derive's story step: its prepare lowers them, `story-build
+# --write-base-views`; its passes, 44 with every language, read them): $DWS_BASE_VIEWS, a folder of files named by the
+# key below. What the lowering of a view of story/base reads besides its own file, and how the key covers it:
+#   TARGET['exe']             which executable the run compiles for (partner tests, a level's species): in the key
+#   recruitment.ACTIVE        the extended story (the join announcements of the city residents): in the key
+#   BE.IMPORTED_NPCS, BE.LOCKS_READ_ONLY  the command line's --imported-npcs and --read-only-locks: in the key
+#   BE.MAP_FLAGS, MAP_FILES   the screens' sound regions (the city jingle) and .MAP names, the new screens' with them
+#                             (SCREEN_CONTENT): in the key
+#   BE.MAPS_DIRS              a mod's retouched maps (DWS_MAPS, map_file): in the key
+#   BE.FONT                   only a new line's characters (font_problems, errors and notes): in the key when the
+#                             lowering asked it (_VIEW_READS), which a view of the disc's story never does
+#   N.BASE, N.MAPHEAD_DWS     the base the names are read from: in the key, with `base` and its views' stamp (_stamp)
+# and else files of the tree only (content/species, content/maps and the disc's .MAP, story/core/audio.json, content/
+# tables), which the passes of one build share: the step's prepare writes the folder anew before them. The language,
+# its text source and the executable's font b or original are not read. A key that does not match: lowered here.
+_VIEW_READS = set()                    # what a lowering read that the key holds only when read ('font')
+
+
+def _views_key(base):
+    from .. import recruitment
+    rel = lambda p: p if p is None else os.path.relpath(p, BE.ROOT).replace(os.sep, '/')
+    key = {'base': rel(base), 'stamp': [[rel(p), n, t] for p, n, t in _stamp(base)], 'target': TARGET['exe'],
+           'extended': bool(recruitment.ACTIVE.get()), 'imported_npcs': bool(BE.IMPORTED_NPCS),
+           'locks_read_only': bool(BE.LOCKS_READ_ONLY), 'maps_dirs': [rel(d) for d in BE.MAPS_DIRS],
+           'map_files': sorted(BE.MAP_FILES.items()), 'map_flags': sorted(BE.MAP_FLAGS.items()),
+           'naming': [rel(N.BASE), N.MAPHEAD_DWS and rel(N.MAPHEAD_DWS)]}
+    return json.loads(json.dumps(key))     # (as the file holds it: lists, string keys)
+
+
+def _view_reads(reads):
+    """The values of what the key holds only when the lowering read it."""
+    if 'font' not in reads: return {}
+    return json.loads(json.dumps({'font': [sorted(BE.FONT['chars']), BE.FONT['extra'], BE.FONT['glyphs'], BE.FONT['of']]}))
+
+
+def _views_file(folder, key):
+    """Named by the key without the views' times, so that a recorded build names the same files wherever it runs."""
+    import hashlib
+    named = {k: v for k, v in key.items() if k != 'stamp'}
+    return os.path.join(folder, hashlib.sha1(json.dumps(named, sort_keys=True).encode()).hexdigest()[:20] + '.json')
+
+
+def _shared_views(base):
+    """The shared lowering of `base` for what this run is now (_views_key), or None."""
+    folder = os.environ.get('DWS_BASE_VIEWS')
+    if not folder: return None
+    key = _views_key(base)
+    try:
+        with open(_views_file(folder, key), encoding='utf-8') as f: have = json.load(f)
+    except OSError:
+        return None
+    if have['key'] != key or have['reads'] != _view_reads(have['reads']): return None
+    return have['texts']
+
+
+def write_views(base, folder):
+    """The views of `base` lowered for what this run is now, into `folder` for the runs that share them (_shared_views)."""
+    base = os.path.abspath(base)
+    key = _views_key(base)                 # (what a run asks with: its state before the lowering)
+    _VIEW_READS.clear()
+    texts = _lower_views_here(base)
+    os.makedirs(folder, exist_ok=True)
+    p = _views_file(folder, key); tmp = f'{p}.{os.getpid()}.part'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump({'key': key, 'reads': _view_reads(_VIEW_READS), 'texts': texts}, f, sort_keys=True)
+    os.replace(tmp, p)
+    return p
 
 
 def base_texts(base=None):

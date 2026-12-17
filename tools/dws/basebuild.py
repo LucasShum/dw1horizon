@@ -613,6 +613,26 @@ def build(sources, out, exe='original', lang='en', text=(), lock=None, update_lo
                       mods, refresh, log, mods_root, text_source, strict)
 
 
+def write_views(sources, folder, exe='original', base=BASE, mods=None, text_source='us', target=None):
+    """The base views lowered as a build() of these arguments lowers them (both targets it asks: the text keys' 'original'
+    and compile_base_story's, or only `target`) into `folder` -> [its files]; the story passes of tools/derive share them (lower.write_views)."""
+    from . import recruitment
+    from .py import lower as PL, naming as N
+    owner = os.path.join(ROOT, 'story', 'mods', recruitment.MOD)
+    extended = mods != [] and any(os.path.commonpath((owner, os.path.abspath(p))) == owner for p in sources)
+    import species
+    files = []
+    with recruitment.story(extended), species.frozen_content():
+        require_base(base)
+        if os.path.abspath(base) != os.path.abspath(N.BASE): N.use_base(os.path.abspath(base))
+        BE.set_font(exe)
+        for t in [target] if target else dict.fromkeys(('original', 'original' if text_source == 'us' else exe)):
+            PL.TARGET['exe'] = t
+            try: files.append(PL.write_views(base, folder))
+            finally: PL.TARGET['exe'] = 'original'
+    return files
+
+
 def _build(sources, out, exe='original', lang='en', text=(), lock=None, update_lock=False, profile='original', base=BASE,
           mods=None, refresh=False, log=print, mods_root=MODS, text_source='us', strict=False):
     """story/base (+ overrides of the mods) + `sources` -> DG.SCN at `out`. -> (prog, report, run dir, MAPHEAD path).
