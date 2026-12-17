@@ -144,8 +144,9 @@ def quantize(pixels, colors):
         pixels = [tuple(p) for p in pixels]
         counts = Counter(pixels)
     table = {}                                               # hash -> [r, g, b, count] (the first colour seen)
+    hashed = {p: _hash(*p) for p in counts}                  # (each colour's hash, found once)
     for p, n in counts.items():
-        k = _hash(*p)
+        k = hashed[p]
         e = table.get(k)
         if e is None:
             table[k] = [p[0], p[1], p[2], n]
@@ -180,21 +181,21 @@ def quantize(pixels, colors):
             annotate(b.l); annotate(b.r)
             return
         for c in b.cols:
-            box_of[_hash(c[0], c[1], c[2])] = entries[0]
+            box_of[hashed[(c[0], c[1], c[2])]] = entries[0]
         if b.cols:
             entries[0] += 1
     annotate(root)
     npal = entries[0]
     sums = [[0, 0, 0, 0] for _ in range(npal)]
     for p, n in counts.items():
-        s = sums[box_of[_hash(*p)]]
+        s = sums[box_of[hashed[p]]]
         s[0] += p[0] * n; s[1] += p[1] * n; s[2] += p[2] * n; s[3] += n
     pal = [tuple(int(.5 + s[i] / s[3]) for i in range(3)) for s in sums]
     dist = [[(a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 for b in pal] for a in pal]
     order = [sorted(range(npal), key=row.__getitem__) for row in dist]     # (the sort is stable: equal distances stay in index order)
     seen = {}
     for p in counts:
-        box = box_of[_hash(*p)]
+        box = box_of[hashed[p]]
         q = pal[box]
         best = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
         v, limit, row = box, best << 2, dist[box]
