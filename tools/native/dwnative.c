@@ -199,7 +199,11 @@ py_sum(const Num *v, int n, Num *out)
     int k = 0;
     for (; k < n; k++) {                          /* the int loop */
         if (!v[k].is_int) break;
+        /* CPython unpacks an item with PyLong_AsLongAndOverflow (32 bits on Windows) and leaves its int loop for
+           the generic, uncompensated one when a C long would overflow; those cases go to Python */
+        if (v[k].i > LONG_MAX || v[k].i < LONG_MIN) return 0;
         if (__builtin_add_overflow(i_result, v[k].i, &i_result)) return 0;
+        if (i_result > LONG_MAX || i_result < LONG_MIN) return 0;
     }
     if (k == n) { out->is_int = 1; out->i = i_result; out->d = (double)i_result; return 1; }
     double hi = (double)i_result + v[k].d;       /* int + float: one plain addition */
