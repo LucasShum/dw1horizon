@@ -19,6 +19,17 @@ on:
       - 'tools/test_dws_imports.py'
       - 'web/i18n/**'
       - 'web/data/discs.json'
+      # the C speed-up module and the Python it mirrors (tools/derive/crmath.py MIRRORED): checked against each other
+      - 'tools/native/**'
+      - 'tools/derive/crmath.py'
+      - 'tools/derive/texel.py'
+      - 'tools/mmd.py'
+      - 'tools/retarget.py'
+      - 'tools/dwmap.py'
+      - 'tools/maps/reach.py'
+      - 'tools/mediancut.py'
+      - 'tools/sound.py'
+      - 'tools/models/field_animations/chibi.py'
       - '.github/workflows/desktop.yml'
   push:
     tags: ['v*']
@@ -170,6 +181,20 @@ jobs:
           python -m unittest -v
           tools.test_languages.Languages.test_chinese_resource_routes_use_portable_paths
           tools.test_model_variants.PinKeys.test_v007_windows_chinese_manifest_passes_hole_checks
+      # The optional C module that speeds derive up (tools/native): clang, as MSVC's cl has no 128-bit integers for
+      # CORE-MATH. Python stays the reference: the module must give the same results on random inputs, and apply runs
+      # it only on the sources it was built from (and builds again in Python if a file came out different). An older
+      # tag has no tools/native: its app is built without it.
+      - name: The C speed-up module, checked against Python
+        shell: bash
+        run: |
+          [ -f tools/native/build.py ] || { echo 'no tools/native at this commit'; exit 0; }
+          cc=$(command -v clang || echo "/c/Program Files/LLVM/bin/clang.exe")
+          python tools/native/build.py --cc "$(cygpath -w "$cc")" --out "$RUNNER_TEMP/native"
+          cp "$(cygpath -u "$RUNNER_TEMP")"/native/dwnative.* tools/
+          python tools/native/test_equivalence.py --random 2000
+          rm tools/dwnative.*
+          echo "NATIVE=$(cygpath -w "$(ls "$(cygpath -u "$RUNNER_TEMP")"/native/dwnative.*)")" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with:
           name: openbios
@@ -228,7 +253,9 @@ jobs:
         shell: bash
         run: |
           python -m pip install --disable-pip-version-check $PYINSTALLER
-          python tools/patcher/app/build.py ${RELEASE_TAG:+--version "$RELEASE_TAG"} --player "$RUNNER_TEMP/Horizon Play"
+          python tools/patcher/app/build.py ${RELEASE_TAG:+--version "$RELEASE_TAG"} --player "$RUNNER_TEMP/Horizon Play" \
+            ${NATIVE:+--native "$NATIVE"}
+          if [ -n "$NATIVE" ]; then ls "build/desktop/dist/Horizon Patcher/_internal/native/" | grep -q '^dwnative\.'; fi
           test -f "build/desktop/dist/Horizon Patcher/_internal/player/horizon-play.exe"
           test -f "build/desktop/dist/Horizon Patcher/_internal/player/swanstation_libretro.dll"
           test -f "build/desktop/dist/Horizon Patcher/_internal/player/system/openbios.bin"
@@ -251,6 +278,7 @@ jobs:
                              capture_output=True, timeout=120)
           print('child:', r.returncode, r.stdout, r.stderr)
           package_args = (['--package', os.path.abspath('build/desktop-selftest/package')]
+                          + (['--expect-native'] if os.environ.get('NATIVE') else [])
                           if os.environ.get('RELEASE_TAG') else ['--download'])
           code = 1
           try:
@@ -325,6 +353,18 @@ jobs:
       - name: Unit tests
         working-directory: tools
         run: python -m unittest test_desktop_patcher test_patcher_paths -v
+      # The optional C module that speeds derive up (tools/native), both architectures; checked against Python on
+      # random inputs here (Apple silicon) and under Rosetta (Intel). The app build signs it with the app.
+      - name: The C speed-up module, checked against Python
+        run: |
+          [ -f tools/native/build.py ] || { echo 'no tools/native at this commit'; exit 0; }
+          python tools/native/build.py --out "$RUNNER_TEMP/native"
+          lipo -archs "$RUNNER_TEMP"/native/dwnative.* | tee /dev/stderr | grep -q "x86_64 arm64\|arm64 x86_64"
+          cp "$RUNNER_TEMP"/native/dwnative.* tools/
+          python tools/native/test_equivalence.py --random 2000
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then arch -x86_64 python tools/native/test_equivalence.py --random 500; fi
+          rm tools/dwnative.*
+          echo "NATIVE=$(ls "$RUNNER_TEMP"/native/dwnative.*)" >> "$GITHUB_ENV"
       - name: Signing keychain (only with the owner's secrets; skipped otherwise)
         if: env.HAS_CERT == 'true' && github.event_name != 'pull_request'
         env:
@@ -406,7 +446,8 @@ jobs:
           fi
           python tools/patcher/app/build.py --universal2 ${RELEASE_TAG:+--version "$RELEASE_TAG"} \
             ${SIGN_ID:+--codesign-identity "$SIGN_ID" --entitlements tools/patcher/app/entitlements.plist} \
-            --player "$RUNNER_TEMP/Horizon Play"
+            --player "$RUNNER_TEMP/Horizon Play" ${NATIVE:+--native "$NATIVE"}
+          if [ -n "$NATIVE" ]; then find "build/desktop/dist/Horizon Patcher.app" -name 'dwnative.*' | grep -q .; fi
           lipo -archs "build/desktop/dist/Horizon Patcher.app/Contents/MacOS/Horizon Patcher"
           test -x "build/desktop/dist/Horizon Patcher.app/Contents/Helpers/Horizon Play.app/Contents/MacOS/horizon-play"
           codesign --verify --deep --strict "build/desktop/dist/Horizon Patcher.app"
@@ -439,13 +480,13 @@ jobs:
       - name: Self-test the frozen app (Apple silicon)
         run: |
           args=(--download)
-          if [ -n "$RELEASE_TAG" ]; then args=(--package "$PWD/build/desktop-selftest/package"); fi
+          if [ -n "$RELEASE_TAG" ]; then args=(--package "$PWD/build/desktop-selftest/package" ${NATIVE:+--expect-native}); fi
           "build/desktop/dist/Horizon Patcher.app/Contents/MacOS/Horizon Patcher" --self-test "${args[@]}" --gui --report selftest.txt
       - name: Self-test the frozen app (Intel, under Rosetta)
         run: |
           if arch -x86_64 /usr/bin/true 2>/dev/null; then
             args=(--download)
-            if [ -n "$RELEASE_TAG" ]; then args=(--package "$PWD/build/desktop-selftest/package"); fi
+            if [ -n "$RELEASE_TAG" ]; then args=(--package "$PWD/build/desktop-selftest/package" ${NATIVE:+--expect-native}); fi
             arch -x86_64 "build/desktop/dist/Horizon Patcher.app/Contents/MacOS/Horizon Patcher" --self-test "${args[@]}" --report selftest-x86_64.txt
           else
             echo '::warning::Rosetta is not installed on this runner: the Intel half was built but not run.'
@@ -524,13 +565,24 @@ jobs:
         run: xvfb-run -a python -m unittest test_desktop_patcher test_patcher_paths -v
       - name: Story import identity
         run: python -m unittest tools.test_dws_imports -v
+      # The optional C module that speeds derive up (tools/native), on the glibc the app already needs.
+      - name: The C speed-up module, checked against Python
+        run: |
+          [ -f tools/native/build.py ] || { echo 'no tools/native at this commit'; exit 0; }
+          python tools/native/build.py --out "$RUNNER_TEMP/native"
+          cp "$RUNNER_TEMP"/native/dwnative.* tools/
+          python tools/native/test_equivalence.py --random 2000
+          rm tools/dwnative.*
+          echo "NATIVE=$(ls "$RUNNER_TEMP"/native/dwnative.*)" >> "$GITHUB_ENV"
       - name: Build Horizon Play (the program, the SwanStation core, OpenBIOS)
         run: python tools/player/build.py --out "$RUNNER_TEMP/Horizon Play" --work "$RUNNER_TEMP/player"
       - name: Build
         run: |
           python -m pip install --disable-pip-version-check $PYINSTALLER
-          python tools/patcher/app/build.py ${RELEASE_TAG:+--version "$RELEASE_TAG"} --player "$RUNNER_TEMP/Horizon Play"
+          python tools/patcher/app/build.py ${RELEASE_TAG:+--version "$RELEASE_TAG"} --player "$RUNNER_TEMP/Horizon Play" \
+            ${NATIVE:+--native "$NATIVE"}
           D="build/desktop/dist/Horizon Patcher"
+          if [ -n "$NATIVE" ]; then ls "$D/_internal/native/" | grep -q '^dwnative\.'; fi
           test -f "$D/_internal/player/horizon-play"
           test -f "$D/_internal/player/system/openbios.bin"
           # Tk comes along: a system without python3-tk runs the app
@@ -546,7 +598,7 @@ jobs:
         run: |
           EXE="build/desktop/dist/Horizon Patcher/Horizon Patcher"
           "$EXE" -c 'import sys; print("child", sys.argv[1:], sys.flags.utf8_mode)' 'a b'
-          if [ -n "$RELEASE_TAG" ]; then PKG=(--package "$PWD/build/desktop-selftest/package"); else PKG=(--download); fi
+          if [ -n "$RELEASE_TAG" ]; then PKG=(--package "$PWD/build/desktop-selftest/package" ${NATIVE:+--expect-native}); else PKG=(--download); fi
           timeout 1200 xvfb-run -a -s '-screen 0 1280x1000x24' "$EXE" --self-test "${PKG[@]}" --gui --report selftest.txt \
             || { cat selftest.txt || true; exit 1; }
           cat selftest.txt

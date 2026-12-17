@@ -266,6 +266,60 @@ def acos(x):
 
 
 _MINE = {'sin': sin, 'cos': cos, 'tan': tan, 'atan': atan, 'atan2': atan2, 'asin': asin, 'acos': acos}
+PYTHON = dict(_MINE)          # the reference functions (tools/native/test_equivalence.py compares the C ones to them)
+
+
+# the Python dwnative mirrors, relative to tools/
+MIRRORED = ('mmd.py', 'retarget.py', 'dwmap.py', 'maps/reach.py', 'mediancut.py', 'sound.py', 'derive/texel.py',
+            'models/field_animations/chibi.py', 'derive/crmath.py')
+
+
+def source_hash(tools=None):
+    """sha256 of the files whose functions dwnative mirrors. tools/native/build.py bakes it into the module; a module
+    built from other sources is not loaded (an edited function would otherwise keep running its old C version)."""
+    import hashlib, os
+    tools = tools or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    h = hashlib.sha256()
+    for rel in MIRRORED:
+        with open(os.path.join(tools, rel), 'rb') as f:
+            h.update(f.read().replace(b'\r\n', b'\n'))
+    return h.hexdigest()
+
+
+def native():
+    """The optional C module dwnative (tools/native/build.py puts it in tools/), or None: when it is missing, does not
+    load on this Python, or DW_NATIVE=0. Loaded once, as sys.modules['dwnative'] (tools/mmd.py takes the same one)."""
+    import os, sys
+    if os.environ.get('DW_NATIVE', '1') == '0':
+        return None
+    if 'dwnative' in sys.modules:
+        return sys.modules['dwnative']
+    import importlib.machinery, importlib.util
+    tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for suffix in importlib.machinery.EXTENSION_SUFFIXES:
+        path = os.path.join(tools, 'dwnative' + suffix)
+        if os.path.isfile(path):
+            try:
+                spec = importlib.util.spec_from_file_location('dwnative', path)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                mirrored = source_hash(tools)
+            except (ImportError, OSError):     # another Python's build, a library the system refuses, unreadable sources
+                sys.modules.pop('dwnative', None)
+                return None
+            if getattr(mod, 'SOURCE_HASH', None) != mirrored:
+                sys.modules.pop('dwnative', None)   # loading registers it; retarget.py must not find it there
+                return None                       # built from other sources: Python runs everything
+            mod.setup(dict(_LIB), {'crmath_atan2': PYTHON['atan2']})
+            sys.modules['dwnative'] = mod
+            return mod
+    return None
+
+
+_N = native()
+if _N is not None:            # correctly rounded in C (CORE-MATH): the same doubles as the functions above
+    sin, cos, atan2, atan = _N.sin, _N.cos, _N.atan2, _N.atan
+    _MINE.update(sin=sin, cos=cos, atan2=atan2, atan=atan)
 
 
 def install():
@@ -282,4 +336,5 @@ def uninstall():
 def clear():
     """Forget the cached results (memory: between a build's steps)."""
     for f in _MINE.values():
-        f.cache_clear()
+        if hasattr(f, 'cache_clear'):
+            f.cache_clear()

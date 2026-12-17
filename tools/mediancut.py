@@ -208,3 +208,28 @@ def quantize(pixels, colors):
                 best, v = d, j
         seen[p] = v
     return pal, [seen[p] for p in pixels]
+
+
+def _use_native():
+    """With the C module dwnative present (tools/native/build.py), quantize runs in C for pixels of 0..255 ints: the
+    same palette and indices; anything else (and what this one raises on) stays here."""
+    global quantize
+    try:
+        from derive import crmath
+    except ImportError:
+        try:
+            from tools.derive import crmath
+        except ImportError:
+            return
+    n = crmath.native()
+    if n is None:
+        return
+    c_quantize, py_quantize = n.mediancut, quantize
+
+    def quantize(pixels, colors):
+        r = c_quantize(pixels, colors)
+        return py_quantize(pixels, colors) if r is None else r
+    quantize.__doc__ = py_quantize.__doc__
+
+
+_use_native()

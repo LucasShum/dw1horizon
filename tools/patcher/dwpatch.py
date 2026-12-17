@@ -1257,7 +1257,8 @@ def write_cue(out_bin):
 def local_holes3(m, v, base, rel, work, a):
     """{hole id: bytes}: the locally built files of a variant, checked against their SHA-1. With the step store
     (StepStore: the steps' files kept from an earlier run), a file that comes out different builds everything again
-    without it before it is an error."""
+    without it before it is an error; with the C speed-up module (copy_native), a file still different builds once more
+    in Python alone."""
     builder = v['local'].get('builder')
     if builder != 'derive':
         raise PatchError(f'this patcher requires the derive builder, got "{builder}"; use the patcher of the release.')
@@ -1270,22 +1271,46 @@ def local_holes3(m, v, base, rel, work, a):
 
 
 def _local_holes3(m, v, base, rel, work, a, store):
+    discs = getattr(a, 'source_disc', None)
+    tree = os.path.join(store.tree, 'root') if store else os.path.join(work, 'root')
     try:
-        files = derive_holes(rel, m, v, base, work, source_discs=getattr(a, 'source_disc', None), store=store)
+        files = derive_holes(rel, m, v, base, work, source_discs=discs, store=store)
         holes, bad = check_holes(v, base, files)
         again = bad and store and store.reused()
     except PatchError as e:
-        if not (store and store.use and store.had_files):
+        if not (store and store.use and store.had_files) and not has_native(tree):
             raise
-        holes, bad, again = {}, [str(e)], True          # (derive stopped with the kept steps: once more without them)
+        holes, bad = {}, [str(e)]
+        again = bool(store and store.use and store.had_files)   # (derive stopped with the kept steps: once more without them)
     if again:
         say(f'   the build with the steps kept from an earlier run went wrong ({len(bad)}): building every step again')
         store.forget()
-        files = derive_holes(rel, m, v, base, work, source_discs=getattr(a, 'source_disc', None), store=store)
+        try:
+            files = derive_holes(rel, m, v, base, work, source_discs=discs, store=store)
+            holes, bad = check_holes(v, base, files)
+        except PatchError as e:
+            if not has_native(tree):
+                raise
+            holes, bad = {}, [str(e)]
+    python = bool(bad) and has_native(tree)
+    if python:
+        # (the C module is checked against Python in CI, but a player's machine has the last word)
+        say('   some files came out different with the C speed-up: building again in Python.')
+        if store:
+            store.forget()                                   # (not twice the player's disk space)
+        else:
+            shutil.rmtree(tree, ignore_errors=True)
+        saved = os.environ.get('DW_NATIVE')
+        os.environ['DW_NATIVE'] = '0'
+        try:
+            files = derive_holes(rel, m, v, base, os.path.join(work, 'python'), source_discs=discs)
+        finally:
+            if saved is None: os.environ.pop('DW_NATIVE', None)
+            else: os.environ['DW_NATIVE'] = saved
         holes, bad = check_holes(v, base, files)
     if bad:
         raise PatchError('these files came out different from the release: ' + ', '.join(bad) + '. Nothing was written.')
-    if store:
+    if store and not python:
         store.tidy()
     return holes
 
@@ -1912,6 +1937,24 @@ def derive_tree(root, files, extract, data, phase=None):
         if SCREEN is not None and k % 10 == 0: SCREEN.part(k / len(extract))
 
 
+def copy_native(root):
+    """The frozen app's optional C module (tools/native, shipped by tools/patcher/app/build.py --native) into the tree's
+    tools/: tools/derive/crmath.py loads it only when the tree's sources are the ones it was built from, else
+    everything runs in Python (the reference). Not with DW_NATIVE=0, nor outside the frozen app. -> names copied."""
+    if os.environ.get('DW_NATIVE', '1') == '0' or not getattr(sys, 'frozen', False):
+        return []
+    folder = os.path.join(getattr(sys, '_MEIPASS', os.path.dirname(sys.executable)), 'native')
+    names = sorted(n for n in os.listdir(folder) if n.startswith('dwnative.')) if os.path.isdir(folder) else []
+    for n in names:
+        shutil.copyfile(os.path.join(folder, n), os.path.join(root, 'tools', n))
+    return names
+
+
+def has_native(root):
+    tools = os.path.join(root, 'tools')
+    return os.path.isdir(tools) and any(n.startswith('dwnative.') for n in os.listdir(tools))
+
+
 def publication_bundle_files(files):
     """Exclude normalization data for source releases the player cannot select.
 
@@ -1956,6 +1999,8 @@ def make_bundle_derive(usa, work, out, recipe, facts, source_discs=None, cache=N
     if 'tools/tamer_pack.py' in files:       # the tamer step imports these the same way
         bundle |= {r for r in files if r.startswith('tools/tamer_looks/') and r.endswith('.py')}
         bundle |= {'tools/tamer_pack.py', 'tools/coldsplit.py', 'tools/mmd.py', 'tools/species.py', 'tools/content.py'} & set(files)
+    from derive.crmath import MIRRORED     # the sources whose hash lets the app's C module run (copy_native)
+    bundle |= {'tools/' + r for r in MIRRORED} & set(files)
     if source_discs:
         bundle |= {r for r in files if r.startswith('content/imports/releases/')}
         bundle.add('tools/discs.py')
@@ -1998,6 +2043,7 @@ def derive_holes(rel, m, v, base, work, jobs=None, source_discs=None, cache=None
              for dp, _, fs in os.walk(bundle) for f in fs}
     phase = SCREEN.start if SCREEN is not None else None
     derive_tree(root, files, m['extract'], lambda q: base.data(q), phase)
+    copy_native(root)
     if SCREEN is not None:
         SCREEN.start(next(k for k in SCREEN.keys if k.startswith('step:')))
     if cache is not None or slot is not None:

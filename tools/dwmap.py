@@ -87,26 +87,9 @@ def png_write(path, w, h, rows, palette=None, mode='P'):
     open(path, 'wb').write(out)
 
 
-def png_read(path, alpha=False):
-    """Returns (w, h, mode, rows, palette): mode 'P' (rows of indices) or 'RGB' (RGB rows;
-    grey and alpha are converted). With alpha=True an RGBA/grey-alpha PNG comes back as
-    'RGBA' rows. Only 8 bits per channel and no interlacing."""
-    d = open(path, 'rb').read()
-    if d[:8] != b'\x89PNG\r\n\x1a\n':
-        raise ValueError(f'{path}: not a PNG')
-    p, idat, pal = 8, b'', None
-    while p < len(d):
-        n, t = struct.unpack_from('>I4s', d, p); body = d[p + 8:p + 8 + n]; p += 12 + n
-        if t == b'IHDR':
-            w, h, bd, ct, _, _, il = struct.unpack('>IIBBBBB', body)
-        elif t == b'PLTE':
-            pal = [tuple(body[i:i + 3]) for i in range(0, len(body), 3)]
-        elif t == b'IDAT':
-            idat += body
-    if bd != 8 or il:
-        raise ValueError(f'{path}: only 8-bit non-interlaced PNG (bd={bd}, interlace={il})')
-    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ct]
-    raw = zlib.decompress(idat); stride = w * bpp; rows = []; prev = bytearray(stride); o = 0
+def _png_unfilter(raw, h, stride, bpp):
+    """The h rows (bytearrays) of a decompressed PNG image: each row's filter (none, sub, up, average, Paeth) undone."""
+    rows = []; prev = bytearray(stride); o = 0
     for _ in range(h):
         f = raw[o]; cur = bytearray(raw[o + 1:o + 1 + stride]); o += 1 + stride
         if f == 1:
@@ -131,6 +114,29 @@ def png_read(path, alpha=False):
                     push(a); pc_ = b
                 cur[c::bpp] = bytes(res)
         rows.append(cur); prev = cur
+    return rows
+
+
+def png_read(path, alpha=False):
+    """Returns (w, h, mode, rows, palette): mode 'P' (rows of indices) or 'RGB' (RGB rows;
+    grey and alpha are converted). With alpha=True an RGBA/grey-alpha PNG comes back as
+    'RGBA' rows. Only 8 bits per channel and no interlacing."""
+    d = open(path, 'rb').read()
+    if d[:8] != b'\x89PNG\r\n\x1a\n':
+        raise ValueError(f'{path}: not a PNG')
+    p, idat, pal = 8, b'', None
+    while p < len(d):
+        n, t = struct.unpack_from('>I4s', d, p); body = d[p + 8:p + 8 + n]; p += 12 + n
+        if t == b'IHDR':
+            w, h, bd, ct, _, _, il = struct.unpack('>IIBBBBB', body)
+        elif t == b'PLTE':
+            pal = [tuple(body[i:i + 3]) for i in range(0, len(body), 3)]
+        elif t == b'IDAT':
+            idat += body
+    if bd != 8 or il:
+        raise ValueError(f'{path}: only 8-bit non-interlaced PNG (bd={bd}, interlace={il})')
+    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ct]
+    rows = _png_unfilter(zlib.decompress(idat), h, w * bpp, bpp)
     if ct == 3:
         return w, h, 'P', rows, pal
     if ct == 2:
@@ -826,6 +832,40 @@ def _plain_nearest(target):
     return nearest
 
 
+def _import_rows(rows, mode, pal, W, H, pref, target):
+    """import_png's rows of palette indices: each pixel's nearest colour in target, a row or pixel the same as the
+    original's (pref) keeping its index"""
+    # nearest palette colour (weights 3, 4, 2; the lowest index on a tie), looked for outward from the colours whose
+    # green is closest: once the green gap alone costs more than the best so far, no colour further out can win
+    nearest = _grid_nearest(target)
+    target_bytes = [bytes(c) if len(c) == 3 else None for c in target]   # the pixels compared as 3 bytes
+    by_rgb = {}
+    out = []
+    same_pal = mode == 'P' and pal is not None and [tuple(c) for c in pal[:256]] == [tuple(c) for c in target[:len(pal)]]
+    for y in range(H):
+        r = rows[y]
+        if same_pal:
+            out.append(bytearray(r)); continue
+        if mode == 'P': r = bytearray(b for v in r for b in pal[v])
+        line = bytearray(W)
+        o = pref[y] if pref is not None else None
+        rb = bytes(r)
+        news = [rb[i:i + 3] for i in range(0, 3 * W, 3)]
+        olds = [target_bytes[v] for v in o] if o is not None else None
+        if olds is not None and news == olds:
+            out.append(bytearray(o)); continue                # (the row is the original's)
+        if olds is None:
+            for rgb in set(news).difference(by_rgb): by_rgb[rgb] = nearest(*rgb)
+            line = bytearray(map(by_rgb.__getitem__, news))
+        else:
+            line = bytearray(o)                           # (a pixel that is the original's keeps its index)
+            changed = list(_compress(range(W), map(_ne, news, olds)))
+            for rgb in {news[x] for x in changed}.difference(by_rgb): by_rgb[rgb] = nearest(*rgb)
+            for x in changed: line[x] = by_rgb[news[x]]
+        out.append(line)
+    return out
+
+
 def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
     m = MapFile(open(map_path, 'rb').read()); t = TfsFile(open(tfs_path, 'rb').read())
     W, H, orig = t.image_indices(m)
@@ -858,34 +898,7 @@ def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
         target = [bgr555_to_rgb(c) for c in t.cluts[0]]; mode = 'RGB'; pref = None
     else:
         target = t.palette_rgb(0); pref = orig
-    # nearest palette colour (weights 3, 4, 2; the lowest index on a tie), looked for outward from the colours whose
-    # green is closest: once the green gap alone costs more than the best so far, no colour further out can win
-    nearest = _grid_nearest(target)
-    target_bytes = [bytes(c) if len(c) == 3 else None for c in target]   # the pixels compared as 3 bytes
-    by_rgb = {}
-    out = []
-    same_pal = mode == 'P' and pal is not None and [tuple(c) for c in pal[:256]] == [tuple(c) for c in target[:len(pal)]]
-    for y in range(H):
-        r = rows[y]
-        if same_pal:
-            out.append(bytearray(r)); continue
-        if mode == 'P': r = bytearray(b for v in r for b in pal[v])
-        line = bytearray(W)
-        o = pref[y] if pref is not None else None
-        rb = bytes(r)
-        news = [rb[i:i + 3] for i in range(0, 3 * W, 3)]
-        olds = [target_bytes[v] for v in o] if o is not None else None
-        if olds is not None and news == olds:
-            out.append(bytearray(o)); continue                # (the row is the original's)
-        if olds is None:
-            for rgb in set(news).difference(by_rgb): by_rgb[rgb] = nearest(*rgb)
-            line = bytearray(map(by_rgb.__getitem__, news))
-        else:
-            line = bytearray(o)                           # (a pixel that is the original's keeps its index)
-            changed = list(_compress(range(W), map(_ne, news, olds)))
-            for rgb in {news[x] for x in changed}.difference(by_rgb): by_rgb[rgb] = nearest(*rgb)
-            for x in changed: line[x] = by_rgb[news[x]]
-        out.append(line)
+    out = _import_rows(rows, mode, pal, W, H, pref, target)
     pos, _, _ = t.layout(m)
     for (c, rr), tile in zip(pos, t.tiles):
         px = tile[1]
@@ -2311,6 +2324,58 @@ def main():
     else:
         print(__doc__); sys.exit(1)
 
+
+def _use_native():
+    """With the C module dwnative present (tools/native/build.py), PNG rows are unfiltered in C, import_png's rows are
+    matched to the palette in C, and the colour searches
+    of Requant and RequantTimes run in C on the same rows, cache and answers; it hands back (None, NotImplemented)
+    whatever it does not handle exactly."""
+    try:
+        from derive import crmath
+    except ImportError:
+        return
+    n = crmath.native()
+    if n is None:
+        return
+    global _png_unfilter, _import_rows
+    c_rows, py_rows = n.import_rows, _import_rows
+
+    def _import_rows(rows, mode, pal, W, H, pref, target):
+        out = c_rows(rows, mode, pal, W, H, pref, target)
+        return py_rows(rows, mode, pal, W, H, pref, target) if out is None else out
+    _import_rows.__doc__ = py_rows.__doc__
+    c_rq, c_rqt, py_rq, py_rqt = n.requant, n.requant_times, Requant.__call__, RequantTimes.__call__
+    c_unfilter, py_unfilter = n.png_unfilter, _png_unfilter
+
+    def _png_unfilter(raw, h, stride, bpp):
+        rows = c_unfilter(raw, h, stride, bpp)
+        return py_unfilter(raw, h, stride, bpp) if rows is None else rows
+    _png_unfilter.__doc__ = py_unfilter.__doc__
+
+    def requant_call(self, r, g, b):
+        k = (r, g, b); v = self.cache.get(k)
+        if v is None:
+            v = c_rq(self._by_red, self._reds, r, g, b)
+            if v is NotImplemented:
+                return py_rq(self, r, g, b)
+            self.cache[k] = v
+        return v
+
+    def requant_times_call(self, r, g, b):
+        k = (r, g, b); v = self.cache.get(k)
+        if v is None:
+            if self._bands is None: self._build_bands()
+            bands, order = self._bands
+            v = c_rqt(bands, order, self._lm, _BAND, r, g, b)
+            if v is NotImplemented:
+                return py_rqt(self, r, g, b)
+            self.cache[k] = v
+        return v
+    requant_call.__doc__, requant_times_call.__doc__ = py_rq.__doc__, py_rqt.__doc__
+    Requant.__call__, RequantTimes.__call__ = requant_call, requant_times_call
+
+
+_use_native()
 
 if __name__ == '__main__':
     main()
