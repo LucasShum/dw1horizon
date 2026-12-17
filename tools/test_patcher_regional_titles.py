@@ -72,6 +72,39 @@ class RegionalTitles(unittest.TestCase):
         with self.assertRaises(SystemExit):
             title_stamp.disc_index(title_tim({}), 0)     # a palette without the colour
 
+    def test_start_picture_keeps_the_line_palette_and_never_draws_clear(self):
+        # a Japanese-like palette (white at 71) and a line of ink in rows 241-250: after the picture goes in,
+        # those entries and rows are as they were and no pixel of the picture uses a clear colour
+        tim = title_tim({(x, 241 + y): 71 if (x + y) % 3 else 220 for x in range(120) for y in range(10)})
+        for i in range(256):
+            struct.pack_into('<H', tim, 20 + 2 * i, (i * 37 + 1) & 0x7FFF)
+        for i, v in ((71, 0x7FFF), (220, 0x56B5), (255, 0x8000)):
+            struct.pack_into('<H', tim, 20 + 2 * i, v)
+        px0 = 8 + 524 + 12
+        out = title_stamp.start_background(bytearray(tim), 'ETCNA/TITLE256.TIM')
+        self.assertEqual(len(out), len(tim))
+        self.assertEqual(out[px0 + 240 * 320:], tim[px0 + 240 * 320:])           # the line's rows
+        for i in (71, 220, 255):
+            self.assertEqual(out[20 + 2 * i:22 + 2 * i], tim[20 + 2 * i:22 + 2 * i])
+        used = set(out[px0:px0 + 240 * 320])
+        clut = struct.unpack_from('<256H', out, 20)
+        self.assertFalse([i for i in used if clut[i] in (0, 0x8000)])
+        self.assertEqual(sum(1 for v in clut if v == 0x7FFF), 1)                  # disc_index still finds white
+        self.assertNotEqual(out[px0:px0 + 240 * 320], tim[px0:px0 + 240 * 320])
+
+    def test_side_strips_are_a_tim_of_their_own_at_the_free_vram_place(self):
+        centre = title_tim({})
+        for i in range(256):
+            struct.pack_into('<H', centre, 20 + 2 * i, (i * 37 + 1) & 0x7FFF)
+        struct.pack_into('<H', centre, 20 + 2 * 255, 0x8000)
+        for name, (png, _, _) in title_stamp.SIDES.items():
+            data = title_stamp.sides_tim(png, centre)
+            self.assertEqual(struct.unpack_from('<II', data, 0), (0x10, 9))
+            self.assertEqual(struct.unpack_from('<HHHH', data, 12), (*title_stamp.SIDES_CLUT, 256, 1))
+            self.assertEqual(struct.unpack_from('<HHHH', data, 8 + 12 + 512 + 4), (*title_stamp.SIDES_XY, 112, 240))
+            self.assertEqual(len(data), 8 + 12 + 512 + 12 + 112 * 2 * 240, name)
+            self.assertFalse(any(struct.unpack_from('<H', data, 20 + 2 * i)[0] == 0 for i in range(256)))
+
 
 if __name__ == '__main__':
     unittest.main()

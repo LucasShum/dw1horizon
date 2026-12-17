@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""HORIZON under DIGIMON WORLD on the title screens, drawn into the player's own title images.
+"""Our own pictures for the Press Start screen (TITLE256) and the title menu (TITLE2, also the VS mode's background):
+no logo, no DIGIMON WORLD, no HORIZON word. Everything is drawn from content/title/*.png, ours.
 
-  title_stamp.py OUTDIR [--extracted DIR]          OUTDIR/ETCNA/TITLE256.TIM and OUTDIR/ETCNA/TITLE2.TIM
-  title_stamp.py --tim FILE                         stamp one TIM in place (TITLE256's Spanish copy: tools/localize/build.py)
+  title_stamp.py OUTDIR [--extracted DIR]    OUTDIR/ETCNA/TITLE256.TIM, TITLE2.TIM and the two wide-mode side strips
+                                             TITLEW1.TIM, TITLEW2.TIM
+  title_stamp.py --tim FILE                  replace the picture of one TITLE256 in place (its Spanish copy:
+                                             tools/localize/build.py)
 
-The title word is overlaid on the original images using our hand-drawn
-pixel letters (upright, bold 2-px stems, the gold of DIGIMON WORLD with a dark outline). TITLE256 (the Press Start
-screen, main.c renderPressStartToContinue draws texture rows 0-239 at the screen's top left) gets the 10-row word at
-rows 153-164, between DIGIMON WORLD (ends at 150) and the blinking Press Start Button (screen row 170); TITLE2 (the
-title menu and the VS mode's background, renderMainMenuBackground) the 7-row word at rows 228-236, three rows above the
-bottom. The Japanese titles (a Japanese base disc: tools/basedisc.py jp1, the katakana logo, no DIGIMON WORLD line) put
-the word right under their logo, at these positions: TITLE256 rows 111-122 on the logo's green glow,
-TITLE2 rows 205-213 under the logo at the bottom right. Only pixel indices change: each colour is the nearest of the TIM's own CLUT, so the file keeps its header,
-CLUT and size.
+TITLE256 (the Press Start screen; main.c renderPressStartToContinue draws texture rows 0-239 at the screen's top left,
+and the blinking Press Start Button line from rows 240+ over it) gets content/title/start-background.png in rows 0-239.
+The palette entries the rows 240-255 use (the line, a language list, its clear colour) are kept as the disc has them,
+whatever the release's order (the Japanese palette is the USA colours in another order); the picture takes the other
+palette entries, Floyd-Steinberg dithered, and no pixel of it lands on a clear colour. TITLE2 (the title menu,
+renderMainMenuBackground) takes content/title/menu-background.png, its whole palette: nothing of the disc's picture
+is kept. Both keep the TIM's header, CLUT place and size, so every release's file takes them.
+
+The wide picture of Horizon Play (docs/player.md) shows 112 more pixels at most beyond each side of the 320 px
+picture: content/title/{start,menu}-sides.png (224x240, the left strip then the right strip) become the 8-bit TIMs
+ETCNA/TITLEW1.TIM and ETCNA/TITLEW2.TIM, two new files with their own 256 colours. Their image goes to VRAM (64,0)
+and their CLUT to (0,255): the place of the console's frame buffers, free when the wide core moves them below line 512
+(main.c modTitleSidesLoad/Render). On a console and in every other emulator the files are never read.
 
 The European TITLE256 (the same file on the five European discs) sets its Press Start Button in narrower letters, 115
 columns, and its language list (English French Spanish Italian German) follows at column 115. Our executable draws the
@@ -23,28 +30,6 @@ import argparse, hashlib, os, struct, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-WORD = 'HORIZON'
-LETTERS = {
-    7: {'H': '##..##|##..##|##..##|######|##..##|##..##|##..##',
-        'O': '.####.|##..##|##..##|##..##|##..##|##..##|.####.',
-        'R': '#####.|##..##|##..##|#####.|##.##.|##..##|##..##',
-        'I': '##|##|##|##|##|##|##',
-        'Z': '######|....##|...##.|..##..|.##...|##....|######',
-        'N': '##..##|###.##|######|##.###|##..##|##..##|##..##'},
-    10: {'H': '##...##|##...##|##...##|##...##|#######|#######|##...##|##...##|##...##|##...##',
-         'O': '.#####.|#######|##...##|##...##|##...##|##...##|##...##|##...##|#######|.#####.',
-         'R': '######.|#######|##...##|##...##|#######|######.|##.##..|##..##.|##...##|##...##',
-         'I': '##|##|##|##|##|##|##|##|##|##',
-         'Z': '#######|#######|....###|...###.|..###..|.###...|###....|##.....|#######|#######',
-         'N': '##...##|###..##|###..##|####.##|##.#.##|##.####|##..###|##..###|##...##|##...##'},
-}
-GOLD = [(255, 250, 190), (255, 238, 120), (255, 222, 60), (255, 200, 24), (246, 170, 12), (236, 140, 8), (222, 112, 4)]
-OUTLINE = (16, 10, 8)
-# file -> (letter height, the word's centre column, its top row with the outline)
-PLACES = {'ETCNA/TITLE256.TIM': (10, 158, 153), 'ETCNA/TITLE2.TIM': (7, 233, 228)}
-# rule: another release's title image (by the SHA-1 of the file as its disc has it) gets its own place
-RELEASE_PLACES = {'f3b60929c58e277def094152586b6bd174ecab4c': (10, 160, 111),     # Japanese TITLE256
-                  '93ebd56d3f45b2027677673757a8c3f39fa8319d': (7, 233, 205)}      # Japanese TITLE2
 # the Press Start Button line our executable shows (main.c PRESS_START_QUAD: u, v, w, h), and per release (by the SHA-1
 # of TITLE256 as its disc has it) the width of that release's own line, which starts at u 0 of the same rows
 PRESS_START = (0, 241, 121, 10)
@@ -65,56 +50,154 @@ def disc_index(data, index):
     return hits[0]
 
 
-def word_pixels(rows):
-    """-> {(x, y): rgb} of the word with its 1-px outline, (0, 0) its top left"""
-    glyphs = LETTERS[rows]
-    ink, x = {}, 1
-    for ch in WORD:
-        g = glyphs[ch].split('|')
-        for y, line in enumerate(g):
-            for i, v in enumerate(line):
-                if v == '#':
-                    ink[(x + i, y + 1)] = GOLD[round(y * (len(GOLD) - 1) / (rows - 1))]
-        x += len(g[0]) + 1
-    out = {}
-    for (px, py) in ink:
-        for dy in (-1, 0, 1):
-            for dx in (-1, 0, 1):
-                out.setdefault((px + dx, py + dy), OUTLINE)
-    out.update(ink)
-    return out
+TITLE_ART = os.path.join(ROOT, 'content', 'title')
+MENU_BACKGROUND = os.path.join(TITLE_ART, 'menu-background.png')
+START_BACKGROUND = os.path.join(TITLE_ART, 'start-background.png')
+# the side strips' file -> (their art, the picture they continue, dithered like it: START's is, the menu's is not)
+SIDES = {'ETCNA/TITLEW1.TIM': (os.path.join(TITLE_ART, 'start-sides.png'), 'ETCNA/TITLE256.TIM', True),
+         'ETCNA/TITLEW2.TIM': (os.path.join(TITLE_ART, 'menu-sides.png'), 'ETCNA/TITLE2.TIM', False)}
+SIDE_W, SIDE_H = 112, 240       # each side strip; the file holds the left one, then the right one
+SIDES_XY, SIDES_CLUT = (64, 0), (0, 255)     # VRAM places (halfwords) of the strips' image and CLUT: main.c MOD_TITLE_SIDES_*
 
 
-def stamp(data, path, disc=None):
-    """data (bytearray of an 8-bit TIM) with the word of path's place drawn into it; disc: the file as its disc has it,
-    when data is already a changed copy of it (the Spanish TITLE256 with its Press Start line), for the place"""
+def rgb15(rgb):
+    r, g, b = rgb
+    return (r >> 3) | (g >> 3) << 5 | (b >> 3) << 10
+
+
+def rgb24(v):
+    """a 15-bit CLUT value as the 8-bit colour the GPU shows"""
+    return (((v & 31) << 3) | ((v & 31) >> 2), ((v >> 5 & 31) << 3) | ((v >> 5 & 31) >> 2),
+            ((v >> 10 & 31) << 3) | ((v >> 10 & 31) >> 2))
+
+
+def _tim8(data, path):
+    """-> (CLUT offset, picture offset, picture width, height) of an 8-bit 256-colour TIM with a CLUT, 320 px wide"""
     magic, flag = struct.unpack_from('<II', data, 0)
     if magic != 0x10 or flag & 3 != 1 or not flag & 8:
         sys.exit(f'{path}: not an 8-bit TIM with a CLUT')
     clen, _, _, cw, ch = struct.unpack_from('<IHHHH', data, 8)
-    clut = struct.unpack_from(f'<{cw}H', data, 20)
     p = 8 + clen
     _, _, _, w2, h = struct.unpack_from('<IHHHH', data, p)
-    w, pix = w2 * 2, p + 12
-    cols = [((v & 31) << 3, (v >> 5 & 31) << 3, (v >> 10 & 31) << 3) for v in clut]
-    usable = [i for i, v in enumerate(clut) if v != 0]   # 0x0000 draws transparent
+    if (cw, ch, w2 * 2) != (256, 1, 320) or h < 240:
+        sys.exit(f'{path}: expected a 256-colour palette and a 320 px picture of 240 rows or more, found {cw}x{ch} and {w2 * 2}x{h}')
+    return 20, p + 12, w2 * 2, h
 
-    def nearest(rgb):
-        return min(usable, key=lambda i: sum((a - b) ** 2 for a, b in zip(cols[i], rgb)))
 
-    rows, cx, top = RELEASE_PLACES.get(hashlib.sha1(disc or data).hexdigest(), PLACES[path])
-    px = word_pixels(rows)
-    width = max(x for x, _ in px) + 1
-    x0 = cx - width // 2
-    cache = {}
-    for (x, y), rgb in px.items():
-        if rgb not in cache:
-            cache[rgb] = nearest(rgb)
-        X, Y = x0 + x, top + y
-        if not (0 <= X < w and 0 <= Y < h):
-            sys.exit(f'{path}: the word leaves the image at {X},{Y}')
-        data[pix + Y * w + X] = cache[rgb]
+def _art(path, size):
+    from PIL import Image   # the build's venv; the patcher never reaches this
+    im = Image.open(path).convert('RGB')
+    if im.size != size:
+        sys.exit(f'{path}: expected {size[0]}x{size[1]}, found {im.size}')
+    return im
+
+
+def to_palette(img, colours, dither):
+    """img (PIL RGB) -> uint8 array of indices into colours ([(r, g, b)]: the nearest of them by exact distance, as
+    Pillow's own matching to a given palette is coarse in the darks), Floyd-Steinberg error diffusion when dither"""
+    import numpy as np
+    px = np.array(img, np.float64)
+    pal = np.array(colours, np.float64)
+    h, w, _ = px.shape
+    out = np.zeros((h, w), np.uint8)
+    if not dither:
+        for y in range(h):
+            out[y] = ((px[y][:, None, :] - pal[None]) ** 2).sum(2).argmin(1)
+        return out
+    err = np.zeros((h + 1, w + 2, 3))
+    for y in range(h):
+        for x in range(w):
+            c = px[y, x] + err[y, x + 1]
+            i = int(((pal - c) ** 2).sum(1).argmin())
+            out[y, x] = i
+            e = c - pal[i]
+            err[y, x + 2] += e * 7 / 16
+            err[y + 1, x] += e * 3 / 16
+            err[y + 1, x + 1] += e * 5 / 16
+            err[y + 1, x + 2] += e / 16
+    return out
+
+
+def wide_canvas(picture, sides):
+    """the wide picture as one image, 544x240: the left strip, the 320 px picture, the right strip. The palette is chosen
+    over all of it, so the strips' colours (their own file's CLUT is the picture's) match the picture at the joins."""
+    from PIL import Image
+    s = _art(sides, (2 * SIDE_W, SIDE_H))
+    canvas = Image.new('RGB', (2 * SIDE_W + 320, SIDE_H))
+    canvas.paste(s.crop((0, 0, SIDE_W, SIDE_H)), (0, 0))
+    canvas.paste(_art(picture, (320, 240)), (SIDE_W, 0))
+    canvas.paste(s.crop((SIDE_W, 0, 2 * SIDE_W, SIDE_H)), (SIDE_W + 320, 0))
+    return canvas
+
+
+def menu_background(data, path):
+    """data (bytearray of an 8-bit TIM) with its picture and palette replaced by our own title menu background
+    (content/title/menu-background.png, 320x240; the palette is chosen over the wide picture, see wide_canvas): the TIM keeps its header, CLUT place and size, so every release's
+    TITLE2 takes it. The art has no logo and no word on it, so nothing of the disc's picture is kept."""
+    import numpy as np
+    from PIL import Image
+    clut, pix, w, h = _tim8(data, path)
+    if h != 240:
+        sys.exit(f'{path}: expected 240 rows, found {h}')
+    canvas = wide_canvas(MENU_BACKGROUND, SIDES['ETCNA/TITLEW2.TIM'][0])
+    pal = canvas.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:768]
+    pal += [0] * (768 - len(pal))
+    final = [rgb15(pal[3 * i:3 * i + 3]) or 0x0421 for i in range(256)]     # 0x0000 draws transparent
+    usable = [i for i in range(256) if final[i] != 0x8000]
+    im = _art(MENU_BACKGROUND, (320, 240))
+    q = np.array(usable, np.uint8)[to_palette(im, [rgb24(final[i]) for i in usable], False)]
+    struct.pack_into('<256H', data, clut, *final)
+    data[pix:pix + 320 * 240] = q.tobytes()
     return data
+
+
+def start_background(data, path='ETCNA/TITLE256.TIM'):
+    """data (bytearray of a release's TITLE256, with its Press Start line in rows 240+, in any language) with rows 0-239
+    replaced by content/title/start-background.png: the palette entries rows 240+ use stay as they are, the picture
+    takes the others (dithered), and no pixel of it is drawn with a clear colour (0x8000 or 0x0000: transparent)."""
+    import numpy as np
+    from PIL import Image
+    clut, pix, w, h = _tim8(data, path)
+    idx = np.frombuffer(bytes(data[pix:pix + w * h]), np.uint8).reshape(h, w).copy()
+    vals = struct.unpack_from('<256H', data, clut)
+    keep = sorted(set(idx[240:].flatten().tolist()))
+    free = [i for i in range(256) if i not in keep]
+    kept = {vals[i] for i in keep}
+    src = _art(START_BACKGROUND, (320, 240))
+    canvas = wide_canvas(START_BACKGROUND, SIDES['ETCNA/TITLEW1.TIM'][0])
+    q = canvas.quantize(len(free), method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    qp = q.getpalette()[:3 * len(free)]
+    qp += [0] * (3 * len(free) - len(qp))
+    pal = [None] * 256
+    for n, i in enumerate(free):
+        c = list(qp[3 * n:3 * n + 3])
+        while rgb15(c) in kept | {0, 0x8000}:      # a colour of ours equal to one the line needs would make disc_index
+            c[2] = min(255, c[2] + 8) if c[2] < 248 else c[2] - 8       # (title_letters) ambiguous: one step away
+        pal[i] = tuple(c)
+    final = [vals[i] if i in keep else rgb15(pal[i]) or 0x0421 for i in range(256)]
+    usable = [i for i in range(256) if final[i] not in (0, 0x8000)]     # a clear colour would draw transparent
+    idx[:240] = np.array(usable, np.uint8)[to_palette(src, [rgb24(final[i]) for i in usable], True)]
+    data[pix:pix + w * h] = idx.tobytes()
+    struct.pack_into('<256H', data, clut, *final)
+    return data
+
+
+def sides_tim(path, centre, dither=True):
+    """the wide-mode side strips (content/title/*-sides.png: 224x240, the left strip then the right one) as an 8-bit TIM
+    of their own (image at SIDES_XY, CLUT at SIDES_CLUT in VRAM). centre: the finished TITLE256 or TITLE2 they continue:
+    its 256 colours are the strips' too, so a strip's tone at the join is the picture's own, Floyd-Steinberg dithered
+    like the picture."""
+    import numpy as np
+    from PIL import Image
+    sides = _art(path, (2 * SIDE_W, SIDE_H))
+    vals = struct.unpack_from('<256H', centre, 20)
+    usable = [i for i, v in enumerate(vals) if v not in (0, 0x8000)]     # a clear colour would draw transparent
+    q = np.array(usable, np.uint8)[to_palette(sides, [rgb24(vals[i]) for i in usable], dither)]
+    out = struct.pack('<II', 0x10, 9)
+    out += struct.pack('<IHHHH', 12 + 512, *SIDES_CLUT, 256, 1)
+    out += struct.pack('<256H', *vals)
+    out += struct.pack('<IHHHH', 12 + SIDE_W * 2 * SIDE_H, *SIDES_XY, SIDE_W, SIDE_H)
+    return out + q.tobytes()
 
 
 def press_start_fit(data):
@@ -140,20 +223,25 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('out', nargs='?')
     ap.add_argument('--extracted', default=os.path.join(ROOT, 'extracted'))
-    ap.add_argument('--tim', help='stamp this TIM in place (its place: TITLE256)')
-    ap.add_argument('--as', dest='as_path', default='ETCNA/TITLE256.TIM', help="with --tim: which title it is")
+    ap.add_argument('--tim', help='replace the picture of this TITLE256 in place')
     a = ap.parse_args()
     if a.tim:
-        data = stamp(bytearray(open(a.tim, 'rb').read()), a.as_path)
+        data = start_background(bytearray(open(a.tim, 'rb').read()), a.tim)
         open(a.tim, 'wb').write(data)
         return
     if not a.out:
         ap.error('OUTDIR or --tim')
-    for path in PLACES:
+    made = {}
+    for path in ('ETCNA/TITLE256.TIM', 'ETCNA/TITLE2.TIM'):
         data = bytearray(open(os.path.join(a.extracted, path), 'rb').read())
         if path == 'ETCNA/TITLE256.TIM':
-            data = press_start_fit(data)
-        data = stamp(data, path, disc=open(os.path.join(a.extracted, path), 'rb').read())
+            data = start_background(press_start_fit(data), path)
+        else:
+            data = menu_background(data, path)
+        made[path] = data
+    for path, (png, picture, dither) in SIDES.items():
+        made[path] = sides_tim(png, made[picture], dither)
+    for path, data in made.items():
         dst = os.path.join(a.out, path)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         open(dst, 'wb').write(data)

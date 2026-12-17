@@ -89,6 +89,11 @@ GP1(08h) and the horizontal range say, the same lines and the same pixel shape a
 back. Its save states carry a `GPU-HorizonWide` marker, the width and the whole 2 MB of video memory, and load only
 with it on; with it off the core and its states are as before.
 
+The Press Start screen and the title menu show our own 320x240 pictures (`content/title/`); with the wide picture on, the
+side strips of the same art (`ETCNA/TITLEW1.TIM`, `ETCNA/TITLEW2.TIM`, 112 px each side, made by
+`tools/title_stamp.py`) are read right after the picture (`modTitleSidesLoad`, main.c) into VRAM (64,0), CLUT (0,255),
+the old frame buffer area the wide core leaves free, and drawn beside it. Without the wide picture nothing reads them.
+
 Test flags: `--windowed` (the default; kept for old launchers), `--frames N` (stop after N frames), `--press "frame:button:len,..."` (libretro joypad ids),
 `--screenshot FILE.ppm`, `--no-disc` (boot the BIOS alone), `--set KEY=VALUE` (override a core option),
 `--touch` (the touch pad from the start), `--ask-card` (the new install's IMPORT / NEW GAME
