@@ -1,0 +1,108 @@
+From e72f1b0c193abfe8744822ca18a042c01d1672a3 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 19:46:55 +0000
+Subject: [PATCH] WALK AS ROOKIE: the partner walks as the Rookie its own line
+ went through (the partner's line, MOD_PARTNER_LINE), the static table only
+ when the line has none
+
+---
+ src/main/model.c | 53 +++++++++++++++++++++++++++++++++++++++++-------
+ 1 file changed, 46 insertions(+), 7 deletions(-)
+
+diff --git a/src/main/model.c b/src/main/model.c
+index f8e22686..94456280 100644
+--- a/src/main/model.c
++++ b/src/main/model.c
+@@ -3773,6 +3773,7 @@ ModelComponent *loadMMD(int32_t digiType, int32_t modelType)
+ #include <dw/level.h>
+ #include <dw/mod_options.h>
+ #include <dw/tfs_stream.h>
++#include <dw/mod_qol.h>
+ #include "walk_rookie.inc"
+ extern int32_t IS_IN_MENU;
+ extern int32_t IS_SCRIPT_PAUSED;
+@@ -3822,24 +3823,49 @@ static int32_t walkDown(int32_t type, int32_t depth)
+ 	return 0;
+ }
+ 
+-/* the species the partner walks as (0: its own) */
++/* the newest Rookie of the partner's own line (MOD_PARTNER_LINE, kept in every game; 0: none). The line counts only
++ * when its newest form is the partner: an old save without the record, or a species set by other means, has none */
++static int32_t walkLineRookie(int32_t type)
++{
++	ModPartnerLine *l = &MOD_PARTNER_LINE;
++	int32_t i;
++	int32_t s;
++
++	if (l->count == 0 || l->count > MOD_LINE_MAX || l->entry[0].species != type) {
++		return 0;
++	}
++	for (i = 1; i < l->count; i++) {
++		s = l->entry[i].species;
++		if (isValidDigimonType(s) && DIGI_PARA(s).level == LEVEL_ROOKIE) {
++			return s;
++		}
++	}
++	return 0;
++}
++
++static int32_t walkFits(int32_t r, int32_t type)
++{
++	return r > 0 && r != type && isValidDigimonType(r) && isPartnerModelFit(r) && DIGI_PARA(r).boneCount <= 34;
++}
++
++/* the species the partner walks as (0: its own): the Rookie its own line went through, else the line's static one */
+ static int32_t walkRookieOf(int32_t type)
+ {
+ 	int32_t r;
+ 
+-	if (!MOD_OPT_WALK_ROOKIE || walkOwn(type)) {
++	if (!MOD_OPT_WALK_ROOKIE || walkOwn(type) || !isValidDigimonType(type) || DIGI_PARA(type).level <= LEVEL_ROOKIE) {
+ 		return 0;
+ 	}
++	if (walkFits(r = walkLineRookie(type), type)) {
++		return r;
++	}
+ 	if (MOD_OPT_NEW_DIGIMON) {
+ 		r = (type > 0 && type < WALK_ROOKIE_TYPES) ? WALK_ROOKIE_INDEX[type] : 0;
+ 		r = r ? WALK_ROOKIES[r - 1] : 0;
+ 	} else {
+ 		r = walkDown(type, 0);
+ 	}
+-	if (r <= 0 || r == type || !isValidDigimonType(r) || !isPartnerModelFit(r) || DIGI_PARA(r).boneCount > 34) {
+-		return 0;
+-	}
+-	return r;
++	return walkFits(r, type) ? r : 0;
+ }
+ 
+ /* the partner stays where it stood, in the motion it was in, now linked to the model in its buffer */
+@@ -4612,11 +4638,24 @@ static void walkPrefetch(void)
+ 	walkStageStart(real);
+ }
+ 
++/* the line's forms, folded: another save, a rewind or a new egg asks walkRookieOf again (the type alone may not change) */
++static int32_t walkLineSig(void)
++{
++	ModPartnerLine *l = &MOD_PARTNER_LINE;
++	int32_t i;
++	uint32_t sig = l->count;
++
++	for (i = 0; i < MOD_LINE_MAX; i++) {
++		sig = sig * 31 + (uint16_t)l->entry[i].species;
++	}
++	return (int32_t)(sig & 0x7ffff);
++}
++
+ /* async: the field runs, the change plays the effect when the other model is staged; else it is read now */
+ static void walkApply(int32_t async)
+ {
+ 	int32_t type = PARTNER_ENTITY.digimonEntity.entity.type;
+-	int32_t key = type | MOD_OPT_WALK_ROOKIE << 16 | MOD_OPT_NEW_DIGIMON << 17;
++	int32_t key = type | MOD_OPT_WALK_ROOKIE << 10 | MOD_OPT_NEW_DIGIMON << 11 | walkLineSig() << 12;
+ 	int32_t target;
+ 
+ 	if (walkHold || GAME_STATE != 0) {
+-- 
+2.55.0
+

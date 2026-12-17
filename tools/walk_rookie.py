@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""WALK AS ROOKIE (OPTIONS): the Rookie each partner species is drawn as in the field, with NEW DIGIMON on.
+"""WALK AS ROOKIE (OPTIONS): the Rookie a partner species is drawn as in the field when its own line has none.
 
-A species above Rookie walks as the Rookie its line starts from: the first parent (in the order of
+A partner above Rookie walks as the newest Rookie of its own line (the partner line, MOD_PARTNER_LINE: the forms the
+egg went through, model.c walkLineRookie). This table is the fallback, used only when that line holds no Rookie (an old
+save without the record, a line that does not end at the partner), with NEW DIGIMON on: the species walks as the
+Rookie its line starts from, the first parent (in the order of
 content/tables/evolution-tree.json routes, then its ultimate_rules) that leads down to a Rookie. The
 punishment forms (Numemon, Sukamon, Nanimon, Vademon, Monzaemon, KingSukamon, Digitamamon) and their only
-descendants keep their own model, and so does an off_chart species that never had a line (the recolours,
-482-489). With NEW DIGIMON off the game walks the original rows itself (model.c).
+descendants keep their own model, whatever their line; an off_chart species that never had a line in the data (the
+recolours, 482-489) has no table entry, so it walks as itself unless its own recorded line holds a Rookie. With NEW
+DIGIMON off the game walks the original rows itself (model.c).
 
   tools/walk_rookie.py              prints the C table (decomp src/main/walk_rookie.inc)
   tools/walk_rookie.py --check P    the table the patch P adds equals the one the data gives
