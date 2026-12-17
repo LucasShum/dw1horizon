@@ -266,6 +266,38 @@ def acos(x):
 
 
 _MINE = {'sin': sin, 'cos': cos, 'tan': tan, 'atan': atan, 'atan2': atan2, 'asin': asin, 'acos': acos}
+PYTHON = dict(_MINE)          # the reference functions (tools/native/test_equivalence.py compares the C ones to them)
+
+
+def native():
+    """The optional C module dwnative (tools/native/build.py puts it in tools/), or None: when it is missing, does not
+    load on this Python, or DW_NATIVE=0. Loaded once, as sys.modules['dwnative'] (tools/mmd.py takes the same one)."""
+    import os, sys
+    if os.environ.get('DW_NATIVE', '1') == '0':
+        return None
+    if 'dwnative' in sys.modules:
+        return sys.modules['dwnative']
+    import importlib.machinery, importlib.util
+    tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for suffix in importlib.machinery.EXTENSION_SUFFIXES:
+        path = os.path.join(tools, 'dwnative' + suffix)
+        if os.path.isfile(path):
+            try:
+                spec = importlib.util.spec_from_file_location('dwnative', path)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+            except ImportError:
+                return None
+            mod.setup(dict(_LIB), {'crmath_atan2': PYTHON['atan2']})
+            sys.modules['dwnative'] = mod
+            return mod
+    return None
+
+
+_N = native()
+if _N is not None:            # correctly rounded in C (CORE-MATH): the same doubles as the functions above
+    sin, cos, atan2, atan = _N.sin, _N.cos, _N.atan2, _N.atan
+    _MINE.update(sin=sin, cos=cos, atan2=atan2, atan=atan)
 
 
 def install():
@@ -282,4 +314,5 @@ def uninstall():
 def clear():
     """Forget the cached results (memory: between a build's steps)."""
     for f in _MINE.values():
-        f.cache_clear()
+        if hasattr(f, 'cache_clear'):
+            f.cache_clear()

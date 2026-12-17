@@ -65,3 +65,7 @@ __pycache__/
 # Showcase media is supplied only at deployment.
 /web/media/clips/
 /web/content/digimon.json
+
+# The optional C module (tools/native/build.py)
+/tools/dwnative*.so
+/tools/dwnative*.pyd

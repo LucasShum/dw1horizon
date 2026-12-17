@@ -2452,6 +2452,26 @@ def cmd_preview(a):
     print(f'{a.out}: animation {a.anim:#x}, tick {a.tick}, views {a.yaw}')
 
 
+# ---------------------------------------------------------------- optional C versions (tools/native)
+def _use_native():
+    """With the C module dwnative present (tools/native/build.py), the hottest functions above run in C with the same
+    bits; the Python ones stay as the fallback it calls for anything it does not handle."""
+    global rot_matrix, mat_mul, matrix_euler, fit_segments
+    try:
+        from derive import crmath
+    except ImportError:
+        return
+    n = crmath.native()
+    if n is None:
+        return
+    for name in ('rot_matrix', 'mat_mul', 'matrix_euler', 'fit_segments'):
+        n.register(name, globals()[name])
+    rot_matrix, mat_mul, matrix_euler, fit_segments = n.rot_matrix, n.mat_mul, n.matrix_euler, n.fit_segments
+
+
+_use_native()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
