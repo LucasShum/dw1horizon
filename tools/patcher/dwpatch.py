@@ -1316,7 +1316,7 @@ def check_holes(v, base, files):
 # step's other files, the ones it writes for a later step without naming them, are there as its last run left them
 # (derive keeps a step only when that run made the release's files: derived/kept/STEP.json).
 STEP_TABLES = 'derive-steps.json'
-STORE_FREE = 4 * 1024 ** 3        # free space the store's disk must keep (the tree about 1.8 GB, the files 0.6 GB)
+STORE_FREE = 4 * 1024 ** 3        # free space the store's disk must keep (the tree about 2.3 GB, the files 0.6 GB)
 
 
 def step_store_dir():
