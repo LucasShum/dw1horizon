@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Our own pictures for the Press Start screen (TITLE256) and the title menu (TITLE2, also the VS mode's background):
-no logo, no DIGIMON WORLD, no HORIZON word. Everything is drawn from content/title/*.png, ours.
+nothing of the disc's pictures is kept. Everything is drawn from content/title/*.png, ours: each background carries
+the HORIZON logo where the disc's picture had its logo.
 
   title_stamp.py OUTDIR [--extracted DIR]    OUTDIR/ETCNA/TITLE256.TIM, TITLE2.TIM and the two wide-mode side strips
                                              TITLEW1.TIM, TITLEW2.TIM
@@ -58,6 +59,10 @@ START_BACKGROUND = os.path.join(TITLE_ART, 'start-background.png')
 # the side strips' file -> (their art, the picture they continue, dithered like it: START's is, the menu's is not)
 SIDES = {'ETCNA/TITLEW1.TIM': (os.path.join(TITLE_ART, 'start-sides.png'), 'ETCNA/TITLE256.TIM', True),
          'ETCNA/TITLEW2.TIM': (os.path.join(TITLE_ART, 'menu-sides.png'), 'ETCNA/TITLE2.TIM', False)}
+# the logo's box (left, top, right, bottom) on each picture: a share of the palette is chosen from it alone, as a
+# palette chosen over the whole picture gives the small logo few colours of its own
+LOGO_BOX = {MENU_BACKGROUND: (172, 160, 296, 218), START_BACKGROUND: (55, 32, 265, 130)}
+LOGO_COLOURS = 80
 SIDE_W, SIDE_H = 112, 240       # each side strip; the file holds the left one, then the right one
 SIDES_XY, SIDES_CLUT = (64, 0), (0, 255)     # VRAM places (halfwords) of the strips' image and CLUT: main.c MOD_TITLE_SIDES_*
 
@@ -178,14 +183,23 @@ def _quantize(pixels, colors):
     return flat + [0] * (3 * colors - len(flat))
 
 
+def choose_palette(picture, sides, count):
+    """count colours ([r, g, b, ...]) for a picture and its side strips: LOGO_COLOURS of them from the logo's box alone,
+    the others from the wide picture"""
+    x0, y0, x1, y1 = LOGO_BOX[picture]
+    p = _art(picture, (320, 240))
+    box = [c for y in range(y0, y1) for c in p[y * 320 + x0:y * 320 + x1]]
+    return _quantize(box, LOGO_COLOURS) + _quantize(wide_canvas(picture, sides), count - LOGO_COLOURS)
+
+
 def menu_background(data, path):
     """data (bytearray of an 8-bit TIM) with its picture and palette replaced by our own title menu background
     (content/title/menu-background.png, 320x240; the palette is chosen over the wide picture, see wide_canvas): the TIM keeps its header, CLUT place and size, so every release's
-    TITLE2 takes it. The art has no logo and no word on it, so nothing of the disc's picture is kept."""
+    TITLE2 takes it. Nothing of the disc's picture is kept."""
     clut, pix, w, h = _tim8(data, path)
     if h != 240:
         sys.exit(f'{path}: expected 240 rows, found {h}')
-    pal = _quantize(wide_canvas(MENU_BACKGROUND, SIDES['ETCNA/TITLEW2.TIM'][0]), 256)
+    pal = choose_palette(MENU_BACKGROUND, SIDES['ETCNA/TITLEW2.TIM'][0], 256)
     final = [rgb15(pal[3 * i:3 * i + 3]) or 0x0421 for i in range(256)]     # 0x0000 draws transparent
     usable = [i for i in range(256) if final[i] != 0x8000]
     q = to_palette(_art(MENU_BACKGROUND, (320, 240)), 320, [rgb24(final[i]) for i in usable], False)
@@ -203,7 +217,7 @@ def start_background(data, path='ETCNA/TITLE256.TIM'):
     keep = sorted(set(data[pix + 240 * w:pix + w * h]))
     free = [i for i in range(256) if i not in keep]
     kept = {vals[i] for i in keep}
-    qp = _quantize(wide_canvas(START_BACKGROUND, SIDES['ETCNA/TITLEW1.TIM'][0]), len(free))
+    qp = choose_palette(START_BACKGROUND, SIDES['ETCNA/TITLEW1.TIM'][0], len(free))
     pal = [None] * 256
     for n, i in enumerate(free):
         c = list(qp[3 * n:3 * n + 3])
