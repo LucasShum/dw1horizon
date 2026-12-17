@@ -1,5 +1,6 @@
 """Owned City roster, checked against recruit writes in every compiled story."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -50,16 +51,26 @@ def compiled_recruits(path):
         if lo == hi:
             continue
         script = data[lo:hi]
-        lines, _ = basebuild.flow_text(script, str(path))
-        for line in lines:
-            match = re.match(r'\s*SET_TRIGGER (\d+)\b', line)
-            if match:
-                flag = int(match[1])
-                if 200 <= flag < 312:
-                    ids.add(flag - 200)
-                elif 0x8070 <= flag < 0x8400:
-                    ids.add(flag - 0x8000)
+        key = hashlib.sha1(script).digest()
+        have = _SCRIPT_RECRUITS.get(key)
+        if have is None:
+            have = set()
+            lines, _ = basebuild.flow_text(script, str(path))
+            for line in lines:
+                match = re.match(r'\s*SET_TRIGGER (\d+)\b', line)
+                if match:
+                    flag = int(match[1])
+                    if 200 <= flag < 312:
+                        have.add(flag - 200)
+                    elif 0x8070 <= flag < 0x8400:
+                        have.add(flag - 0x8000)
+            have = _SCRIPT_RECRUITS[key] = frozenset(have)
+        ids |= have
     return ids
+
+
+# the recruits of a script by the SHA-1 of its bytes: the story step checks 44 passes whose DG.SCN files share most of their scripts
+_SCRIPT_RECRUITS = {}
 
 
 def membership_bits():
