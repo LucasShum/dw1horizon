@@ -269,7 +269,7 @@ _MINE = {'sin': sin, 'cos': cos, 'tan': tan, 'atan': atan, 'atan2': atan2, 'asin
 PYTHON = dict(_MINE)          # the reference functions (tools/native/test_equivalence.py compares the C ones to them)
 
 
-MIRRORED = ('mmd.py', 'retarget.py', 'derive/crmath.py')   # the Python dwnative mirrors, relative to tools/
+MIRRORED = ('mmd.py', 'retarget.py', 'dwmap.py', 'derive/crmath.py')   # the Python dwnative mirrors, relative to tools/
 
 
 def source_hash(tools=None):

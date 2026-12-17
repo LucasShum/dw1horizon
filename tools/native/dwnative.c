@@ -1159,6 +1159,191 @@ slow:
     return call_fallback("anim_build", &anim, 1, NULL);
 }
 
+/* ------------------------------------------------------------------ dwmap requant searches */
+
+/* an exact int (not bool) in [-lim, lim] */
+static int rq_int(PyObject *o, int64_t lim, int64_t *out)
+{
+    int64_t v;
+    if (!get_i64(o, &v) || v < -lim || v > lim) return 0;
+    *out = v;
+    return 1;
+}
+
+/* three ints of a tuple or list of exactly three */
+static int rq_rgb(PyObject *o, int64_t lim, int64_t *a, int64_t *b, int64_t *c)
+{
+    PyObject **it;
+    if (PyTuple_CheckExact(o)) { if (PyTuple_GET_SIZE(o) != 3) return 0; it = &PyTuple_GET_ITEM(o, 0); }
+    else if (PyList_CheckExact(o)) { if (PyList_GET_SIZE(o) != 3) return 0; it = ((PyListObject *)o)->ob_item; }
+    else return 0;
+    return rq_int(it[0], lim, a) && rq_int(it[1], lim, b) && rq_int(it[2], lim, c);
+}
+
+/* bisect.bisect_left over a list of ints */
+static int rq_bisect(PyObject *a, int64_t x, int64_t lim, Py_ssize_t *out)
+{
+    Py_ssize_t lo = 0, hi = PyList_GET_SIZE(a);
+    while (lo < hi) {
+        Py_ssize_t mid = (lo + hi) / 2;
+        int64_t v;
+        if (!rq_int(PyList_GET_ITEM(a, mid), lim, &v)) return 0;
+        if (v < x) lo = mid + 1; else hi = mid;
+    }
+    *out = lo;
+    return 1;
+}
+
+#define RQ_LIM 4096          /* Requant: every distance stays under its first best, 1 << 30 */
+#define RQ_PIX(o, v) (rq_int((o), 255, &(v)) && (v) >= 0)
+
+/* requant(rows, reds, r, g, b): Requant.__call__'s search (no cache), or NotImplemented where Python is to run */
+static PyObject *
+py_requant(PyObject *self, PyObject *const *args, Py_ssize_t nargs)
+{
+    int64_t r, g, b;
+    if (nargs != 5 || !PyList_CheckExact(args[0]) || !PyList_CheckExact(args[1])
+        || !RQ_PIX(args[2], r) || !RQ_PIX(args[3], g) || !RQ_PIX(args[4], b)) goto slow;
+    PyObject *rows = args[0], *reds = args[1];
+    Py_ssize_t n = PyList_GET_SIZE(rows), lo, hi;
+    if (PyList_GET_SIZE(reds) != n || !rq_bisect(reds, r, RQ_LIM, &hi)) goto slow;
+    lo = hi - 1;
+    int64_t best = (int64_t)1 << 30, v = 0;
+    int has_v = 0;
+    for (;;) {
+        Py_ssize_t j;
+        int64_t rl = 0, rh = 0;
+        if (lo >= 0 && !rq_int(PyList_GET_ITEM(reds, lo), RQ_LIM, &rl)) goto slow;
+        if (hi < n && !rq_int(PyList_GET_ITEM(reds, hi), RQ_LIM, &rh)) goto slow;
+        if (lo >= 0 && (hi >= n || r - rl < rh - r)) { j = lo; lo--; }
+        else if (hi < n) { j = hi; hi++; }
+        else break;
+        PyObject *row = PyList_GET_ITEM(rows, j);
+        if (!PyTuple_CheckExact(row) || PyTuple_GET_SIZE(row) != 4) goto slow;
+        int64_t pr, i, pg, pb;
+        if (!rq_int(PyTuple_GET_ITEM(row, 0), RQ_LIM, &pr) || !rq_int(PyTuple_GET_ITEM(row, 1), RQ_LIM, &i)
+            || !rq_int(PyTuple_GET_ITEM(row, 2), RQ_LIM, &pg) || !rq_int(PyTuple_GET_ITEM(row, 3), RQ_LIM, &pb)) goto slow;
+        int64_t dd = (pr - r) * (pr - r) * 3;
+        if (dd > best) break;
+        dd += (pg - g) * (pg - g) * 4;
+        if (dd > best) continue;
+        dd += (pb - b) * (pb - b) * 2;
+        if (dd < best || (dd == best && has_v && i < v)) { best = dd; v = i; has_v = 1; }
+        else if (dd == best && !has_v) goto slow;       /* (Python: i < None raises) */
+    }
+    if (!has_v) Py_RETURN_NONE;
+    return PyLong_FromLongLong(v);
+slow:
+    PyErr_Clear();
+    Py_RETURN_NOTIMPLEMENTED;
+}
+
+#define RT_LIM 65536
+
+/* a float, or an int a double holds exactly */
+static int rq_real(PyObject *o, double *out)
+{
+    if (PyFloat_CheckExact(o)) { *out = PyFloat_AS_DOUBLE(o); return 1; }
+    int64_t v;
+    if (!rq_int(o, (int64_t)1 << 53, &v)) return 0;
+    *out = (double)v;
+    return 1;
+}
+
+/* round(x) clamped to 0..255, as apply_model; 0 where round() would raise */
+static int rq_round255(double x, int64_t *out)
+{
+    if (!isfinite(x)) return 0;
+    double y = nearbyint(x);            /* round(): half to even, the default rounding mode */
+    *out = y < 0 ? 0 : y > 255 ? 255 : (int64_t)y;
+    return 1;
+}
+
+/* requant_times(bands, order, lm, band, r, g, b): RequantTimes.__call__'s search (no cache), or NotImplemented */
+static PyObject *
+py_requant_times(PyObject *self, PyObject *const *args, Py_ssize_t nargs)
+{
+    int64_t r, g, b, bw;
+    int64_t (*tg)[3] = NULL;
+    if (nargs != 7 || !PyList_CheckExact(args[0]) || !PyList_CheckExact(args[1]) || !PyList_CheckExact(args[2])
+        || !rq_int(args[3], 256, &bw) || bw <= 0
+        || !RQ_PIX(args[4], r) || !RQ_PIX(args[5], g) || !RQ_PIX(args[6], b)) goto slow;
+    PyObject *bands = args[0], *order = args[1], *lm = args[2];
+    Py_ssize_t nt = PyList_GET_SIZE(lm);
+    if (!(tg = PyMem_Malloc(sizeof *tg * (nt ? nt : 1)))) return PyErr_NoMemory();
+    double y = (double)(r + g + b) / 3.0;
+    for (Py_ssize_t k = 0; k < nt; k++) {
+        PyObject *m = PyList_GET_ITEM(lm, k);
+        double g0, g1, g2, s;
+        if (!PyTuple_CheckExact(m) || PyTuple_GET_SIZE(m) != 4 || !rq_real(PyTuple_GET_ITEM(m, 0), &g0)
+            || !rq_real(PyTuple_GET_ITEM(m, 1), &g1) || !rq_real(PyTuple_GET_ITEM(m, 2), &g2)
+            || !rq_real(PyTuple_GET_ITEM(m, 3), &s)) goto slow;
+        if (!rq_round255(g0 * (y + s * ((double)r - y)), &tg[k][0]) || !rq_round255(g1 * (y + s * ((double)g - y)), &tg[k][1])
+            || !rq_round255(g2 * (y + s * ((double)b - y)), &tg[k][2])) goto slow;
+    }
+    int64_t oi = r / bw;                /* r >= 0: floor division */
+    if (oi >= PyList_GET_SIZE(order)) goto slow;
+    PyObject *ord = PyList_GET_ITEM(order, oi);
+    if (!PyList_CheckExact(ord)) goto slow;
+    int64_t best = (int64_t)1 << 60, v = -1;
+    Py_ssize_t nb = PyList_GET_SIZE(bands);
+    for (Py_ssize_t q = 0; q < PyList_GET_SIZE(ord); q++) {
+        int64_t band, lo_r, hi_r;
+        if (!rq_int(PyList_GET_ITEM(ord, q), RT_LIM, &band) || band < 0 || band >= nb) goto slow;
+        PyObject *bt = PyList_GET_ITEM(bands, band);
+        if (!PyTuple_CheckExact(bt) || PyTuple_GET_SIZE(bt) != 4) goto slow;
+        PyObject *gs = PyTuple_GET_ITEM(bt, 0), *items = PyTuple_GET_ITEM(bt, 1);
+        if (!PyList_CheckExact(gs) || !PyList_CheckExact(items)) goto slow;
+        if (PyList_GET_SIZE(gs) == 0) continue;
+        if (!rq_int(PyTuple_GET_ITEM(bt, 2), RT_LIM, &lo_r) || !rq_int(PyTuple_GET_ITEM(bt, 3), RT_LIM, &hi_r)) goto slow;
+        int64_t dr = r < lo_r ? lo_r - r : r > hi_r ? r - hi_r : 0;
+        if (dr * dr * 6 > best) continue;
+        Py_ssize_t n = PyList_GET_SIZE(gs), lo, hi;
+        if (PyList_GET_SIZE(items) != n || !rq_bisect(gs, g, RT_LIM, &hi)) goto slow;
+        lo = hi - 1;
+        for (;;) {
+            Py_ssize_t j;
+            int64_t gl = 0, gh = 0;
+            if (lo >= 0 && !rq_int(PyList_GET_ITEM(gs, lo), RT_LIM, &gl)) goto slow;
+            if (hi < n && !rq_int(PyList_GET_ITEM(gs, hi), RT_LIM, &gh)) goto slow;
+            if (lo >= 0 && (hi >= n || g - gl < gh - g)) { j = lo; lo--; }
+            else if (hi < n) { j = hi; hi++; }
+            else break;
+            int64_t gj;
+            if (!rq_int(PyList_GET_ITEM(gs, j), RT_LIM, &gj)) goto slow;
+            int64_t dg = gj - g;
+            if (dg * dg * 8 > best) break;
+            PyObject *it = PyList_GET_ITEM(items, j);
+            if (!PyTuple_CheckExact(it) || PyTuple_GET_SIZE(it) != 3) goto slow;
+            int64_t i, pr, pg, pb;
+            if (!rq_int(PyTuple_GET_ITEM(it, 0), RT_LIM, &i) || !rq_rgb(PyTuple_GET_ITEM(it, 1), RT_LIM, &pr, &pg, &pb)) goto slow;
+            (void)pg;
+            PyObject *others = PyTuple_GET_ITEM(it, 2);
+            if (!PyTuple_CheckExact(others)) goto slow;
+            int64_t dd = 2 * ((pr - r) * (pr - r) * 3 + dg * dg * 4 + (pb - b) * (pb - b) * 2);
+            if (dd > best) continue;
+            Py_ssize_t no = PyTuple_GET_SIZE(others), nz = no < nt ? no : nt, k;
+            for (k = 0; k < nz; k++) {
+                int64_t qr, qg, qb;
+                if (!rq_rgb(PyTuple_GET_ITEM(others, k), RT_LIM, &qr, &qg, &qb)) goto slow;
+                dd += (qr - tg[k][0]) * (qr - tg[k][0]) * 3 + (qg - tg[k][1]) * (qg - tg[k][1]) * 4
+                    + (qb - tg[k][2]) * (qb - tg[k][2]) * 2;
+                if (dd > best) break;
+            }
+            if (k < nz) continue;
+            /* (zip stops at the shorter; an unpacking error of a longer others' next item is never reached) */
+            if (dd < best || (dd == best && i < v)) { best = dd; v = i; }
+        }
+    }
+    PyMem_Free(tg);
+    if (v < 0) Py_RETURN_NONE;
+    return PyLong_FromLongLong(v);
+slow:
+    PyMem_Free(tg);
+    PyErr_Clear();
+    Py_RETURN_NOTIMPLEMENTED;
+}
+
 /* ------------------------------------------------------------------ setup */
 static PyObject *
 py_setup(PyObject *self, PyObject *args)
@@ -1201,6 +1386,9 @@ static PyMethodDef methods[] = {
     {"play", (PyCFunction)(void (*)(void))py_play, METH_FASTCALL | METH_KEYWORDS, "retarget.play"},
     {"anim_parse", (PyCFunction)(void (*)(void))py_anim_parse, METH_FASTCALL, "mmd.Anim._parse's fields, or None"},
     {"anim_build", (PyCFunction)py_anim_build, METH_O, "mmd.Anim.build"},
+    {"requant", (PyCFunction)(void (*)(void))py_requant, METH_FASTCALL, "dwmap.Requant's search, or NotImplemented"},
+    {"requant_times", (PyCFunction)(void (*)(void))py_requant_times, METH_FASTCALL,
+     "dwmap.RequantTimes' search, or NotImplemented"},
     {"setup", py_setup, METH_VARARGS, "setup({sin, cos, atan2, atan: the C library's}, {name: Python fallback})"},
     {"register", py_register, METH_VARARGS, "register(name, python_function): the fallback of one function"},
     {"fallbacks", py_fallbacks, METH_NOARGS, "calls handed to the Python functions so far"},

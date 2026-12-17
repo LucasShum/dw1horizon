@@ -2312,5 +2312,42 @@ def main():
         print(__doc__); sys.exit(1)
 
 
+def _use_native():
+    """With the C module dwnative present (tools/native/build.py), the colour searches of Requant and RequantTimes run in
+    C on the same rows, cache and answers; it hands back (NotImplemented) whatever it does not handle exactly."""
+    try:
+        from derive import crmath
+    except ImportError:
+        return
+    n = crmath.native()
+    if n is None:
+        return
+    c_rq, c_rqt, py_rq, py_rqt = n.requant, n.requant_times, Requant.__call__, RequantTimes.__call__
+
+    def requant_call(self, r, g, b):
+        k = (r, g, b); v = self.cache.get(k)
+        if v is None:
+            v = c_rq(self._by_red, self._reds, r, g, b)
+            if v is NotImplemented:
+                return py_rq(self, r, g, b)
+            self.cache[k] = v
+        return v
+
+    def requant_times_call(self, r, g, b):
+        k = (r, g, b); v = self.cache.get(k)
+        if v is None:
+            if self._bands is None: self._build_bands()
+            bands, order = self._bands
+            v = c_rqt(bands, order, self._lm, _BAND, r, g, b)
+            if v is NotImplemented:
+                return py_rqt(self, r, g, b)
+            self.cache[k] = v
+        return v
+    requant_call.__doc__, requant_times_call.__doc__ = py_rq.__doc__, py_rqt.__doc__
+    Requant.__call__, RequantTimes.__call__ = requant_call, requant_times_call
+
+
+_use_native()
+
 if __name__ == '__main__':
     main()

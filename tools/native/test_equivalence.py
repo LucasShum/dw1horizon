@@ -29,11 +29,13 @@ if N is None:
     sys.exit('dwnative is not built (or DW_NATIVE=0): python3 tools/native/build.py')
 import mmd  # noqa: E402
 import retarget  # noqa: E402
+import dwmap  # noqa: E402
 
 def py_functions():
     import importlib
     src = {}
-    for modname, names in (('mmd', ('rot_matrix', 'mat_mul', 'matrix_euler', 'fit_segments')), ('retarget', ('m3mul', 'play'))):
+    for modname, names in (('mmd', ('rot_matrix', 'mat_mul', 'matrix_euler', 'fit_segments')), ('retarget', ('m3mul', 'play')),
+                           ('dwmap', ())):
         # the Python definitions: reload the module source with DW_NATIVE=0 into a private namespace
         path = os.path.join(TOOLS, modname + '.py')
         spec = importlib.util.spec_from_file_location('_py_' + modname, path)
@@ -49,8 +51,8 @@ def py_functions():
                 os.environ['DW_NATIVE'] = saved[0]
             if saved[1] is not None:
                 sys.modules['dwnative'] = saved[1]
-        if modname == 'mmd':
-            globals()['mmd_py'] = m
+        if modname in ('mmd', 'dwmap'):
+            globals()[modname + '_py'] = m
         for n in names:
             src[n] = getattr(m, n)
     return src
@@ -241,6 +243,62 @@ def check_anims(paths, r, count, note):
     return total, bad
 
 
+def rnd_colour(r):
+    k = r.randrange(20)
+    if k == 0:
+        return tuple(r.choice([0, 255, 256, -1, 1.0, 127.5, True, 1 << 70, 24, 23]) for _ in range(3))
+    if k == 1:
+        return tuple(r.choice([0, 255]) for _ in range(3))
+    return tuple(r.randrange(256) for _ in range(3))
+
+
+def check_requant(paths, r, count):
+    """dwmap.Requant and RequantTimes (C searches) against the Python ones: real backgrounds' day CLUTs and time-of-day
+    models, random colours, random palettes full of ties, models that round on halves"""
+    total = bad = 0
+
+    def cmp(note, x, y, colours):
+        nonlocal total, bad
+        for c in colours:
+            total += 1
+            u, w = run(x, c, {}), run(y, c, {})
+            if u != w:
+                bad += 1
+                if bad <= 10:
+                    print('DIFF', note, c, u, w)
+
+    seen = set()
+    for path in paths:
+        d = open(path, 'rb').read()
+        if d in seen:
+            continue
+        seen.add(d)
+        try:
+            t, tp = dwmap.TfsFile(d), dwmap_py.TfsFile(d)
+        except Exception:                       # noqa: BLE001
+            continue
+        cols = [rnd_colour(r) for _ in range(count)]
+        cmp(path, dwmap_py.Requant(tp.palette_rgb(0), tp.cluts[0]), dwmap.Requant(t.palette_rgb(0), t.cluts[0]), cols)
+        if len(t.cluts) > 1:
+            x, y = dwmap_py.RequantTimes(tp), dwmap.RequantTimes(t)
+            cmp(path + ' times', x, y, cols)
+            if r.random() < 0.3:                # models with ints, halves, extremes; skip changed after construction
+                lm = [tuple(r.choice([1.0, 0.5, 0.25, 1, 2, r.uniform(0, 2), 1.5, 1e308, 0.0]) for _ in range(4)) for _ in x._lm]
+                x._lm, y._lm, x.cache, y.cache = list(lm), list(lm), {}, {}
+                cmp(path + ' lm', x, y, cols[:count // 4])
+    for _ in range(max(1, count // 10)):        # palettes with many equal and near colours: ties to the lowest index
+        n = r.randrange(0, 40)
+        pal = [tuple(r.choice([0, 8, 16, 255, r.randrange(256)]) for _ in range(3)) for _ in range(n)]
+        raw = [r.choice([0, 1]) for _ in range(n)] or None
+        x, y = dwmap_py.Requant(pal, raw), dwmap.Requant(pal, raw)
+        if r.random() < 0.3:
+            sk = set(r.sample(range(max(n, 1)), r.randrange(0, max(n, 1))))
+            x.skip, y.skip = set(sk), set(sk)
+        cmp('random palette', x, y, [rnd_colour(r) for _ in range(50)])
+    print(f'requant: {len(seen)} backgrounds, {total} colours, {bad} differ')
+    return total, bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--inputs', action='append', default=[])
@@ -248,6 +306,7 @@ def main():
     ap.add_argument('--random', type=int, default=20000)
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--mmd', action='append', default=[], help='a directory whose *.MMD animations are parsed too')
+    ap.add_argument('--tfs', action='append', default=[], help='a directory whose *.TFS backgrounds are requantized to')
     ap.add_argument('--sum312', action='store_true',
                     help='a module built with --extra -DDW_SUM_312, against tools/derive/pysum.py as the builtin sum '
                          '(the 3.12/3.13 sum the desktop patcher\'s Python has, on this 3.14)')
@@ -314,6 +373,11 @@ def main():
     mmds = sorted(os.path.join(dp, f) for top in a.mmd for dp, _, fs in os.walk(top) for f in fs
                   if f.upper().endswith('.MMD'))
     t, b = check_anims(mmds, r, a.random, f'{len(mmds)} MMD files')
+    total += t
+    bad += b
+    tfs = sorted(os.path.join(dp, f) for top in a.tfs for dp, _, fs in os.walk(top) for f in fs
+                 if f.upper().endswith('.TFS'))
+    t, b = check_requant(tfs, r, max(1, a.random // 100))
     total += t
     bad += b
     print(f'{total} checks, {bad} differ; {N.fallbacks() - before} calls handed to Python')
