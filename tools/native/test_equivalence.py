@@ -30,16 +30,26 @@ if N is None:
 import mmd  # noqa: E402
 import retarget  # noqa: E402
 import dwmap  # noqa: E402
+from maps import reach  # noqa: E402
+import mediancut  # noqa: E402
+import sound  # noqa: E402
+from derive import texel  # noqa: E402
+sys.path.insert(0, os.path.join(TOOLS, 'models', 'field_animations'))
+import chibi  # noqa: E402
 
 def py_functions():
     import importlib
     src = {}
     for modname, names in (('mmd', ('rot_matrix', 'mat_mul', 'matrix_euler', 'fit_segments')), ('retarget', ('m3mul', 'play')),
-                           ('dwmap', ())):
+                           ('dwmap', ()), ('maps/reach', ()), ('mediancut', ()),
+                           ('sound', ()), ('derive/texel', ()), ('models/field_animations/chibi', ())):
         # the Python definitions: reload the module source with DW_NATIVE=0 into a private namespace
         path = os.path.join(TOOLS, modname + '.py')
-        spec = importlib.util.spec_from_file_location('_py_' + modname, path)
+        package = 'derive' if modname.startswith('derive/') else None       # (its relative imports)
+        modname = os.path.basename(modname)
+        spec = importlib.util.spec_from_file_location((package + '.' if package else '') + '_py_' + modname, path)
         m = importlib.util.module_from_spec(spec)
+        m.__package__ = package
         saved = os.environ.get('DW_NATIVE'), sys.modules.pop('dwnative', None)
         os.environ['DW_NATIVE'] = '0'
         try:
@@ -51,7 +61,7 @@ def py_functions():
                 os.environ['DW_NATIVE'] = saved[0]
             if saved[1] is not None:
                 sys.modules['dwnative'] = saved[1]
-        if modname in ('mmd', 'dwmap'):
+        if modname in ('mmd', 'dwmap', 'reach', 'mediancut', 'sound', 'texel', 'chibi'):
             globals()[modname + '_py'] = m
         for n in names:
             src[n] = getattr(m, n)
@@ -299,6 +309,456 @@ def check_requant(paths, r, count):
     return total, bad
 
 
+def check_reach(paths, r, count):
+    """maps/reach.py reach() (its _flood in C) against the Python one: the same points in the same set order, on real
+    maps with their own arrivals, random starts, footprints, radii and steps"""
+    total = bad = 0
+    maps = []
+    for path in paths:
+        try:
+            maps.append((path, dwmap.MapFile(open(path, 'rb').read())))
+        except Exception:                       # noqa: BLE001
+            continue
+    for k in range(count):
+        path, m = maps[k % len(maps)] if k < len(maps) else r.choice(maps)
+        kw = {}
+        if k >= len(maps):
+            kw['starts'] = [r.choice([(r.randrange(-5200, 5200), r.randrange(-5200, 5200)),
+                                      (r.uniform(-5000, 5000), r.uniform(-5000, 5000)), (0, 0)])
+                            for _ in range(r.randrange(0, 4))] or None
+            kw['r'] = r.choice([100, 100, 57, 0, 250, -3])
+            kw['step'] = r.choice([10, 10, 7, 25, 100])
+            kw['seed_policy'] = r.choice(['used_free_arrivals', 'spawn_coordinates'])
+            if r.random() < 0.4:
+                kw['footprints'] = [(r.randrange(-3000, 3000), r.randrange(-3000, 3000), r.choice([0, 50, 120]))
+                                    for _ in range(r.randrange(1, 5))]
+                if r.random() < 0.2:
+                    kw['footprints'].append((1.5, 0, 50))
+        total += 1
+        x, y = run(reach_py.reach, (m,), kw), run(reach.reach, (m,), kw)
+        same_ = (x[0] == y[0] == 'ok' and list(x[1]) == list(y[1])) or (x[0] == y[0] == 'raise' and x == y)
+        if not same_:
+            bad += 1
+            if bad <= 10:
+                print('DIFF reach', path, kw, x[0], y[0], len(x[1]) if x[0] == 'ok' else x, len(y[1]) if y[0] == 'ok' else y)
+    print(f'reach: {len(maps)} maps, {total} floods, {bad} differ')
+    return total, bad
+
+
+class _M:
+    def __init__(self, t):
+        self.type = t
+
+
+def rnd_pose(r, nb):
+    k = r.random()
+    def val(i):
+        if k < 0.6:
+            return r.randrange(2000, 6000) if i < 3 else r.randrange(-4096, 4096) if i < 6 else r.randrange(-500, 500)
+        return r.choice([r.randrange(-40000, 40000), rnd_float(r), r.uniform(-5000, 5000), 0, 4096, 1 << 50])
+    return [[val(i) for i in range(9)] for _ in range(nb)]
+
+
+def check_encode(paths, r, count):
+    """mmd's _motion_ids, _repeat_runs, _moving (in C) against Python on odd inputs, and encode_anim/find_repeats on
+    samples played from real animations and from random ones"""
+    total = bad = 0
+    def diff(note, x, y):
+        nonlocal total, bad
+        total += 1
+        if not same(x, y):
+            bad += 1
+            if bad <= 10:
+                print('DIFF', note, repr(x)[:200], repr(y)[:200])
+    big = [0, 1, -1, 2**61, -2**61, 2**62, 2**63, -2**64, 2**100]
+    def val():
+        c = r.random()
+        return (r.choice(big) if c < 0.03 else r.choice([1.0, 0.5, True, None]) if c < 0.04 else r.randrange(-3, 4))
+    for k in range(count):
+        nb, n = r.randrange(0, 5), r.randrange(0, 12)
+        smp = [[[val() for _ in range(r.choice([9, 9, 9, 6, 10]))] for _ in range(nb + r.choice([0, 0, 0, -1, 1]) * (nb > 0))]
+               for _ in range(n + 1)]
+        if r.random() < 0.05 and smp:
+            smp[r.randrange(len(smp))] = tuple(smp[0])
+        nn = n + r.choice([0, 0, 0, -1, 1, -5])
+        diff('motion_ids', run(mmd_py._motion_ids, (smp, nn), {}), run(mmd._motion_ids, (smp, nn), {}))
+        if nb:
+            b = r.randrange(nb + 1)
+            diff('moving', run(mmd_py._moving, (smp, b, nn), {}), run(mmd._moving, (smp, b, nn), {}))
+        tl = [r.randrange(3) for _ in range(r.randrange(0, 40))]
+        if r.random() < 0.05:
+            tl.append(None)
+        args = (tl, len(tl) + r.choice([0, 0, 0, -1, 1, -50]), r.choice([1, 2, 5, 512, 0, -1]))
+        diff('repeat_runs', run(mmd_py._repeat_runs, args, {}), run(mmd._repeat_runs, args, {}))
+    e = mmd.exe()
+    anims = []
+    for path in paths:
+        try:
+            stem = os.path.splitext(os.path.basename(path))[0]
+            nb = e.bone_count[int(stem) if stem.isdigit() else e.type_of(path)]
+            anims += [(nb, a) for a in mmd_py.MMD.parse(open(path, 'rb').read(), nb).anims.anims]
+        except (Exception, SystemExit):         # noqa: BLE001
+            continue
+    import copy
+    for k in range(max(1, count // 20)):
+        if anims and k < 2 * len(anims) and k % 2 == 0:
+            nb, a = anims[k // 2] if k // 2 < len(anims) else r.choice(anims)
+        else:
+            a, nb = rnd_anim(r)
+        x = mmd_py.AnimPlayer(a, nb, None)
+        smp, events = [], []
+        for tick in range(r.choice([40, 200])):
+            try:
+                more = x.tick()
+            except Exception:                   # noqa: BLE001
+                break
+            smp.append(copy.deepcopy(x.pose))
+            if not more:
+                break
+        if len(smp) < 2:
+            continue
+        diff('find_repeats', run(mmd_py.find_repeats, (smp,), {}), run(mmd.find_repeats, (smp,), {}))
+        ls = r.choice([None, 0, len(smp) // 2])
+        u, w = run(mmd_py.encode_anim, (smp, nb, ls), {}), run(mmd.encode_anim, (smp, nb, ls), {})
+        diff('encode_anim', u if u[0] != 'ok' else run(u[1].build, (), {}), w if w[0] != 'ok' else run(w[1].build, (), {}))
+    print(f'encode: {len(anims)} real animations, {total} checks, {bad} differ')
+    return total, bad
+
+
+def check_players(paths, r, count):
+    """mmd.AnimPlayer (its momentum in C) tick by tick against the Python one, and bone_matrices on the poses it makes
+    and on random ones, real skeletons and random ones, with and without crmath"""
+    total = bad = 0
+    def diff(note, x, y):
+        nonlocal total, bad
+        total += 1
+        if not same(x, y):
+            bad += 1
+            if bad <= 10:
+                print('DIFF', note, repr(x)[:200], repr(y)[:200])
+    e = mmd.exe()
+    anims = []
+    for path in paths:
+        try:
+            stem = os.path.splitext(os.path.basename(path))[0]
+            t = int(stem) if stem.isdigit() else e.type_of(path)        # (a build's models are named by type)
+            nb = e.bone_count[t]
+            mp = mmd_py.MMD.parse(open(path, 'rb').read(), nb)
+        except (Exception, SystemExit):         # noqa: BLE001 (type_of exits on a name the executable lacks)
+            continue
+        anims += [(t, nb, a) for a in mp.anims.anims]
+    if anims:
+        for k in range(count):
+            t, nb, a = anims[k] if k < len(anims) else r.choice(anims)
+            if k >= len(anims):
+                a, nb = rnd_anim(r)
+                t = None
+            slot = r.choice([None, 0x23, 3])
+            x, y = mmd_py.AnimPlayer(a, nb, slot), mmd.AnimPlayer(a, nb, slot)
+            for tick in range(r.choice([60, 300])):
+                u, w = run(x.tick, (), {}), run(y.tick, (), {})
+                diff('tick', [u, x.pose, x.mom, x.base, x.root, x.frames[-3:], x.jumps, len(x.events), x.ip],
+                     [w, y.pose, y.mom, y.base, y.root, y.frames[-3:], y.jumps, len(y.events), y.ip])
+                if t is not None and tick % 7 == 0:
+                    diff('bone_matrices', run(mmd_py.bone_matrices, (_M(t), x.pose), {}), run(mmd.bone_matrices, (_M(t), y.pose), {}))
+                if u[0] != 'ok' or not u[1]:
+                    break
+    types = [t for t in range(len(e.skeleton)) if e.skeleton[t]]
+    real_exe = mmd_py.exe, mmd.exe
+    try:
+        for k in range(count):
+            if k % 3 == 0:                      # a random skeleton: parents before, after, missing, out of range
+                nb = r.randrange(1, 30)
+                skel = [(r.randrange(-1, 3), r.choice([-1, -1, r.randrange(-1, nb), r.randrange(-1, nb + 2)])) for _ in range(nb)]
+
+                class E:
+                    skeleton = {'x': skel}
+                mmd_py.exe = mmd.exe = (lambda E=E: E)
+                t = 'x'
+            else:
+                mmd_py.exe, mmd.exe = real_exe
+                t = r.choice(types)
+                nb = len(e.skeleton[t])
+            pose = rnd_pose(r, nb + r.choice([0, 0, 0, -1]))
+            for installed in (True, False):
+                if installed:
+                    crmath.install()
+                try:
+                    diff('bone_matrices random', run(mmd_py.bone_matrices, (_M(t), pose), {}), run(mmd.bone_matrices, (_M(t), pose), {}))
+                finally:
+                    crmath.uninstall()
+    finally:
+        mmd_py.exe, mmd.exe = real_exe
+    print(f'players and bone matrices: {len(anims)} real animations, {total} checks, {bad} differ')
+    return total, bad
+
+
+def _hash_twins(r, k):
+    """k pairs of different colours with the same Pillow PIXEL_HASH (one table entry in Quant.c)"""
+    seen, out = {}, []
+    while len(out) < k:
+        c = (r.randrange(256), r.randrange(256), r.randrange(256))
+        h = mediancut_py._hash(*c)
+        if h in seen and seen[h] != c:
+            out.append((seen[h], c))
+        seen[h] = c
+    return out
+
+
+def check_png(pngs, r, count):
+    """dwmap.png_read (rows unfiltered in C) against the Python one on real pictures, and _png_unfilter on random data"""
+    total = bad = 0
+    def diff(note, x, y):
+        nonlocal total, bad
+        total += 1
+        if not same(x, y):
+            bad += 1
+            if bad <= 10:
+                print('DIFF', note, repr(x)[:150], repr(y)[:150])
+    for path in pngs:
+        for alpha in (False, True):
+            diff(path, run(dwmap_py.png_read, (path, alpha), {}), run(dwmap.png_read, (path, alpha), {}))
+    for _ in range(count):
+        h, bpp = r.randrange(0, 6), r.choice([1, 2, 3, 4, 6, 8])
+        stride = r.choice([0, 1, 2, 3, bpp, bpp * r.randrange(1, 9), r.randrange(0, 40)])
+        raw = bytearray(r.randrange(256) for _ in range(h * (stride + 1) + r.choice([0, 0, 0, 3, -1, -stride - 1])))
+        for y in range(h):
+            if y * (stride + 1) < len(raw):
+                raw[y * (stride + 1)] = r.choice([0, 1, 2, 3, 4, 4, 5, 255])
+        buf = r.choice([bytes, bytearray, memoryview])(bytes(raw))
+        args = (buf, h, stride, r.choice([bpp, bpp, 0, -1]) if r.random() < 0.05 else bpp)
+        diff('unfilter', run(dwmap_py._png_unfilter, args, {}), run(dwmap._png_unfilter, args, {}))
+    print(f'png: {len(pngs)} pictures, {total} reads, {bad} differ')
+    return total, bad
+
+
+def check_import(maps, pngs, r, count):
+    """dwmap._import_rows (C) against Python: real backgrounds retouched pixel by pixel against their own palette and
+    their original indices, real pictures against real and random palettes, and small odd rows"""
+    total = bad = 0
+    def diff(note, args):
+        nonlocal total, bad
+        total += 1
+        x, y = run(dwmap_py._import_rows, args, {}), run(dwmap._import_rows, args, {})
+        if not same(x, y):
+            bad += 1
+            if bad <= 10:
+                print('DIFF', note, repr(x)[:150], repr(y)[:150])
+    def rnd_pal(k):
+        return [tuple(r.randrange(256) for _ in range(3)) for _ in range(k)]
+    pals = []
+    for path in maps:
+        tp = path[:-4] + '.TFS'
+        try:
+            m, t = dwmap_py.MapFile(open(path, 'rb').read()), dwmap_py.TfsFile(open(tp, 'rb').read())
+            W, H, orig = t.image_indices(m)
+            target = t.palette_rgb(0)
+        except Exception:                       # noqa: BLE001
+            continue
+        pals.append(target)
+        rows = [bytearray(b for v in o for b in target[v]) for o in orig]
+        for y in r.sample(range(H), min(H, 12)):
+            for _ in range(r.choice([1, 5, 50])):
+                x = r.randrange(W)
+                rows[y][3 * x:3 * x + 3] = bytes(r.randrange(256) for _ in range(3))
+        diff(path + ' pref', (rows, 'RGB', None, W, H, orig, target))
+        diff(path + ' plain', (rows, 'RGB', None, W, H, None, target))
+        diff(path + ' P', ([bytes(o) for o in orig], 'P', rnd_pal(len(target)), W, H, orig, target))
+        diff(path + ' same P', ([bytes(o) for o in orig], 'P', list(target), W, H, orig, target))
+    for path in pngs:
+        try:
+            w, h, mode, rows, pal = dwmap_py.png_read(path)
+        except Exception:                       # noqa: BLE001
+            continue
+        for target in ([(0, 0, 0)] + rnd_pal(255), r.choice(pals) if pals else rnd_pal(16), rnd_pal(r.randrange(1, 40))):
+            diff(path, (rows, mode, pal, w, h, None, target))
+    for _ in range(count):
+        W, H, nt = r.randrange(0, 7), r.randrange(0, 4), r.choice([1, 2, 3, 16, 256, 257, 0])
+        target = rnd_pal(nt) if r.random() < 0.7 else [tuple(r.choice([0, 1, 255]) for _ in range(3)) for _ in range(nt)]
+        if target and r.random() < 0.05:
+            target[r.randrange(nt)] = r.choice([(1, 2), (1, 2, 256), [1, 2, 3], (1.0, 2, 3), (True, 2, 3)])
+        mode = r.choice(['RGB', 'RGB', 'P', 'P', 'RGBA'])
+        pal = r.choice([None, rnd_pal(r.randrange(0, 5)), list(target), list(target[:2])]) if mode == 'P' else None
+        if mode == 'P':
+            np = min(len(pal), 255) if pal else 1
+            rows = [bytes(r.randrange(np + (r.random() < 0.05)) for _ in range(W + r.choice([0, 0, 1, -1]))) for _ in range(H)]
+        else:
+            rows = [r.choice([bytes, bytearray])(r.choice([0, 1, 255, 7]) if r.random() < 0.5 else r.randrange(256)
+                                                 for _ in range(3 * W + r.choice([0, 0, 0, 3, -1]))) for _ in range(H)]
+        pref = None
+        if r.random() < 0.5 and nt:
+            pref = [r.choice([bytes, bytearray, list] if nt <= 255 else [list])(r.randrange(nt + (r.random() < 0.03)) for _ in range(W + r.choice([0, 0, 0, 1])))
+                    for _ in range(H + r.choice([0, 0, -1]))]
+            for y, o in enumerate(pref):          # (pixels that are the original's)
+                if y < len(rows) and mode == 'RGB' and r.random() < 0.7:
+                    rw = bytearray(rows[y])
+                    for x, v in enumerate(o):
+                        if 3 * x + 3 <= len(rw) and v < nt and len(target[v]) == 3 and r.random() < 0.6:
+                            try:
+                                rw[3 * x:3 * x + 3] = bytes(target[v])
+                            except (TypeError, ValueError):
+                                pass
+                    rows[y] = type(rows[y])(rw)
+        diff('random', (rows, mode, pal, W, H, pref, target))
+    print(f'import rows: {len(maps)} maps, {len(pngs)} pictures, {total} cases, {bad} differ')
+    return total, bad
+
+
+def check_adpcm(banks, wavs, r, count):
+    """sound.adpcm_encode (its blocks in C) against Python on sound decoded from real banks and WAVs, and _adpcm_block on
+    random blocks: loud, quiet, clipped, odd lengths and values"""
+    total = bad = 0
+    def diff(note, f, g, args):
+        nonlocal total, bad
+        total += 1
+        x, y = run(f, args, {}), run(g, args, {})
+        if not same(x, y):
+            bad += 1
+            if bad <= 10:
+                print('DIFF', note, repr(x)[:150], repr(y)[:150])
+    pcms = []
+    for path in banks:
+        d = open(path, 'rb').read()
+        for _ in range(8):
+            a = r.randrange(0, max(1, len(d) // 16)) * 16
+            pcms.append(sound_py.adpcm_decode(d[a:a + 16 * r.choice([4, 40, 400])]))
+    for path in wavs:
+        try:
+            pcms.append(sound_py.read_wav(path)[0])
+        except Exception:                       # noqa: BLE001
+            pass
+    for pcm in pcms:
+        for loop in (None, len(pcm) // 3):
+            diff('encode', sound_py.adpcm_encode, sound.adpcm_encode, (pcm, loop))
+    for _ in range(count):
+        L = r.choice([28, 28, 28, 0, 1, 27, 29, 64, 65])
+        k = r.randrange(5)
+        if k == 0: blk = [r.randrange(-32768, 32768) for _ in range(L)]
+        elif k == 1: blk = [r.randrange(-40, 40) for _ in range(L)]
+        elif k == 2: blk = [r.choice([-32768, 32767, 0]) for _ in range(L)]
+        elif k == 3:
+            f, a = r.uniform(0.001, 0.5), r.choice([100, 3000, 32767])
+            blk = [int(a * math.sin(i * f)) for i in range(L)]
+        else: blk = [r.choice([0, 1, -1, 2**24, -2**24, 2**24 - 1, 2**40, True, 0.5]) for _ in range(L)]
+        s1, s2 = (r.randrange(-32768, 32768), r.randrange(-32768, 32768)) if r.random() < 0.8 else (r.choice([0, 2**30, None]), 0)
+        diff('block', sound_py._adpcm_block, sound._adpcm_block, (blk, s1, s2))
+    print(f'adpcm: {len(pcms)} sounds, {total} cases, {bad} differ')
+    return total, bad
+
+
+def check_texel(r, count):
+    """texel._footprint (C) against Python: triangles and quads of texel ints, of floats, slivers, points, odd ones"""
+    total = bad = 0
+    py = texel_py._footprint.__wrapped__
+    for _ in range(count):
+        k = r.randrange(6)
+        def pt():
+            if k == 0: return (r.randrange(256), r.randrange(256))
+            if k == 1: return (r.randrange(-3, 4), r.randrange(-3, 4))
+            if k == 2: return (r.uniform(0, 256), r.uniform(0, 256))
+            if k == 3: return (r.randrange(64) + r.choice([0, .5, .999, 1e-9, -1e-9]), r.randrange(64) * 1.0)
+            if k == 4: return tuple(r.choice([0, 1, 255, 0.5, -0.0, float('inf'), float('nan'), True, None, 2**60, -2**70])
+                                    for _ in range(2))
+            return (r.randrange(-40, 40) + r.random(), r.randrange(-40, 40))
+        n = r.choice([3, 4, 4, 3, 5, 2, 1])
+        uvs = tuple(pt() for _ in range(n))
+        if _ < 2:                                       # (at the 2**20 bound, a single row: the C hands it back)
+            uvs = ((0, 0), (2**20 - 1 + _, 0), (5, 0.5))
+        if r.random() < 0.1 and n >= 3:                 # a sliver: three points on a line
+            a, b = uvs[0], uvs[1]
+            uvs = (a, b, a) + uvs[3:]
+        x, y = run(py, (uvs,), {}), run(texel._footprint, (uvs,), {})
+        total += 1
+        if not same(x, y):
+            bad += 1
+            if bad <= 10:
+                print('DIFF footprint', uvs, repr(x)[:150], repr(y)[:150])
+    print(f'texel footprints: {total} cases, {bad} differ')
+    return total, bad
+
+
+def check_lows(r, count):
+    """chibi._lows (C) against Python on the bone matrices of real skeletons in random poses, and odd inputs"""
+    total = bad = 0
+    e = mmd.exe()
+    types = [t for t in range(len(e.skeleton)) if e.skeleton[t]]
+    for k in range(count):
+        t = r.choice(types)
+        nb = len(e.skeleton[t])
+        mats = run(mmd_py.bone_matrices, (_M(t), rnd_pose(r, nb)), {})
+        if mats[0] != 'ok':
+            continue
+        mats = mats[1]
+        verts = {}
+        for b in r.sample(range(nb), r.randrange(0, nb + 1)):
+            kind = r.randrange(4)
+            verts[b] = [tuple(r.randrange(-300, 300) if kind < 2 else r.uniform(-300, 300) if kind == 2
+                              else r.choice([0, 1.5, 2**53, -2**60, 7]) for _ in range(3)) for _ in range(r.choice([1, 3, 20]))]
+        if r.random() < 0.05:
+            verts[r.choice([-1, nb, 'x', 0])] = [(1, 2, 3)]
+        if r.random() < 0.05 and verts:
+            verts[next(iter(verts))] = r.choice([[], [(1, 2)], [[1, 2, 3]], ((1, 2, 3),)])
+        x, y = run(chibi_py._lows, (mats, verts), {}), run(chibi._lows, (mats, verts), {})
+        total += 1
+        if not same(x, y):
+            bad += 1
+            if bad <= 10:
+                print('DIFF lows', repr(x)[:150], repr(y)[:150])
+    print(f'chibi lows: {total} cases, {bad} differ')
+    return total, bad
+
+
+def check_mediancut(pngs, r, count):
+    """mediancut.quantize (C) against the Python one: real pictures, gradients, few colours, hash twins, odd arguments"""
+    total = bad = 0
+
+    def check(px, colors):
+        nonlocal total, bad
+        total += 1
+        x, y = run(mediancut_py.quantize, (px, colors), {}), run(mediancut.quantize, (px, colors), {})
+        if not same(x, y):
+            bad += 1
+            if bad <= 10:
+                print('DIFF mediancut', len(px), colors, repr(x)[:150], repr(y)[:150])
+    for path in pngs:                           # (one at a time: a picture's pixels as tuples take a lot of memory)
+        try:
+            w, h, mode, rows, pal = dwmap.png_read(path)
+        except Exception:                       # noqa: BLE001
+            continue
+        if mode == 'P':
+            px = [tuple(pal[i][:3]) for row in rows for i in row]
+        else:
+            px = [tuple(row[3 * x:3 * x + 3]) for row in rows for x in range(w)]
+        if 0 < len(px) <= 300000:
+            check(px, 255)
+    twins = _hash_twins(r, 20)
+    for _ in range(count):
+        n = r.choice([1, 2, 3, 50, 400, 5000, 40000])
+        k = r.randrange(6)
+        if k == 0:
+            px = [(r.randrange(256), r.randrange(256), r.randrange(256)) for _ in range(n)]
+        elif k == 1:
+            base = [(r.randrange(256), r.randrange(256), r.randrange(256)) for _ in range(r.randrange(1, 12))]
+            px = [r.choice(base) for _ in range(n)]
+        elif k == 2:
+            px = [(i % 256, (i // 7) % 256, (i * 3) % 256) for i in range(n)]
+        elif k == 3:
+            px = [r.choice(r.choice(twins)) for _ in range(n)]
+        elif k == 4:
+            px = [(v, v, v) for v in (r.randrange(256) for _ in range(n))]
+        else:
+            px = [[r.randrange(256), r.randrange(256), r.randrange(256)] for _ in range(n)]
+            if r.random() < 0.2:
+                px[0] = (1, 2, 3)
+        colors = r.choice([255, 255, 2, 1, 16, 256, 0, -1, 901, 255.0, True])
+        check(px, colors)
+    for px, colors in [([], 255), ([(1, 2, 3)], 255), ([(1, 2, 300)], 4), ([(1, 2)], 4), ([(1, 2, 3, 4)], 4),
+              ([(1.0, 2, 3)], 4), ([(True, 2, 3)], 4), (((1, 2, 3), (4, 5, 6)), 2)]:
+        check(px, colors)
+    print(f'mediancut: {len(pngs)} pictures, {total} cases, {bad} differ')
+    return total, bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--inputs', action='append', default=[])
@@ -307,6 +767,10 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--mmd', action='append', default=[], help='a directory whose *.MMD animations are parsed too')
     ap.add_argument('--tfs', action='append', default=[], help='a directory whose *.TFS backgrounds are requantized to')
+    ap.add_argument('--maps', action='append', default=[], help='a directory whose *.MAP files are flooded (maps/reach.py)')
+    ap.add_argument('--png', action='append', default=[], help='a directory whose *.png pictures are quantized (mediancut)')
+    ap.add_argument('--sound', action='append', default=[], help='a directory whose sound banks (*.VHB, *.VB) and *.wav '
+                    'sounds are encoded to ADPCM')
     ap.add_argument('--sum312', action='store_true',
                     help='a module built with --extra -DDW_SUM_312, against tools/derive/pysum.py as the builtin sum '
                          '(the 3.12/3.13 sum the desktop patcher\'s Python has, on this 3.14)')
@@ -375,11 +839,47 @@ def main():
     t, b = check_anims(mmds, r, a.random, f'{len(mmds)} MMD files')
     total += t
     bad += b
+    crmath.install()
+    try:
+        t, b = check_players(mmds, r, max(1, a.random // 20))
+    finally:
+        crmath.uninstall()
+    total += t
+    bad += b
+    crmath.install()
+    try:
+        t, b = check_encode(mmds, r, max(1, a.random // 10))
+    finally:
+        crmath.uninstall()
+    total += t
+    bad += b
     tfs = sorted(os.path.join(dp, f) for top in a.tfs for dp, _, fs in os.walk(top) for f in fs
                  if f.upper().endswith('.TFS'))
     t, b = check_requant(tfs, r, max(1, a.random // 100))
     total += t
     bad += b
+    pngs = sorted(os.path.join(dp, f) for top in a.png for dp, _, fs in os.walk(top) for f in fs if f.endswith('.png'))
+    t, b = check_png(pngs, r, a.random)
+    total += t
+    bad += b
+    t, b = check_mediancut(pngs, r, max(1, a.random // 200))
+    total += t
+    bad += b
+    maps = sorted(os.path.join(dp, f) for top in a.maps for dp, _, fs in os.walk(top) for f in fs
+                  if f.upper().endswith('.MAP'))
+    if maps:
+        t, b = check_reach(maps, r, max(len(maps), a.random // 20))
+        total += t
+        bad += b
+    for t, b in (check_import(maps[::max(1, len(maps) // 60)], pngs[::max(1, len(pngs) // 60)], r, max(1, a.random // 10)),
+                 check_adpcm([os.path.join(dp, f) for top in a.sound for dp, _, fs in os.walk(top) for f in sorted(fs)
+                              if f.upper().endswith(('.VHB', '.VB'))],
+                             [os.path.join(dp, f) for top in a.sound for dp, _, fs in os.walk(top) for f in sorted(fs)
+                              if f.lower().endswith('.wav')], r, a.random),
+                 check_texel(r, max(1, a.random // 20)),
+                 check_lows(r, max(1, a.random))):
+        total += t
+        bad += b
     print(f'{total} checks, {bad} differ; {N.fallbacks() - before} calls handed to Python')
     return 1 if bad else 0
 
