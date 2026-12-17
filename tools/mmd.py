@@ -2468,6 +2468,21 @@ def _use_native():
         n.register(name, globals()[name])
     rot_matrix, mat_mul, matrix_euler, fit_segments = n.rot_matrix, n.mat_mul, n.matrix_euler, n.fit_segments
 
+    py_parse, py_build, c_parse, c_build = Anim._parse.__func__, Anim.build, n.anim_parse, n.anim_build
+    n.register('anim_build', py_build)
+
+    def _parse(cls, d, start, end, nbones):
+        r = c_parse(d, start, end, nbones)
+        if r is None:                       # what the C one leaves to Python (errors included)
+            return py_parse(cls, d, start, end, nbones)
+        a = cls()
+        a.frame_count, a.has_scale, a.pose, a.instrs, a.tail, p = r
+        return a, p
+
+    def build(self):
+        return c_build(self)
+    Anim._parse, Anim.build = classmethod(_parse), build
+
 
 _use_native()
 

@@ -63,6 +63,8 @@ def same(a, b):
         return struct.pack('<d', a) == struct.pack('<d', b) or (math.isnan(a) and math.isnan(b))
     if isinstance(a, (list, tuple)):
         return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict):                     # the keys' order too (it is what json.dump writes)
+        return list(a) == list(b) and all(same(a[k], b[k]) for k in a)
     return a == b
 
 
@@ -165,12 +167,87 @@ def random_cases(r, count):
     return cases
 
 
+ANIM_FIELDS = ('frame_count', 'has_scale', 'pose', 'instrs', 'tail')
+
+
+def anim_cases(paths, r, count):
+    """Anim._parse arguments: every animation of the given MMD files with its model's object count (and a few wrong
+    ones), then `count` byte-mutated, cut or shifted copies of them as bytes, bytearray or memoryview."""
+    real = []
+    for path in paths:
+        d = open(path, 'rb').read()
+        if len(d) < 24 or struct.unpack_from('<I', d, 0)[0] != 8:
+            continue
+        off_anim, nobj = struct.unpack_from('<I', d, 4)[0], struct.unpack_from('<I', d, 16)[0]
+        try:
+            sec = mmd_py.AnimSection.parse(d, off_anim, len(d), None)
+        except Exception:                       # noqa: BLE001 (not an MMD this test can split)
+            continue
+        bounds = sec.offsets + [len(d) - off_anim]
+        for k, o in enumerate(sec.offsets):
+            real.append((d, off_anim + o, off_anim + bounds[k + 1], nobj))
+    cases = [(d, s, e, nb) for d, s, e, nobj in real for nb in (nobj, nobj - 1, nobj + 1, 1, 0)]
+    for _ in range(count if real else 0):
+        d, s, e, nb = r.choice(real)
+        b = bytearray(d[s:e])
+        for _m in range(r.choice([0, 1, 1, 2, 5, 20])):
+            if b:
+                b[r.randrange(len(b))] = r.choice([0, 0xFF, 0x10, 0x20, 0x30, 0x40, 0x50, 0x80, r.randrange(256)])
+        cut = r.choice([len(b), len(b), r.randrange(len(b) + 1)])
+        pre = bytes(r.randrange(256) for _ in range(r.choice([0, 0, 3, 8])))
+        buf = r.choice([bytes, bytearray, lambda x: memoryview(bytes(x))])(pre + bytes(b[:cut]))
+        end = r.choice([len(buf), len(buf), len(buf) - 1, r.randrange(len(buf) + 1)])
+        nb = r.choice([nb, nb, nb + r.randrange(-2, 3), 2])
+        cases.append((buf, len(pre) + r.choice([0, 0, 0, 1, -1 if pre else 0]), end, nb))
+    cases += [(b'', 0, 0, 2), (b'\x00\x00', 0, 2, 1), (b'\x00\x80', 0, 2, 1), (b'\x00\x00', 0, 3, 1),
+              (b'\x00\x00', -1, 2, 1), (b'\x00\x00\x00\x00', 0, 4, True), (b'\x00\x00', 0.0, 2, 1),
+              (b'\x00\x00', 0, 2, 1 << 70), ('ab', 0, 2, 1), (None, 0, 0, 1)]
+    return cases
+
+
+def check_anims(paths, r, count, note):
+    """mmd.Anim._parse and Anim.build (C) against the Python ones: fields, end position, built bytes or exception type"""
+    total = bad = 0
+    for d, s, e, nb in anim_cases(paths, r, count):
+        x, y = run(mmd_py.Anim._parse, (d, s, e, nb), {}), run(mmd.Anim._parse, (d, s, e, nb), {})
+        if x[0] == 'ok' and y[0] == 'ok':
+            ok = same([getattr(x[1][0], f) for f in ANIM_FIELDS] + [x[1][1]],
+                      [getattr(y[1][0], f) for f in ANIM_FIELDS] + [y[1][1]])
+            if ok:
+                ok = same(run(mmd_py.Anim.build, (x[1][0],), {}), run(mmd.Anim.build, (x[1][0],), {}))
+        else:
+            ok = x == y
+        total += 1
+        if not ok:
+            bad += 1
+            if bad <= 10:
+                print('DIFF anim', repr(bytes(d[s:e]) if isinstance(d, (bytes, bytearray)) else d)[:200], s, e, nb)
+    for _ in range(count):                      # programs nobody parsed: odd frames, counts, raw loop words, values
+        a, nb = rnd_anim(r)
+        if r.random() < 0.1:
+            a.instrs[r.randrange(len(a.instrs))]['op'] = 'other'
+        if r.random() < 0.05:
+            a.tail = b'\x01\x02'
+        if r.random() < 0.05:
+            a.pose = [tuple(row) for row in a.pose]
+        if r.random() < 0.05:
+            a.instrs[0]['frame'] = 1 << 20
+        total += 1
+        if not same(run(mmd_py.Anim.build, (a,), {}), run(mmd.Anim.build, (a,), {})):
+            bad += 1
+            if bad <= 10:
+                print('DIFF anim build', repr(a.instrs)[:200])
+    print(f'anim parse/build ({note}): {total} cases, {bad} differ')
+    return total, bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--inputs', action='append', default=[])
     ap.add_argument('--crmath', action='append', default=[])
     ap.add_argument('--random', type=int, default=20000)
     ap.add_argument('--seed', type=int, default=1)
+    ap.add_argument('--mmd', action='append', default=[], help='a directory whose *.MMD animations are parsed too')
     ap.add_argument('--sum312', action='store_true',
                     help='a module built with --extra -DDW_SUM_312, against tools/derive/pysum.py as the builtin sum '
                          '(the 3.12/3.13 sum the desktop patcher\'s Python has, on this 3.14)')
@@ -234,6 +311,11 @@ def main():
                 print(f'{name} ({"crmath" if installed else "math"}): {total - n0} calls')
         finally:
             crmath.uninstall()
+    mmds = sorted(os.path.join(dp, f) for top in a.mmd for dp, _, fs in os.walk(top) for f in fs
+                  if f.upper().endswith('.MMD'))
+    t, b = check_anims(mmds, r, a.random, f'{len(mmds)} MMD files')
+    total += t
+    bad += b
     print(f'{total} checks, {bad} differ; {N.fallbacks() - before} calls handed to Python')
     return 1 if bad else 0
 

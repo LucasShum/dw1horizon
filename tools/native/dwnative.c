@@ -872,6 +872,293 @@ slow:
     return call_fallback("play", args, nargs, kwnames);
 }
 
+/* ------------------------------------------------------------------ mmd.Anim: parse and build (bytes, integers only) */
+static PyObject *s_tail, *s_end, *s_key, *s_loop_start, *s_loop_end, *s_src, *s_size, *s_dst, *s_bank, *s_note;
+
+static inline int rd_u16(const unsigned char *b, Py_ssize_t n, int64_t p, int64_t *out)
+{
+    if (p < 0 || p + 2 > n) return 0;
+    *out = b[p] | (b[p + 1] << 8); return 1;
+}
+static inline int rd_i16(const unsigned char *b, Py_ssize_t n, int64_t p, int64_t *out)
+{
+    if (!rd_u16(b, n, p, out)) return 0;
+    if (*out >= 0x8000) *out -= 0x10000;
+    return 1;
+}
+
+/* exact int (not bool) that fits int64 */
+static int get_i64(PyObject *o, int64_t *out)
+{
+    if (!PyLong_CheckExact(o)) return 0;
+    int overflow;
+    long long v = PyLong_AsLongLongAndOverflow(o, &overflow);
+    if (overflow || (v == -1 && PyErr_Occurred())) { PyErr_Clear(); return 0; }
+    *out = v; return 1;
+}
+
+#define NEW_INT(var, v) do { if (!((var) = PyLong_FromLongLong(v))) goto error; } while (0)
+
+/* anim_parse(d, start, end, nbones): Anim._parse's fields as (frame_count, has_scale, pose, instrs, tail, p), or None
+   where the Python one is to run (anything it would raise on, or arguments outside the plain case) */
+static PyObject *
+py_anim_parse(PyObject *self, PyObject *const *args, Py_ssize_t nargs)
+{
+    if (nargs != 4) Py_RETURN_NONE;
+    int64_t start, end, nbones;
+    if (!get_i64(args[1], &start) || !get_i64(args[2], &end) || !get_i64(args[3], &nbones)) Py_RETURN_NONE;
+    Py_buffer view;
+    if (PyObject_GetBuffer(args[0], &view, PyBUF_SIMPLE) < 0) { PyErr_Clear(); Py_RETURN_NONE; }
+    const unsigned char *b = view.buf;
+    Py_ssize_t n = view.len;
+    PyObject *pose = NULL, *instrs = NULL, *res = NULL, *ins = NULL, *t = NULL;
+    int ok = 0;                       /* 1: done; 0: hand to Python */
+    if (start < 0 || end < 0 || end > n) goto done;
+    int64_t w0, p, w;
+    if (!rd_u16(b, n, start, &w0)) goto done;
+    int per = (w0 & 0x8000) ? 9 : 6;
+    p = start + 2;
+    if (!(pose = PyList_New(0)) || !(instrs = PyList_New(0))) goto error;
+    for (int64_t k = 0; k < nbones - 1; k++) {
+        if (p + 2 * per > n) goto done;
+        PyObject *row = PyList_New(per);
+        if (!row) goto error;
+        for (int j = 0; j < per; j++) {
+            int64_t v = 0; rd_i16(b, n, p + 2 * j, &v);
+            PyObject *o = PyLong_FromLongLong(v);
+            if (!o) { Py_DECREF(row); goto error; }
+            PyList_SET_ITEM(row, j, o);
+        }
+        int r = PyList_Append(pose, row); Py_DECREF(row);
+        if (r < 0) goto error;
+        p += 2 * per;
+    }
+    while (p + 2 <= end) {
+        rd_u16(b, n, p, &w);
+        int op = (int)(w >> 12);
+        if (w == 0) {
+            if (!(ins = Py_BuildValue("{sO}", "op", s_end))) goto error;
+            if (PyList_Append(instrs, ins) < 0) goto error;
+            Py_CLEAR(ins); p += 2;
+            break;
+        }
+        if (op == 0) {
+            PyObject *bones = PyList_New(0), *fr;
+            if (!bones) goto error;
+            NEW_INT(fr, w & 0xFFF);
+            ins = PyDict_New();
+            if (!ins || PyDict_SetItem(ins, s_op, s_key) < 0 || PyDict_SetItem(ins, s_frame, fr) < 0
+                || PyDict_SetItem(ins, s_bones, bones) < 0) { Py_DECREF(bones); Py_DECREF(fr); goto error; }
+            Py_DECREF(fr); Py_DECREF(bones);
+            p += 2;
+            while (p + 2 <= end) {
+                int64_t bw, div;
+                rd_u16(b, n, p, &bw);
+                if (!(bw & 0x8000)) break;
+                if (!rd_i16(b, n, p + 2, &div)) goto done;
+                p += 4;
+                PyObject *vals = PyDict_New(), *bd = NULL, *o1 = NULL, *o2 = NULL;
+                if (!vals) goto error;
+                for (int c = 0; c < 9; c++) {
+                    if (bw & (0x4000 >> c)) {
+                        int64_t v;
+                        if (!rd_i16(b, n, p, &v)) { Py_DECREF(vals); goto done; }
+                        PyObject *o = PyLong_FromLongLong(v);
+                        if (!o || PyDict_SetItem(vals, s_ch[c], o) < 0) { Py_XDECREF(o); Py_DECREF(vals); goto error; }
+                        Py_DECREF(o); p += 2;
+                    }
+                }
+                o1 = PyLong_FromLongLong(bw & 0x3F); o2 = PyLong_FromLongLong(div); bd = PyDict_New();
+                int bad = !o1 || !o2 || !bd || PyDict_SetItem(bd, s_bone, o1) < 0 || PyDict_SetItem(bd, s_div, o2) < 0
+                          || PyDict_SetItem(bd, s_vals, vals) < 0
+                          || PyList_Append(PyDict_GetItem(ins, s_bones), bd) < 0;
+                Py_XDECREF(o1); Py_XDECREF(o2); Py_XDECREF(bd); Py_DECREF(vals);
+                if (bad) goto error;
+            }
+        } else if (op == 1) {
+            if (!(ins = Py_BuildValue("{sOsLsL}", "op", s_loop_start, "count", (long long)(w & 0xFF), "raw", (long long)w)))
+                goto error;
+            p += 2;
+        } else if (op == 2) {
+            int64_t j;
+            if (!rd_u16(b, n, p + 2, &j)) goto done;
+            if (!(ins = Py_BuildValue("{sOsLsL}", "op", s_loop_end, "frame", (long long)(w & 0xFFF), "jump", (long long)j)))
+                goto error;
+            p += 4;
+        } else if (op == 3) {
+            int64_t a1, a2, a3;
+            if (!rd_u16(b, n, p + 2, &a1) || !rd_u16(b, n, p + 4, &a2) || !rd_u16(b, n, p + 6, &a3)) goto done;
+            if (!(ins = Py_BuildValue("{sOsLs(LL)s(LL)s(LL)}", "op", s_tex, "frame", (long long)(w & 0xFFF),
+                                      "src", (long long)(a1 >> 8), (long long)(a1 & 0xFF),
+                                      "size", (long long)(a2 >> 8), (long long)(a2 & 0xFF),
+                                      "dst", (long long)(a3 >> 8), (long long)(a3 & 0xFF)))) goto error;
+            p += 8;
+        } else if (op == 4) {
+            int64_t a1;
+            if (!rd_u16(b, n, p + 2, &a1)) goto done;
+            if (!(ins = Py_BuildValue("{sOsLsLsL}", "op", s_sound, "frame", (long long)(w & 0xFFF),
+                                      "bank", (long long)(a1 >> 8), "note", (long long)(a1 & 0xFF)))) goto error;
+            p += 4;
+        } else
+            goto done;                /* unknown opcode: Python raises its ValueError */
+        if (PyList_Append(instrs, ins) < 0) goto error;
+        Py_CLEAR(ins);
+    }
+    {
+        int64_t lo = p < n ? p : n, hi = end;
+        t = PyBytes_FromStringAndSize((const char *)b + lo, hi > lo ? hi - lo : 0);
+        if (!t) goto error;
+        res = Py_BuildValue("(LOOOOL)", (long long)(w0 & 0x7FFF), (w0 & 0x8000) ? Py_True : Py_False, pose, instrs,
+                            t, (long long)p);
+        if (!res) goto error;
+        ok = 1;
+    }
+    goto done;
+error:
+    PyBuffer_Release(&view);
+    Py_XDECREF(pose); Py_XDECREF(instrs); Py_XDECREF(ins); Py_XDECREF(t);
+    return NULL;
+done:
+    PyBuffer_Release(&view);
+    Py_XDECREF(pose); Py_XDECREF(instrs); Py_XDECREF(ins); Py_XDECREF(t);
+    if (ok) return res;
+    Py_RETURN_NONE;
+}
+
+/* the little-endian buffer anim_build writes */
+typedef struct { unsigned char *b; Py_ssize_t n, cap; } Out;
+static int out_u16(Out *o, int64_t v, int is_signed)
+{
+    if (is_signed ? (v < -0x8000 || v > 0x7FFF) : (v < 0 || v > 0xFFFF)) return 0;
+    if (o->n + 2 > o->cap) {
+        Py_ssize_t cap = o->cap ? o->cap * 2 : 1024;
+        unsigned char *nb = PyMem_Realloc(o->b, cap);
+        if (!nb) return -1;
+        o->b = nb; o->cap = cap;
+    }
+    o->b[o->n++] = v & 0xFF; o->b[o->n++] = (v >> 8) & 0xFF;
+    return 1;
+}
+/* a dict's int field: 1, or 0 (missing, not an exact int, too big: Python's way) */
+static int fld(PyObject *d, PyObject *key, int64_t *v)
+{
+    PyObject *o = PyDict_GetItemWithError(d, key);
+    if (!o) { PyErr_Clear(); return 0; }
+    return get_i64(o, v);
+}
+static int pair(PyObject *d, PyObject *key, int64_t *a, int64_t *b)
+{
+    PyObject *o = PyDict_GetItemWithError(d, key);
+    if (!o) { PyErr_Clear(); return 0; }
+    if (!(PyTuple_CheckExact(o) || PyList_CheckExact(o)) || PySequence_Fast_GET_SIZE(o) != 2) return 0;
+    PyObject **it = PySequence_Fast_ITEMS(o);
+    return get_i64(it[0], a) && get_i64(it[1], b);
+}
+static int op_is(PyObject *op, const char *s) { return PyUnicode_CompareWithASCIIString(op, s) == 0; }
+
+/* anim_build(anim): Anim.build(anim) */
+static PyObject *
+py_anim_build(PyObject *self, PyObject *anim)
+{
+    Out o = {NULL, 0, 0};
+    PyObject *fc = NULL, *hs = NULL, *pose = NULL, *instrs = NULL, *tail = NULL, *res = NULL;
+    int r = 0;
+#define W(v, sg) do { r = out_u16(&o, (v), (sg)); if (r < 0) goto error; if (!r) goto slow; } while (0)
+    if (!(fc = PyObject_GetAttr(anim, s_frame_count)) || !(hs = PyObject_GetAttr(anim, s_has_scale))
+        || !(pose = PyObject_GetAttr(anim, s_pose)) || !(instrs = PyObject_GetAttr(anim, s_instrs))
+        || !(tail = PyObject_GetAttr(anim, s_tail))) { PyErr_Clear(); goto slow; }
+    int64_t v, v2;
+    int scale = PyObject_IsTrue(hs);
+    if (scale < 0) { PyErr_Clear(); goto slow; }
+    if (!get_i64(fc, &v)) goto slow;
+    W(v | (scale ? 0x8000 : 0), 0);
+    if (!PyList_CheckExact(pose) || !PyList_CheckExact(instrs) || !PyBytes_CheckExact(tail)) goto slow;
+    for (Py_ssize_t i = 0; i < PyList_GET_SIZE(pose); i++) {
+        PyObject *row = PyList_GET_ITEM(pose, i);
+        if (!(PyList_CheckExact(row) || PyTuple_CheckExact(row))) goto slow;
+        for (Py_ssize_t j = 0; j < PySequence_Fast_GET_SIZE(row); j++) {
+            if (!get_i64(PySequence_Fast_ITEMS(row)[j], &v)) goto slow;
+            W(v, 1);
+        }
+    }
+    for (Py_ssize_t i = 0; i < PyList_GET_SIZE(instrs); i++) {
+        PyObject *ins = PyList_GET_ITEM(instrs, i);
+        if (!PyDict_CheckExact(ins)) goto slow;
+        PyObject *op = PyDict_GetItemWithError(ins, s_op);
+        if (!op) { PyErr_Clear(); goto slow; }
+        if (!PyUnicode_CheckExact(op)) goto slow;
+        if (op_is(op, "end")) { W(0, 0); }
+        else if (op_is(op, "key")) {
+            if (!fld(ins, s_frame, &v)) goto slow;
+            W(v, 0);
+            PyObject *bones = PyDict_GetItemWithError(ins, s_bones);
+            if (!bones) { PyErr_Clear(); goto slow; }
+            if (!(PyList_CheckExact(bones) || PyTuple_CheckExact(bones))) goto slow;
+            for (Py_ssize_t k = 0; k < PySequence_Fast_GET_SIZE(bones); k++) {
+                PyObject *bd = PySequence_Fast_ITEMS(bones)[k];
+                if (!PyDict_CheckExact(bd)) goto slow;
+                PyObject *vals = PyDict_GetItemWithError(bd, s_vals);
+                if (!vals) { PyErr_Clear(); goto slow; }
+                if (!PyDict_CheckExact(vals)) goto slow;
+                int64_t m = 0, bone, div;
+                for (int c = 0; c < 9; c++) {
+                    int has = PyDict_Contains(vals, s_ch[c]);
+                    if (has < 0) goto error;
+                    if (has) m |= 0x4000 >> c;
+                }
+                if (!fld(bd, s_bone, &bone) || !fld(bd, s_div, &div)) goto slow;
+                W(0x8000 | m | bone, 0);
+                W(div, 1);
+                for (int c = 0; c < 9; c++) {
+                    PyObject *x = PyDict_GetItemWithError(vals, s_ch[c]);
+                    if (!x) { if (PyErr_Occurred()) goto error; continue; }
+                    if (!get_i64(x, &v)) goto slow;
+                    W(v, 1);
+                }
+            }
+        } else if (op_is(op, "loop_start")) {
+            if (!fld(ins, s_count, &v)) goto slow;          /* evaluated before .get('raw') looks */
+            PyObject *raw = PyDict_GetItemWithError(ins, s_raw);
+            if (raw) { if (!get_i64(raw, &v2)) goto slow; }
+            else { if (PyErr_Occurred()) goto error; v2 = 0x1000 | v; }
+            W(v2, 0);
+        } else if (op_is(op, "loop_end")) {
+            if (!fld(ins, s_frame, &v) || !fld(ins, s_jump, &v2)) goto slow;
+            W(0x2000 | v, 0); W(v2, 0);
+        } else if (op_is(op, "tex")) {
+            int64_t sx, sy, w, hh, dx, dy;
+            if (!pair(ins, s_src, &sx, &sy) || !pair(ins, s_size, &w, &hh) || !pair(ins, s_dst, &dx, &dy)) goto slow;
+            if (!fld(ins, s_frame, &v)) goto slow;
+            if (sx < 0 || sx > (1 << 20) || w < 0 || w > (1 << 20) || dx < 0 || dx > (1 << 20)) goto slow;
+            W(0x3000 | v, 0); W(sx << 8 | sy, 0); W(w << 8 | hh, 0); W(dx << 8 | dy, 0);
+        } else if (op_is(op, "sound")) {
+            int64_t bank, note;
+            if (!fld(ins, s_frame, &v) || !fld(ins, s_bank, &bank) || !fld(ins, s_note, &note)) goto slow;
+            if (bank < 0 || bank > (1 << 20)) goto slow;
+            W(0x4000 | v, 0); W(bank << 8 | note, 0);
+        }
+    }
+#undef W
+    {
+        Py_ssize_t tl = PyBytes_GET_SIZE(tail);
+        res = PyBytes_FromStringAndSize(NULL, o.n + tl);
+        if (!res) goto error;
+        if (o.n) memcpy(PyBytes_AS_STRING(res), o.b, o.n);
+        memcpy(PyBytes_AS_STRING(res) + o.n, PyBytes_AS_STRING(tail), tl);
+    }
+    PyMem_Free(o.b);
+    Py_XDECREF(fc); Py_XDECREF(hs); Py_XDECREF(pose); Py_XDECREF(instrs); Py_XDECREF(tail);
+    return res;
+error:
+    PyMem_Free(o.b);
+    Py_XDECREF(fc); Py_XDECREF(hs); Py_XDECREF(pose); Py_XDECREF(instrs); Py_XDECREF(tail);
+    return NULL;
+slow:
+    PyMem_Free(o.b);
+    Py_XDECREF(fc); Py_XDECREF(hs); Py_XDECREF(pose); Py_XDECREF(instrs); Py_XDECREF(tail);
+    return call_fallback("anim_build", &anim, 1, NULL);
+}
+
 /* ------------------------------------------------------------------ setup */
 static PyObject *
 py_setup(PyObject *self, PyObject *args)
@@ -912,6 +1199,8 @@ static PyMethodDef methods[] = {
     {"matrix_euler", (PyCFunction)(void (*)(void))py_matrix_euler, METH_FASTCALL | METH_KEYWORDS, "mmd.matrix_euler"},
     {"fit_segments", (PyCFunction)(void (*)(void))py_fit_segments, METH_FASTCALL | METH_KEYWORDS, "mmd.fit_segments"},
     {"play", (PyCFunction)(void (*)(void))py_play, METH_FASTCALL | METH_KEYWORDS, "retarget.play"},
+    {"anim_parse", (PyCFunction)(void (*)(void))py_anim_parse, METH_FASTCALL, "mmd.Anim._parse's fields, or None"},
+    {"anim_build", (PyCFunction)py_anim_build, METH_O, "mmd.Anim.build"},
     {"setup", py_setup, METH_VARARGS, "setup({sin, cos, atan2, atan: the C library's}, {name: Python fallback})"},
     {"register", py_register, METH_VARARGS, "register(name, python_function): the fallback of one function"},
     {"fallbacks", py_fallbacks, METH_NOARGS, "calls handed to the Python functions so far"},
@@ -939,6 +1228,8 @@ PyInit_dwnative(void)
     S(s_bone, "bone"); S(s_div, "div"); S(s_vals, "vals"); S(s_instrs, "instrs"); S(s_pose, "pose");
     S(s_has_scale, "has_scale"); S(s_frame_count, "frame_count"); S(s_tex_quirk, "tex_quirk"); S(s_tex, "tex");
     S(s_sound, "sound");
+    S(s_end, "end"); S(s_key, "key"); S(s_loop_start, "loop_start"); S(s_loop_end, "loop_end"); S(s_src, "src");
+    S(s_size, "size"); S(s_dst, "dst"); S(s_bank, "bank"); S(s_note, "note"); S(s_tail, "tail");
     {
         static const char *ch[9] = {"sx", "sy", "sz", "rx", "ry", "rz", "tx", "ty", "tz"};
         for (int i = 0; i < 9; i++) S(s_ch[i], ch[i]);
