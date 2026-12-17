@@ -710,9 +710,17 @@ def reparent(model, child, parent, log=print):
     q, t, _ = local(p.get('rest', mmdport.IDENTITY_Q), p['offset'], (1, 1, 1), c.get('rest', mmdport.IDENTITY_Q),
                     c['offset'], (1, 1, 1))
     c['rest'], c['offset'], c['parent'] = q, t, parent
+    done = {}
+
     def edit(frames):
+        # A frame repeats the keys of other frames and animations: each pair is solved once, on its
+        # exact values (a negative zero included).
         for f in frames:
-            f[child] = local(*f[parent], *f[child])
+            pair = (*f[parent], *f[child])
+            key = struct.pack('<20d', *(x for part in pair for x in part))
+            if key not in done:
+                done[key] = local(*pair)
+            f[child] = done[key]
         return frames
     for a in model.anims.values():
         a.map_frames(edit)
