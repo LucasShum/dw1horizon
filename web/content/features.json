@@ -705,16 +705,16 @@
      "type": "image",
      "src": "media/clips/care.jpg",
      "alt": {
-      "en": "Agumon with three condition bubbles (hungry, sleepy, tired), the clock with its digital time and the status bars",
-      "es": "Agumon con tres burbujas de estado (hambre, sueño, cansancio), el reloj con la hora en dígitos y las barras de estado",
-      "pt-br": "Agumon com três balões de condição (fome, sono, cansaço), o relógio com a hora digital e as barras de status",
-      "fr": "Agumon avec trois bulles d'état (faim, sommeil, fatigue), l'horloge avec son heure numérique et les barres d'état",
-      "de": "Agumon mit drei Zustandsblasen (hungrig, schläfrig, müde), die Uhr mit ihrer Digitalzeit und die Statusbalken",
-      "it": "Agumon con tre fumetti di condizione (fame, sonno, stanchezza), l'orologio con l'ora digitale e le barre di stato",
-      "ja": "3つの状態フキダシ（空腹、眠気、疲れ）を出したアグモン、デジタル時刻付きの時計、ステータスバー",
-      "ca": "Agumon amb tres bombolles d'estat (gana, son, cansament), el rellotge amb l'hora digital i les barres d'estat",
-      "zh-hans": "亚古兽同时显示饥饿、困倦、疲劳三个状态气泡，时钟带有数字时间，并显示状态条",
-      "id": "Agumon dengan tiga gelembung kondisi (lapar, mengantuk, lelah), jam dengan waktu digitalnya, dan bar status"
+      "en": "Agumon with a hunger bubble, the clock with its digital time and the five status bars",
+      "es": "Agumon con una burbuja de hambre, el reloj con la hora en dígitos y las cinco barras de estado",
+      "pt-br": "Agumon com um balão de fome, o relógio com a hora digital e as cinco barras de status",
+      "fr": "Agumon avec une bulle de faim, l'horloge avec l'heure numérique et les cinq barres d'état",
+      "de": "Agumon mit einer Hungerblase, die Uhr mit digitaler Zeit und die fünf Statusbalken",
+      "it": "Agumon con un fumetto di fame, l'orologio con l'ora digitale e le cinque barre di stato",
+      "ja": "空腹の吹き出しが出たアグモン、デジタル時刻つきの時計、5本のステータスバー",
+      "ca": "Agumon amb una bombolla de fam, el rellotge amb l'hora en dígits i les cinc barres d'estat",
+      "zh-hans": "带饥饿气泡的亚古兽、显示数字时间的时钟和五条状态条",
+      "id": "Agumon dengan gelembung lapar, jam dengan waktu digital, dan lima bar status"
      }
     }
    ],
@@ -833,16 +833,16 @@
       "es": "media/clips/bars-es.jpg"
      },
      "alt": {
-      "en": "The partner's Status page in the original (left) and in Horizon (right): the happiness and discipline bars",
-      "es": "La pantalla de estado del compañero en el original (izquierda) y en Horizon (derecha): las barras de felicidad y disciplina",
-      "pt-br": "A tela de status do parceiro no original (esquerda) e no Horizon (direita): as barras de felicidade e disciplina",
-      "fr": "La page Statut du partenaire dans l'original (à gauche) et dans Horizon (à droite) : les barres de bonheur et de discipline",
-      "de": "Die Statusseite des Partners im Original (links) und in Horizon (rechts): die Balken für Zufriedenheit und Disziplin",
-      "it": "La schermata di stato del compagno nell'originale (a sinistra) e in Horizon (a destra): le barre di felicità e disciplina",
-      "ja": "パートナーのステータス画面。左がオリジナル、右がHorizon。幸福度と規律のバー",
-      "ca": "La pantalla d'estat del company a l'original (esquerra) i a Horizon (dreta): les barres de felicitat i disciplina",
-      "zh-hans": "搭档状态页的对比：左为原版，右为Horizon，展示心情和纪律状态条",
-      "id": "Halaman Status partner di versi asli (kiri) dan di Horizon (kanan): bar kebahagiaan dan disiplin"
+      "en": "The partner's Status page in the original (left) and in Horizon (right): the condition bars with their exact numbers",
+      "es": "La pantalla de estado del compañero en el original (izquierda) y en Horizon (derecha): las barras de estado con sus números exactos",
+      "pt-br": "A tela de status do parceiro no original (esquerda) e no Horizon (direita): as barras de condição com os números exatos",
+      "fr": "La page d'état du partenaire dans l'original (à gauche) et dans Horizon (à droite) : les barres d'état avec leurs valeurs exactes",
+      "de": "Die Statusseite des Partners im Original (links) und in Horizon (rechts): die Zustandsbalken mit ihren genauen Zahlen",
+      "it": "La schermata di stato del partner nell'originale (a sinistra) e in Horizon (a destra): le barre di condizione con i valori esatti",
+      "ja": "パートナーのステータス画面。左がオリジナル、右がHorizon。数値つきのコンディションバー",
+      "ca": "La pantalla d'estat del company en l'original (esquerra) i a Horizon (dreta): les barres d'estat amb els seus números exactes",
+      "zh-hans": "伙伴的状态页面，左为原版，右为Horizon：带有精确数值的状态条",
+      "id": "Halaman Status partner di versi asli (kiri) dan di Horizon (kanan): bar kondisi dengan angka pastinya"
      }
     }
    ],
@@ -1194,7 +1194,27 @@
   },
   {
    "slug": "traits",
-   "media": [],
+   "media": [
+    {
+     "type": "image",
+     "src": {
+      "en": "media/clips/traits-en.jpg",
+      "es": "media/clips/traits-es.jpg"
+     },
+     "alt": {
+      "en": "The Traits tab of the status menu, listing the partner's traits",
+      "es": "La pestaña Rasgos del menú de estado, con los rasgos del compañero",
+      "pt-br": "A aba Traços do menu de status, com os traços do parceiro",
+      "fr": "L'onglet Traits du menu d'état, avec les traits du partenaire",
+      "de": "Der Traits-Reiter im Statusmenü mit den Eigenschaften des Partners",
+      "it": "La scheda Tratti del menu di stato, con i tratti del partner",
+      "ja": "ステータスメニューの特性タブ。パートナーの特性が並ぶ",
+      "ca": "La pestanya Trets del menú d'estat, amb els trets del company",
+      "zh-hans": "状态菜单的特性页，列出伙伴的特性",
+      "id": "Tab Sifat di menu status yang menampilkan sifat partner"
+     }
+    }
+   ],
    "en": {
     "title": "Traits and perks",
     "body": "Every Digimon from Rookie to Mega has a passive trait, and your partner keeps the traits of every form it has been; a Traits tab in the status menu lists them. Each tamer level also gives a perk, such as recovery while walking, a stronger fishing line, more Bits in battle or a longer life at birth, shown on a Perks page in the Player view."
@@ -1486,58 +1506,58 @@
       "es": "media/clips/amount-es.jpg"
      },
      "alt": {
-      "en": "Choosing how many items to trade",
-      "es": "Elegir cuántos objetos cambiar",
-      "pt-br": "Escolher quantos itens trocar",
-      "fr": "Choisir combien d'objets échanger",
-      "de": "Auswählen, wie viele Gegenstände getauscht werden",
-      "it": "Scegliere quanti oggetti scambiare",
-      "ja": "交換するアイテムの数を選ぶ画面",
-      "ca": "Triar quants objectes canviar",
-      "zh-hans": "选择道具交换数量",
-      "id": "Memilih berapa banyak item yang ditukar"
+      "en": "Choosing how many items to buy",
+      "es": "Elegir cuántos objetos comprar",
+      "pt-br": "Escolher quantos itens comprar",
+      "fr": "Choisir combien d'objets acheter",
+      "de": "Auswählen, wie viele Gegenstände gekauft werden",
+      "it": "Scegliere quanti oggetti comprare",
+      "ja": "購入するアイテムの数を選ぶ画面",
+      "ca": "Triar quants objectes comprar",
+      "zh-hans": "选择购买道具的数量",
+      "id": "Memilih berapa banyak item yang dibeli"
      }
     }
    ],
    "en": {
     "title": "Say how many you want",
-    "body": "The item shop's card machine and the card packs open an amount box: change it by one or by ten, up to the most you have or can carry."
+    "body": "The item shop, its card machine and the card packs open an amount box: change it by one or by ten, up to the most you have or can carry."
    },
    "es": {
     "title": "Elige cuántos quieres",
-    "body": "La máquina de cartas de la tienda y los sobres de cartas abren una caja de cantidad: cámbiala de uno en uno o de diez en diez, hasta lo máximo que tengas o te quepa."
+    "body": "La tienda de objetos, su máquina de cartas y los sobres de cartas abren una caja de cantidad: cámbiala de uno en uno o de diez en diez, hasta lo máximo que tengas o te quepa."
    },
    "pt-br": {
     "title": "Escolha quantos você quer",
-    "body": "A máquina de cartas da loja e os pacotes de cartas abrem uma caixa de quantidade: mude de um em um ou de dez em dez, até o máximo que você tem ou que cabe."
+    "body": "A loja de itens, sua máquina de cartas e os pacotes de cartas abrem uma caixa de quantidade: mude de um em um ou de dez em dez, até o máximo que você tem ou que cabe."
    },
    "fr": {
     "title": "Choisis combien tu en veux",
-    "body": "La machine à cartes de la boutique et les paquets de cartes ouvrent une boîte de quantité : change-la de un en un ou de dix en dix, jusqu'au maximum que tu as ou que tu peux porter."
+    "body": "La boutique d'objets, sa machine à cartes et les paquets de cartes ouvrent une boîte de quantité : change-la de un en un ou de dix en dix, jusqu'au maximum que tu as ou que tu peux porter."
    },
    "de": {
     "title": "Sag, wie viele du willst",
-    "body": "Der Kartenautomat im Itemshop und die Kartenpäckchen öffnen ein Mengenfeld: Ändere sie in Einer- oder Zehnerschritten, bis zum Maximum, das du hast oder tragen kannst."
+    "body": "Der Itemshop, sein Kartenautomat und die Kartenpäckchen öffnen ein Mengenfeld: Ändere sie in Einer- oder Zehnerschritten, bis zum Maximum, das du hast oder tragen kannst."
    },
    "it": {
     "title": "Scegli quanti ne vuoi",
-    "body": "La macchina delle carte del negozio e i pacchetti di carte aprono una finestra della quantità: cambiala di uno o di dieci, fino al massimo che hai o che puoi portare."
+    "body": "Il negozio di oggetti, la sua macchina delle carte e i pacchetti di carte aprono una finestra della quantità: cambiala di uno o di dieci, fino al massimo che hai o che puoi portare."
    },
    "ja": {
     "title": "個数を選べる",
-    "body": "アイテムショップのカードマシンとカードパックで個数ボックスが開きます。1つ単位または10単位で変更でき、所持数や持てる数が上限です。"
+    "body": "アイテムショップ、そのカードマシン、カードパックで個数ボックスが開きます。1つ単位または10単位で変更でき、所持数や持てる数が上限です。"
    },
    "ca": {
     "title": "Tria quants en vols",
-    "body": "La màquina de cartes de la botiga i els sobres de cartes obren una caixa de quantitat: canvia-la d'un en un o de deu en deu, fins al màxim que tinguis o et càpiga."
+    "body": "La botiga d'objectes, la seva màquina de cartes i els sobres de cartes obren una caixa de quantitat: canvia-la d'un en un o de deu en deu, fins al màxim que tinguis o et càpiga."
    },
    "zh-hans": {
     "title": "一次选好数量",
-    "body": "道具店的卡片贩卖机和卡包都会打开数量框，可每次增减一个或十个，最多选到你持有或能携带的数量。"
+    "body": "道具店、它的卡片贩卖机和卡包都会打开数量框，可每次增减一个或十个，最多选到你持有或能携带的数量。"
    },
    "id": {
     "title": "Tentukan berapa banyak yang kamu mau",
-    "body": "Mesin kartu di toko item dan paket kartu membuka kotak jumlah: ubah satu atau sepuluh sekaligus, sampai jumlah terbanyak yang kamu punya atau bisa kamu bawa."
+    "body": "Toko item, mesin kartunya, dan paket kartu membuka kotak jumlah: ubah satu atau sepuluh sekaligus, sampai jumlah terbanyak yang kamu punya atau bisa kamu bawa."
    }
   }
  ],
