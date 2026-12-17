@@ -63,6 +63,8 @@ explains what to do when the sector count changes; recipes: docs/mods/maps.md):
 import base64, bisect, glob, hashlib, json, math, os, re, struct, sys, zlib
 from bisect import bisect_left as _bisect_left
 from collections import Counter as _Counter
+from itertools import accumulate as _accumulate
+from operator import add as _add
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE_BASE = 0x80090000            # ram = file_offset + 0x80090000
@@ -107,20 +109,26 @@ def png_read(path, alpha=False):
     for _ in range(h):
         f = raw[o]; cur = bytearray(raw[o + 1:o + 1 + stride]); o += 1 + stride
         if f == 1:
-            for i in range(bpp, stride): cur[i] = (cur[i] + cur[i - bpp]) & 255
+            for c in range(min(bpp, stride)): cur[c::bpp] = bytes([v & 255 for v in _accumulate(cur[c::bpp])])   # (a running sum)
         elif f == 2:
-            for i in range(stride): cur[i] = (cur[i] + prev[i]) & 255
+            cur = bytearray([v & 255 for v in map(_add, cur, prev)])
         elif f == 3:
-            for i in range(stride): cur[i] = (cur[i] + ((cur[i - bpp] if i >= bpp else 0) + prev[i]) // 2) & 255
+            for c in range(min(bpp, stride)):                 # (each channel on its own: the left neighbour is the one before)
+                a = 0; res = []; push = res.append
+                for x, b in zip(cur[c::bpp], prev[c::bpp]):
+                    a = (x + (a + b) // 2) & 255; push(a)
+                cur[c::bpp] = bytes(res)
         elif f == 4:
-            for i in range(min(bpp, stride)): cur[i] = (cur[i] + prev[i]) & 255   # no left neighbour (a = c = 0): b wins
-            for i in range(bpp, stride):
-                a = cur[i - bpp]; b = prev[i]; c = prev[i - bpp]
-                pa = b - c; pb = a - c; pc = pa + pb            # |pa|, |pb|, |pc| are the distances of a, b, c to a + b - c
-                if pa < 0: pa = -pa
-                if pb < 0: pb = -pb
-                if pc < 0: pc = -pc
-                cur[i] = (cur[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+            for c in range(min(bpp, stride)):                 # (no left neighbour: a = c = 0, and b wins)
+                a = pc_ = 0; res = []; push = res.append
+                for x, b in zip(cur[c::bpp], prev[c::bpp]):
+                    pa = b - pc_; pb = a - pc_; pc = pa + pb    # |pa|, |pb|, |pc| are the distances of a, b, c to a + b - c
+                    if pa < 0: pa = -pa
+                    if pb < 0: pb = -pb
+                    if pc < 0: pc = -pc
+                    a = (x + (a if pa <= pb and pa <= pc else b if pb <= pc else pc_)) & 255
+                    push(a); pc_ = b
+                cur[c::bpp] = bytes(res)
         rows.append(cur); prev = cur
     if ct == 3:
         return w, h, 'P', rows, pal
@@ -128,12 +136,16 @@ def png_read(path, alpha=False):
         return w, h, 'RGB', rows, None
     if alpha and ct in (4, 6):
         if ct == 6: return w, h, 'RGBA', rows, None
-        return w, h, 'RGBA', [bytearray(b for i in range(0, len(r), 2) for b in (r[i], r[i], r[i], r[i + 1])) for r in rows], None
+        conv = []
+        for r in rows:
+            q = bytearray(2 * len(r)); q[0::4] = q[1::4] = q[2::4] = r[0::2]; q[3::4] = r[1::2]; conv.append(q)
+        return w, h, 'RGBA', conv, None
     conv = []
     for r in rows:
-        if ct == 0: conv.append(bytearray(b for v in r for b in (v, v, v)))
-        elif ct == 4: conv.append(bytearray(b for i in range(0, len(r), 2) for b in (r[i], r[i], r[i])))
-        else: conv.append(bytearray(b for i in range(0, len(r), 4) for b in r[i:i + 3]))
+        if ct == 0: q = bytearray(3 * len(r)); q[0::3] = q[1::3] = q[2::3] = r
+        elif ct == 4: q = bytearray(3 * len(r) // 2); q[0::3] = q[1::3] = q[2::3] = r[0::2]
+        else: q = bytearray(3 * len(r) // 4); q[0::3] = r[0::4]; q[1::3] = r[1::4]; q[2::3] = r[2::4]
+        conv.append(q)
     return w, h, 'RGB', conv, None
 
 # ----------------------------------------------------------------------------- PS1 colours
@@ -747,6 +759,67 @@ def apply_model(M, c):
     return tuple(max(0, min(255, int(round(g[ch] * (y + sat * (c[ch] - y)))))) for ch in range(3))
 
 
+_GRID = 16        # the side in colour values of the cells _grid_nearest keeps its candidates for
+
+
+def _grid_nearest(target):
+    """nearest(r, g, b) -> the index in target of the smallest weighted distance (weights 3, 4, 2), the lowest on a tie.
+    The colour space is cut into cells; for a cell the candidates are the entries whose distance to the cell does not
+    exceed the smallest distance any entry is sure to be within (its farthest corner), so the entry nearest to any colour
+    of the cell is among them, with every entry tied for it. A cell's candidates are worked out when it is first asked."""
+    n = len(target)
+    rows = [(i, c[0], c[1], c[2]) for i, c in enumerate(target)]
+    cells = {}
+
+    def candidates(key):
+        lo_r, lo_g, lo_b = key[0] * _GRID, key[1] * _GRID, key[2] * _GRID
+        hi_r, hi_g, hi_b = lo_r + _GRID - 1, lo_g + _GRID - 1, lo_b + _GRID - 1
+        near = []; far = 1 << 60
+        for i, pr, pg, pb in rows:
+            dr = lo_r - pr if pr < lo_r else pr - hi_r if pr > hi_r else 0
+            dg = lo_g - pg if pg < lo_g else pg - hi_g if pg > hi_g else 0
+            db = lo_b - pb if pb < lo_b else pb - hi_b if pb > hi_b else 0
+            f = (max(pr - lo_r, hi_r - pr)) ** 2 * 3 + (max(pg - lo_g, hi_g - pg)) ** 2 * 4 + (max(pb - lo_b, hi_b - pb)) ** 2 * 2
+            if f < far: far = f
+            near.append((dr * dr * 3 + dg * dg * 4 + db * db * 2, i, pr, pg, pb))
+        return [(i, pr, pg, pb) for d, i, pr, pg, pb in near if d <= far]       # (in index order)
+
+    def nearest(r, g, b):
+        key = (r // _GRID, g // _GRID, b // _GRID)
+        cand = cells.get(key)
+        if cand is None: cand = cells[key] = candidates(key)
+        best = 1 << 30; v = None
+        for i, pr, pg, pb in cand:
+            dd = (pr - r) ** 2 * 3 + (pg - g) ** 2 * 4 + (pb - b) ** 2 * 2
+            if dd < best: best, v = dd, i
+        return v
+    if not n or any(len(c) != 3 or not all(isinstance(x, int) and 0 <= x < 256 for x in c) for c in target):
+        return _plain_nearest(target)
+    return nearest
+
+
+def _plain_nearest(target):
+    """The same search by green, outwards from the colours whose green is closest: once the green gap alone costs more
+    than the best so far, no colour further out can win."""
+    order = sorted(range(len(target)), key=lambda i: (target[i][1], i))
+    gs = [target[i][1] for i in order]; n_target = len(order)
+
+    def nearest(r, g, b):
+        best = 1 << 30; v = None
+        up = bisect.bisect_left(gs, g); down = up - 1
+        while True:
+            gu = 4 * (gs[up] - g) ** 2 if up < n_target else best + 1
+            gd = 4 * (g - gs[down]) ** 2 if down >= 0 else best + 1
+            if gu > best and gd > best: break
+            if gu <= gd: i = order[up]; up += 1
+            else: i = order[down]; down -= 1
+            pr, pg, pb = target[i]
+            dd = (pr - r) ** 2 * 3 + (pg - g) ** 2 * 4 + (pb - b) ** 2 * 2
+            if dd < best or dd == best and i < v: best, v = dd, i
+        return v
+    return nearest
+
+
 def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
     m = MapFile(open(map_path, 'rb').read()); t = TfsFile(open(tfs_path, 'rb').read())
     W, H, orig = t.image_indices(m)
@@ -781,21 +854,7 @@ def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
         target = t.palette_rgb(0); pref = orig
     # nearest palette colour (weights 3, 4, 2; the lowest index on a tie), looked for outward from the colours whose
     # green is closest: once the green gap alone costs more than the best so far, no colour further out can win
-    order = sorted(range(len(target)), key=lambda i: (target[i][1], i))
-    gs = [target[i][1] for i in order]; n_target = len(order)
-    def nearest(r, g, b):
-        best = 1 << 30; v = None
-        up = bisect.bisect_left(gs, g); down = up - 1
-        while True:
-            gu = 4 * (gs[up] - g) ** 2 if up < n_target else best + 1
-            gd = 4 * (g - gs[down]) ** 2 if down >= 0 else best + 1
-            if gu > best and gd > best: break
-            if gu <= gd: i = order[up]; up += 1
-            else: i = order[down]; down -= 1
-            pr, pg, pb = target[i]
-            dd = (pr - r) ** 2 * 3 + (pg - g) ** 2 * 4 + (pb - b) ** 2 * 2
-            if dd < best or dd == best and i < v: best, v = dd, i
-        return v
+    nearest = _grid_nearest(target)
     target_bytes = [bytes(c) if len(c) == 3 else None for c in target]   # the pixels compared as 3 bytes
     by_rgb = {}
     out = []
@@ -808,12 +867,17 @@ def import_png(map_path, tfs_path, png_path, out_path, new_palette=False):
         line = bytearray(W)
         o = pref[y] if pref is not None else None
         rb = bytes(r)
+        news = [rb[i:i + 3] for i in range(0, 3 * W, 3)]
+        olds = [target_bytes[v] for v in o] if o is not None else None
+        if olds is not None and news == olds:
+            out.append(bytearray(o)); continue                # (the row is the original's)
+        get = by_rgb.get
         for x in range(W):
-            rgb = rb[3 * x:3 * x + 3]
-            if o is not None and target_bytes[o[x]] == rgb:
+            rgb = news[x]
+            if olds is not None and olds[x] == rgb:
                 line[x] = o[x]                        # unchanged pixel: keep the original index
             else:
-                v = by_rgb.get(rgb)
+                v = get(rgb)
                 if v is None: v = by_rgb[rgb] = nearest(*rgb)
                 line[x] = v
         out.append(line)
