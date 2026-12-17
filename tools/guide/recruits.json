@@ -1195,8 +1195,8 @@
     "screens": [
       342
     ],
-    "method": "Give it one Moldy Meat (consumed).",
-    "when": "After Myotismon is freed.",
+    "method": "Give it one Moldy Meat (consumed). Moldy Meat sometimes lies on the ground in Amida Forest, and the vending machine in the Ancient Glacial Region sells it for 26 bits. The Restaurant only sells it once Kiwimon has joined.",
+    "when": "After Myotismon is freed. Kiwimon sits still at the east end of the Flooded Gallery, two screens west of the Mine Head (the first Galleries screen): west, then west again. It is not in the Mine Head or the other galleries. The Shell News board in File City tells you it is missing.",
     "service": "Restaurant",
     "npc_source": [
       "story/mods/what-the-island-forgot/arcs/residents/kiwimon.py",
