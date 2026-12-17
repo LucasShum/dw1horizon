@@ -101,6 +101,83 @@ def imported_species_unit(base_models, folder, ids, dest, env, configured):
     return ''
 
 
+def species_parts_unit(content, jobs, dest, env, configured, cache):
+    """One piece of the species' own work (tools/species.py prepare_species: the carried species' textures, flat
+    sprites and resident models, the originals' ALLTIM.TIM entries and partner headroom files, the finishers' names,
+    the icons, which go into the portraits cache) into dest (.json and .bin), for the serial part to take. env, configured: the step's settings; cache: the icons'
+    cache (portraits.CACHE), for a worker that starts with none (spawned)."""
+    with species_tools() as S:
+        progress.say('starting')
+        S.configure(env, **configured)
+        import portraits
+        portraits.CACHE = cache
+        got = S.prepare_species(content, [tuple(j) for j in jobs])
+    meta, blob = [], bytearray()
+    for (kind, t), d in got.items():
+        row = {}
+        for k, v in d.items():
+            if isinstance(v, bytes):
+                row[k] = {'at': len(blob), 'size': len(v)}
+                blob += v
+            else:
+                row[k] = v
+        meta.append([kind, t, row])
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest + '.bin.tmp', 'wb') as f:
+        f.write(blob)
+    with open(dest + '.json.tmp', 'w') as f:
+        json.dump(meta, f)
+    os.replace(dest + '.bin.tmp', dest + '.bin')
+    os.replace(dest + '.json.tmp', dest + '.json')
+    return ''
+
+
+def _read_parts(dest):
+    with open(dest + '.bin', 'rb') as f:
+        blob = f.read()
+    with open(dest + '.json') as f:
+        meta = json.load(f)
+    return {(kind, t): {k: blob[v['at']:v['at'] + v['size']] if isinstance(v, dict) else v for k, v in row.items()}
+            for kind, t, row in meta}
+
+
+def species_parts(ctx, S, out):
+    """What build(), max_partner_model(), disc_files() and build_alltim() would make species by species
+    (prepare_species), made in MODEL_UNITS pieces side by side -> {(kind, id): ...}; None in one process (strict, the
+    recorder, --jobs 1): those make it themselves, as ever."""
+    if getattr(ctx, 'jobs', 1) <= 1 or runner.strict() or getattr(ctx, 'record', False):
+        return None
+    import portraits
+    from tools.models import partner_headroom
+    linked, carried = S.build_species(out)
+    # the costliest first, one to a piece: the partner storage passes (partner_headroom), the finishers' names
+    every = [('headroom', t) for t in sorted(partner_headroom.SPECIES) if t < S.NUM_ORIGINAL and t not in carried]
+    every += [('finishers', 0)]
+    every += [('species', t) for t in sorted(carried, key=lambda t: (t not in partner_headroom.SPECIES,
+                                                                     'partner' not in carried[t], t))]
+    every += [('alltim', t) for t in sorted(S.load_content(out)) if 0 < t < S.NUM_ORIGINAL]
+    if S.PORTRAITS:
+        try:
+            from city_residents import residents
+            every += [('icon', t) for t in S.icon_ids(carried, S.chart_tabs(linked, carried), residents(linked))]
+        except (Exception, SystemExit):     # (build() stops on it, where it always stopped)
+            pass
+    parts = ctx.path('derived', 'species-parts')
+    shutil.rmtree(parts, ignore_errors=True)
+    pieces = [every[k::MODEL_UNITS] for k in range(MODEL_UNITS)]
+    units = [runner.Unit(f'species {k + 1}/{MODEL_UNITS}', species_parts_unit,
+                         (out, piece, os.path.join(parts, str(k)), dict(ctx.env), settings(ctx), portraits.CACHE),
+                         ['tools', 'content', 'extracted', 'step:models', 'step:overlays', 'step:record_originals',
+                          os.path.relpath(out, ctx.out), os.path.relpath(ctx.path('models'), ctx.out)],
+                         [os.path.relpath(parts, ctx.out)])
+             for k, piece in enumerate(pieces) if piece]
+    got = {}
+    for d in runner.run_units(ctx, units):
+        got.update(_read_parts(d.unit.args[2]))
+    shutil.rmtree(parts, ignore_errors=True)
+    return got
+
+
 class ImportedModels:
     name = 'imports'
 
@@ -358,14 +435,22 @@ def build(ctx):
         sized = sized_natives(S, out, ctx.path('models'), ctx.root)
         if sized:
             print('sized disc species:', ' '.join(f'{t} {h0}->{h1}' for t, (h0, h1) in sorted(sized.items())))
+        # rule: the species icons' cache (tools/portraits.py, keyed by the model's and texture's bytes) is the
+        # repository's build/portraits-cache only in a developer build; the player's build keeps its own in its folder
+        import portraits
+        portraits.CACHE = portraits.CACHE if ctx.developer else ctx.path('derived', 'portraits-cache')
+        # each species' texture, flat sprite, resident model and icon depend on no other species: made in pieces, side
+        # by side where the build has the processes, before the partner models are measured
+        progress.say('the species one by one')
+        parts = species_parts(ctx, S, out)
         # the partner model buffer (build-full.sh): the biggest partner model of the disc, at least the original
         pmm = env.get('PARTNER_MMD_MAX')
         if pmm:
             pmm = int(pmm, 0)
         else:
             progress.say('measuring the partner models')
-            need = S.max_partner_model(out)
-            for _, _, f in S.disc_files(out, replace_models=True):
+            need = S.max_partner_model(out, prepared=parts)
+            for _, _, f in S.disc_files(out, replace_models=True, prepared=parts):
                 need = max(need, os.path.getsize(S.resolve_path(f)))
             pmm = (max(need, ORIGINAL_BUFFER) + 0x7FF) & ~0x7FF
         max8 = ctx.facts.get('partner_mmd_max_8mb')
@@ -373,26 +458,11 @@ def build(ctx):
             raise SystemExit(f'a partner model of {pmm} bytes does not fit the 8 MB buffer ({max8:#x})')
         print(f'PARTNER_MMD_MAX={pmm:#X}'.replace('0X', '0x'))
         S.configure(env, partner_mmd_max=pmm, **settings(ctx))
-        # rule: the species icons' cache (tools/portraits.py, keyed by the model's and texture's bytes) is the
-        # repository's build/portraits-cache only in a developer build; the player's build keeps its own in its folder
-        import portraits
-        portraits.CACHE = portraits.CACHE if ctx.developer else ctx.path('derived', 'portraits-cache')
-        # the icons the overlays step drew (steps/overlays.py: each unit into species-icons, named by their bytes' key)
-        # go into that cache here, by this one process; S.build draws the rest
-        icons = ctx.path('species-icons')
-        if os.path.isdir(icons):
-            os.makedirs(portraits.CACHE, exist_ok=True)
-            n = 0
-            for f in sorted(os.listdir(icons)):
-                if f.endswith('.bin') and not os.path.exists(os.path.join(portraits.CACHE, f)):
-                    shutil.copyfile(os.path.join(icons, f), os.path.join(portraits.CACHE, f))
-                    n += 1
-            print(f'icons: {n} drawn by the overlays step')
         progress.say('DIGI.DAT')
-        S.build(ctx.path('DIGI.DAT'), out)
+        S.build(ctx.path('DIGI.DAT'), out, prepared=parts)
         progress.say('ALLTIM.TIM flat sprites')
         # the originals drawn with their disc texture that have no flat sprite get one (tools/flatsprite.py)
-        print('ALLTIM.TIM flat sprites:', S.build_alltim(ctx.path('ALLTIM.TIM'), out))
+        print('ALLTIM.TIM flat sprites:', S.build_alltim(ctx.path('ALLTIM.TIM'), out, prepared=parts))
     ctx.lines.append(log.getvalue().rstrip('\n'))
     for n in ctx.pin_notes:      # (a developer build: printed, so the build log says which pins it rewrote)
         print(f'note: {PINS} rewritten: {n}')

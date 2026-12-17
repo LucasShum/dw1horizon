@@ -33,9 +33,14 @@ def residents(content=None):
 def city_cell(row, content=None):
     """A City roster cell on the disc: id, level << 12 and 0x8000 when hidden. The tab draws every cell in its
     level's colour each frame: 20 records past the 16-slot species cache would read the disc all the time."""
-    species = {s['id']: s for p in (ROOT / 'content/species').glob('*.json') for s in [json.loads(p.read_text())]}
-    species.update(content or {})
-    return row['id'] | LEVELS[species[row['id']]['level']] << 12 | (0x8000 if row['hidden'] else 0)
+    s = (content or {}).get(row['id'])
+    if s is None:           # (content's own species first: then the owned files need not be read, once per cell)
+        s = _owned_species()[row['id']]
+    return row['id'] | LEVELS[s['level']] << 12 | (0x8000 if row['hidden'] else 0)
+
+
+def _owned_species():
+    return {s['id']: s for p in (ROOT / 'content/species').glob('*.json') for s in [json.loads(p.read_text())]}
 
 
 def compiled_recruits(path):
@@ -226,7 +231,8 @@ def verify_archive(data):
     rows = residents()
     count = struct.unpack_from('<H', data, start)[0]
     ids = struct.unpack_from(f'<{count}H', data, start + 2)
-    expected = tuple(city_cell(r) for r in rows)
+    owned = _owned_species()
+    expected = tuple(city_cell(r, owned) for r in rows)
     if ids != expected:
         raise ValueError('City block roster differs from owned data')
     for k, row in enumerate(rows):

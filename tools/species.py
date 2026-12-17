@@ -50,7 +50,7 @@ Usage:
 Every key of the format is in docs/mods/species.md. Other tools read species through load_content(),
 species_record(), table_rows(), extra_rows(), model_size(), wild_stats().
 """
-import argparse, collections, contextlib, copy, csv, glob, json, os, re, struct, subprocess, sys
+import argparse, collections, contextlib, copy, csv, glob, hashlib, json, os, re, struct, subprocess, sys
 try:
     from tools.derive import progress      # the build's news (nothing when off)
 except ImportError:                        # a lone run of this script has no `tools` package
@@ -1169,6 +1169,111 @@ def resident_model(s, r, model):
     return model, b''
 
 
+def species_key(s):
+    """What a species' archive data (species_data) is made from besides the model and texture files: its file, without
+    the evolution links (drop_absent_links trims those; they reach no byte of it)."""
+    return hashlib.sha1(json.dumps({k: v for k, v in s.items() if k != 'evolution'}, sort_keys=True).encode()).hexdigest()
+
+
+def species_data(s, r):
+    """What DIGI.DAT carries of a carried species s (record r): {texture, model (the resident part), cold, flat (how
+    its flat sprite was made), shard (the shard scratch its whole model needs, partners only), path (its model file)}.
+    It depends on no other species: the species step makes it in units side by side (prepare_species), build() takes
+    it from there or makes it here."""
+    data, mpath = species_model(s); tex = species_texture(s)
+    tex, model, flat = flat_texture(s, data, len(r['bones']), tex)      # (a model whose UV islands made room changes)
+    resident, cold = resident_model(s, r, model)    # COLD=1: the part the partner buffer holds, and the part read when needed
+    return dict(texture=tex, model=resident, cold=cold, flat=flat, path=mpath, moved=model != data,
+                shard=shard_need(model, r['bones']) if r['flags'] & FLAG_PARTNER else None)
+
+
+def build_species(content=None, select=None, quiet=True):
+    """{id: file dict} of the species build() carries (the imports and the record originals; select: only those)."""
+    allsp = load_content(content)
+    drop_absent_links(allsp)
+    return allsp, for_ram({t: s for t, s in allsp.items() if (t >= NUM_ORIGINAL or is_record_original(s))
+                           and (select is None or t in select)}, quiet)
+
+
+def prepare_species(content=None, jobs=()):
+    """One piece of the work of build(), max_partner_model(), disc_files() and build_alltim() that depends on no other
+    species (the species step runs the pieces side by side), jobs [(kind, id)]:
+      ('species', id)    a carried species: species_data, and the resident part of its model as max_partner_model
+                         measures it
+      ('alltim', id)     an original's ALLTIM.TIM entry (alltim_entry)
+      ('headroom', id)   an original's partner_headroom.disc_file (disc_files), keyed by the file's path
+      ('finishers', 0)   the finishers' name sectors (finisher_name_sectors)
+      ('icon', id)       a species' icon (icon_ids), drawn into the portraits cache, which build() reads
+    -> {(kind, id or path): {..., key}}: the key of what each was made from, which the serial part checks before it
+    takes the piece's result in place of its own. What fails is left out: the serial part makes it again, and stops
+    where and as it always stopped."""
+    out = {}
+    linked, species = build_species(content)
+    allsp = load_content(content)
+    for kind, t in jobs:
+        try:
+            if kind == 'species' and t in species:
+                s = species[t]
+                r = species_record(s)
+                d = species_data(s, r)
+                raw = None
+                if 'partner' in s:      # max_partner_model measures the model as its file has it, before the flat sprite
+                    raw = len(resident_model(s, r, species_model(s)[0])[0]) if d['moved'] else len(d['model'])
+                out[(kind, t)] = dict(d, key=species_key(s), raw=raw)
+            elif kind == 'alltim' and t in allsp and t != 0 and not is_record_original(allsp[t]):
+                from tools.models import species_size
+                with open(ALLTIM, 'rb') as f:
+                    f.seek(t * TEX_SIZE)
+                    entry = f.read(TEX_SIZE)
+                recolour = species_size.rows().get(str(t), {}).get('palette')
+                got = alltim_entry(t, allsp[t], entry, recolour)
+                out[(kind, t)] = dict(entry=got[0], how=got[1], key=alltim_key(allsp[t], entry, recolour))
+            elif kind == 'headroom' and t in allsp and t < NUM_ORIGINAL and not is_record_original(allsp[t]):
+                from tools.models import partner_headroom
+                m = allsp[t]['model']
+                bones = len(m['skeleton']) if 'skeleton' in m else m['bones']
+                for k in ('file', 'partner_file'):
+                    if k in m:
+                        src = resolve_path(m[k])
+                        out[(kind, src)] = dict(path=partner_headroom.disc_file(src, bones, t),
+                                                key=headroom_key(src, bones, t))
+            elif kind == 'icon' and PORTRAITS and t in linked:
+                import portraits        # into its cache, keyed by the bytes, where build() finds it
+                portraits.species_icon(species.get(t, linked[t]))
+            elif kind == 'finishers':
+                fins, order = finisher_moves()
+                if fins:
+                    data, stride = finisher_name_sectors(finisher_names(order))
+                    out[(kind, t)] = dict(data=data, stride=stride, key=json.dumps(order))
+        except (Exception, SystemExit):
+            continue
+    return out
+
+
+def icon_ids(species, chart, city):
+    """The species whose icon build() draws: the partners, and the originals of the chart past its sheet's 61 and the
+    City's residents past it (no hand-drawn chart icon). chart: chart_tabs; city: city_residents.residents."""
+    return sorted({t for t, s in species.items() if 'partner' in s} | {t for tab in chart for t in tab if CHART_SHEET < t < NUM_ORIGINAL}
+                  | {r['id'] for r in city if r['id'] > CHART_SHEET})
+
+
+def headroom_key(path, bones, t):
+    """What partner_headroom.disc_file makes a disc file's replacement from."""
+    with open(path, 'rb') as f:
+        return hashlib.sha1(f.read() + f'/{bones}/{t}'.encode()).hexdigest()
+
+
+def headroom_file(path, bones, t, prepared=None):
+    """partner_headroom.disc_file of a disc species' model file (path as its species file names it), or what
+    prepare_species made of it (prepared)."""
+    from tools.models import partner_headroom
+    src = resolve_path(path)
+    d = (prepared or {}).get(('headroom', src))
+    if d is not None and d['key'] == headroom_key(src, bones, t) and os.path.isfile(d['path']):
+        return d['path']
+    return partner_headroom.disc_file(src, bones, t)
+
+
 def species_model(s):
     m = s['model']
     if 'file' in m: path = resolve_path(m['file'])
@@ -1843,7 +1948,9 @@ def chart_parents(block, tabs, paths, extra, recs, partners):
     return bytes(block)
 
 
-def build(out=OUT, content=None, quiet=False, select=None):
+def build(out=OUT, content=None, quiet=False, select=None, prepared=None):
+    """DIGI.DAT of the content folders into OUT (select: only those carried species). prepared: what prepare_species
+    made of them (the species step's units), taken where its key is this build's."""
     O = originals()
     allsp = load_content(content)
     drop_absent_links(allsp)
@@ -1878,10 +1985,10 @@ def build(out=OUT, content=None, quiet=False, select=None):
     sector = first_records + rec_sectors
     for t in progress.items(sorted(species), 'DIGI.DAT species', name=lambda t: species[t].get('name')):
         s = species[t]; r = species_record(s)
-        model, mpath = species_model(s); tex = species_texture(s)
-        tex, model, flat = flat_texture(s, model, len(r['bones']), tex)     # (a model whose UV islands made room changes)
-        whole = model
-        model, cold = resident_model(s, r, model)           # COLD=1: the part the partner buffer holds, and the part read when needed
+        d = (prepared or {}).get(('species', t))
+        if d is None or d['key'] != species_key(s):
+            d = species_data(s, r)
+        model, cold, tex, flat, mpath = d['model'], d['cold'], d['texture'], d['flat'], d['path']
         if int(s.get('needs_ram_mb', 2)) > 2 and len(model) <= 0x18800:
             print(f'{s["_path"]}: note: the model ({len(model)} bytes) fits the 2 MB buffer, "needs_ram_mb" is not needed')
         if int(s.get('needs_ram_mb', 2)) > 2 and len(model) > BIG_MMD_MAX:
@@ -1889,8 +1996,8 @@ def build(out=OUT, content=None, quiet=False, select=None):
         if r['flags'] & FLAG_PARTNER and len(model) > PARTNER_MMD_MAX:
             raise SystemExit(f'{s["_path"]}: the model ({len(model)} bytes) does not fit the partner model buffer '
                              f'({PARTNER_MMD_MAX} bytes: PARTNER_MMD_MAX in include/dw/memmap.h; PARTNER_MMD_MAX=... overrides it here)')
-        if r['flags'] & FLAG_PARTNER and shard_need(whole, r['bones']) > SHARD_SCRATCH:
-            shard_bad.append(f'{s["_path"]}: evolving away needs {shard_need(whole, r["bones"])} bytes of shard scratch, '
+        if r['flags'] & FLAG_PARTNER and d['shard'] > SHARD_SCRATCH:
+            shard_bad.append(f'{s["_path"]}: evolving away needs {d["shard"]} bytes of shard scratch, '
                              f'more than EVL_SHARD_SCRATCH_SIZE ({SHARD_SCRATCH}, include/dw/evl.h)')
         r['modelSector'], r['modelSize'] = sector, len(model)
         sector += -(-len(model) // SECTOR) + -(-len(cold) // SECTOR)       # the cold part follows the resident one, on a sector
@@ -1910,8 +2017,7 @@ def build(out=OUT, content=None, quiet=False, select=None):
     from city_residents import city_cell, residents, verify_archive
     city = residents(allsp)
     # the originals of the chart past its sheet's 61 (no hand-drawn chart icon): an icon from their model, in their record
-    drawn = sorted({t for t, s in species.items() if 'partner' in s} | {t for tab in chart for t in tab if CHART_SHEET < t < NUM_ORIGINAL}
-                   | {r['id'] for r in city if r['id'] > CHART_SHEET})
+    drawn = icon_ids(species, chart, city)
     icon_of = {}
     if PORTRAITS:
         try:
@@ -2034,7 +2140,11 @@ def build(out=OUT, content=None, quiet=False, select=None):
             raise SystemExit(f'{os.path.relpath(FINISHERS, ROOT)}: {species[t]["name"]} ({t}): replaces.id {f["tech"]} is not '
                              f'the finisher in its techniques')
     if fins:                                              # the unique finishers: numbers in the record, names after it
-        data, stride = finisher_name_sectors(finisher_names(order))
+        d = (prepared or {}).get(('finishers', 0))
+        if d is not None and d['key'] == json.dumps(order):
+            data, stride = d['data'], d['stride']
+        else:
+            data, stride = finisher_name_sectors(finisher_names(order))
         per = SECTOR // FINISHER_NAME_SLOT
         for t, f in fins.items():
             f = dict(f)
@@ -2126,13 +2236,18 @@ def balance_swaps(allsp):
     return rows
 
 
-def max_partner_model(content=None, select=None):
-    """Bytes of the biggest partner species model of the content folder (0 if none)."""
+def max_partner_model(content=None, select=None, prepared=None):
+    """Bytes of the biggest partner species model of the content folder (0 if none). prepared: as build()'s."""
     big = 0
     for t, s in for_ram(carried(content)).items():
         if 'partner' in s and (select is None or t in select):
+            r = species_record(s)
+            d = (prepared or {}).get(('species', t))
+            if d is not None and d['key'] == species_key(s):
+                big = max(big, d['raw'])
+                continue
             model = species_model(s)[0]
-            big = max(big, len(resident_model(s, species_record(s), model)[0]))
+            big = max(big, len(resident_model(s, r, model)[0]))
     return big
 
 
@@ -2220,11 +2335,11 @@ def select(sel, out, models=None, content=None):
     return sorted(t for t in allsp if t >= NUM_ORIGINAL or t in ids)
 
 
-def disc_files(content=None, *, replace_models=False):
+def disc_files(content=None, *, replace_models=False, prepared=None):
     """[(option, disc path, file)] of the replaced (--file) and partner-only (--add) models of the disc's species:
     Paths only by default, so output discovery never reads generated model bytes.
     replace_models=True materializes the final headroom replacements for disc assembly
-    or buffer measurement, after the models have been generated."""
+    or buffer measurement, after the models have been generated (prepared: as build()'s)."""
     from tools.models import partner_headroom
     out = []
     for t, s in sorted(load_content(content).items()):
@@ -2233,43 +2348,62 @@ def disc_files(content=None, *, replace_models=False):
         if is_record_original(s): continue       # its model is in DIGI.DAT
         bones = len(m['skeleton']) if 'skeleton' in m else m['bones']
         if 'file' in m:
-            path = partner_headroom.disc_file(resolve_path(m['file']), bones, t) if replace_models and t in partner_headroom.SPECIES else m['file']
+            path = headroom_file(m['file'], bones, t, prepared) if replace_models and t in partner_headroom.SPECIES else m['file']
             out.append(('--file', f'CHDAT/MMD{t // 30}/{m["name"]}.MMD', path))
         if 'partner_file' in m:
-            path = partner_headroom.disc_file(resolve_path(m['partner_file']), bones, t) if replace_models and t in partner_headroom.SPECIES else m['partner_file']
+            path = headroom_file(m['partner_file'], bones, t, prepared) if replace_models and t in partner_headroom.SPECIES else m['partner_file']
             out.append(('--add', os.path.basename(m['partner_file']), path))
     return out
 
 
-def build_alltim(out, content=None):
+def alltim_key(s, entry, recolour):
+    """What an original's ALLTIM.TIM entry (alltim_entry) is made from: its file, the disc's entry, its size row's
+    palette."""
+    return hashlib.sha1(species_key(s).encode() + entry + json.dumps(recolour, sort_keys=True).encode()).hexdigest()
+
+
+def alltim_entry(t, s, entry, recolour):
+    """(entry, how or None) of original t (species file s) in build_alltim: its disc ALLTIM.TIM entry recoloured by its
+    size row's palette (recolour) and given its flat sprite where it needs one; how None: the entry as it was."""
+    import flatsprite
+    from tools.models import species_size
+    how = None
+    if recolour:      # a size row's palette, recoloured in place (tools/models/species_size.py palette)
+        entry = species_size.palette(entry, recolour)[0]
+        how = 'palette'
+    if not needs_authored_flat(s) and not flatsprite.check(entry):
+        return entry, how
+    nb = len(originals().rec[t]['bones'])
+    models = [species_model(s)[0]] + ([open(resolve_path(s['model']['partner_file']), 'rb').read()]
+                                      if 'partner_file' in s['model'] else [])
+    icon, _ = flatsprite.art(s)
+    entry, _, _, _, how = flatsprite.stamp(entry, models, nb, flatsprite.mono(icon),
+                                          keep_native=not needs_authored_flat(s), strip=animated_strip(t))
+    return entry, how
+
+
+def build_alltim(out, content=None, prepared=None):
     """CHDAT/ALLTIM.TIM of the disc with a flat sprite for each original that is on screen with its disc texture and
     needs authored art (empty frames or untrusted native field-enemy patterns): the player's own file, those entries completed. Room is measured on every model the game draws with that
     texture: the disc's (or its replacement, disc_files) and the partner-only file. Returns {id: how} of the changed
     entries."""
-    import flatsprite
-    import mmd
     from tools.models import species_size
     data = bytearray(open(ALLTIM, 'rb').read())
-    O = originals()
     done = {}
     sizes = species_size.rows()
     for t, s in sorted(load_content(content).items()):
         if t >= NUM_ORIGINAL: break
         if t == 0 or is_record_original(s): continue      # the tamer never fights; a record original's is in DIGI.DAT
+        entry = bytes(data[t * TEX_SIZE:(t + 1) * TEX_SIZE])
         recolour = sizes.get(str(t), {}).get('palette')
-        if recolour:      # a size row's palette, recoloured in place (tools/models/species_size.py palette)
-            data[t * TEX_SIZE:(t + 1) * TEX_SIZE] = species_size.palette(bytes(data[t * TEX_SIZE:(t + 1) * TEX_SIZE]), recolour)[0]
-            done[t] = 'palette'
-        tex = bytes(data[t * TEX_SIZE:(t + 1) * TEX_SIZE])
-        if not needs_authored_flat(s) and not flatsprite.check(tex): continue
-        nb = len(O.rec[t]['bones'])
-        models = [species_model(s)[0]] + ([open(resolve_path(s['model']['partner_file']), 'rb').read()]
-                                          if 'partner_file' in s['model'] else [])
-        icon, _ = flatsprite.art(s)
-        tex, _, _, _, how = flatsprite.stamp(tex, models, nb, flatsprite.mono(icon),
-                                            keep_native=not needs_authored_flat(s), strip=animated_strip(t))
+        d = (prepared or {}).get(('alltim', t))
+        if d is not None and d['key'] == alltim_key(s, entry, recolour):
+            tex, how = d['entry'], d['how']
+        else:
+            tex, how = alltim_entry(t, s, entry, recolour)
         data[t * TEX_SIZE:(t + 1) * TEX_SIZE] = tex
-        done[t] = how
+        if how is not None:
+            done[t] = how
     with open(out, 'wb') as f:
         f.write(data)
     return done

@@ -312,7 +312,9 @@ def species_icon(s, use_cache=True, yaw=None, pitch=None):
     img = _render(m, mmd.Tim4(tex), nb, skel, yaw, pitch)
     icon = make_icon(img)
     os.makedirs(CACHE, exist_ok=True)
-    open(cp, 'wb').write(icon)
+    with open(f'{cp}.{os.getpid()}', 'wb') as f:     # (whole or not at all: the species step's units draw side by side)
+        f.write(icon)
+    os.replace(f'{cp}.{os.getpid()}', cp)
     return icon
 
 
