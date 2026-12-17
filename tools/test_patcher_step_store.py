@@ -239,5 +239,63 @@ class Fallback(unittest.TestCase):
             self.run_with(['bad', 'good'])
 
 
+class Applies(unittest.TestCase):
+    """Three applies through the real local_holes3, derive_holes and StepStore (derive_run stands in for derive build):
+    the build and its run records stay in the store's tree across runs, a fallback included."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.rel = os.path.join(self.tmp.name, 'rel')
+        os.makedirs(os.path.join(self.rel, 'bundle'))
+        write(os.path.join(self.rel, 'bundle', 'tools', 'x.py'), b'tool')
+        dw.write_step_tables(self.rel, {'us': {'a': {'F.BIN': hashlib.sha1(b'good').hexdigest()}}})
+        self.folder = os.path.join(self.tmp.name, 'store')
+        self.v = {'local': {'builder': 'derive', 'recipe': 'r'},
+                  'holes': [{'id': 0, 'file': 'F.BIN', 'sha1': hashlib.sha1(b'good').hexdigest()}]}
+        self.m = {'extract': ['DISC.BIN']}
+        self.base = types.SimpleNamespace(key='us', pin='us', data=lambda q: b'player')
+        self.a = argparse.Namespace(no_cache=False, cache=self.folder, source_disc=None)
+        self.say = mock.patch.object(dw, 'say', lambda *a, **k: None)
+        self.say.start()
+
+    def tearDown(self):
+        self.say.stop()
+        self.tmp.cleanup()
+
+    def apply(self, results):
+        calls = []
+
+        def derive_run(root, recipe, facts, jobs=None, source_discs=None, extra=()):
+            r = results[len(calls)]
+            calls.append(dict(extra=list(extra), root=root, had=sorted(os.listdir(os.path.join(root, 'build')))
+                              if os.path.isdir(os.path.join(root, 'build')) else []))
+            self.assertTrue(os.path.isfile(os.path.join(root, 'extracted', 'DISC.BIN')))
+            out = os.path.join(root, 'build', 'r')
+            kept = '--reuse' in extra and os.path.isfile(os.path.join(out, 'derived', 'kept', 'a.json'))
+            write(os.path.join(out, 'F.BIN'), r.encode())
+            write(os.path.join(out, 'derived', 'kept', 'a.json'), b'{}')
+            return dict(steps={'a': dict(kept=kept)}, files={'F.BIN': dict(file='F.BIN')}), out
+        work = os.path.join(self.tmp.name, 'work')
+        os.makedirs(work, exist_ok=True)
+        with mock.patch.object(dw, 'derive_run', derive_run):
+            holes = dw.local_holes3(self.m, self.v, self.base, self.rel, work, self.a)
+        return holes, calls
+
+    def test_the_tree_outlives_a_fallback(self):
+        holes, calls = self.apply(['good'])
+        self.assertEqual(holes, {0: b'good'})
+        tree = os.path.join(self.folder, 'tree', 'root')
+        self.assertEqual(sorted(os.listdir(tree)), ['build'])        # (the bundle and the disc's files are gone)
+        holes, calls = self.apply(['bad', 'good'])                      # (kept steps went wrong: everything again)
+        self.assertIn('--reuse', calls[0]['extra'])
+        self.assertEqual(calls[0]['had'], ['r'])
+        self.assertNotIn('--reuse', calls[1]['extra'])
+        self.assertEqual(calls[1]['had'], [])                           # (the fallback starts from an empty tree)
+        self.assertEqual(holes, {0: b'good'})
+        holes, calls = self.apply(['good'])                             # (the fallback's build is kept for the next)
+        self.assertIn('--reuse', calls[0]['extra'])
+        self.assertEqual(calls[0]['had'], ['r'])
+        self.assertTrue(os.path.isfile(os.path.join(tree, 'build', 'r', 'derived', 'kept', 'a.json')))
+
+
 if __name__ == '__main__':
     unittest.main()

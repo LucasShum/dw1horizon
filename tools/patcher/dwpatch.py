@@ -1424,7 +1424,7 @@ class StepStore:
                 same = f.read() == self.pin
         except OSError:
             same = False
-        if not (same and self.use):
+        if not same:
             shutil.rmtree(self.tree, ignore_errors=True)
             os.makedirs(self.tree)
             with open(mark, 'w') as f:
