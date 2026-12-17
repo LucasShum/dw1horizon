@@ -1261,9 +1261,9 @@
           }
         ],
         "delta": "content/record-originals/deltas/122.MMD.mdelta",
-        "delta_sha256": "340e313ec985788c5aa1abb73fa618eb53c13acf9fff55c3a1e8f29b6b521cc9",
-        "sha256": "124a3bf1dd8c8fe59b82e6bbdf31ee661cfc79220f73c5376b12a10ff30415d7",
-        "size": 42474
+        "delta_sha256": "3db702b411c8b0811fff5cedc615fae8ad2db6ac16be94939acebe552ddbb5cd",
+        "sha256": "23cdcab8a2c21f8cd9dd8ecff7794c9c5eebfef362dc0e5144f18860d5a9649a",
+        "size": 42490
       },
       "tim": {
         "sources": [
