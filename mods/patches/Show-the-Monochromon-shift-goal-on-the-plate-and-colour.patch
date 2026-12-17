@@ -1,0 +1,56 @@
+From 2cda6c7617d9720d9d7e0b7de2fe687d09030c7d Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Show the Monochromon shift goal on the plate and colour the
+ bar past the tier mark
+
+---
+ src/main/mod_qol.c | 16 +++++++++-------
+ 1 file changed, 9 insertions(+), 7 deletions(-)
+
+diff --git a/src/main/mod_qol.c b/src/main/mod_qol.c
+index 3d76b67c..5ab4f320 100644
+--- a/src/main/mod_qol.c
++++ b/src/main/mod_qol.c
+@@ -147,10 +147,10 @@ void modPlate(int32_t x, int32_t y, const char *text, int32_t hi, int32_t r, int
+ 
+ static void modShopPlateRender(int32_t instanceId)
+ {
+-	char text[20];
++	char text[24];
+ 	int32_t customer = readPStat(123);
+ 	int32_t profit = SHOP_VARIABLE;
+-	int32_t w, x, fill;
++	int32_t w, x, fill, mid;
+ 
+ 	if (CURRENT_SCREEN_ID != 49) {
+ 		removeObject(MOD_SHOP_PLATE_OBJECT, 0);
+@@ -158,8 +158,8 @@ static void modShopPlateRender(int32_t instanceId)
+ 	}
+ 	if (customer > 20) customer = 20;
+ 	if (profit > 9999) profit = 9999;
+-	sprintf(text, "%d B  %d/20", profit, customer);
+-	w = modPlateWidth("9999 B  20/20");
++	sprintf(text, "%d/%d B  %d/20", profit, MOD_SHOP_RECRUIT, customer);
++	w = modPlateWidth("9999/2560 B  20/20");
+ 	/* UI primitives use a screen-centred origin. */
+ 	x = MOD_SCREEN_HALF - w - 8; /* MOD (wide view): the right edge */
+ 	modPlateRect(x, 10 - 120, w, 9, 0x62, 0xB4, 0xF6, 6);
+@@ -168,9 +168,11 @@ static void modShopPlateRender(int32_t instanceId)
+ 	fill = profit < MOD_SHOP_RECRUIT ? (w - 2) * profit / MOD_SHOP_RECRUIT : w - 2;
+ 	modPlateRect(x, 18 - 120, w, 6, 0x62, 0xB4, 0xF6, 6);
+ 	modPlateRect(x + 1, 19 - 120, w - 2, 4, 0x18, 0x18, 0x18, 5);
+-	if (fill > 0) modPlateRect(x + 1, 19 - 120, fill, 4, 0x2E, 0x6C, 0xD8, 4);
+-	modPlateRect(x + 1 + (w - 2) * MOD_SHOP_MIDDLE / MOD_SHOP_RECRUIT,
+-		     18 - 120, 1, 6, 0xF0, 0xF0, 0xF0, 3);
++	/* the goal is the full bar; the white tick only starts the 1500-Bit tier, so the bar past it is gold */
++	mid = (w - 2) * MOD_SHOP_MIDDLE / MOD_SHOP_RECRUIT;
++	if (fill > 0) modPlateRect(x + 1, 19 - 120, fill < mid ? fill : mid, 4, 0x2E, 0x6C, 0xD8, 4);
++	if (fill > mid) modPlateRect(x + 1 + mid, 19 - 120, fill - mid, 4, 0xF0, 0xC0, 0x30, 4);
++	modPlateRect(x + 1 + mid, 18 - 120, 1, 6, 0xF0, 0xF0, 0xF0, 3);
+ }
+ 
+ void modShopPlateAdd(void)
+-- 
+2.55.0
+
