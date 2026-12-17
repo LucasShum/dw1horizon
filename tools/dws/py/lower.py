@@ -232,9 +232,15 @@ def base_npcs(sid):
     return _BASE_NPCS[sid]
 
 
+_ENUM_IDS = {}                         # kind -> (naming's {id: member} it was made from, {member: id})
+
+
 def enum_ids(kind):
-    """{member: id} of Species/Item/Tech."""
-    return {m: i for i, m in N.enum_members(kind).items()}
+    """{member: id} of Species/Item/Tech (made again only when naming's table is another one; callers only read it)."""
+    members = N.enum_members(kind); have = _ENUM_IDS.get(kind)
+    if have is None or have[0] is not members:
+        have = _ENUM_IDS[kind] = (members, {m: i for i, m in members.items()})
+    return have[1]
 
 
 class Handler:
@@ -276,6 +282,7 @@ class Module:
         self.named = {}            # '<mod>:<name>' -> the English of a named line (t("name"): the mod's text/en.json)
         self.named_used = set()    # the names t(...) used in this file
         self._en = None            # the mod's text/en.json (read once)
+        self._named = None         # its named lines (named_lines)
         self.deps = []             # sibling modules this one imports (their declarations are imported in DWS)
         self.dep_decls = set()     # the deps that declare saved state (a file of constants only has no declarations file)
         self.unresolved = set()    # names an import could not give (their uses are not reported again)
@@ -298,6 +305,11 @@ class Module:
             try: self._en = json.load(open(p, encoding='utf-8')) if self.mod_dir and os.path.exists(p) else {}
             except ValueError as e: raise PyError(f'cannot read {os.path.relpath(p)}: {e}', (p, 1, 1))
         return self._en
+
+    def named_lines(self):
+        """named_keys of the mod's text/en.json, made once (a file names many)."""
+        if self._named is None: self._named = named_keys(self.en_json(), self.mod)
+        return self._named
 
     # ------------------------------------------------------------ errors
     def err(self, node, msg, hint=None):
@@ -1188,7 +1200,7 @@ class Body:
                                            'write the line itself, say("..."), or put the file in story/mods/<mod>/src/')
         if len(a.args) != 1 or a.keywords or not isinstance(a.args[0], ast.Constant) or not isinstance(a.args[0].value, str):
             raise self.err(a, 't() takes the line\'s name in quotes: t("intro.hello")')
-        name = a.args[0].value; en = m.en_json(); names = named_keys(en, m.mod)
+        name = a.args[0].value; en = m.en_json(); names = m.named_lines()
         if name not in names:
             near = difflib.get_close_matches(name, list(names), 3, 0.6)
             rel_en = os.path.relpath(os.path.join(m.mod_dir, 'text', 'en.json'))
