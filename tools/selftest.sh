@@ -128,6 +128,11 @@ else
     skip evolution-selection-host "needs prepared patched decompilation"
 fi
 run walk-rookie       $PY tools/walk_rookie.py --check mods/patches/WALK-AS-ROOKIE-in-the-field-a-partner-past-Rookie-is.patch  # WALK AS ROOKIE's table = the evolution tree
+if [ -f "$PATCHED/src/main/model.c" ]; then
+    run walk-rookie-line-host $PY tools/dev/playtest/walk_rookie_line_host.py "$PATCHED"  # the Rookie of the partner's own line first
+else
+    skip walk-rookie-line-host "needs prepared patched decompilation"
+fi
 run species-format    $PY tools/species.py fmt --check                      # content/species in the canonical layout (docs/mods/species.md)
 run species-lint      $PY tools/species.py lint --quiet                     # what the game cannot handle (docs/mods/species.md)
 if [ -d "$DERIVED/species" ]; then
