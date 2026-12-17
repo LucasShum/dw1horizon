@@ -1,0 +1,394 @@
+{
+  "getting-started": {
+    "title": "Memulai Horizon",
+    "summary": "Disc kamu, boot pertama, dan save pertama.",
+    "paragraphs": [
+      "Buat Horizon dari disc Digimon World, Digital Card Battle, Digimon World 2, dan World 3/2003 milikmu sendiri yang didukung. Situs web atau patcher desktop akan memeriksa rilis sumbernya. Game tambahan menyediakan spesies impor; yang kamu mainkan tetap Digimon World.",
+      "Simpan file .bin dan .cue hasilnya di satu tempat. Buka .cue di emulatormu dan sediakan BIOS yang kamu dump dari PlayStation-mu. Sebelum game baru, pilih bahasa dan opsi di layar judul. Periksa juga pengaturan RAM dan CPU yang terdeteksi di sana.",
+      "Pasang memory card dengan {save_blocks} blok kosong. Simpan di dalam game, mulai ulang, lalu pastikan Lanjut memuatnya. Simpan salinan card hasil ekspor sebelum pembaruan."
+    ]
+  },
+  "duckstation-desktop": {
+    "title": "DuckStation di desktop",
+    "summary": "BIOS, file game, pengaturan per game, dan save.",
+    "paragraphs": [
+      "Atur BIOS PlayStation milikmu sendiri di DuckStation. Tambahkan folder yang berisi Horizon, dengan .cue tetap di samping .bin-nya. Jalankan .cue; .bin yang diganti namanya atau hilang membuat cue sheet tidak menemukan track-nya.",
+      "Gunakan pengaturan per game untuk Horizon. Aktifkan RAM 8 MB yang diperluas untuk bahasa Mandarin Sederhana; bahasa lain berjalan dengan RAM 2 MB standar. AUTO menyesuaikan gambar dengan adegan, dengan target 60, 30, atau 20 fps. Kecepatan CPU emulasi yang lebih tinggi bisa membantu mempertahankan frame rate tinggi; AUTO tidak membutuhkannya untuk mencobanya.",
+      "Pasang memory card dengan menyisakan {save_blocks} blok kosong. Card per game menghindari berbagi ruang dengan game lain. Saat mengganti nama file disc atau memperbarui Horizon, periksa card yang terpasang dan muat save dalam game setelah boot baru."
+    ]
+  },
+  "duckstation-android": {
+    "title": "DuckStation di Android",
+    "summary": "BIOS, RAM, pengaturan CPU, dan memory card.",
+    "paragraphs": [
+      "Impor BIOS PlayStation milikmu sendiri. Beri DuckStation akses ke folder yang berisi Horizon, dengan .bin dan .cue tetap bersama, lalu buka .cue. Izin penyimpanan Android harus mengizinkan emulator membaca folder itu.",
+      "Buka pengaturan per game Horizon. Bahasa Mandarin butuh RAM 8 MB yang diperluas; bahasa lain berjalan dengan 2 MB. AUTO menyesuaikan dengan beban adegan tanpa perlu overclock CPU. Jika perangkatmu sanggup, menaikkan kecepatan CPU emulasi bisa membantu mempertahankan frame rate tinggi. Mulai ulang setelah mengubah RAM. Nama dan ketersediaan pengaturan berbeda di tiap build.",
+      "Di pengaturan memory card, pasang card dengan {save_blocks} blok kosong. Card per game menjaga game lain tetap terpisah. Ekspor cadangan. Setelah pembaruan, pastikan card yang sama masih terpasang, boot disc baru, lalu muat save dalam game.",
+      "Jika teks menu basi atau saling menimpa di build Android yang terdampak, coba nonaktifkan Enable Texture Cache lalu mulai ulang. Jika masih terjadi, laporkan versi Horizon, build DuckStation, renderer, dan bahasa, beserta tangkapan layar."
+    ]
+  },
+  "epsxe": {
+    "title": "Pengaturan ePSXe",
+    "summary": "BIOS, akses folder Android, dan ruang memory card.",
+    "paragraphs": [
+      "Atur BIOS yang di-dump dari konsolmu sendiri dan folder yang berisi file Horizon yang sudah dipatch. Simpan .cue dan .bin bersama. Di versi Android yang membutuhkan folder dasar ePSXe, berikan akses agar aplikasi bisa menyimpan card dan pengaturannya.",
+      "Periksa memory card yang terpasang dan sisakan {save_blocks} blok kosong. Uji save dalam game dan Lanjut dari awal sebelum sesi panjang; ekspor cadangan sebelum mengubah penyimpanan aplikasi atau memperbarui game.",
+      "Jangan berasumsi setiap build ePSXe punya RAM yang diperluas atau kontrol CPU yang setara. Delapan bahasa biasa berjalan dengan 2 MB. Bahasa Mandarin membutuhkan dukungan 8 MB yang terbukti. Jika layar judul tidak mendeteksinya, gunakan bahasa lain yang didukung atau emulator dengan kemampuan itu."
+    ]
+  },
+  "retroarch": {
+    "title": "Pengaturan RetroArch",
+    "summary": "Pilih core PlayStation dan periksa opsi core tersebut.",
+    "paragraphs": [
+      "RetroArch adalah frontend: core yang dipilih menentukan perilaku BIOS, memory card, dan peningkatan grafis. Pilih core PlayStation, baca dokumentasi resmi core-nya, dan taruh BIOS milikmu sendiri di folder sistem yang diminta. Muat cue sheet Horizon dengan .bin-nya ada.",
+      "Periksa pengaturan memory card core dan folder tempat save ditulis. Sisakan {save_blocks} blok kosong, simpan di dalam game, tutup konten dengan benar, lalu pastikan Lanjut berfungsi setelah dibuka lagi. Cadangkan card sebelum berganti core; format save state tidak bisa dipindah antar core.",
+      "Opsi RAM yang diperluas dan CPU adalah milik core dan mungkin tidak tersedia. Gunakan pengaturan yang terdeteksi di layar judul. 2 MB standar cukup untuk delapan bahasa; Mandarin butuh 8 MB. Jangan menggantikan overclock CPU emulasi dengan pengaturan fast-forward."
+    ]
+  },
+  "iphone-web": {
+    "title": "Bermain di emulator web pada iPhone",
+    "summary": "Periksa dukungan PlayStation dan lindungi save-mu lebih dulu.",
+    "paragraphs": [
+      "Situs web Horizon membuat disc; ia tidak menjalankan game. Emulator web PlayStation terpisah, misalnya layanan yang memakai core PlayStation EmulatorJS, harus menerima file game dan BIOS milikmu sendiri. Kompatibilitas iPhone, performa, dan ekspor save bergantung pada layanan itu dan versi browser.",
+      "Periksa format file yang didukung layanan sebelum mengimpor. Simpan pasangan .bin/.cue asli dan salinan BIOS-mu di luar penyimpanan browser. Pastikan ekspor dan impor memory card berfungsi, dan sisakan {save_blocks} blok kosong di card emulasi.",
+      "Uji menyimpan, menutup halaman, dan memuat ulang sebelum sesi panjang. Ekspor card-mu setelah bermain; menghapus data situs web bisa menghapus file yang disimpan browser. Gunakan bahasa standar kecuali dukungan 8 MB sudah terbukti. Tidak ada kombinasi browser/emulator iPhone yang disertifikasi di sini."
+    ]
+  },
+  "memory-cards": {
+    "title": "Memory card, cadangan, dan pembaruan",
+    "summary": "Ruang save, card per game, dan kebiasaan pembaruan yang aman.",
+    "paragraphs": [
+      "Horizon membutuhkan {save_blocks} blok kosong untuk save Horizon baru. Periksa ruang kosong sekaligus card yang terpasang di slot. Dengan card per game, nama file disc yang baru bisa memilih card yang berbeda; pasang card yang sudah ada secara manual jika Lanjut menghilang.",
+      "Save state emulator menyimpan executable lama dan posisi disc yang di-cache. Untuk memperbarui, cadangkan memory card-mu, buat disc baru, boot dari awal, lalu muat save dalam game. Jangan memakai save state lama untuk melanjutkan ke rilis baru.",
+      "Simpan cadangan di luar folder save aktif emulator. Sebelum pindah ke perangkat lain, ekspor card, impor di emulator baru, dan pastikan Lanjut berfungsi. Memformat card menghapus save-nya; buat atau pakai card cadangan saat melakukan pengujian."
+    ]
+  },
+  "ram-and-frame-rate": {
+    "title": "2 MB, Mandarin, dan 60 fps",
+    "summary": "RAM dan kecepatan CPU emulasi punya fungsi yang berbeda.",
+    "paragraphs": [
+      "Horizon menargetkan PlayStation asli 2 MB untuk delapan bahasa. Bahasa Mandarin Sederhana memuat font tambahan dan modul bahasanya di atas 2 MB dan membutuhkan RAM 8 MB yang diperluas. Di sistem 2 MB, game menolak bahasa itu dan tetap memakai bahasa yang sedang aktif.",
+      "AUTO menyesuaikan gambar dengan adegan, mencoba 60, lalu 30 dan 20 fps yang berjarak rata bila perlu. FRAME RATE di OPSI layar judul menawarkan AUTO, 60, atau 20. 60 paksa bisa menampilkan lebih sedikit frame saat adegan terlalu berat. Logika dan kontrol tetap di 20 Hz; RAM tambahan tidak menentukan frame rate.",
+      "Ubah kecepatan CPU emulasi, bukan kecepatan fast-forward. Layar judul melaporkan pengaturan yang terdeteksi; pakai itu untuk memeriksa konfigurasi emulatormu. Perangkat tuan rumah tetap harus cukup cepat menjalankan kecepatan emulasi yang dipilih. Mulai ulang setelah mengubah RAM."
+    ]
+  },
+  "options": {
+    "title": "Menu OPSI",
+    "summary": "Setiap baris opsi layar judul dan apa yang diubahnya.",
+    "headings": [
+      "Lokasinya",
+      "Isi game",
+      "Duel dan lapangan",
+      "Layar dan bahasa"
+    ],
+    "paragraphs": [
+      "OPSI adalah baris kelima menu layar judul, di bawah MODE DUEL. Nilainya ditulis ke setiap save, dan yang kamu atur di layar judul menang atas isi save, jadi kamu bisa mengubah baris mana pun lalu Lanjut. Bar perawatan, jam digital, dan bar nyawa musuh selalu aktif dan tidak punya baris.",
+      "DIGIMON BARU (NYALA) menambahkan spesies impor dan level Mega; MATI hanya menyisakan spesies asli, empat telur asli, dan sembilan starter asli, dan partner dari spesies baru ditampilkan sebagai spesies asli yang mirip sampai kamu menyalakannya lagi. KARTU BARU (NYALA) menambahkan 240 kartu ke album; MATI menyembunyikannya di mana-mana dan menyimpan jumlahnya. CERITA TAMBAHAN (NYALA) menambahkan area dan penduduk baru; menyalakannya di save yang sedang berjalan memindahkanmu dan partnermu ke rumah Jijimon dan progresmu tetap tersimpan. PANDUAN EVOLUSI (NYALA) menampilkan garis-garis bagan evolusi dan popup syarat.",
+      "KESULITAN adalah MUDAH, NORMAL, atau SULIT. DUEL CEPAT (NYALA) memulai duel lapangan seketika, tanpa pembukaan panjang. PERINGATAN BAHAYA (NYALA) menandai Digimon liar yang jauh lebih kuat dari partnermu. KONTROL JEPANG menukar konfirmasi dan batal ke Lingkaran dan Silang; nilainya mulai NYALA di disc Jepang. CURANG (MATI) menambahkan menu uji ke layar jeda.",
+      "FRAME RATE adalah AUTO, 60, atau 20. HURUF adalah BARU, KLASIK, atau ASLI; Mandarin tidak punya ASLI. BAHASA mengubah semua teks sekaligus. PAPAN PETA memilih antara papan seperti yang digambar di versi asli dan versi TERJEMAHAN-nya."
+    ]
+  },
+  "controls": {
+    "title": "Kontrol dan pintasan",
+    "summary": "Berlari, perawatan cepat, kecepatan duel, dan tombol di tiap menu.",
+    "headings": [
+      "Di lapangan",
+      "Dalam duel",
+      "Di menu"
+    ],
+    "paragraphs": [
+      "Tahan R1 untuk berlari: kamu dan partnermu bergerak 40% lebih cepat. Tahan R2 untuk berjalan pelan. Silang berbicara dan mengonfirmasi, Segitiga membuka menu dan membatalkan; dengan KONTROL JEPANG, Lingkaran mengonfirmasi dan Silang membatalkan. Saat lencana Kotak merah muda muncul di atas partner, Kotak membuka perawatan cepat: makanan, obat, toilet, tidur, atau omelan yang cocok saat itu, dengan kebutuhan mendesak lebih dulu dan makanan favorit ditandai.",
+      "R2 mengganti kecepatan duel antara normal dan dua kali lipat, di lapangan, arena, dan VS. Kecepatan kembali normal saat menu item terbuka dan tidak disimpan. Saat gauge jurus pamungkas penuh, Kotak melepaskan jurus pamungkas; lalu tekan L1 dan R1 dengan cepat untuk mengisinya, dan isian yang bagus menaikkan damage-nya hingga dua kali lipat. Daftar item dalam duel hanya menampilkan item yang bisa dipakai di sana.",
+      "Di bagan evolusi, Kotak pada target membuka tabel syarat di samping apa yang dimiliki partnermu, dan L1 serta R1 mengganti tab. Saat memilih telur, Kotak memilih satu secara acak. Tombol konfirmasi melewati hitungan peningkatan setelah latihan atau duel. Di editor Curang, kiri dan kanan mengubah nilai, atas dan bawah mengubah besar langkahnya."
+    ]
+  },
+  "faq": {
+    "title": "FAQ pemain dan pemecahan masalah",
+    "summary": "Pembaruan, save hilang, patching lambat, dan laporan yang berguna.",
+    "paragraphs": [
+      "Jika Lanjut tidak ada, periksa card yang terpasang, blok kosongnya, dan nama file disc yang dipakai card per game. Horizon membutuhkan {save_blocks} blok kosong untuk save baru. Cadangkan card sebelum memperbarui, boot disc baru, lalu muat save dalam game.",
+      "Patching di ponsel bisa lambat. Untuk galat kuota penyimpanan, gunakan jendela browser biasa, kosongkan ruang, lalu coba lagi; patcher desktop adalah pilihan lain. Pemeriksaan disc sumber memang disengaja: game tambahan menyediakan spesies impor, dan dump yang dimodifikasi atau tidak didukung tidak akan cocok.",
+      "Untuk teks rusak atau basi, catat versi game, disc dasar, bahasa, build emulator, dan pengaturan grafis. Di build Android yang terdampak, coba nonaktifkan Enable Texture Cache. Sertakan pemicu yang tepat dan tangkapan layar dalam laporan bug; gejala saja tidak menunjukkan penyebabnya."
+    ]
+  },
+  "first-day": {
+    "title": "Hari pertama partnermu",
+    "summary": "Rutinitas kecil untuk kehidupan baru di Pulau File.",
+    "paragraphs": [
+      "Pilih partnermu lewat pertanyaan game baru dari Jijimon. Game baru dimulai dengan 20 Daging dan 1000 Bit. Biasakan dirimu dengan indikator perawatan, inventaris, dan layanan kota terdekat sebelum pergi lebih jauh. Bawa persediaan pemulih dan sisakan tempat untuk temuan berguna.",
+      "Beri makan partnermu saat lapar, sampai di toilet saat perlu, dan biarkan tidur saat lelah. Lihat halaman spesiesnya untuk makanan favorit dan siklus tidurnya. Hindari berlatih seharian tanpa memeriksa kebutuhannya.",
+      "Coba sesi gym singkat dan perhatikan perubahan stat dan kelelahan. Jelajahi, kembali ke kota, lalu buat save memory card dalam game. Syarat evolusi bergantung pada perawatan dan berat selain stat, jadi putuskan target mana yang kamu inginkan sebelum melatih semua stat tanpa pilih-pilih."
+    ]
+  },
+  "care": {
+    "title": "Kesalahan perawatan dan disiplin",
+    "summary": "Pahami peringatan sebelum mengejar target stat.",
+    "paragraphs": [
+      "Lapar, kebutuhan toilet, tidur, dan kelelahan adalah sistem yang berbeda. Mengabaikan rasa lapar, membiarkan partner buang kotoran di tanah, atau membuatnya terjaga melewati jam tidurnya menambah kesalahan perawatan; sakit dan kehabisan tenaga punya akibat tersendiri. Lima bar perawatan dan gelembung di atas partner memberi tahu apa yang perlu dilakukan; halaman Status menampilkan jumlah kesalahan.",
+      "Disiplin dan kebahagiaan adalah nilai yang terpisah. Pujian dan omelan memengaruhinya dengan cara berbeda, jadi keduanya bukan obat yang bisa saling menggantikan untuk setiap masalah perawatan. Preferensi makanan dan jadwal tidur partner juga berpengaruh. Di habitat yang tidak disukai partner, ikon kebahagiaan pada bar perawatan berkedip.",
+      "Baris evolusi bisa meminta jumlah kesalahan maksimum atau minimum. Target dengan banyak kesalahan adalah perencanaan perawatan yang disengaja, bukan anjuran umum untuk menelantarkan partner. Hitungannya mulai lagi pada setiap evolusi dan saat kelahiran kembali, jadi selalu merujuk pada wujud saat ini; baca keempat kelompok syarat target secara bersamaan."
+    ]
+  },
+  "screen-indicators": {
+    "title": "Bar, gelembung, dan peringatan",
+    "summary": "Arti bar perawatan, gelembung di atas partnermu, dan peringatan.",
+    "headings": [
+      "Bar perawatan dan jam",
+      "Gelembung dan lencana",
+      "Halaman Status",
+      "Peringatan bahaya"
+    ],
+    "paragraphs": [
+      "Lima bar berada di kanan bawah bersama jam dan saat latihan: kebahagiaan, disiplin, lapar, toilet, dan tenaga. Bar penuh berarti semua baik; bar kosong berarti kebutuhan itu sudah waktunya dipenuhi. Ikon kebahagiaan berkedip di habitat yang tidak disukai partner. Jam juga menampilkan waktu dalam angka di bawah penunjuknya.",
+      "Gelembung di atas partner menyebutkan apa yang dibutuhkannya: lapar, toilet, mengantuk, lelah, sakit, terluka, HP rendah, atau MP rendah, keduanya di bawah 30%. Gelembung Omel muncul saat omelan pantas diberikan, setelah makanan ditolak atau tepat sebelum kecelakaan. Lencana Kotak merah muda berarti perawatan cepat punya sesuatu untuk ditawarkan. Gelembung daging di atas petani berarti ada hasil panen yang menunggu.",
+      "Halaman Status menampilkan kebahagiaan dan disiplin dari 0 sampai 100, kelelahan dan bar virus beserta angkanya, kesalahan perawatan wujud saat ini, dan duel yang dimenangkan. Menu jeda menampilkan HP dan MP partner. Dalam duel liar, setiap musuh punya bar nyawa dengan HP-nya; lawan di arena dan cerita tidak punya.",
+      "Dengan PERINGATAN BAHAYA nyala, iblis ungu kecil melayang di atas Digimon liar yang jelas lebih kuat dari partnermu: HP-nya × (Serangan + Pertahanan) setidaknya 2,5 kali milik partnermu. Ia hanya muncul pada Digimon yang memulai duel saat disentuh, tidak pernah pada karakter yang hanya mengobrol, dan hanya saat kamu bebas bergerak. Ini peringatan, bukan vonis."
+    ]
+  },
+  "training": {
+    "title": "Latihan di gym",
+    "summary": "Seimbangkan peningkatan dengan kebutuhan harian partner.",
+    "paragraphs": [
+      "Setiap gym melatih satu stat tertentu. Peningkatan dasar di bawah adalah nilai dasar; hadiah akhir juga bisa bergantung pada partner, peningkatan, item, dan hasil latihan. Latihan Otak punya ambang belajarnya sendiri, terpisah dari belajar setelah duel.",
+      "Latihan memajukan waktu dan memakan makanan, kelelahan, dan umur. Periksa lapar, toilet, dan tidur sebelum mulai. Melanjutkan saat lelah bisa membawa penalti; peningkatan stat yang lebih besar bukanlah waktu gratis.",
+      "Setiap menu gym juga menawarkan Latihan normal x5, yang menjalankan lima sesi biasa dengan pemeriksaan perawatan di antaranya. Latih sesi tunggal saat kamu perlu berhenti dekat berat atau target waktu evolusi. Istirahat dan penuhi kebutuhan perawatan sebelum blok berikutnya."
+    ]
+  },
+  "gym-x5": {
+    "title": "Latihan x5 dan Bonus Try",
+    "summary": "Lima sesi berturut-turut, dengan biaya normal dan penghentian dini.",
+    "paragraphs": [
+      "Setiap menu gym punya empat baris: latihan normal, Latihan normal x5, Bonus Try, dan keluar. Latihan normal x5 memainkan latihannya sekali lalu memberikan lima sesi biasa satu demi satu. Setiap sesi memakan jam, makanan, kelelahan, dan umur seperti biasa; ini bukan pengali lima kali lipat gratis.",
+      "Tahan tombol batal sekitar setengah detik di antara dua sesi untuk mengakhiri blok di situ. Blok juga berhenti sendiri saat partner lapar, butuh toilet, mengantuk atau lelah, terluka atau sakit, saat evolusi sudah waktunya, saat hidupnya berakhir, atau saat gym punya sesuatu untuk disampaikan, seperti jurus yang dipelajari. Kotak hasil menghitung sesi yang benar-benar berjalan. Tombol konfirmasi melewati rekap peningkatan.",
+      "Bonus Try mempertaruhkan satu sesi pada mesin slot. Setiap gulungan berhenti di tempat kamu menekan, tanpa ada yang tersembunyi mendorongnya melewati kecocokan: meleset memberi setengah hadiah, tiga simbol kembar apa pun menggandakannya, tiga simbol stat yang kamu latih memberi x4, dan jackpot memberi x5. Biaya waktu dan perawatannya sama dengan sesi normal."
+    ]
+  },
+  "rebirth": {
+    "title": "Umur, nyawa, dan Kelahiran Kembali",
+    "summary": "Berapa lama partner hidup, apa yang dipertahankannya, dan cara memulai lagi dengan sengaja.",
+    "headings": [
+      "Umur dan nyawa",
+      "Kelahiran Kembali",
+      "Telur",
+      "Berevolusi saat kehilangan nyawa"
+    ],
+    "spoiler_paragraphs": [
+      3
+    ],
+    "paragraphs": [
+      "Partner lahir dengan 408 jam kehidupan. Kebahagiaan rendah memperpendeknya, dan mencapai Ultimate menambah 96 jam serta Mega 120; beberapa makanan menambah lebih banyak. Peringatan merah di popup evolusi memberi tahu kapan hidupnya akan berakhir sebelum sebuah evolusi. Partner juga punya tiga nyawa dalam duel: satu kekalahan menghabiskan satu nyawa dan membawamu kembali ke rumah Jijimon.",
+      "Mesin save di rumah Jijimon punya entri Kelahiran Kembali untuk partner yang sudah Champion atau lebih tinggi. Ia bertanya dua kali, tidak dipungut biaya, dan membiarkan partner pergi seperti kematian alami, jadi kamu yang memilih telur berikutnya. Partner baru mempertahankan jurus yang dipelajari, item, Bit, dan namanya, serta mewarisi sebagian stat yang bertambah seiring level Tamer-mu. Jika kebahagiaan 20 atau lebih, ia mulai dengan kebahagiaan dan disiplin 80; jika tidak, 50.",
+      "Setelah kematian alami atau Kelahiran Kembali, kamu memilih telurnya; Kotak memilih satu secara acak. Ada empat telur dengan DIGIMON BARU mati dan delapan dengan menyala: yang baru menetas menjadi Pabumon, Pichimon, YukimiBotamon, dan Nyokimon. Partner yang mati dalam duel atau karena sakit tanpa sisa nyawa mendapat telur acak.",
+      "Saat partner kehilangan satu nyawa dan masih punya sisa, ia bisa berevolusi di rumah Jijimon. Agumon, Betamon, Gabumon, Elecmon, Patamon, Kunemon, Biyomon, dan Palmon menjadi Bakemon dengan peluang 30%; VirusGreymon dan Megadramon menjadi SkullGreymon dan Kokatorimon menjadi Phoenixmon dengan 30%; Angemon dengan disiplin di bawah 50 menjadi Devimon dengan 50%. Dengan stat wujud baru yang sudah terpenuhi, masing-masing 30%: Greymon menjadi SkullGreymon, Meramon menjadi SkullMeramon, Mammothmon menjadi SkullMammothmon, dan Garudamon menjadi Phoenixmon. Spesies baru membutuhkan DIGIMON BARU nyala."
+    ]
+  },
+  "hidden-mechanics": {
+    "title": "Mekanisme partner tersembunyi",
+    "summary": "Preferensi, slot spesialisasi, dan evolusi di luar bagan.",
+    "paragraphs": [
+      "{bakemon_mechanic}",
+      "Partner punya preferensi makanan dan siklus tidur masing-masing. Spesialisasi mereka juga menentukan jurus mana yang bisa dipelajari dalam duel. Slot spesialisasi yang kosong tetap dihitung saat memilih peluang belajar, meskipun ringkasannya tidak menampilkan slot kosong.",
+      "Panduan evolusi dalam game dan pohon di wiki membantu menjelaskan target yang mungkin. Transformasi khusus dan jalur item punya syarat tersendiri; baris stat biasa saja tidak menjelaskan semua cara sebuah spesies bisa muncul. Kehilangan satu nyawa juga bisa mengubah partner seketika: artikel tentang umur dan Kelahiran Kembali mencantumkan evolusi itu beserta peluangnya."
+    ],
+    "spoiler_paragraphs": [
+      2
+    ]
+  },
+  "evolution-requirements": {
+    "title": "Cara kerja syarat evolusi",
+    "summary": "Baca targetnya, lalu hitung keempat kelompok.",
+    "paragraphs": [
+      "Evolusi biasa menilai empat kelompok: kesalahan perawatan, berat, stat, dan bonus. Sebuah target harus mencapai {pass_points} poin. Semua ambang stat yang tercantum membentuk satu kelompok; memenuhi dua stat tidak memberi dua poin. Untuk target Rookie, stat tertinggi yang dipakai.",
+      "Berat adalah rentang di sekitar nilai target. Kesalahan bisa punya minimum atau maksimum. Satu saja kondisi bonus yang tercantum sudah memberi poin bonus; jangan menjumlahkan semua alternatif bonus sebagai syarat wajib yang terpisah. Jumlah maksimum kesalahan perawatan bersifat inklusif. Gagal di kelompok itu menghilangkan poinnya; ini tidak menghalangi evolusi jika kelompok lain mencapai skor yang dibutuhkan. Jadi menambah kesalahan saja tidak secara andal menyingkirkan sebuah target.",
+      "Buka target di pohon visual untuk membaca barisnya. Baris “Waktu (j)” di popup menampilkan pemeriksaan waktu, dan peringatan merah menandai sisa umur yang tidak cukup. Waktu di wujud saat ini, pemicu khusus, DIGIMON BARU, dan kandidat pesaing tetap memengaruhi hasilnya. Ambang HP dan MP ditampilkan dalam satuan pemain. Kebahagiaan ditampilkan pada skala 0–100 di layar status."
+    ]
+  },
+  "evolution-timing": {
+    "title": "Waktu evolusi dan target pesaing",
+    "summary": "Syarat hanyalah satu bagian dari pilihan.",
+    "paragraphs": [
+      "Jam di bawah adalah waktu yang dihabiskan di wujud saat ini, bukan total usia partner. Memenuhi baris stat target lebih awal tidak membuat evolusi biasa langsung terjadi. Jalur Ultimate berwaktu juga memeriksa syarat target; jalur khusus dan item punya pemicu yang berbeda.",
+      "Untuk Rookie ke Champion dan Champion ke Ultimate, mencapai skor yang dibutuhkan mengizinkan sebuah target; empat poin tidak mengalahkan tiga. Game memilih dengan peluang sama di antara target yang memenuhi syarat pada saat evolusi. Kandidat diperiksa menurut urutan jalur: setelah target yang belum dilatih memenuhi syarat, target berikutnya yang sudah dilatih dilewati; target sebelumnya yang sudah diterima tetap ada dalam undian. Ketersediaan model dan DIGIMON BARU tetap berlaku. Memuat ulang save memory card yang sama dan mengubah waktumu bisa memberi hasil yang berbeda, tetapi tidak menjamin. In-Training ke Rookie mempertahankan skor syarat tertinggi dan target pertama yang tercantum jika seri. Evolusi khusus dan item punya aturannya sendiri.",
+      "Baris “Waktu (j)” di popup membandingkan jam yang dihabiskan di wujud saat ini dengan jam yang dibutuhkan target. Vonisnya menyebut “siap” hanya jika skor syarat, kecocokan model, dan waktu semuanya lolos; “Dalam N j” berarti hanya waktu yang kurang. Peringatan merah “Umur habis lebih dulu (sisa N j)” memperingatkan bahwa sisa umur lebih pendek dari waktu tunggu yang masih dibutuhkan; N adalah sisa umur. Jalur tanpa jam menampilkan “Jalur khusus”. Mega impor juga membutuhkan {mega_hours} jam dalam game sebagai Ultimate. Jika umur habis lebih dulu, partner mati karena tua. {chain_melon} (Chain Melon) menambah {chain_melon_hours} jam umur; {digiseabass} menambah {digiseabass_hours}. Ini memperpanjang sisa umur, bukan waktu yang sudah dihabiskan di wujud saat ini."
+    ]
+  },
+  "new-digimon": {
+    "title": "Digimon Baru dan level Mega",
+    "summary": "Apa yang ditambahkan DIGIMON BARU pada perawatan dan bagaimana pohon yang lebih besar dibangun.",
+    "spoiler_paragraphs": [
+      2
+    ],
+    "paragraphs": [
+      "Dengan DIGIMON BARU nyala ada 291 Digimon untuk dirawat: yang asli, 175 yang dibawa dari game Digimon lain di PlayStation, dan delapan Digimon In-Training yang digambar untuk Horizon. Level kelima, Mega, berada di atas Ultimate dengan 54 spesies. Setiap spesies punya halamannya sendiri di sini lengkap dengan syarat, jurus, makanan favorit, dan jam tidurnya.",
+      "Pohonnya teratur: setiap Digimon In-Training punya enam Rookie, setiap Rookie setidaknya empat Champion, setiap Champion setidaknya dua Ultimate, dan setiap Ultimate dua Mega. Evolusi alami tidak pernah melewati satu level. Sebuah Mega meminta {mega_hours} jam sebagai Ultimate selain syaratnya. Dengan opsi mati, hanya spesies dan jalur asli yang ada; partner dari spesies baru ditampilkan sebagai spesies asli yang mirip dan kembali saat kamu menyalakan opsinya lagi.",
+      "Dua penduduk bisa merombak sebuah Digimon menjadi wujud lain: Guardromon di Kota Factorial dan, sesekali, Andromon di Kota File. Perombakan hanya mengubah wujud dan tidak lebih, tanpa peningkatan stat dan tanpa umur tambahan, dan setiap Digimon hanya bisa dirombak sekali seumur hidupnya. Satu percobaan memakan 3000, 5000, atau 10000 Bit tergantung wujudnya, dengan peluang berhasil 30 sampai 50 %; beberapa Digimon juga punya peluang 10 % untuk wujud khusus, dan percobaan yang gagal tetap kehilangan biayanya. Guardromon memberi tahu apakah partnermu bisa dirombak; Andromon hanya bekerja pada Mamemon."
+    ]
+  },
+  "new-game-quiz": {
+    "title": "Kuis game baru: poin dan starter",
+    "summary": "Ketujuh pertanyaan menyumbang ke tiga kelompok skor.",
+    "paragraphs": [
+      "Tabel mencantumkan poin untuk setiap posisi jawaban dalam kuis game baru Jijimon. Posisi jawaban mengikuti urutan yang tampil di game. Skor memilih elemen, atribut, dan temperamen; kombinasinya memilih starter dari kisi di bawah.",
+      "Skor tertinggi menang di dalam tiap kelompok. Jika seri, jawaban pendukung yang paling baru diutamakan; jika jawaban itu mendukung kedua pilihan yang seri, pilihan yang lebih awal di kelompok itu menang. Urutannya Fire, Ice, Nature, Air; Vaccine, Data, Virus; Bold, Calm, Cunning.",
+      "Jijimon merahasiakan partnermu: kamu baru melihatnya di sampingmu saat bangun. Memberi nama bersifat opsional, dan pertanyaannya tidak membocorkan spesiesnya. Kolom starter menampilkan DIGIMON BARU nyala dan mati. Jawaban kuis, skor, dan kisi starter ada di dalam spoiler di bawah."
+    ],
+    "spoiler_paragraphs": [
+      0,
+      1
+    ]
+  },
+  "battles": {
+    "title": "Duel: kecepatan, jurus pamungkas, dan tipe",
+    "summary": "Apa yang terjadi dalam pertarungan dan bagaimana kedua belas tipe saling berhadapan.",
+    "headings": [
+      "Dasar",
+      "Jurus pamungkas",
+      "Tipe"
+    ],
+    "paragraphs": [
+      "Dengan DUEL CEPAT, duel lapangan dimulai begitu kamu menyentuh musuh. R2 menggandakan kecepatan setiap duel. Dalam duel liar setiap musuh menampilkan bar nyawa dengan HP-nya. Setelah menang, setiap stat punya peluang bertambah dari stat musuh terkuat, dan daftar item dalam duel hanya menampilkan apa yang bisa dipakai di sana.",
+      "Gauge jurus pamungkas terisi saat partner bertarung, lebih cepat dengan Kecepatan lebih tinggi. Saat penuh, Kotak melepaskan jurus pamungkas, dan menekan L1 serta R1 dengan cepat mengisinya hingga damage dua kali lipat. 179 spesies punya jurus pamungkas sendiri, lebih kuat di setiap level; beberapa mengenai semua musuh sekaligus dan sebagian kecil bisa dihindari. Jurus pamungkas tidak memakan MP.",
+      "Damage sebuah jurus bergantung pada barisnya dan tipe Digimon yang terkena. Pada bagan di bawah, baris adalah jurus penyerang dan kolom adalah pihak bertahan; sel kosong berarti damage normal. Filth menerima damage dua kali lipat dari hampir semuanya, dan Darkness serta Light kuat satu sama lain."
+    ]
+  },
+  "learning-techniques": {
+    "title": "Mempelajari jurus",
+    "summary": "Daftar spesies, slot spesialisasi, dan undian kandidat.",
+    "paragraphs": [
+      "Musuh yang menjalankan jurus normal mencatatnya sebagai kandidat belajar; jurus itu tidak perlu mengenai partnermu. Setelah duel, jurus itu harus ada di daftar spesies, punya spesialisasi yang cocok, dan belum dikuasai. Slot spesialisasi pertama yang cocok menentukan undiannya.",
+      "Otak tidak mengubah undian belajar dalam duel itu. Pemakaian berulang jurus yang sama tidak membuat undian kandidat tambahan. Jika beberapa kandidat lolos, satu dipilih secara acak; persentase yang ditampilkan bukan jaminan hadiah akhir.",
+      "Latihan Otak memakai aturan terpisah. Halaman jurus menampilkan biaya MP duel dasar sebelum kondisi dan pengubah Otak; jurus pamungkas tidak memakan MP. Nama jurus yang dipakai bersama mempertahankan ID-nya, dan jurus pamungkas khusus spesies bisa menimpa nilai jurus biasa.",
+      "Setiap spesies yang bisa dirawat punya satu jurus yang diperkuat, ditandai di halamannya dan dengan panah di menu Tech. Saat partner itu memakainya, kekuatannya naik sebesar seperdelapan ditambah 30 dan biaya MP-nya berkurang seperempat; tabel spesies sudah menampilkan nilai-nilai itu. Penguatan ini juga berlaku untuk kedua petarung di mode VS dan tidak pernah untuk musuh."
+    ]
+  },
+  "darkness-light-water": {
+    "title": "Darkness, Light, dan Water",
+    "summary": "Tiga baris jurus lagi, penyembuhan, dan piala-pialanya.",
+    "paragraphs": [
+      "Darkness, Light, dan Water adalah tiga dari lima baris yang ditambahkan Horizon ke tujuh baris aslinya, dengan delapan jurus masing-masing. Partner mempelajarinya seperti jurus lain: jurusnya harus ada di daftar spesies dan barisnya ada di antara spesialisasinya. Layar Techset menggulir kedua belas baris. Save yang dibuat sebelum baris-baris ini ada dimuat apa adanya, dan partner mempelajari jurus pertama dari tiap baris baru di daftar spesiesnya: Cakar Bayangan, Percikan Suci, atau Tembak Busa.",
+      "Berkat memulihkan 10% dari HP penuh, dan jumlahnya naik dengan warna hijau di atas Digimon. Partner menyembuhkan diri tiga kali per duel dan musuh dua kali; tidak ada yang menyembuhkan diri saat HP penuh. Jika dibiarkan, partner hanya menyembuhkan diri di bawah 60% HP-nya; perintahmu menyembuhkan pada HP berapa pun di bawah penuh. Perisai Suci menaikkan Pertahanan, Tarian Hujan menaikkan Kecepatan, dan Bisikan Jahat mengambil seperlima Pertahanan target, sekali per petarung per duel. Sebagian besar serangan ketiga baris ini mengenai berdasarkan posisi, seperti kebanyakan tembakan aslinya. Tembakan diarahkan saat dilepaskan, dan pukulan atau area mendarat di satu titik: target yang sudah berjalan menjauh dari sana tidak terkena. Mimpi Buruk, Bisikan Jahat, Kabut Bisa, Ledakan Kilat, Pusaran Air, dan Amukan Samudra mengikuti targetnya, dan hanya akurasinya yang bisa membuatnya meleset.",
+      "Darkness dan Light saling memberi damage dua kali lipat dan setengah ke barisnya sendiri. Water memberi damage dua kali lipat ke Fire, Filth, dan Earth, satu setengah kali ke Mech, dan setengah ke Nature, Ice, dan Water; Air memberi damage dua kali lipat ke Water. Seluruh bagan ada di artikel Duel. Tiga piala arena hanya menerima spesies yang spesialisasi pertamanya adalah barisnya, masing-masing dua kali dalam 30 hari kalender: Piala Dark membayar 5000 Bit dan Ubi Otot, Piala Holy 5000 Bit dan Buah Bijak, dan Piala Aqua 5000 Bit dan Es Tenaga."
+    ]
+  },
+  "weapon-earth": {
+    "title": "Weapon dan Earth",
+    "summary": "Dua baris jurus lagi dan piala-pialanya.",
+    "paragraphs": [
+      "Weapon dan Earth melengkapi kedua belas baris Techset, dengan delapan jurus masing-masing. Baris keempat yang asli disebut Nature, di dalam game dan di wiki ini; jurus-jurusnya adalah yang asli. Save yang dibuat sebelum baris-baris ini ada dimuat apa adanya, dan partner mempelajari jurus pertama dari tiap baris baru di daftar spesiesnya: Tebasan Cepat atau Lempar Batu. Sisanya dipelajari seperti jurus lain.",
+      "Weapon adalah baris bilah. Tebasan Cepat, Lempar Pedang, Potong Silang, Pedang Putar, Belah Raksasa, dan Pedang Akhir memberi damage; Pecah Zirah mengambil seperempat Pertahanan target, sekali per petarung per duel, dan Kuda2 Perang menaikkan Serangan sebesar seperlima. Earth adalah baris batu. Lempar Batu, Ledakan Pasir, Hantam Bongkah, Retakan, Stalagmit, Longsor, dan Gempa Gaia memberi damage, Ledakan Pasir bisa membuat bingung, dan Kulit Batu menaikkan Pertahanan. Sebagian besar serangan kedua baris ini mengenai berdasarkan posisi, seperti kebanyakan tembakan aslinya: target yang sudah berjalan menjauh dari tempat pukulan mendarat tidak terkena. Pedang Akhir, Ledakan Pasir, Stalagmit, dan Gempa Gaia mengikuti targetnya, dan hanya akurasinya yang bisa membuatnya meleset.",
+      "Weapon memberi damage dua kali lipat ke Filth, satu setengah kali ke Nature, dan setengah ke Mech dan Earth. Earth memberi damage dua kali lipat ke Mech dan Filth, satu setengah kali ke Fire, dan setengah ke Air, Nature, dan Earth. Sebaliknya Mech memberi damage satu setengah kali ke Weapon, dan Water memberi damage dua kali lipat ke Earth. Seluruh bagan ada di artikel Duel. Dua piala arena hanya menerima spesies yang spesialisasi pertamanya adalah barisnya, masing-masing dua kali dalam 30 hari kalender: Piala Blade membayar 5000 Bit dan Chip Serangan, dan Piala Gaia 5000 Bit dan Chip Pertahanan."
+    ]
+  },
+  "difficulty": {
+    "title": "MUDAH, NORMAL, dan SULIT",
+    "summary": "Apa yang diubah setiap pengaturan KESULITAN dalam duel.",
+    "paragraphs": [
+      "KESULITAN adalah satu baris di OPSI layar judul. NORMAL mempertahankan angka duel asli, dengan satu langkah di akhir game: musuh yang HP aslinya di atas 3500 mendapat tambahan HP secara linear, hingga 150% di 6500, dan setiap serangan memberi damage minimum kecil agar Pertahanan yang sangat tinggi tidak bisa meniadakannya. MUDAH menggandakan damage partner dan membagi dua damage serta racun yang diterimanya, dibulatkan ke atas, dan tidak punya langkah di akhir game.",
+      "SULIT berangkat dari NORMAL lalu menskalakan setiap musuh dengan nilai di bawah: lebih banyak HP, Serangan, Pertahanan, Kecepatan, dan Otak, jurus pamungkas lebih kuat, dan damage langsung dari partner sedikit lebih rendah.",
+      "Tidak ada pengaturan yang menulis ulang stat tersimpan partner, pertumbuhannya, atau hadiah duel, dan damage persentase berskrip mengikuti aturannya sendiri. Pengaturan ini mencakup duel lapangan dan turnamen, tidak pernah VS dua pemain. Nilainya disimpan di save dan bisa diubah di layar judul kapan saja."
+    ]
+  },
+  "arena-cups": {
+    "title": "Piala arena dan kalender",
+    "summary": "Siapa yang boleh ikut tiap piala, aturan pertandingan, dan hadiahnya.",
+    "headings": [
+      "Aturan",
+      "Piala asli",
+      "Piala baru"
+    ],
+    "paragraphs": [
+      "Arena mengikuti kalender 30 hari. Sebuah piala adalah tiga babak antara delapan peserta. Satu pertandingan berlangsung 99 pada timer; jika tidak ada yang tumbang, petarung yang menerima damage lebih sedikit menang dan seri dihitung sebagai kekalahan. Di antara pertandingan partner memulihkan 20% HP dan MP-nya. Tidak ada yang didapat atau dipelajari di dalam arena; hadiah datang setelah final.",
+      "Piala Grade D, C, B, dan A mengisi sebagian besar hari, dan Grade S, pada hari 7, 14, 21, dan 28, untuk pemenang Grade A. Versi 1 sampai 4 hanya menerima kedua belas Digimon dari virtual pet itu. Versi 0, pada hari 12 dan 27, menerima semua Mega, serta Penguinmon, Ninjamon, MegaSeadramon, IceLeomon, dan Gigadramon, dan spesies baru yang meminjam teknik Digimon Versi 0. Piala yang tidak bisa dimasuki partnermu tampak abu-abu di kalender: tekan tombol konfirmasi pada piala itu untuk membaca siapa yang boleh masuk. Piala spesialisasi (Fire, Grapple, Thunder Wind, Cool, Nature, Metallic, dan Filth) berdasarkan spesialisasi pertama, dan spesies baru boleh mengikutinya. Dino, Wing, Animal, dan Human berdasarkan tubuh, dan Piala Beetle ada di hari 22.",
+      "Horizon menambahkan piala, masing-masing dua kali dalam 30 hari dan masing-masing di arena sendiri. Menurut level: Rookie (3000 Bit dan Chip Cepat), Champion (5000 dan Chip DV A), Ultimate (7000 dan Chip DV D; butuh sepuluh penduduk) dan Mega (10000 dan Chip DV E; butuh sepuluh penduduk dan Grade A dimenangkan). Menurut atribut: Vaccine (Chip HP), Data (Chip Otak), dan Virus (Chip Serangan). Menurut bidang: Nature Spirits (Sayur Super), Deep Savers (Digibass), Nightmare Soldiers (Trout Hitam), Wind Guardians (Daun Cepat), Metal Empire (Chip Pertahanan), Virus Busters (Chip MP), Dragon’s Roar (Buah Tenaga), dan Jungle Troopers (Buah Bijak). Menurut baris: Dark, Holy, Aqua, Blade, dan Gaia. Semuanya membayar 5000 Bit beserta itemnya."
+    ]
+  },
+  "file-city": {
+    "title": "Kota File dan merekrut penduduk",
+    "summary": "Temukan layanan, kemakmuran, dan prasyarat rekrutmen.",
+    "paragraphs": [
+      "Direktori rekrutmen mencantumkan penduduk, lokasi, layanan kota, dan sumbangan kemakmuran di dalam spoiler yang tertutup.",
+      "Langkah rekrutmen disembunyikan sampai kamu membuka spoiler. Waktu memakai jam game. Periksa prasyarat selain tempatnya; seorang penduduk bisa bergantung pada pencapaian kota, rekrutan lain, atau peristiwa cerita.",
+      "Tabel tukar Mojyamon ada di spoiler tertutup di bawah: delapan baris pertama mengizinkan satu item per hari dalam game; baris kesembilan sekali per save. Jika daftar di gamemu berbeda, kamu memuat save state emulator dari versi lain. Boot disc dari awal dan muat save memory card sebagai gantinya. Cadangkan card lebih dulu."
+    ],
+    "spoiler_paragraphs": [
+      2
+    ]
+  },
+  "shops": {
+    "title": "Toko, mesin, dan temuan harian",
+    "summary": "Dari mana Bit dan item berasal, dan layanan kecil di sekitar pulau.",
+    "paragraphs": [
+      "Game baru dimulai dengan 20 Daging, dan Daging berharga 30 Bit. Toko menanyakan berapa banyak yang kamu mau lewat kotak jumlah, dan Bank Item menampilkan ikon setiap item. Bit yang dimenangkan dalam duel satu setengah kali jumlah aslinya.",
+      "Pekerjaan toko Monochromon adalah shift dua puluh pelanggan yang berakhir dengan menampilkan labamu. Setelah ia tinggal di kota, Tuskmon menjaga toko dan menawarkan penawaran harian yang bisa kamu tawar dua kali; tawar-menawar yang gagal menutup penawaran sampai besok. Setiap mesin penjual otomatis punya stoknya sendiri: jamur di Danau Mata Naga, daging di Wilayah Glasial Purba, item pemulih di Sabana Gear, dan undian hadiah 1000 Bit di Rimba Tropis. Toko kartu juga menjual kartu.",
+      "Titik di tanah yang menyembunyikan item memberikannya sekali per hari dalam game. Penukaran Mojyamon juga harian; artikel Kota File memuat tabelnya. Sukamon membersihkan semua kotoran di pulau seharga 1000 Bit. Rumah Besar Grey Lord dan Suaka Es terbuka untuk partner mana pun setelah Digimon-nya tinggal di kota."
+    ]
+  },
+  "extended-story": {
+    "title": "Cerita tambahan",
+    "summary": "Apa yang ditambahkan CERITA TAMBAHAN, tanpa spoiler di luar lipatan.",
+    "spoiler_paragraphs": [
+      2
+    ],
+    "paragraphs": [
+      "CERITA TAMBAHAN, nyala secara default, menambahkan cerita kedua yang berjalan berdampingan dengan yang asli: 69 layar baru yang dicapai dari area yang sudah kamu kenal, dan 22 penduduk baru, sehingga kota punya 72 alih-alih 50. Cerita asli, rekrutannya, dan akhirnya tidak tersentuh.",
+      "Area baru terbuka seiring cerita berjalan. Tidak ada keputusanmu yang pernah menutup rekrutan, layanan, atau jalur, jadi jawablah sesukamu. Menyalakan opsi ini pada save yang sedang berjalan memindahkanmu dan partnermu ke rumah Jijimon dan menyimpan semua yang kamu punya; dengan opsi mati area dan penduduk baru memang tidak ada, dan medali yang membutuhkannya disembunyikan.",
+      "Area baru pertama, Bukit Besi, dicapai dari Sabana Gear setelah jalan ke utara terbuka. Setelah tamat, pertarungan opsional melawan BlackWarGreymon menunggu di Dimensi Belakang; kemenangan pertama memberi Chip Serangan dan Chip Pertahanan."
+    ]
+  },
+  "curling": {
+    "title": "Curling",
+    "summary": "Pertandingan cepat, mode tim, dan lima piala arena Negeri Beku.",
+    "headings": [
+      "Dasar",
+      "Batu",
+      "Piala"
+    ],
+    "paragraphs": [
+      "Arenanya ada di Negeri Beku. Setelah Penguinmon tinggal di kota, ia membuka menu arena. Pertandingan cepat memakan satu ikan jenis apa pun dan lawanmu adalah penduduk kota. Selain Tunggal ada Ganda dan pertandingan bebas tiga atau empat tim.",
+      "Batu bertukar kecepatan sepanjang garis antara kedua pusatnya. Tumbukan telak menghentikan batu yang dilempar dan mengirim batu lain terus melaju; tumbukan di sisi membelokkan keduanya; sentuhan tipis nyaris tidak menggeser targetnya.",
+      "Lima piala tunggal dimainkan sekaligus, masing-masing tiga babak: Rookie, Amateur, Expert, Elite, dan Legend. Masing-masing membutuhkan yang sebelumnya dimenangkan dan ketujuh lawannya tinggal di kota. Tiket masuknya adalah ikan: Digiteri, Digikakap, DigiTrout, Digilele, dan Digibass. Hadiahnya selalu item, tidak pernah Bit. Piala Legend pertama juga memberi medali Legenda Curling dan satu chip dari tiap jenis; Penguinmon menyimpan chip yang tidak bisa kamu bawa."
+    ]
+  },
+  "cards": {
+    "title": "Kartu dan album",
+    "summary": "305 kartu, cara mendapatkannya, dan kegunaan kartu cadangan.",
+    "spoiler_paragraphs": [
+      2
+    ],
+    "paragraphs": [
+      "Album memuat kartu asli dengan gambar aslinya dan, dengan KARTU BARU nyala, 240 kartu baru, nomor 66 sampai 305. Album bisa digulir dan menghitung apa yang kamu punya dari 305, atau dari 65 dengan opsi mati, yang menyembunyikan kartu baru di mana-mana dan menyimpan jumlahnya. Kamu bisa memegang hingga 99 salinan sebuah kartu.",
+      "Toko kartu menjual satu pak tiga kartu seharga 500 Bit, dan mesin kartu di toko item memberi satu kartu seharga 100. Konter harian menawarkan enam kartu sehari, harganya menurut kelangkaan dari 50 sampai 5000 Bit, dan membeli kartumu setengah harga. ShogunGekomon menukar kartu cadangan dengan poin merit, dari 1 sampai 100 per kartu menurut kelangkaan, dan merit dengan item lewat kotak jumlah: Pemulih Super berharga 60, Bangkit Super 250, dan chip stat 800. Penukaran kartu karakter asli tetap ada.",
+      "Dua kartu istimewa. Kartu 0 diberikan pada kunjunganmu yang pertama ke toko kartu Sabana Gear, dan kartu 65 datang bersama akhir cerita."
+    ]
+  },
+  "medals": {
+    "title": "Medali",
+    "summary": "21 medali, opsi mana yang menyembunyikan sebagian, dan di mana melihatnya.",
+    "spoiler_paragraphs": [
+      2
+    ],
+    "paragraphs": [
+      "Halaman Medali ada di tab Pemain pada menu jeda. Medali asli tercantum lebih dulu; sudut emas menandai enam yang ditambahkan Horizon. Medali adalah catatan: tidak ada yang memberi item, meskipun merawat semua Digimon asli juga menaikkan level Tamer-mu, seperti dulu.",
+      "Medali yang membutuhkan sesuatu yang dimatikan di OPSI disembunyikan dan tidak bisa didapat selama itu: Master Horizon dengan DIGIMON BARU mati, Kota Horizon dengan CERITA TAMBAHAN mati, dan Koleksi Lengkap dengan KARTU BARU mati. Medali yang sudah didapat tetap tersimpan.",
+      "Medali asli: Piala Grade, Versi, Tipe, dan Khusus di arena, 100 Kemenangan, Jurus Klasik (57 jurus asli), Master Klasik (setiap Digimon asli dirawat), Puncak Klasik (HP dan MP 9999, stat lainnya 999), Curling Sempurna, 100 Ikan, Tamat Game, Kota Klasik (50 penduduk), Koleksi Klasik (kartu asli), Bit Penuh (999999 Bit), dan Ulang Tahun ke-10 (300 hari sejak kamu mulai). Medali Horizon: Legenda Curling (Piala Legend), Master Horizon (setiap Digimon dirawat), Pemecah Batas (HP dan MP 12000, stat lainnya 1200), Kota Horizon (setiap penduduk), Koleksi Lengkap (setiap kartu), dan Master Jurus (jurus asli dan 40 jurus baru)."
+    ]
+  },
+  "tamer-looks": {
+    "title": "Penampilan Tamer-mu",
+    "summary": "Cowok atau cewek, kulit, rambut, pakaian, dan ransel, bebas diubah kapan saja.",
+    "paragraphs": [
+      "Di game baru Jijimon bertanya apakah kamu cowok atau cewek setelah tujuh pertanyaannya, dan halaman Penampilan terbuka. Selanjutnya halaman itu ada di tab Pemain pada menu jeda, di samping namamu. Mengubah penampilan gratis, bisa kapan saja, dan tersimpan di save.",
+      "Kiri dan kanan mengubah baris yang disorot, L1 dan R1 memutar Tamer, konfirmasi menyimpan dan batal membuang perubahan. Barisnya adalah Tamer (cowok atau cewek, yang menentukan wajah, tangan, dan pakaian yang tersedia), Kulit (enam warna), gaya rambut dan warna rambut, Baju, Celana, Sepatu, dan Ransel, masing-masing dengan warnanya.",
+      "Setiap baris menjadikan yang asli sebagai pilihan pertamanya: topi, baju, celana, sepatu, dan ransel Tamer asli. Ada sebelas gaya rambut selain topi dan kepala botak, dua puluh warna rambut, lima belas baju, delapan celana termasuk celana pendek dan rok, sembilan pasang sepatu, dan lima ransel, atau tanpa ransel. Pakaian tersedia dalam enam belas warna."
+    ]
+  },
+  "cheats": {
+    "title": "Menu Curang",
+    "summary": "Menu uji untuk mencoba-coba: apa yang dilakukan tiap baris.",
+    "paragraphs": [
+      "Atur CURANG ke NYALA di OPSI layar judul. Di lapangan, jeda dengan START dan tekan SELECT; kotak jeda mengingatkanmu dengan “SELECT: Curang”. Menu ini dimaksudkan untuk pengujian dan pemain yang ingin melihat-lihat; ia mengubah save-mu seperti permainan lain, jadi simpan salinan memory card.",
+      "Barisnya: Tambah 10000 Bit, Penuhi semua kebutuhan, Edit Digimon, Evolusikan Digimon, Teleport ke peta, Pulihkan Digimon, Pintasan SELECT, Simpan game, Muat game, Ke menu utama, Mati karena tua, Pelajari jurus, Pelajari semua jurus, dan Buka bagan evolusi. Mati karena tua bertanya dulu dan merupakan kematian alami, jadi kamu memilih telurnya. Dengan Pintasan SELECT nyala, menahan SELECT dan menekan L1 atau R1 mengganti partner, dan L2 atau R2 melompat antar peta.",
+      "Di editor, kiri dan kanan mengubah nilai sebesar langkahnya dan atas dan bawah mengubah langkahnya; L1 dan R1 menambah atau mengurangi 10, L2 dan R2 100. Umur tidak bisa di bawah satu jam. Daftar panjang berputar, dan kiri serta kanan melompat sepuluh baris."
+    ]
+  }
+}

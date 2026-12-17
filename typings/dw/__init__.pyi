@@ -1852,7 +1852,7 @@ class _engine:
     medal_last_farewell: Flag    # flag 638: medal 28, Last Farewell: a departed partner's spirit beaten in Overdell Cemetery (kept by New Game Plus)
     medal_chaos_breaker: Flag    # flag 637: medal 27, Chaos Breaker: NeoCrimson beaten on the summit (kept by New Game Plus)
     medal_card_master: Flag    # flag 639: medal 29, Card Master: the eight card rivals at the dispenser beaten (kept by New Game Plus)
-    machine_new_explained: Flag    # flag 648: Jijimon told what the save machine gained with the island saved (kept by New Game Plus)
+    machine_new_explained: Flag    # flag 648: Jijimon told what the save machine gained with the island saved (kept by New Game Plus. Also the bit of retired medal 26, which is hidden)
 engine: _engine
 glances: Var    # var 101
 
