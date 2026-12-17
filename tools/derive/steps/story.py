@@ -226,6 +226,13 @@ def outputs(ctx):
             out.append((os.path.join(d, 'MAPHEAD.SCN'), None if s.scrn else disc_path(ctx, s, lang, v, 'MAPHEAD.SCN')))
             if s.scrn:
                 out.append((os.path.join(d, 'with-new-screens', 'MAPHEAD.SCN'), None))
+    # rule: the new screens' .MAP files the passes edit in place (the maps step's, its folder) are this step's too: a
+    # build that keeps steps between runs (stepstore.py) puts back the bytes the last writer that names a file left
+    from . import maps
+    screens = maps.mpath(ctx, 'screens')
+    if os.path.isdir(screens):
+        out += [(os.path.relpath(os.path.join(screens, f), ctx.out), None)
+                for f in sorted(os.listdir(screens)) if f.endswith('.MAP')]
     return out
 
 
