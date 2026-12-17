@@ -27,9 +27,9 @@ class SignUnits(unittest.TestCase):
              patch.object(step.localize, 'lang_on', return_value=True), \
              patch.object(step.localize, 'translations', return_value=('es', 'ja')):
             units = step.units(ctx)
-        self.assertEqual(len(units), 6)
+        self.assertEqual(len(units), 3)
         self.assertEqual(len({p for unit in units for p in unit.outputs}), 6)
-        self.assertTrue(all(len(unit.args[3]) == 1 for unit in units))
+        self.assertTrue(all(len(unit.args[2]) == 1 and len(unit.args[1]) == 2 for unit in units))
 
     def test_merge_preserves_tfs_then_map_order_and_rejects_conflicts(self):
         with tempfile.TemporaryDirectory() as td:

@@ -60,7 +60,7 @@ explains what to do when the sector count changes; recipes: docs/mods/maps.md):
                                                    disc) with the files inside, sector-aligned;
                                                    prints the absolute sector and size of each one
 """
-import base64, bisect, glob, json, math, os, re, struct, sys, zlib
+import base64, bisect, glob, hashlib, json, math, os, re, struct, sys, zlib
 from bisect import bisect_left as _bisect_left
 from collections import Counter as _Counter
 
@@ -642,6 +642,32 @@ def median_cut(hist, n=256):
 TYPICAL_SATURATION = {1: 0.85, 2: 0.55}     # the originals' evening and night (median over colourful screens)
 
 
+_TILE_COUNTS = {}      # blake2b of a tile's 128 x 128 indices -> how many pixels use each index (a paste changes a tile or two)
+_MODEL_CACHE = {}      # (the index counts, the CLUTs) -> time_of_day_model's answer (a pass repeats another's backgrounds)
+
+
+def _index_counts(t, m=None):
+    """How many pixels of the background (t.image_indices(m)) carry each of the 256 indices; pixels no tile covers are index 0."""
+    pos, w, h = t.layout(m)
+    n = min(len(pos), len(t.tiles))
+    if (len(set(pos[:n])) != n or any(len(px) != 16384 for _, px in t.tiles[:n])
+            or any(c >= w or r >= h for c, r in pos[:n])):          # (a layout image_indices would paint differently)
+        counted = _Counter()
+        for r in t.image_indices(m)[2]: counted.update(r)
+        return [counted.get(v, 0) for v in range(256)]
+    if len(_TILE_COUNTS) > 8192: _TILE_COUNTS.clear()
+    per = []
+    for _, px in t.tiles[:n]:
+        px = bytes(px); key = hashlib.blake2b(px, digest_size=16).digest()
+        c = _TILE_COUNTS.get(key)
+        if c is None:
+            counted = _Counter(px); c = _TILE_COUNTS[key] = [counted.get(v, 0) for v in range(256)]
+        per.append(c)
+    cnt = [sum(col) for col in zip(*per)] if per else [0] * 256
+    cnt[0] += w * h * 16384 - n * 16384
+    return cnt
+
+
 def time_of_day_model(t, m=None):
     """How a background's evening and night CLUTs follow its day CLUT: per CLUT k ≥ 1 a gain per channel applied after
     a loss of saturation, out_c = g_c · (Y + s · (c − Y)) with Y the grey of the colour, fitted by least squares over
@@ -649,10 +675,16 @@ def time_of_day_model(t, m=None):
     carries the originals' grey, desaturated nights. A grey donor (FRZL03, KODA04, KODA08) cannot show how colours
     fade, so its saturation is drawn towards the originals' typical one in proportion to how little colour it has.
     Returns [None, (g, s), ...]; None where it cannot be fitted."""
-    W, H, idx = t.image_indices(m)
-    counted = _Counter()
-    for r in idx: counted.update(r)
-    cnt = [counted.get(v, 0) for v in range(256)]
+    cnt = _index_counts(t, m)
+    key = (tuple(cnt), tuple(tuple(c) for c in t.cluts))
+    got = _MODEL_CACHE.get(key)
+    if got is None:
+        if len(_MODEL_CACHE) > 256: _MODEL_CACHE.clear()
+        got = _MODEL_CACHE[key] = _fit_time_of_day(cnt, t)
+    return [None if M is None else (list(M[0]), M[1]) for M in got]
+
+
+def _fit_time_of_day(cnt, t):
     day = t.palette_rgb(0); out = [None]
     use = [i for i in range(256) if cnt[i] and t.cluts[0][i] & 0x7fff]
     if not use: return [None] * len(t.cluts)
@@ -676,9 +708,35 @@ def time_of_day_model(t, m=None):
         err = sum(w * sum(((other[i][0] - g0 * a) ** 2, (other[i][1] - g1 * b) ** 2, (other[i][2] - g2 * c) ** 2))
                   for w, a, b, c, i in zip(weights, x0, x1, x2, use))
         return err, g
+    steps = range(0, 61)
+    def best_step(other):
+        """min((fit(other, step / 50)[0], step / 50) for step in steps)[1], found without fitting all 61 steps: per channel
+        the error is Σ w·o² − (Σ w·x·o)² / Σ w·x² and x = Y + s·d is linear in s, so every moment is summed once and the
+        error of each step follows from a few products; only the steps whose error is within rounding of the smallest
+        (1e-9 of Σ w·o², far above the float error of the sums) are fitted as `fit` does, and they decide."""
+        e = [[other[i][ch] for i in use] for ch in range(3)]
+        total = math.fsum(w * o * o for ch in range(3) for w, o in zip(weights, e[ch]))
+        mom = []
+        for ch in range(3):
+            wo = [w * o for w, o in zip(weights, e[ch])]
+            mom.append((math.fsum(y * v for y, v in zip(greys, wo)), math.fsum(d * v for d, v in zip(spread[ch], wo)),
+                        math.fsum(w * y * y for w, y in zip(weights, greys)),
+                        math.fsum(w * y * d for w, y, d in zip(weights, greys, spread[ch])),
+                        math.fsum(w * d * d for w, d in zip(weights, spread[ch]))))
+        approx = []
+        for step in steps:
+            s = step / 50; err = total
+            for P, Q, R, T, U in mom:
+                den = R + 2 * s * T + s * s * U
+                if den < 1e-6: return min((fit(other, step / 50)[0], step / 50) for step in steps)[1]
+                num = P + s * Q
+                err -= num * num / den
+            approx.append(err)
+        floor = min(approx) + 1e-9 * (total + 1.0)
+        return min((fit(other, step / 50)[0], step / 50) for step, a in zip(steps, approx) if a <= floor)[1]
     for k in range(1, len(t.cluts)):
         other = t.palette_rgb(k)
-        sat = min((fit(other, step / 50)[0], step / 50) for step in range(0, 61))[1]      # 0 … 1.2
+        sat = best_step(other)                                                             # 0 … 1.2
         sat = trust * sat + (1 - trust) * TYPICAL_SATURATION.get(k, 0.55)
         out.append((fit(other, sat)[1], sat))
     return out
@@ -1163,6 +1221,20 @@ class Requant:
         return v
 
 
+_REQUANT_CACHES = {}     # (the rows RequantTimes chooses among, the models) -> {(r, g, b): index}, shared by every RequantTimes with them
+_BAND = 24               # the width in red of the bands RequantTimes searches (rows sorted by green inside each)
+
+
+def _shared_requant_cache(key):
+    """The answers made so far for exactly these rows and models: a later paste on the same background (another language's
+    pass, the original story's pass) asks the same colours and gets the same indices."""
+    c = _REQUANT_CACHES.get(key)
+    if c is None:
+        if sum(map(len, _REQUANT_CACHES.values())) > 600000: _REQUANT_CACHES.clear()
+        c = _REQUANT_CACHES[key] = {}
+    return c
+
+
 class RequantTimes(Requant):
     """Nearest colour for a picture drawn in daylight over a background with evening and night CLUTs: the index whose
     day colour is near the pixel AND whose evening and night colours are near what the background's own palettes make
@@ -1180,33 +1252,68 @@ class RequantTimes(Requant):
         live = [p for M, p in zip(self.models, self.pals) if M is not None]
         self._live = [M for M in self.models if M is not None]
         self._rows = [(i, self.pal[i], tuple(p[i] for p in live)) for i in range(len(self.pal)) if i not in self.skip]
-        self._rows_by_red = sorted((c[0], i, c, others) for i, c, others in self._rows)
-        self._row_reds = [row[0] for row in self._rows_by_red]
+        self._lm = [(g[0], g[1], g[2], sat) for g, sat in self._live]
+        self.cache = _shared_requant_cache((tuple(self._rows), tuple((tuple(g), sat) for g, sat in self._live)))
+        self._bands = None
+
+    def _build_bands(self):
+        """The rows by band of red, each band's rows sorted by green: what a search walks outwards through."""
+        nb = 256 // _BAND + 1
+        bands = [[] for _ in range(nb)]
+        for i, c, others in self._rows: bands[c[0] // _BAND].append((c[1], i, c, others))
+        out = []
+        for k, rows in enumerate(bands):
+            rows.sort()
+            out.append(([r[0] for r in rows], [(r[1], r[2], r[3]) for r in rows], k * _BAND, k * _BAND + _BAND - 1))
+        order = []
+        for k0 in range(nb):
+            o = [k0]
+            for d in range(1, nb):
+                if k0 - d >= 0: o.append(k0 - d)
+                if k0 + d < nb: o.append(k0 + d)
+            order.append(o)
+        self._bands = (out, order)
 
     def __call__(self, r, g, b):
-        """The lowest index of the smallest distance (what one pass over the rows in index order finds), searched
-        outwards from the pixel's red as Requant does: the day term alone bounds what a row further in red can reach."""
+        """The lowest index of the smallest distance (what one pass over the rows in index order finds). The bands of red
+        are visited outwards from the pixel's and, inside each, the rows outwards from its green: the day term alone
+        (twice the weighted distance of the colour) bounds what a band or a row further out can reach, so what cannot
+        beat the best so far is not looked at."""
         k = (r, g, b); v = self.cache.get(k)
         if v is None:
-            targets = [apply_model(M, (r, g, b)) for M in self._live]
-            rows, reds = self._rows_by_red, self._row_reds
-            hi = _bisect_left(reds, r); lo = hi - 1; n = len(rows); best = None
-            while True:
-                if lo >= 0 and (hi >= n or r - reds[lo] < reds[hi] - r):
-                    j = lo; lo -= 1
-                elif hi < n:
-                    j = hi; hi += 1
-                else:
-                    break
-                _, i, (pr, pg, pb), others = rows[j]
-                if best is not None and (pr - r) ** 2 * 6 > best: break     # (every row left is at least as far in red)
-                dd = 2 * ((pr - r) ** 2 * 3 + (pg - g) ** 2 * 4 + (pb - b) ** 2 * 2)
-                if best is not None and dd > best: continue      # (what follows only adds)
-                for (tr, tg, tb), (pr, pg, pb) in zip(targets, others):
-                    dd += (pr - tr) ** 2 * 3 + (pg - tg) ** 2 * 4 + (pb - tb) ** 2 * 2
-                    if best is not None and dd > best: break
-                else:
-                    if best is None or dd < best or (dd == best and i < v): best, v = dd, i
+            if self._bands is None: self._build_bands()
+            bands, order = self._bands
+            y = (r + g + b) / 3
+            targets = []
+            for g0, g1, g2, s in self._lm:       # (apply_model)
+                x = round(g0 * (y + s * (r - y))); z = round(g1 * (y + s * (g - y))); w = round(g2 * (y + s * (b - y)))
+                targets.append((0 if x < 0 else 255 if x > 255 else x, 0 if z < 0 else 255 if z > 255 else z,
+                                0 if w < 0 else 255 if w > 255 else w))
+            best = 1 << 60; v = -1
+            for k in order[r // _BAND]:
+                gs, items, lo_r, hi_r = bands[k]
+                if not gs: continue
+                dr = lo_r - r if r < lo_r else r - hi_r if r > hi_r else 0
+                if dr * dr * 6 > best: continue                       # (every row of the band is at least as far in red)
+                hi = _bisect_left(gs, g); lo = hi - 1; n = len(gs)
+                while True:
+                    if lo >= 0 and (hi >= n or g - gs[lo] < gs[hi] - g):
+                        j = lo; lo -= 1
+                    elif hi < n:
+                        j = hi; hi += 1
+                    else:
+                        break
+                    dg = gs[j] - g
+                    if dg * dg * 8 > best: break                      # (every row left is at least as far in green)
+                    i, (pr, pg, pb), others = items[j]
+                    dd = 2 * ((pr - r) ** 2 * 3 + dg * dg * 4 + (pb - b) ** 2 * 2)
+                    if dd > best: continue                            # (what follows only adds)
+                    for (tr, tg, tb), (qr, qg, qb) in zip(targets, others):
+                        dd += (qr - tr) ** 2 * 3 + (qg - tg) ** 2 * 4 + (qb - tb) ** 2 * 2
+                        if dd > best: break
+                    else:
+                        if dd < best or (dd == best and i < v): best, v = dd, i
+            if v < 0: v = None       # (no rows: as the search over none returned)
             self.cache[k] = v
         return v
 
