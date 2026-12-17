@@ -365,43 +365,43 @@
     }
    ],
    "en": {
-    "title": "300 collectible cards",
+    "title": "304 collectible cards",
     "body": "240 new cards, numbered 66 to 305, join the original 64, each with art that matches its Digimon. The album scrolls and counts what you own. The NEW CARDS option in OPTIONS hides the new ones whenever you want."
    },
    "es": {
-    "title": "300 cartas coleccionables",
+    "title": "304 cartas coleccionables",
     "body": "240 cartas nuevas, de la 66 a la 305, se suman a las 64 originales, cada una con un dibujo acorde con su Digimon. El álbum se desplaza y cuenta las que tienes. La opción NEW CARDS en OPTIONS oculta las nuevas cuando quieras."
    },
    "pt-br": {
-    "title": "300 cartas colecionáveis",
+    "title": "304 cartas colecionáveis",
     "body": "240 cartas novas, de 66 a 305, se juntam às 64 originais, cada uma com uma arte que combina com seu Digimon. O álbum rola e conta as que você tem. A opção NEW CARDS em OPTIONS esconde as novas quando quiser."
    },
    "fr": {
-    "title": "300 cartes à collectionner",
+    "title": "304 cartes à collectionner",
     "body": "240 nouvelles cartes, numérotées de 66 à 305, rejoignent les 64 d'origine, chacune avec une illustration assortie à son Digimon. L'album défile et compte celles que tu possèdes. L'option NEW CARDS dans OPTIONS masque les nouvelles quand tu veux."
    },
    "de": {
-    "title": "300 Sammelkarten",
+    "title": "304 Sammelkarten",
     "body": "240 neue Karten, nummeriert von 66 bis 305, kommen zu den 64 ursprünglichen hinzu, jede mit einem Bild passend zu ihrem Digimon. Das Album scrollt und zählt, was du besitzt. Die Option NEW CARDS in OPTIONS blendet die neuen aus, wann immer du willst."
    },
    "it": {
-    "title": "300 carte collezionabili",
+    "title": "304 carte collezionabili",
     "body": "240 carte nuove, numerate da 66 a 305, si aggiungono alle 64 originali, ognuna con un'illustrazione in tema con il suo Digimon. L'album scorre e conta quelle che possiedi. L'opzione NEW CARDS in OPTIONS nasconde quelle nuove quando vuoi."
    },
    "ja": {
-    "title": "300枚のコレクションカード",
+    "title": "304枚のコレクションカード",
     "body": "66〜305番の新カード240枚がオリジナルの64枚に加わり、どのカードにもそのデジモンに合ったイラストが付きます。アルバムはスクロールでき、持っている枚数を数えます。OPTIONSのNEW CARDSで、いつでも新カードを非表示にできます。"
    },
    "ca": {
-    "title": "300 cartes col·leccionables",
+    "title": "304 cartes col·leccionables",
     "body": "240 cartes noves, de la 66 a la 305, se sumen a les 64 originals, cadascuna amb un dibuix d'acord amb el seu Digimon. L'àlbum es desplaça i compta les que tens. L'opció NEW CARDS a OPTIONS amaga les noves quan vulguis."
    },
    "zh-hans": {
-    "title": "300张收集卡",
+    "title": "304张收集卡",
     "body": "第66至305号的240张新卡加入原有的64张，每张新卡都有与其数码宝贝相配的插画。卡册可以滚动，并统计你拥有的数量。在OPTIONS中关闭NEW CARDS选项，随时可以隐藏新卡。"
    },
    "id": {
-    "title": "300 kartu koleksi",
+    "title": "304 kartu koleksi",
     "body": "240 kartu baru, bernomor 66 sampai 305, bergabung dengan 64 kartu asli, masing-masing dengan gambar yang cocok dengan Digimon-nya. Album bisa digulir dan menghitung kartu yang kamu punya. Opsi NEW CARDS di OPTIONS menyembunyikan kartu baru kapan pun kamu mau."
    }
   },
@@ -427,44 +427,44 @@
     }
    ],
    "en": {
-    "title": "Automatic 20/60 fps",
-    "body": "The game chooses automatically: evenly spaced 20 fps on a PlayStation or an emulator at normal CPU speed, and 60 fps with sufficient CPU overclock (250%). It adapts when the overclock changes during play. Logic and controls stay at 20 Hz. Smoothing at 60 fps shows the picture up to 50 ms later. Left, the original; right, Horizon."
+    "title": "Automatic 20/30/60 fps",
+    "body": "FRAME RATE in OPTIONS is set to AUTO: the game picks 60, 30 or 20 fps scene by scene, by how much each one costs to draw, and climbs to 60 where the CPU has room (an overclock to 250% gives plenty). You can also lock it at 60 or 20. Logic and controls stay at 20 Hz. Smoothing at 60 fps shows the picture up to 50 ms later. Left, the original; right, Horizon."
    },
    "es": {
-    "title": "20/60 imágenes por segundo automáticas",
-    "body": "El juego elige automáticamente: 20 imágenes por segundo con ritmo uniforme en PlayStation o en un emulador a velocidad normal, y 60 con suficiente aceleración de CPU (250%). Se adapta si cambias la aceleración durante la partida. La lógica y los controles siguen a 20 Hz. El suavizado a 60 muestra la imagen hasta 50 ms después. A la izquierda, el original; a la derecha, Horizon."
+    "title": "20/30/60 imágenes por segundo automáticas",
+    "body": "FRAME RATE en OPTIONS está en AUTO: el juego elige 60, 30 o 20 imágenes por segundo escena a escena, según lo que cueste dibujar cada una, y sube a 60 donde la CPU tiene margen (una aceleración al 250% da de sobra). También puedes fijarlo en 60 o en 20. La lógica y los controles siguen a 20 Hz. El suavizado a 60 muestra la imagen hasta 50 ms después. A la izquierda, el original; a la derecha, Horizon."
    },
    "pt-br": {
-    "title": "20/60 quadros por segundo automáticos",
-    "body": "O jogo escolhe automaticamente: 20 quadros por segundo com ritmo uniforme no PlayStation ou em um emulador com CPU em velocidade normal, e 60 com overclock suficiente (250%). Ele se adapta se o overclock mudar durante a partida. A lógica e os controles continuam a 20 Hz. A suavização a 60 fps mostra a imagem até 50 ms depois. À esquerda, o original; à direita, Horizon."
+    "title": "20/30/60 quadros por segundo automáticos",
+    "body": "FRAME RATE em OPTIONS está em AUTO: o jogo escolhe 60, 30 ou 20 quadros por segundo cena a cena, conforme o custo de desenhar cada uma, e sobe para 60 onde a CPU tem folga (um overclock de 250% dá de sobra). Você também pode fixar em 60 ou em 20. A lógica e os controles continuam a 20 Hz. A suavização a 60 fps mostra a imagem até 50 ms depois. À esquerda, o original; à direita, Horizon."
    },
    "fr": {
-    "title": "20/60 images par seconde automatiques",
-    "body": "Le jeu choisit automatiquement : 20 images par seconde à cadence régulière sur PlayStation ou sur un émulateur à vitesse CPU normale, et 60 avec un CPU suffisamment accéléré (250 %). Il s'adapte si la vitesse change en cours de partie. La logique et les commandes restent à 20 Hz. Le lissage à 60 images par seconde affiche l'image jusqu'à 50 ms plus tard. À gauche, l'original ; à droite, Horizon."
+    "title": "20/30/60 images par seconde automatiques",
+    "body": "FRAME RATE dans OPTIONS est sur AUTO : le jeu choisit 60, 30 ou 20 images par seconde scène par scène, selon ce que coûte l'affichage de chacune, et monte à 60 là où le CPU a de la marge (une accélération à 250 % suffit largement). Tu peux aussi le fixer à 60 ou à 20. La logique et les commandes restent à 20 Hz. Le lissage à 60 images par seconde affiche l'image jusqu'à 50 ms plus tard. À gauche, l'original ; à droite, Horizon."
    },
    "de": {
-    "title": "Automatische 20/60 Bilder pro Sekunde",
-    "body": "Das Spiel wählt automatisch: gleichmäßige 20 Bilder pro Sekunde auf einer PlayStation oder im Emulator bei normalem CPU-Takt, und 60 mit ausreichend CPU-Übertaktung (250 %). Änderungen während des Spiels werden erkannt. Spiellogik und Eingaben bleiben bei 20 Hz. Die Glättung bei 60 Bildern pro Sekunde zeigt das Bild bis zu 50 ms später. Links das Original, rechts Horizon."
+    "title": "Automatische 20/30/60 Bilder pro Sekunde",
+    "body": "FRAME RATE in OPTIONS steht auf AUTO: Das Spiel wählt Szene für Szene 60, 30 oder 20 Bilder pro Sekunde, je nachdem, wie aufwendig sie zu zeichnen ist, und steigt auf 60, wo die CPU Luft hat (eine Übertaktung auf 250 % reicht reichlich). Du kannst auch fest auf 60 oder 20 stellen. Spiellogik und Eingaben bleiben bei 20 Hz. Die Glättung bei 60 Bildern pro Sekunde zeigt das Bild bis zu 50 ms später. Links das Original, rechts Horizon."
    },
    "it": {
-    "title": "20/60 fotogrammi al secondo automatici",
-    "body": "Il gioco sceglie automaticamente: 20 fotogrammi al secondo regolari su PlayStation o su un emulatore con CPU a velocità normale, e 60 con overclock sufficiente (250%). Si adatta ai cambi di overclock durante la partita. Logica e comandi restano a 20 Hz. L'interpolazione a 60 fps mostra l'immagine fino a 50 ms dopo. A sinistra l'originale, a destra Horizon."
+    "title": "20/30/60 fotogrammi al secondo automatici",
+    "body": "FRAME RATE in OPTIONS è su AUTO: il gioco sceglie 60, 30 o 20 fotogrammi al secondo scena per scena, in base a quanto costa disegnarla, e sale a 60 dove la CPU ha margine (un overclock al 250% ne dà in abbondanza). Puoi anche fissarlo a 60 o a 20. Logica e comandi restano a 20 Hz. L'interpolazione a 60 fps mostra l'immagine fino a 50 ms dopo. A sinistra l'originale, a destra Horizon."
    },
    "ja": {
-    "title": "20/60fpsを自動選択",
-    "body": "ゲームが自動で選びます。実機のPlayStationや通常のCPU速度のエミュレーターでは等間隔の20fps、十分なCPUオーバークロック（250%）では60fpsです。プレイ中のCPU速度変更にも対応します。ゲームの処理と入力は20Hzのままです。60fpsの補間表示には最大50ミリ秒の遅れがあります。左がオリジナル、右がHorizonです。"
+    "title": "20/30/60fpsを自動選択",
+    "body": "OPTIONSのFRAME RATEは初期設定でAUTOです。ゲームは場面ごとに描画の重さを見て60、30、20fpsを選び、CPUに余裕のある場面では60fpsに上がります（250%のオーバークロックなら十分です）。60fpsまたは20fpsに固定することもできます。ゲームの処理と入力は20Hzのままです。60fpsの補間表示には最大50ミリ秒の遅れがあります。左がオリジナル、右がHorizonです。"
    },
    "ca": {
-    "title": "20/60 imatges per segon automàtiques",
-    "body": "El joc tria automàticament: 20 imatges per segon amb ritme uniforme a PlayStation o en un emulador amb la CPU a velocitat normal, i 60 amb prou acceleració de CPU (250%). S'adapta si canvies l'acceleració durant la partida. La lògica i els controls continuen a 20 Hz. El suavitzat a 60 mostra la imatge fins a 50 ms després. A l'esquerra, l'original; a la dreta, Horizon."
+    "title": "20/30/60 imatges per segon automàtiques",
+    "body": "FRAME RATE a OPTIONS està en AUTO: el joc tria 60, 30 o 20 imatges per segon escena a escena, segons el que costi dibuixar-ne cadascuna, i puja a 60 on la CPU té marge (una acceleració al 250% en dona de sobres). També el pots fixar en 60 o en 20. La lògica i els controls continuen a 20 Hz. El suavitzat a 60 mostra la imatge fins a 50 ms després. A l'esquerra, l'original; a la dreta, Horizon."
    },
    "zh-hans": {
-    "title": "自动选择20/60帧",
-    "body": "游戏会自动选择：原版PlayStation或正常CPU速度的模拟器使用均匀的20帧，CPU超频足够（250%）时使用60帧。游戏中调整超频后也会自动适应。逻辑和输入仍为20Hz。60帧插值画面最多延迟50毫秒。左侧为原版，右侧为Horizon。"
+    "title": "自动选择20/30/60帧",
+    "body": "OPTIONS（选项）中的FRAME RATE默认为AUTO：游戏按每个场景的绘制开销选择60、30或20帧，CPU有余量时升到60帧（超频到250%绰绰有余）。也可以固定为60或20帧。逻辑和输入仍为20Hz。60帧插值画面最多延迟50毫秒。左为原版，右为Horizon。"
    },
    "id": {
-    "title": "20/60 fps otomatis",
-    "body": "Game memilih sendiri: 20 fps dengan jarak merata di PlayStation atau emulator dengan kecepatan CPU normal, dan 60 fps dengan overclock CPU yang cukup (250%). Game menyesuaikan diri saat overclock berubah di tengah permainan. Logika dan kontrol tetap di 20 Hz. Penghalusan di 60 fps menampilkan gambar hingga 50 ms lebih lambat. Kiri, versi asli; kanan, Horizon."
+    "title": "20/30/60 fps otomatis",
+    "body": "FRAME RATE di OPTIONS diatur ke AUTO: game memilih 60, 30, atau 20 fps adegan demi adegan, sesuai beratnya menggambar tiap adegan, dan naik ke 60 di tempat CPU masih punya ruang (overclock 250% lebih dari cukup). Kamu juga bisa menguncinya di 60 atau 20. Logika dan kontrol tetap di 20 Hz. Penghalusan di 60 fps menampilkan gambar hingga 50 ms lebih lambat. Kiri, versi asli; kanan, Horizon."
    }
   },
   {
@@ -615,43 +615,43 @@
    ],
    "en": {
     "title": "Your language, in letters you can read",
-    "body": "The whole game in a new translation, the labels painted in the menus and the signs in the maps included, switchable in OPTIONS at any time. A new, evenly spaced font, or the original one if you miss it. Left, the original; right, Horizon. Simplified Chinese requires 8 MB of RAM; the other eight languages work on 2 MB."
+    "body": "The whole game in a new translation, the labels painted in the menus and the signs in the maps included, switchable in OPTIONS at any time. A new, evenly spaced font, or the original one if you miss it. Left, the original; right, Horizon. Simplified and Traditional Chinese require 8 MB of RAM; the other nine languages work on 2 MB."
    },
    "es": {
     "title": "Tu idioma, con una letra que se lee",
-    "body": "Todo el juego con una traducción nueva, incluidos los rótulos pintados en los menús y los carteles de los mapas, y se cambia en OPTIONS cuando quieras. Una letra nueva, bien espaciada, o la original si la echas de menos. A la izquierda, el original; a la derecha, Horizon en español. El chino simplificado requiere 8 MB de RAM; los otros ocho idiomas funcionan con 2 MB."
+    "body": "Todo el juego con una traducción nueva, incluidos los rótulos pintados en los menús y los carteles de los mapas, y se cambia en OPTIONS cuando quieras. Una letra nueva, bien espaciada, o la original si la echas de menos. A la izquierda, el original; a la derecha, Horizon en español. El chino simplificado y el tradicional requieren 8 MB de RAM; los otros nueve idiomas funcionan con 2 MB."
    },
    "pt-br": {
     "title": "Seu idioma, com letras que dá para ler",
-    "body": "O jogo inteiro numa tradução nova, incluindo os textos pintados nos menus e as placas nos mapas, e dá para trocar em OPTIONS a qualquer momento. Uma fonte nova, de espaçamento uniforme, ou a original se sentir falta dela. À esquerda, o original; à direita, Horizon. O chinês simplificado precisa de 8 MB de RAM; os outros oito idiomas funcionam com 2 MB."
+    "body": "O jogo inteiro numa tradução nova, incluindo os textos pintados nos menus e as placas nos mapas, e dá para trocar em OPTIONS a qualquer momento. Uma fonte nova, de espaçamento uniforme, ou a original se sentir falta dela. À esquerda, o original; à direita, Horizon. O chinês simplificado e o tradicional precisam de 8 MB de RAM; os outros nove idiomas funcionam com 2 MB."
    },
    "fr": {
     "title": "Ta langue, en lettres bien lisibles",
-    "body": "Tout le jeu dans une nouvelle traduction, y compris les libellés peints dans les menus et les panneaux des cartes, à changer dans OPTIONS à tout moment. Une nouvelle police aux espacements réguliers, ou l'originale si elle te manque. À gauche, l'original ; à droite, Horizon. Le chinois simplifié nécessite 8 Mo de mémoire ; les huit autres langues fonctionnent avec 2 Mo."
+    "body": "Tout le jeu dans une nouvelle traduction, y compris les libellés peints dans les menus et les panneaux des cartes, à changer dans OPTIONS à tout moment. Une nouvelle police aux espacements réguliers, ou l'originale si elle te manque. À gauche, l'original ; à droite, Horizon. Le chinois simplifié et le chinois traditionnel nécessitent 8 Mo de mémoire ; les neuf autres langues fonctionnent avec 2 Mo."
    },
    "de": {
     "title": "Deine Sprache, in gut lesbarer Schrift",
-    "body": "Das ganze Spiel in einer neuen Übersetzung, samt den gemalten Beschriftungen in den Menüs und den Schildern auf den Karten, jederzeit in OPTIONS umschaltbar. Eine neue, gleichmäßige Schrift, oder die originale, wenn sie dir fehlt. Links das Original, rechts Horizon. Vereinfachtes Chinesisch benötigt 8 MB RAM; die acht anderen Sprachen funktionieren mit 2 MB."
+    "body": "Das ganze Spiel in einer neuen Übersetzung, samt den gemalten Beschriftungen in den Menüs und den Schildern auf den Karten, jederzeit in OPTIONS umschaltbar. Eine neue, gleichmäßige Schrift, oder die originale, wenn sie dir fehlt. Links das Original, rechts Horizon. Vereinfachtes und Traditionelles Chinesisch benötigen 8 MB RAM; die neun anderen Sprachen funktionieren mit 2 MB."
    },
    "it": {
     "title": "La tua lingua, con lettere che si leggono",
-    "body": "Tutto il gioco con una nuova traduzione, comprese le scritte dipinte nei menu e i cartelli nelle mappe, da cambiare in OPTIONS quando vuoi. Un nuovo font a spaziatura regolare, o quello originale se ti manca. A sinistra l'originale; a destra Horizon. Il cinese semplificato richiede 8 MB di RAM; le altre otto lingue funzionano con 2 MB."
+    "body": "Tutto il gioco con una nuova traduzione, comprese le scritte dipinte nei menu e i cartelli nelle mappe, da cambiare in OPTIONS quando vuoi. Un nuovo font a spaziatura regolare, o quello originale se ti manca. A sinistra l'originale; a destra Horizon. Il cinese semplificato e il cinese tradizionale richiedono 8 MB di RAM; le altre nove lingue funzionano con 2 MB."
    },
    "ja": {
     "title": "あなたの言語で、読みやすい文字で",
-    "body": "ゲーム全体を新たに翻訳。メニュー内の文字画像やマップ上の看板まで翻訳済みで、OPTIONSでいつでも切り替えられます。文字間隔の整った新フォントのほか、オリジナルのフォントも選べます。左がオリジナル、右がHorizonです。 簡体字中国語には8 MBのメモリーが必要です。従来の8言語は2 MBでプレイできます。"
+    "body": "ゲーム全体を新たに翻訳。メニュー内の文字画像やマップ上の看板まで翻訳済みで、OPTIONSでいつでも切り替えられます。文字間隔の整った新フォントのほか、オリジナルのフォントも選べます。左がオリジナル、右がHorizonです。 簡体字・繁体字中国語には8 MBのメモリーが必要です。ほかの9言語は2 MBでプレイできます。"
    },
    "ca": {
     "title": "El teu idioma, amb lletres que es llegeixen bé",
-    "body": "Tot el joc amb una traducció nova, incloses les etiquetes pintades als menús i els rètols dels mapes, i es pot canviar a OPTIONS quan vulguis. Una lletra nova d'espaiat uniforme, o l'original si la trobes a faltar. A l'esquerra, l'original; a la dreta, Horizon. El xinès simplificat requereix 8 MB de memòria; els altres vuit idiomes funcionen amb 2 MB."
+    "body": "Tot el joc amb una traducció nova, incloses les etiquetes pintades als menús i els rètols dels mapes, i es pot canviar a OPTIONS quan vulguis. Una lletra nova d'espaiat uniforme, o l'original si la trobes a faltar. A l'esquerra, l'original; a la dreta, Horizon. El xinès simplificat i el tradicional requereixen 8 MB de memòria; els altres nou idiomes funcionen amb 2 MB."
    },
    "zh-hans": {
     "title": "用熟悉的语言，读清每一行",
-    "body": "全游戏重新翻译，菜单中的贴图文字也包括在内，可随时在OPTIONS（选项）中切换语言。原有八种语言均可在2 MB主机上游玩；简体中文为第九种语言，仅限8 MB主机，2 MB时显示为不可选并提示内存要求。其他语言可选间距均匀的新字体，或怀旧的原版字体；中文使用专用位图字体。左为原版，右为Horizon。"
+    "body": "全游戏重新翻译，菜单中的贴图文字也包括在内，可随时在OPTIONS（选项）中切换语言。其余九种语言均可在2 MB主机上游玩；简体中文和繁体中文仅限8 MB主机，2 MB时显示为不可选并提示内存要求。其他语言可选间距均匀的新字体，或怀旧的原版字体；中文使用专用位图字体。左为原版，右为Horizon。"
    },
    "id": {
     "title": "Bahasamu, dengan huruf yang enak dibaca",
-    "body": "Seluruh game dalam terjemahan baru, termasuk label yang dilukis di menu dan papan petunjuk di peta, bisa diganti di OPTIONS kapan saja. Font baru dengan jarak merata, atau font asli kalau kamu merindukannya. Kiri, versi asli; kanan, Horizon. Mandarin Sederhana membutuhkan RAM 8 MB; delapan bahasa lainnya berjalan di 2 MB."
+    "body": "Seluruh game dalam terjemahan baru, termasuk label yang dilukis di menu dan papan petunjuk di peta, bisa diganti di OPTIONS kapan saja. Font baru dengan jarak merata, atau font asli kalau kamu merindukannya. Kiri, versi asli; kanan, Horizon. Mandarin Sederhana dan Mandarin Tradisional membutuhkan RAM 8 MB; sembilan bahasa lainnya berjalan di 2 MB."
    }
   },
   {
@@ -784,43 +784,43 @@
    ],
    "en": {
     "title": "Your settings",
-    "body": "Language, font, difficulty, the new Digimon, the extended story and the quick battle start: each has its row in OPTIONS at the title, and your choices are kept with your save."
+    "body": "Language, font, difficulty, the new Digimon and cards, the extended story, weather, wild evolution and the quick battle start, among others: each has its row in OPTIONS at the title, and your choices are kept with your save."
    },
    "es": {
     "title": "Tus ajustes",
-    "body": "Idioma, letra, dificultad, los Digimon nuevos, la historia extendida y el inicio rápido de los combates: cada cosa tiene su fila en OPTIONS en la pantalla de título, y tus elecciones se guardan con la partida."
+    "body": "Idioma, letra, dificultad, los Digimon y las cartas nuevas, la historia extendida, el clima, la evolución salvaje y el inicio rápido de los combates, entre otros: cada cosa tiene su fila en OPTIONS en la pantalla de título, y tus elecciones se guardan con la partida."
    },
    "pt-br": {
     "title": "Suas configurações",
-    "body": "Idioma, fonte, dificuldade, os Digimon novos, a história estendida e o início rápido das batalhas: cada um tem sua linha em OPTIONS na tela de título, e suas escolhas ficam guardadas no seu save."
+    "body": "Idioma, fonte, dificuldade, os Digimon e as cartas novas, a história estendida, o clima, a evolução selvagem e o início rápido das batalhas, entre outros: cada um tem sua linha em OPTIONS na tela de título, e suas escolhas ficam guardadas no seu save."
    },
    "fr": {
     "title": "Tes réglages",
-    "body": "Langue, police, difficulté, les nouveaux Digimon, l'histoire étendue et le démarrage rapide des combats : chacun a sa ligne dans OPTIONS sur l'écran titre, et tes choix sont gardés avec ta sauvegarde."
+    "body": "Langue, police, difficulté, les nouveaux Digimon et les nouvelles cartes, l'histoire étendue, la météo, l'évolution sauvage et le démarrage rapide des combats, entre autres : chacun a sa ligne dans OPTIONS sur l'écran titre, et tes choix sont gardés avec ta sauvegarde."
    },
    "de": {
     "title": "Deine Einstellungen",
-    "body": "Sprache, Schrift, Schwierigkeit, die neuen Digimon, die erweiterte Geschichte und der schnelle Kampfstart: Alles hat seine Zeile in OPTIONS auf dem Titelbild, und deine Wahl wird mit deinem Spielstand gespeichert."
+    "body": "Sprache, Schrift, Schwierigkeit, die neuen Digimon und Karten, die erweiterte Geschichte, das Wetter, die wilde Evolution und der schnelle Kampfstart, unter anderem: Alles hat seine Zeile in OPTIONS auf dem Titelbild, und deine Wahl wird mit deinem Spielstand gespeichert."
    },
    "it": {
     "title": "Le tue impostazioni",
-    "body": "Lingua, font, difficoltà, i nuovi Digimon, la storia estesa e l'avvio rapido delle battaglie: ognuno ha la sua riga in OPTIONS dalla schermata del titolo, e le tue scelte restano salvate con la partita."
+    "body": "Lingua, font, difficoltà, i nuovi Digimon e le nuove carte, la storia estesa, il meteo, l'evoluzione selvatica e l'avvio rapido delle battaglie, tra le altre cose: ognuno ha la sua riga in OPTIONS dalla schermata del titolo, e le tue scelte restano salvate con la partita."
    },
    "ja": {
     "title": "自分好みの設定",
-    "body": "言語、フォント、難易度、新デジモン、拡張ストーリー、バトル即スタート。タイトル画面のOPTIONSでそれぞれ設定でき、選択はセーブデータに保存されます。"
+    "body": "言語、フォント、難易度、新デジモンと新カード、拡張ストーリー、天候、野生進化、バトル即スタートなど。タイトル画面のOPTIONSでそれぞれ設定でき、選択はセーブデータに保存されます。"
    },
    "ca": {
     "title": "Els teus ajustos",
-    "body": "Idioma, lletra, dificultat, els Digimon nous, la història ampliada i l'inici ràpid dels combats: cada opció té la seva fila a OPTIONS a la pantalla de títol, i el que triïs es desa amb la partida."
+    "body": "Idioma, lletra, dificultat, els Digimon i les cartes noves, la història ampliada, el clima, l'evolució salvatge i l'inici ràpid dels combats, entre altres: cada opció té la seva fila a OPTIONS a la pantalla de títol, i el que triïs es desa amb la partida."
    },
    "zh-hans": {
     "title": "各项功能，自由选择",
-    "body": "语言、字体、难度、新数码宝贝、扩展故事、快速开战：标题画面的OPTIONS（选项）中，每项均可单独设置，选择随存档保存。"
+    "body": "语言、字体、难度、新数码宝贝与新卡牌、扩展故事、天气、野生进化、快速开战等：标题画面的OPTIONS（选项）中，每项均可单独设置，选择随存档保存。"
    },
    "id": {
     "title": "Pengaturanmu",
-    "body": "Bahasa, font, tingkat kesulitan, Digimon baru, cerita tambahan, dan awal duel cepat: masing-masing punya barisnya sendiri di OPTIONS di layar judul, dan pilihanmu tersimpan bersama datamu."
+    "body": "Bahasa, font, tingkat kesulitan, Digimon dan kartu baru, cerita tambahan, cuaca, evolusi liar, dan awal duel cepat, di antara lainnya: masing-masing punya barisnya sendiri di OPTIONS di layar judul, dan pilihanmu tersimpan bersama datamu."
    }
   },
   {
@@ -848,43 +848,43 @@
    ],
    "en": {
     "title": "Bars that tell you where you stand",
-    "body": "Happiness and discipline are one bar each, from empty to full, red below the middle and green above it, on the field and on the Status page. The original drew every bar twice, so it emptied and filled again halfway (happiness 0, discipline 50). Discipline, from 0 to 100, is how well your partner listens: with too little it refuses items, and scolding it raises it. Left, the original; right, Horizon."
+    "body": "Five small bars show happiness, discipline, hunger, toilet and tiredness on the field and in the gym, with icons that change with the mood, and the Status page adds the exact numbers. Discipline, from 0 to 100, is how well your partner listens: with too little it refuses items, and scolding it raises it."
    },
    "es": {
     "title": "Barras que dicen cómo va tu compañero",
-    "body": "La felicidad y la disciplina son una barra cada una, de vacía a llena, roja por debajo de la mitad y verde por encima, en el campo y en la pantalla de estado. El original dibujaba cada barra dos veces, así que se vaciaba y se volvía a llenar a mitad de camino (felicidad 0, disciplina 50). La disciplina, de 0 a 100, es lo bien que te hace caso tu compañero: con muy poca rechaza objetos, y regañarle la sube. A la izquierda, el original; a la derecha, Horizon."
+    "body": "Cinco barras pequeñas muestran felicidad, disciplina, hambre, baño y cansancio en el campo y en el gimnasio, con iconos que cambian según el ánimo, y la pantalla de estado añade los números exactos. La disciplina, de 0 a 100, es lo bien que te hace caso tu compañero: con muy poca rechaza objetos, y regañarlo la sube."
    },
    "pt-br": {
     "title": "Barras que mostram como o parceiro está",
-    "body": "Felicidade e disciplina são uma barra cada, de vazia a cheia, vermelha abaixo do meio e verde acima, no campo e na tela de status. O original desenhava cada barra duas vezes, então ela esvaziava e enchia de novo na metade (felicidade 0, disciplina 50). A disciplina, de 0 a 100, é o quanto o parceiro te obedece: com muito pouca ele recusa itens, e dar bronca a aumenta. À esquerda, o original; à direita, Horizon."
+    "body": "Cinco barras pequenas mostram felicidade, disciplina, fome, banheiro e cansaço no campo e na academia, com ícones que mudam conforme o humor, e a tela de status acrescenta os números exatos. A disciplina, de 0 a 100, é o quanto o parceiro te obedece: com muito pouca ele recusa itens, e dar bronca a aumenta."
    },
    "fr": {
     "title": "Des barres qui disent où en est ton partenaire",
-    "body": "Le bonheur et la discipline sont une barre chacun, de vide à pleine, rouge sous la moitié et verte au-dessus, sur le terrain et sur la page Statut. L'original dessinait chaque barre deux fois : elle se vidait et se remplissait à nouveau à mi-chemin (bonheur 0, discipline 50). La discipline, de 0 à 100, c'est à quel point ton partenaire t'écoute : trop basse, il refuse les objets, et le gronder la fait monter. À gauche, l'original ; à droite, Horizon."
+    "body": "Cinq petites barres montrent le bonheur, la discipline, la faim, les besoins et la fatigue sur le terrain et au gymnase, avec des icônes qui changent selon l'humeur, et la page Statut ajoute les chiffres exacts. La discipline, de 0 à 100, c'est à quel point ton partenaire t'écoute : trop basse, il refuse les objets, et le gronder la fait monter."
    },
    "de": {
     "title": "Balken, die zeigen, wie es deinem Partner geht",
-    "body": "Zufriedenheit und Disziplin sind je ein Balken, von leer bis voll, unter der Mitte rot und darüber grün, im Feld und auf der Statusseite. Das Original zeichnete jeden Balken doppelt, sodass er auf halbem Weg leer wurde und sich neu füllte (Zufriedenheit 0, Disziplin 50). Disziplin, von 0 bis 100, ist, wie gut dein Partner auf dich hört: Bei zu wenig lehnt er Gegenstände ab, und Schimpfen erhöht sie. Links das Original, rechts Horizon."
+    "body": "Fünf kleine Balken zeigen Zufriedenheit, Disziplin, Hunger, Toilette und Müdigkeit im Feld und im Gym, mit Symbolen, die sich mit der Stimmung ändern, und die Statusseite ergänzt die genauen Zahlen. Disziplin, von 0 bis 100, ist, wie gut dein Partner auf dich hört: Bei zu wenig lehnt er Gegenstände ab, und Schimpfen erhöht sie."
    },
    "it": {
     "title": "Barre che dicono come sta il tuo compagno",
-    "body": "Felicità e disciplina sono una barra ciascuna, da vuota a piena, rossa sotto la metà e verde sopra, sul campo e nella schermata di stato. L'originale disegnava ogni barra due volte, così si svuotava e si riempiva di nuovo a metà (felicità 0, disciplina 50). La disciplina, da 0 a 100, è quanto il compagno ti dà retta: se è troppo bassa rifiuta gli oggetti, e sgridarlo la fa salire. A sinistra l'originale; a destra Horizon."
+    "body": "Cinque piccole barre mostrano felicità, disciplina, fame, bagno e stanchezza sul campo e in palestra, con icone che cambiano con l'umore, e la schermata di stato aggiunge i numeri esatti. La disciplina, da 0 a 100, è quanto il compagno ti dà retta: se è troppo bassa rifiuta gli oggetti, e sgridarlo la fa salire."
    },
    "ja": {
     "title": "状態がひと目でわかるバー",
-    "body": "幸福度と規律は、それぞれ1本のバーで空から満タンまで表示され、真ん中より下は赤、上は緑です。フィールドでもステータス画面でも同じです。オリジナルは各バーを2回描いていたため、途中（幸福度0、規律50）でいったん空になってまた満ちていました。規律（0〜100）はパートナーがどれだけ言うことを聞くかを表し、低すぎるとアイテムを拒否し、叱ると上がります。左がオリジナル、右がHorizonです。"
+    "body": "フィールドとジムでは、幸福度・規律・空腹・トイレ・疲れを5本の小さなバーで表示し、アイコンは機嫌に合わせて変わります。ステータス画面では正確な数値も確認できます。規律（0〜100）はパートナーがどれだけ言うことを聞くかを表し、低すぎるとアイテムを拒否し、叱ると上がります。"
    },
    "ca": {
     "title": "Barres que diuen com va el teu company",
-    "body": "La felicitat i la disciplina són una barra cadascuna, de buida a plena, vermella per sota de la meitat i verda per sobre, al camp i a la pantalla d'estat. L'original dibuixava cada barra dues vegades, així que es buidava i es tornava a omplir a mig camí (felicitat 0, disciplina 50). La disciplina, de 0 a 100, és com de bé et fa cas el company: amb massa poca rebutja objectes, i renyar-lo la puja. A l'esquerra, l'original; a la dreta, Horizon."
+    "body": "Cinc barres petites mostren felicitat, disciplina, gana, lavabo i cansament al camp i al gimnàs, amb icones que canvien segons l'estat d'ànim, i la pantalla d'estat afegeix els números exactes. La disciplina, de 0 a 100, és com de bé et fa cas el company: amb massa poca rebutja objectes, i renyar-lo la puja."
    },
    "zh-hans": {
     "title": "状态条，读数更直观",
-    "body": "野外和状态页中的心情、纪律各用一条完整进度条显示，低于中点为红色，高于中点为绿色。原版会把每条状态条画两遍，因此到中点（心情0、纪律50）时，会先清空再重新填满。纪律范围为0至100，表示搭档有多听话：过低时会拒绝道具，训斥能提高纪律。左为原版，右为Horizon。"
+    "body": "野外和训练馆中，五条小状态条分别显示心情、纪律、饥饿、如厕和疲劳，图标会随情绪变化；状态页还会给出精确数值。纪律范围为0至100，表示搭档有多听话：过低时会拒绝道具，训斥能提高纪律。"
    },
    "id": {
     "title": "Bar yang menunjukkan posisimu",
-    "body": "Kebahagiaan dan disiplin masing-masing satu bar, dari kosong sampai penuh, merah di bawah tengah dan hijau di atasnya, di lapangan dan di halaman Status. Versi asli menggambar setiap bar dua kali, jadi bar itu kosong dan terisi lagi di tengah jalan (kebahagiaan 0, disiplin 50). Disiplin, dari 0 sampai 100, menunjukkan seberapa baik partner-mu mendengarkan: kalau terlalu rendah, ia menolak item, dan memarahinya menaikkannya. Kiri, versi asli; kanan, Horizon."
+    "body": "Lima bar kecil menunjukkan kebahagiaan, disiplin, lapar, toilet, dan lelah di lapangan dan di gym, dengan ikon yang berubah mengikuti suasana hati, dan halaman Status menambahkan angka pastinya. Disiplin, dari 0 sampai 100, menunjukkan seberapa baik partner-mu mendengarkan: kalau terlalu rendah, ia menolak item, dan memarahinya menaikkannya."
    }
   },
   {
@@ -999,44 +999,44 @@
    "slug": "difficulty",
    "media": [],
    "en": {
-    "title": "An easy mode, if you want it",
-    "body": "DIFFICULTY in OPTIONS: on EASY, your partner deals double damage and takes half, in wild battles and tournaments, poison included. NORMAL is the original balance; the two-player VS mode is never changed."
+    "title": "Easier or harder, as you like it",
+    "body": "DIFFICULTY in OPTIONS: on EASY, your partner deals double damage and takes half, in wild battles and tournaments, poison included. On HARD, enemies are tougher and more aggressive, while your partner's growth and the rewards stay the same. NORMAL is the standard balance; the two-player VS mode is never changed."
    },
    "es": {
-    "title": "Un modo fácil, si lo quieres",
-    "body": "DIFFICULTY en OPTIONS: en EASY, tu compañero hace el doble de daño y recibe la mitad, en combates salvajes y torneos, veneno incluido. NORMAL es el equilibrio original; el modo VS de dos jugadores no cambia."
+    "title": "Más fácil o más difícil, a tu gusto",
+    "body": "DIFFICULTY en OPTIONS: en EASY, tu compañero hace el doble de daño y recibe la mitad, en combates salvajes y torneos, veneno incluido. En HARD, los enemigos son más duros y agresivos, mientras que el crecimiento de tu compañero y las recompensas siguen igual. NORMAL es el equilibrio estándar; el modo VS de dos jugadores no cambia."
    },
    "pt-br": {
-    "title": "Um modo fácil, se você quiser",
-    "body": "DIFFICULTY em OPTIONS: em EASY, seu parceiro causa o dobro de dano e recebe metade, em lutas selvagens e torneios, veneno incluído. NORMAL é o equilíbrio original; o modo VS para dois jogadores não muda."
+    "title": "Mais fácil ou mais difícil, do seu jeito",
+    "body": "DIFFICULTY em OPTIONS: em EASY, seu parceiro causa o dobro de dano e recebe metade, em lutas selvagens e torneios, veneno incluído. Em HARD, os inimigos são mais resistentes e agressivos, enquanto o crescimento do parceiro e as recompensas continuam iguais. NORMAL é o equilíbrio padrão; o modo VS para dois jogadores não muda."
    },
    "fr": {
-    "title": "Un mode facile, si tu veux",
-    "body": "DIFFICULTY dans OPTIONS : en EASY, ton partenaire inflige le double de dégâts et en subit la moitié, dans les combats sauvages et les tournois, poison compris. NORMAL est l'équilibre d'origine ; le mode VS à deux joueurs ne change pas."
+    "title": "Plus facile ou plus difficile, à ton goût",
+    "body": "DIFFICULTY dans OPTIONS : en EASY, ton partenaire inflige le double de dégâts et en subit la moitié, dans les combats sauvages et les tournois, poison compris. En HARD, les ennemis sont plus costauds et plus agressifs, tandis que la croissance de ton partenaire et les récompenses ne changent pas. NORMAL est l'équilibre standard ; le mode VS à deux joueurs ne change pas."
    },
    "de": {
-    "title": "Ein leichter Modus, wenn du willst",
-    "body": "DIFFICULTY in OPTIONS: Auf EASY teilt dein Partner doppelt so viel Schaden aus und steckt nur die Hälfte ein, in wilden Kämpfen und Turnieren, Gift eingeschlossen. NORMAL ist die ursprüngliche Balance; der VS-Modus für zwei Spieler bleibt unverändert."
+    "title": "Leichter oder schwerer, wie du willst",
+    "body": "DIFFICULTY in OPTIONS: Auf EASY teilt dein Partner doppelt so viel Schaden aus und steckt nur die Hälfte ein, in wilden Kämpfen und Turnieren, Gift eingeschlossen. Auf HARD sind Gegner zäher und aggressiver, während das Wachstum deines Partners und die Belohnungen gleich bleiben. NORMAL ist die Standard-Balance; der VS-Modus für zwei Spieler bleibt unverändert."
    },
    "it": {
-    "title": "Una modalità facile, se la vuoi",
-    "body": "DIFFICULTY in OPTIONS: su EASY il tuo compagno infligge il doppio dei danni e ne subisce la metà, nei combattimenti selvatici e nei tornei, veleno compreso. NORMAL è l'equilibrio originale; la modalità VS per due giocatori non cambia."
+    "title": "Più facile o più difficile, come vuoi",
+    "body": "DIFFICULTY in OPTIONS: su EASY il tuo compagno infligge il doppio dei danni e ne subisce la metà, nei combattimenti selvatici e nei tornei, veleno compreso. Su HARD i nemici sono più duri e aggressivi, mentre la crescita del compagno e le ricompense restano uguali. NORMAL è l'equilibrio standard; la modalità VS per due giocatori non cambia."
    },
    "ja": {
-    "title": "やさしいモードもあります",
-    "body": "OPTIONSのDIFFICULTYをEASYにすると、野生バトルとトーナメントで、パートナーが与えるダメージは2倍、受けるダメージは半分になります（毒も同様）。NORMALはオリジナルのバランスで、2人対戦のVSモードは変わりません。"
+    "title": "やさしくも、きびしくも",
+    "body": "OPTIONSのDIFFICULTYをEASYにすると、野生バトルとトーナメントで、パートナーが与えるダメージは2倍、受けるダメージは半分になります（毒も同様）。HARDでは敵がより強く攻撃的になりますが、パートナーの成長と報酬は変わりません。NORMALは標準のバランスで、2人対戦のVSモードは変わりません。"
    },
    "ca": {
-    "title": "Un mode fàcil, si el vols",
-    "body": "DIFFICULTY a OPTIONS: amb EASY, el teu company fa el doble de mal i en rep la meitat, en combats salvatges i tornejos, verí inclòs. NORMAL és l'equilibri original; el mode VS de dos jugadors no canvia."
+    "title": "Més fàcil o més difícil, al teu gust",
+    "body": "DIFFICULTY a OPTIONS: amb EASY, el teu company fa el doble de mal i en rep la meitat, en combats salvatges i tornejos, verí inclòs. Amb HARD, els enemics són més durs i agressius, mentre que el creixement del company i les recompenses no canvien. NORMAL és l'equilibri estàndard; el mode VS de dos jugadors no canvia."
    },
    "zh-hans": {
-    "title": "想轻松些？可选简单模式",
-    "body": "在OPTIONS（选项）中设置DIFFICULTY（难度）。EASY（简单）下，野外战斗和大赛中，搭档造成的伤害加倍，承受的伤害减半，中毒伤害也包括在内。NORMAL（普通）保持原版平衡，双人VS模式始终不受影响。"
+    "title": "更轻松，或更有挑战",
+    "body": "在OPTIONS（选项）中设置DIFFICULTY（难度）。EASY（简单）下，野外战斗和大赛中，搭档造成的伤害加倍，承受的伤害减半，中毒伤害也包括在内。HARD（困难）下，敌人更强、更有攻击性，但搭档的成长和奖励不变。NORMAL（普通）为标准平衡，双人VS模式始终不受影响。"
    },
    "id": {
-    "title": "Mode mudah, kalau kamu mau",
-    "body": "DIFFICULTY di OPTIONS: pada EASY, partner-mu memberi dua kali lipat kerusakan dan menerima setengahnya, di pertarungan liar dan turnamen, termasuk racun. NORMAL adalah keseimbangan asli; mode VS dua pemain tidak pernah diubah."
+    "title": "Lebih mudah atau lebih sulit, terserah kamu",
+    "body": "DIFFICULTY di OPTIONS: pada EASY, partner-mu memberi dua kali lipat kerusakan dan menerima setengahnya, di pertarungan liar dan turnamen, termasuk racun. Pada HARD, musuh lebih tangguh dan agresif, sementara pertumbuhan partner-mu dan hadiah tetap sama. NORMAL adalah keseimbangan standar; mode VS dua pemain tidak pernah diubah."
    }
   },
   {
@@ -1065,43 +1065,307 @@
    ],
    "en": {
     "title": "A cheat menu, off until you ask",
-    "body": "Turn CHEATS on in OPTIONS and press SELECT on the pause screen: add bits, satisfy every need, edit your partner's numbers, evolve it, teleport to any map of the extended story, heal it, save or load. SELECT with L1/R1 changes the partner and with L2/R2 jumps between maps. It is off by default."
+    "body": "Turn CHEATS on in OPTIONS and press SELECT on the pause screen: add bits, satisfy every need, edit your partner's numbers, evolve it, teleport to any map of the extended story, heal it, save or load. Turn on its SELECT SHORTCUTS row and SELECT with L1/R1 changes the partner and with L2/R2 jumps between maps. Everything is off by default."
    },
    "es": {
     "title": "Un menú de trucos, apagado hasta que lo pidas",
-    "body": "Activa CHEATS en OPTIONS y pulsa SELECT en la pausa: suma bits, satisface todas las necesidades, edita los números de tu compañero, hazlo evolucionar, teletranspórtate a cualquier mapa de la historia extendida, cúralo, guarda o carga. SELECT con L1/R1 cambia de compañero y con L2/R2 salta entre mapas. Viene apagado."
+    "body": "Activa CHEATS en OPTIONS y pulsa SELECT en la pausa: suma bits, satisface todas las necesidades, edita los números de tu compañero, hazlo evolucionar, teletranspórtate a cualquier mapa de la historia extendida, cúralo, guarda o carga. Activa su fila SELECT SHORTCUTS y SELECT con L1/R1 cambia de compañero y con L2/R2 salta entre mapas. Todo viene apagado."
    },
    "pt-br": {
     "title": "Um menu de truques, desligado até você pedir",
-    "body": "Ative CHEATS em OPTIONS e aperte SELECT na pausa: some bits, satisfaça todas as necessidades, edite os números do seu parceiro, faça-o evoluir, teletransporte-se para qualquer mapa da história estendida, cure-o, salve ou carregue. SELECT com L1/R1 troca o parceiro e com L2/R2 salta entre mapas. Vem desligado."
+    "body": "Ative CHEATS em OPTIONS e aperte SELECT na pausa: some bits, satisfaça todas as necessidades, edite os números do seu parceiro, faça-o evoluir, teletransporte-se para qualquer mapa da história estendida, cure-o, salve ou carregue. Ative a linha SELECT SHORTCUTS e SELECT com L1/R1 troca o parceiro e com L2/R2 salta entre mapas. Tudo vem desligado."
    },
    "fr": {
     "title": "Un menu de triche, éteint tant que tu ne le demandes pas",
-    "body": "Active CHEATS dans OPTIONS puis appuie sur SELECT pendant la pause : ajoute des bits, satisfais tous les besoins, modifie les valeurs de ton partenaire, fais-le évoluer, téléporte-toi sur n'importe quelle carte de l'histoire étendue, soigne-le, sauvegarde ou charge. SELECT avec L1/R1 change de partenaire et avec L2/R2 saute d'une carte à l'autre. Désactivé par défaut."
+    "body": "Active CHEATS dans OPTIONS puis appuie sur SELECT pendant la pause : ajoute des bits, satisfais tous les besoins, modifie les valeurs de ton partenaire, fais-le évoluer, téléporte-toi sur n'importe quelle carte de l'histoire étendue, soigne-le, sauvegarde ou charge. Active sa ligne SELECT SHORTCUTS et SELECT avec L1/R1 change de partenaire et avec L2/R2 saute d'une carte à l'autre. Tout est désactivé par défaut."
    },
    "de": {
     "title": "Ein Cheat-Menü, aus, bis du es willst",
-    "body": "Schalte CHEATS in OPTIONS ein und drücke in der Pause SELECT: Bits hinzufügen, alle Bedürfnisse stillen, die Werte deines Partners ändern, ihn entwickeln, zu jeder Karte der erweiterten Geschichte springen, ihn heilen, speichern oder laden. SELECT mit L1/R1 wechselt den Partner, mit L2/R2 springst du zwischen Karten. Standardmäßig ist es aus."
+    "body": "Schalte CHEATS in OPTIONS ein und drücke in der Pause SELECT: Bits hinzufügen, alle Bedürfnisse stillen, die Werte deines Partners ändern, ihn entwickeln, zu jeder Karte der erweiterten Geschichte springen, ihn heilen, speichern oder laden. Schalte die Zeile SELECT SHORTCUTS ein, dann wechselt SELECT mit L1/R1 den Partner und mit L2/R2 springst du zwischen Karten. Standardmäßig ist alles aus."
    },
    "it": {
     "title": "Un menu dei trucchi, spento finché non lo chiedi",
-    "body": "Attiva CHEATS in OPTIONS e premi SELECT in pausa: aggiungi bit, soddisfa tutti i bisogni, modifica i valori del tuo compagno, fallo evolvere, teletrasportati su qualsiasi mappa della storia estesa, curalo, salva o carica. SELECT con L1/R1 cambia compagno e con L2/R2 salta tra le mappe. È spento per impostazione predefinita."
+    "body": "Attiva CHEATS in OPTIONS e premi SELECT in pausa: aggiungi bit, soddisfa tutti i bisogni, modifica i valori del tuo compagno, fallo evolvere, teletrasportati su qualsiasi mappa della storia estesa, curalo, salva o carica. Attiva la sua riga SELECT SHORTCUTS e SELECT con L1/R1 cambia compagno e con L2/R2 salta tra le mappe. Tutto è spento per impostazione predefinita."
    },
    "ja": {
     "title": "チートメニュー（初期設定はオフ）",
-    "body": "OPTIONSでCHEATSをオンにして、ポーズ中にSELECTを押すと、ビットの追加、すべての欲求の充足、パートナーの数値の編集、進化、拡張ストーリーの任意のマップへのテレポート、回復、セーブ・ロードができます。SELECT＋L1/R1でパートナーを切り替え、SELECT＋L2/R2でマップ間を移動できます。初期設定はオフです。"
+    "body": "OPTIONSでCHEATSをオンにして、ポーズ中にSELECTを押すと、ビットの追加、すべての欲求の充足、パートナーの数値の編集、進化、拡張ストーリーの任意のマップへのテレポート、回復、セーブ・ロードができます。メニュー内のSELECT SHORTCUTSをオンにすると、SELECT＋L1/R1でパートナーを切り替え、SELECT＋L2/R2でマップ間を移動できます。どれも初期設定はオフです。"
    },
    "ca": {
     "title": "Un menú de trucs, apagat fins que el demanis",
-    "body": "Activa CHEATS a OPTIONS i prem SELECT a la pausa: suma bits, satisfés totes les necessitats, edita els números del teu company, fes-lo evolucionar, teletransporta't a qualsevol mapa de la història estesa, cura'l, desa o carrega. SELECT amb L1/R1 canvia de company i amb L2/R2 salta entre mapes. Ve apagat per defecte."
+    "body": "Activa CHEATS a OPTIONS i prem SELECT a la pausa: suma bits, satisfés totes les necessitats, edita els números del teu company, fes-lo evolucionar, teletransporta't a qualsevol mapa de la història estesa, cura'l, desa o carrega. Activa-hi la fila SELECT SHORTCUTS i SELECT amb L1/R1 canvia de company i amb L2/R2 salta entre mapes. Tot ve apagat per defecte."
    },
    "zh-hans": {
     "title": "默认关闭的作弊菜单",
-    "body": "在OPTIONS（选项）中打开CHEATS（作弊），暂停时按SELECT，即可添加比特、满足各种需求、编辑搭档数值、进化、传送到扩展故事中的任意地图、治疗、存档或读档。按住SELECT配合L1/R1切换搭档，配合L2/R2切换地图。默认关闭。"
+    "body": "在OPTIONS（选项）中打开CHEATS（作弊），暂停时按SELECT，即可添加比特、满足各种需求、编辑搭档数值、进化、传送到扩展故事中的任意地图、治疗、存档或读档。在菜单中打开SELECT SHORTCUTS，即可按住SELECT配合L1/R1切换搭档，配合L2/R2切换地图。全部默认关闭。"
    },
    "id": {
     "title": "Menu cheat, mati sampai kamu memintanya",
-    "body": "Aktifkan CHEATS di OPTIONS dan tekan SELECT di layar jeda: tambah Bit, penuhi semua kebutuhan, ubah angka partner-mu, buat ia ber-Digivolusi, teleportasi ke peta mana pun di cerita tambahan, sembuhkan, simpan atau muat. SELECT dengan L1/R1 mengganti partner dan dengan L2/R2 berpindah antar peta. Secara bawaan mati."
+    "body": "Aktifkan CHEATS di OPTIONS dan tekan SELECT di layar jeda: tambah Bit, penuhi semua kebutuhan, ubah angka partner-mu, buat ia ber-Digivolusi, teleportasi ke peta mana pun di cerita tambahan, sembuhkan, simpan atau muat. Aktifkan baris SELECT SHORTCUTS, lalu SELECT dengan L1/R1 mengganti partner dan dengan L2/R2 berpindah antar peta. Semuanya mati secara bawaan."
+   }
+  },
+  {
+   "slug": "play",
+   "media": [],
+   "en": {
+    "title": "Horizon Play, a player of its own",
+    "body": "No emulator to set up: this page makes a ready-to-play app with your own disc inside, for Android, iPhone and iPad, Windows, Mac or Linux. It runs at 60 fps with touch, a controller or the keyboard, keeps eight quick saves, updates itself and lets you fight other players online."
+   },
+   "es": {
+    "title": "Horizon Play, un reproductor propio",
+    "body": "Sin emulador que configurar: esta página crea una app lista para jugar con tu propio disco dentro, para Android, iPhone y iPad, Windows, Mac o Linux. Va a 60 fps con táctil, mando o teclado, guarda ocho partidas rápidas, se actualiza sola y te deja combatir en línea contra otros jugadores."
+   },
+   "pt-br": {
+    "title": "Horizon Play, um player próprio",
+    "body": "Sem emulador para configurar: esta página cria um app pronto para jogar com o seu próprio disco dentro, para Android, iPhone e iPad, Windows, Mac ou Linux. Roda a 60 fps com toque, controle ou teclado, guarda oito saves rápidos, se atualiza sozinho e deixa você lutar online contra outros jogadores."
+   },
+   "fr": {
+    "title": "Horizon Play, un lecteur à nous",
+    "body": "Pas d'émulateur à configurer : cette page crée une appli prête à jouer avec ton propre disque dedans, pour Android, iPhone et iPad, Windows, Mac ou Linux. Elle tourne à 60 images par seconde avec le tactile, une manette ou le clavier, garde huit sauvegardes rapides, se met à jour toute seule et te laisse affronter d'autres joueurs en ligne."
+   },
+   "de": {
+    "title": "Horizon Play, ein eigener Player",
+    "body": "Kein Emulator einzurichten: Diese Seite erstellt eine spielfertige App mit deiner eigenen Disc darin, für Android, iPhone und iPad, Windows, Mac oder Linux. Sie läuft mit 60 Bildern pro Sekunde per Touch, Controller oder Tastatur, hat acht Schnellspeicherplätze, aktualisiert sich selbst und lässt dich online gegen andere Spieler kämpfen."
+   },
+   "it": {
+    "title": "Horizon Play, un player tutto nostro",
+    "body": "Nessun emulatore da configurare: questa pagina crea un'app pronta da giocare con il tuo disco dentro, per Android, iPhone e iPad, Windows, Mac o Linux. Gira a 60 fps con touch, controller o tastiera, tiene otto salvataggi rapidi, si aggiorna da sola e ti fa combattere online contro altri giocatori."
+   },
+   "ja": {
+    "title": "専用プレイヤー Horizon Play",
+    "body": "エミュレーターの設定は不要です。このページで、あなたのディスクを内蔵したすぐ遊べるアプリを作れます（Android、iPhone・iPad、Windows、Mac、Linux対応）。60fpsで動き、タッチ、コントローラー、キーボードで操作でき、クイックセーブは8枠、自動で更新され、ほかのプレイヤーとオンラインで対戦もできます。"
+   },
+   "ca": {
+    "title": "Horizon Play, un reproductor propi",
+    "body": "Sense emulador per configurar: aquesta pàgina crea una app a punt per jugar amb el teu propi disc a dins, per a Android, iPhone i iPad, Windows, Mac o Linux. Va a 60 fps amb tàctil, comandament o teclat, desa vuit partides ràpides, s'actualitza sola i et deixa combatre en línia contra altres jugadors."
+   },
+   "zh-hans": {
+    "title": "Horizon Play，专属播放器",
+    "body": "无需设置模拟器：本页可生成内含你自己光盘的即玩应用，支持Android、iPhone和iPad、Windows、Mac与Linux。60帧运行，支持触控、手柄或键盘，提供八个快速存档，可自动更新，还能与其他玩家在线对战。"
+   },
+   "id": {
+    "title": "Horizon Play, pemutar sendiri",
+    "body": "Tanpa emulator yang perlu diatur: halaman ini membuat aplikasi siap main dengan discmu sendiri di dalamnya, untuk Android, iPhone dan iPad, Windows, Mac, atau Linux. Berjalan di 60 fps dengan sentuhan, kontroler, atau keyboard, punya delapan simpanan cepat, memperbarui diri sendiri, dan membiarkanmu bertarung online melawan pemain lain."
+   }
+  },
+  {
+   "slug": "weather",
+   "media": [],
+   "en": {
+    "title": "Weather on the island",
+    "body": "Rain, storms, blizzards, mist and sandstorms fall on outdoor screens, following each area's climate. Each brings a wild visitor that only fights if you walk into it, and in field battles it makes one element hit 20% harder and another 20% weaker. A WEATHER switch in OPTIONS turns it off."
+   },
+   "es": {
+    "title": "El clima de la isla",
+    "body": "Lluvia, tormentas, ventiscas, niebla y tormentas de arena caen en las pantallas exteriores según el clima de cada zona. Cada una trae un visitante salvaje que solo pelea si te acercas a él, y en los combates de campo un elemento pega un 20% más fuerte y otro un 20% más flojo. Un interruptor WEATHER en OPTIONS lo desactiva."
+   },
+   "pt-br": {
+    "title": "O clima na ilha",
+    "body": "Chuva, tempestades, nevascas, neblina e tempestades de areia caem nas telas externas, conforme o clima de cada área. Cada uma traz um visitante selvagem que só luta se você for até ele, e nas batalhas de campo um elemento bate 20% mais forte e outro 20% mais fraco. Uma chave WEATHER em OPTIONS desativa tudo."
+   },
+   "fr": {
+    "title": "La météo sur l'île",
+    "body": "Pluie, orages, blizzards, brume et tempêtes de sable tombent sur les écrans extérieurs, selon le climat de chaque zone. Chacune amène un visiteur sauvage qui ne combat que si tu vas à sa rencontre, et dans les combats de terrain un élément frappe 20 % plus fort et un autre 20 % moins fort. Un réglage WEATHER dans OPTIONS la désactive."
+   },
+   "de": {
+    "title": "Wetter auf der Insel",
+    "body": "Regen, Stürme, Blizzards, Nebel und Sandstürme ziehen über die Außenbildschirme, passend zum Klima jedes Gebiets. Jedes Wetter bringt einen wilden Besucher, der nur kämpft, wenn du ihn berührst, und in Feldkämpfen trifft ein Element 20 % stärker und ein anderes 20 % schwächer. Ein WEATHER-Schalter in OPTIONS schaltet es ab."
+   },
+   "it": {
+    "title": "Il meteo sull'isola",
+    "body": "Pioggia, tempeste, bufere di neve, nebbia e tempeste di sabbia cadono sulle schermate all'aperto, secondo il clima di ogni zona. Ognuno porta un visitatore selvatico che combatte solo se lo tocchi, e nei combattimenti sul campo un elemento colpisce il 20% più forte e un altro il 20% più debole. Un interruttore WEATHER in OPTIONS lo disattiva."
+   },
+   "ja": {
+    "title": "島の天候",
+    "body": "雨、嵐、吹雪、霧、砂嵐が、各エリアの気候に合わせて屋外の画面に降ります。天候ごとに野生のデジモンが1体訪れ、触れたときだけ戦います。フィールドの戦闘では、ある属性の技が20%強く、別の属性が20%弱くなります。OPTIONSのWEATHERスイッチでオフにできます。"
+   },
+   "ca": {
+    "title": "El clima a l'illa",
+    "body": "Pluja, tempestes, ventisques, boira i tempestes de sorra cauen a les pantalles exteriors segons el clima de cada zona. Cadascuna porta un visitant salvatge que només lluita si te n'acostes, i en els combats de camp un element pega un 20% més fort i un altre un 20% més fluix. Un interruptor WEATHER a OPTIONS el desactiva."
+   },
+   "zh-hans": {
+    "title": "岛上的天气",
+    "body": "雨、暴风雨、暴风雪、雾和沙尘暴会按各区域的气候降临在室外场景中。每种天气会带来一只野生访客，只有你走近它时才会战斗，而在野外战斗中，一种属性的招式威力提高20%，另一种降低20%。可在OPTIONS（选项）中用WEATHER开关关闭。"
+   },
+   "id": {
+    "title": "Cuaca di pulau",
+    "body": "Hujan, badai, badai salju, kabut, dan badai pasir turun di layar luar ruangan sesuai iklim tiap area. Setiap cuaca membawa satu pengunjung liar yang hanya bertarung bila kamu mendekatinya, dan dalam pertarungan lapangan satu elemen memukul 20% lebih kuat dan elemen lain 20% lebih lemah. Sakelar WEATHER di OPTIONS mematikannya."
+   }
+  },
+  {
+   "slug": "traits",
+   "media": [],
+   "en": {
+    "title": "Traits and perks",
+    "body": "Every Digimon from Rookie to Mega has a passive trait, and your partner keeps the traits of every form it has been; a Traits tab in the status menu lists them. Each tamer level also gives a perk, such as recovery while walking, a stronger fishing line, more Bits in battle or a longer life at birth, shown on a Perks page in the Player view."
+   },
+   "es": {
+    "title": "Rasgos y ventajas",
+    "body": "Cada Digimon, de Rookie a Mega, tiene un rasgo pasivo, y tu compañero conserva los rasgos de todas las formas por las que ha pasado; una pestaña Rasgos en el menú de estado los lista. Cada nivel de domador da además una ventaja, como recuperarse al caminar, un sedal más resistente, más Bits en combate o una vida más larga al nacer, y una página de Ventajas en la vista del Jugador las muestra."
+   },
+   "pt-br": {
+    "title": "Traços e vantagens",
+    "body": "Todo Digimon, de Rookie a Mega, tem um traço passivo, e seu parceiro mantém os traços de todas as formas por que já passou; uma aba Traços no menu de status os lista. Cada nível de domador também dá uma vantagem, como recuperação ao andar, uma linha de pesca mais forte, mais Bits em batalha ou uma vida mais longa ao nascer, e uma página Vantagens na tela do Jogador as mostra."
+   },
+   "fr": {
+    "title": "Traits et avantages",
+    "body": "Chaque Digimon, de Rookie à Mega, a un trait passif, et ton partenaire garde les traits de toutes les formes qu'il a eues ; un onglet Traits dans le menu d'état les liste. Chaque niveau de dresseur donne aussi un avantage, comme récupérer en marchant, une ligne de pêche plus solide, plus de Bits en combat ou une vie plus longue à la naissance, et une page Avantages dans la vue Joueur les affiche."
+   },
+   "de": {
+    "title": "Eigenschaften und Vorteile",
+    "body": "Jedes Digimon von Rookie bis Mega hat eine passive Eigenschaft, und dein Partner behält die Eigenschaften aller Formen, die er hatte; ein Reiter Eigenschaften im Statusmenü listet sie auf. Jede Tamer-Stufe gibt außerdem einen Vorteil, etwa Erholung beim Gehen, eine stärkere Angelschnur, mehr Bits im Kampf oder ein längeres Leben bei der Geburt, zu sehen auf einer Seite Vorteile in der Spieleransicht."
+   },
+   "it": {
+    "title": "Tratti e vantaggi",
+    "body": "Ogni Digimon, da Rookie a Mega, ha un tratto passivo, e il tuo compagno conserva i tratti di tutte le forme che ha avuto; una scheda Tratti nel menu di stato li elenca. Ogni livello di domatore dà anche un vantaggio, come recupero camminando, una lenza più resistente, più Bit in battaglia o una vita più lunga alla nascita, e una pagina Vantaggi nella vista Giocatore li mostra."
+   },
+   "ja": {
+    "title": "特性とテイマー特典",
+    "body": "成長期から究極体まですべてのデジモンに受動の特性があり、パートナーは経てきたすべての姿の特性を引き継ぎます。ステータスメニューの「特性」タブで一覧できます。テイマーレベルごとに特典も付き（歩行中の回復、強い釣り糸、戦闘のBits増加、誕生時の寿命延長など）、プレイヤー画面の「特典」ページで確認できます。"
+   },
+   "ca": {
+    "title": "Trets i avantatges",
+    "body": "Cada Digimon, de Rookie a Mega, té un tret passiu, i el teu company conserva els trets de totes les formes per les quals ha passat; una pestanya Trets al menú d'estat els llista. Cada nivell de domador dona també un avantatge, com recuperar-se en caminar, un fil de pesca més resistent, més Bits en combat o una vida més llarga en néixer, i una pàgina Avantatges a la vista del Jugador els mostra."
+   },
+   "zh-hans": {
+    "title": "特性与训练师特典",
+    "body": "从成长期到究极体的每只数码宝贝都有一个被动特性，搭档会保留它经历过的所有形态的特性，状态菜单的“特性”页可以查看。每个训练师等级还会带来一项特典，例如行走时恢复、更结实的钓线、更多战斗Bits或出生时寿命更长，玩家视图的“特典”页会显示它们。"
+   },
+   "id": {
+    "title": "Sifat dan keunggulan",
+    "body": "Setiap Digimon dari Rookie sampai Mega punya satu sifat pasif, dan partnermu mempertahankan sifat dari semua bentuk yang pernah ia jalani; tab Sifat di menu status menampilkannya. Setiap level penjinak juga memberi satu keunggulan, seperti pemulihan saat berjalan, tali pancing lebih kuat, lebih banyak Bits dalam pertarungan, atau umur lebih panjang saat lahir, dan halaman Keunggulan di tampilan Pemain menunjukkannya."
+   }
+  },
+  {
+   "slug": "duels",
+   "media": [],
+   "en": {
+    "title": "Card duels",
+    "body": "At the card dispenser in the item shop you can play Digital Card Battle-style duels: eight named rivals with their own decks, twenty-two more duellists around the island and the city, training games at three levels and a practice duel. Beat every rival to earn the Card Master medal."
+   },
+   "es": {
+    "title": "Duelos de cartas",
+    "body": "En el dispensador de cartas de la tienda puedes jugar duelos al estilo Digital Card Battle: ocho rivales con nombre y su propio mazo, veintidós duelistas más por la isla y la ciudad, partidas de entrenamiento en tres niveles y un duelo de práctica. Vence a todos los rivales para ganar la medalla Card Master."
+   },
+   "pt-br": {
+    "title": "Duelos de cartas",
+    "body": "No dispensador de cartas da loja de itens você pode jogar duelos no estilo Digital Card Battle: oito rivais com nome e baralho próprio, mais vinte e dois duelistas pela ilha e pela cidade, partidas de treino em três níveis e um duelo de prática. Vença todos os rivais para ganhar a medalha Card Master."
+   },
+   "fr": {
+    "title": "Duels de cartes",
+    "body": "Au distributeur de cartes de la boutique, tu peux jouer des duels dans le style de Digital Card Battle : huit rivaux nommés avec leur propre deck, vingt-deux autres duellistes sur l'île et en ville, des parties d'entraînement à trois niveaux et un duel d'initiation. Bats tous les rivaux pour gagner la médaille Card Master."
+   },
+   "de": {
+    "title": "Kartenduelle",
+    "body": "Am Kartenautomaten im Itemshop kannst du Duelle im Stil von Digital Card Battle spielen: acht benannte Rivalen mit eigenem Deck, zweiundzwanzig weitere Duellanten auf der Insel und in der Stadt, Trainingsspiele in drei Stufen und ein Übungsduell. Besiege alle Rivalen und erhalte die Medaille Card Master."
+   },
+   "it": {
+    "title": "Duelli di carte",
+    "body": "Al distributore di carte del negozio puoi giocare duelli in stile Digital Card Battle: otto rivali con nome e mazzo proprio, altri ventidue duellanti per l'isola e la città, partite di allenamento a tre livelli e un duello di pratica. Batti tutti i rivali per ottenere la medaglia Card Master."
+   },
+   "ja": {
+    "title": "カードデュエル",
+    "body": "アイテムショップのカード販売機で、デジタルカードバトル風のデュエルが遊べます。専用デッキを持つ名前付きのライバル8人、島と街にいる22人のデュエリスト、3段階の練習試合、チュートリアルデュエルがあり、全ライバルに勝つとカードマスターのメダルがもらえます。"
+   },
+   "ca": {
+    "title": "Duels de cartes",
+    "body": "Al dispensador de cartes de la botiga pots jugar duels a l'estil de Digital Card Battle: vuit rivals amb nom i baralla pròpia, vint-i-dos duelistes més per l'illa i la ciutat, partides d'entrenament en tres nivells i un duel de pràctica. Venç tots els rivals per aconseguir la medalla Card Master."
+   },
+   "zh-hans": {
+    "title": "卡牌对决",
+    "body": "在道具店的卡牌贩售机上可以玩Digital Card Battle风格的对决：八位有名字、有专属卡组的对手，岛上和城里另有二十二位对决者，三个难度的训练对局和一场练习对决。击败所有对手可获得Card Master勋章。"
+   },
+   "id": {
+    "title": "Duel kartu",
+    "body": "Di mesin kartu toko item kamu bisa memainkan duel bergaya Digital Card Battle: delapan rival bernama dengan dek sendiri, dua puluh dua duelis lain di pulau dan kota, permainan latihan tiga tingkat, dan satu duel latihan. Kalahkan semua rival untuk meraih medali Card Master."
+   }
+  },
+  {
+   "slug": "cups",
+   "media": [],
+   "en": {
+    "title": "More cups, curling and medals",
+    "body": "Twenty new cups, each in its own arena: Rookie, Champion, Ultimate and Mega, Vaccine, Data and Virus, eight Field cups, and Darkness, Light, Water, Weapon and Earth. Penguinmon's rink offers quick curling matches in singles, doubles or free-for-all, with five cups. A medal view shows every medal as a picture in a grid."
+   },
+   "es": {
+    "title": "Más copas, curling y medallas",
+    "body": "Veinte copas nuevas, cada una en su propia arena: Rookie, Champion, Ultimate y Mega, Vaccine, Data y Virus, ocho copas de Campo y copas de Oscuridad, Luz, Agua, Arma y Tierra. La pista de Penguinmon ofrece partidas rápidas de curling en individual, dobles o todos contra todos, con cinco copas. Una vista de medallas muestra cada medalla como un dibujo en una cuadrícula."
+   },
+   "pt-br": {
+    "title": "Mais copas, curling e medalhas",
+    "body": "Vinte novas copas, cada uma em sua própria arena: Rookie, Champion, Ultimate e Mega, Vaccine, Data e Virus, oito copas de Campo e copas de Trevas, Luz, Água, Arma e Terra. A pista de Penguinmon oferece partidas rápidas de curling em individual, duplas ou todos contra todos, com cinco copas. Uma tela de medalhas mostra cada medalha como uma imagem em uma grade."
+   },
+   "fr": {
+    "title": "Plus de coupes, du curling et des médailles",
+    "body": "Vingt nouvelles coupes, chacune dans sa propre arène : Rookie, Champion, Ultimate et Mega, Vaccine, Data et Virus, huit coupes de Field et des coupes Ténèbres, Lumière, Eau, Arme et Terre. La patinoire de Penguinmon propose des matchs rapides de curling en simple, en double ou chacun pour soi, avec cinq coupes. Une vue des médailles montre chaque médaille en image dans une grille."
+   },
+   "de": {
+    "title": "Mehr Cups, Curling und Medaillen",
+    "body": "Zwanzig neue Cups, jeder in einer eigenen Arena: Rookie-, Champion-, Ultimate- und Mega-Cup, Vaccine-, Data- und Virus-Cup, acht Field-Cups sowie Cups für Dunkelheit, Licht, Wasser, Waffe und Erde. Penguinmons Bahn bietet Curling-Schnellspiele als Einzel, Doppel oder jeder gegen jeden, mit fünf Cups. Eine Medaillenansicht zeigt jede Medaille als Bild in einem Raster."
+   },
+   "it": {
+    "title": "Più coppe, curling e medaglie",
+    "body": "Venti nuove coppe, ognuna nella propria arena: Rookie, Champion, Ultimate e Mega, Vaccine, Data e Virus, otto coppe di Field e coppe di Oscurità, Luce, Acqua, Arma e Terra. La pista di Penguinmon offre partite rapide di curling in singolo, doppio o tutti contro tutti, con cinque coppe. Una vista delle medaglie mostra ogni medaglia come immagine in una griglia."
+   },
+   "ja": {
+    "title": "カップ、カーリング、メダル",
+    "body": "新しいカップを20個追加しました。それぞれ専用のアリーナがあり、成長期・成熟期・完全体・究極体のカップ、ワクチン・データ・ウイルスのカップ、8つのフィールドカップ、闇・光・水・武器・大地のカップです。ペンギモンのリンクではシングルス、ダブルス、乱戦のクイックカーリングが遊べ、カップは5つ。メダルは絵のグリッドで一覧できます。"
+   },
+   "ca": {
+    "title": "Més copes, curling i medalles",
+    "body": "Vint copes noves, cadascuna en la seva pròpia arena: Rookie, Champion, Ultimate i Mega, Vaccine, Data i Virus, vuit copes de Camp i copes de Foscor, Llum, Aigua, Arma i Terra. La pista de Penguinmon ofereix partides ràpides de curling en individual, dobles o tots contra tots, amb cinc copes. Una vista de medalles mostra cada medalla com un dibuix en una quadrícula."
+   },
+   "zh-hans": {
+    "title": "更多杯赛、冰壶与勋章",
+    "body": "新增二十个杯赛，每个都有专属竞技场：Rookie、Champion、Ultimate、Mega杯，Vaccine、Data、Virus杯，八个Field杯，以及暗、光、水、武器、大地杯。Penguinmon的冰场提供单打、双打和混战的快速冰壶比赛，设有五个杯赛。勋章视图会把每枚勋章以图片形式排成网格。"
+   },
+   "id": {
+    "title": "Lebih banyak piala, curling, dan medali",
+    "body": "Dua puluh piala baru, masing-masing di arenanya sendiri: piala Rookie, Champion, Ultimate, dan Mega, piala Vaccine, Data, dan Virus, delapan piala Field, dan piala untuk Kegelapan, Cahaya, Air, Senjata, dan Tanah. Arena Penguinmon menawarkan pertandingan curling cepat tunggal, ganda, atau bebas, dengan lima piala. Tampilan medali menunjukkan setiap medali sebagai gambar dalam kisi."
+   }
+  },
+  {
+   "slug": "newgame",
+   "media": [],
+   "en": {
+    "title": "Your tamer, your next run",
+    "body": "A Look page lets you dress your tamer: boy or girl, skin, hair, face, clothes and backpack in many colours. You choose it in Jijimon's scene when a game starts, where you can also pick your starter from a carousel of 3D models if you already have one in mind. Once the island is saved, Jijimon's save machine starts New Game+ and keeps your chart, medals, cards, learned techniques, tamer level and look."
+   },
+   "es": {
+    "title": "Tu domador, tu próxima partida",
+    "body": "Una página Aspecto te deja vestir a tu domador: chico o chica, piel, pelo, cara, ropa y mochila en muchos colores. Se elige en la escena de Jijimon al empezar una partida, donde también puedes escoger a tu inicial en un carrusel de modelos 3D si ya tienes uno en mente. Con la isla salvada, la máquina de guardado de Jijimon inicia New Game+ y conserva tu gráfico, medallas, cartas, técnicas aprendidas, nivel de domador y aspecto."
+   },
+   "pt-br": {
+    "title": "Seu domador, sua próxima jogada",
+    "body": "Uma página Visual deixa você vestir o seu domador: menino ou menina, pele, cabelo, rosto, roupas e mochila em várias cores. Ela é escolhida na cena do Jijimon ao começar um jogo, onde você também pode escolher o seu inicial em um carrossel de modelos 3D, se já tiver um em mente. Com a ilha salva, a máquina de salvar do Jijimon inicia o New Game+ e mantém seu gráfico, medalhas, cartas, técnicas aprendidas, nível de domador e visual."
+   },
+   "fr": {
+    "title": "Ton dresseur, ta prochaine partie",
+    "body": "Une page Look te laisse habiller ton dresseur : garçon ou fille, peau, cheveux, visage, vêtements et sac à dos en plusieurs couleurs. On la remplit dans la scène de Jijimon au début d'une partie, où tu peux aussi choisir ton starter dans un carrousel de modèles 3D si tu as déjà un Digimon en tête. Une fois l'île sauvée, la machine de sauvegarde de Jijimon lance New Game+ et garde ton tableau, tes médailles, cartes, techniques apprises, niveau de dresseur et look."
+   },
+   "de": {
+    "title": "Dein Tamer, dein nächster Durchgang",
+    "body": "Auf einer Look-Seite stellst du deinen Tamer zusammen: Junge oder Mädchen, Haut, Haare, Gesicht, Kleidung und Rucksack in vielen Farben. Das geschieht in Jijimons Szene beim Spielstart, wo du auch deinen Starter aus einem Karussell von 3D-Modellen wählen kannst, wenn du schon ein Digimon im Sinn hast. Ist die Insel gerettet, startet Jijimons Speichergerät New Game+ und behält dein Diagramm, Medaillen, Karten, gelernte Techniken, Tamer-Level und Look."
+   },
+   "it": {
+    "title": "Il tuo domatore, la tua prossima partita",
+    "body": "Una pagina Look ti lascia vestire il tuo domatore: ragazzo o ragazza, pelle, capelli, volto, vestiti e zaino in tanti colori. Si sceglie nella scena di Jijimon a inizio partita, dove puoi anche scegliere il tuo starter da un carosello di modelli 3D se hai già un Digimon in mente. Salvata l'isola, la macchina di salvataggio di Jijimon avvia New Game+ e mantiene grafico, medaglie, carte, tecniche imparate, livello del domatore e look."
+   },
+   "ja": {
+    "title": "あなたのテイマー、次の周回",
+    "body": "「見た目」ページで、テイマーの姿を選べます。男の子か女の子、肌、髪、顔、服、リュックを多彩な色で。ゲーム開始時のジジモンの場面で決め、すでに決めているデジモンがいれば3Dモデルのカルーセルからスターターを選べます。島を救ったあとは、ジジモンのセーブ装置からニューゲーム＋を始められ、進化図、メダル、カード、覚えた技、テイマーレベル、見た目が引き継がれます。"
+   },
+   "ca": {
+    "title": "El teu domador, la teva propera partida",
+    "body": "Una pàgina Aspecte et deixa vestir el teu domador: noi o noia, pell, cabell, cara, roba i motxilla en molts colors. Es tria a l'escena de Jijimon en començar una partida, on també pots triar el teu inicial en un carrusel de models 3D si ja tens un Digimon al cap. Amb l'illa salvada, la màquina de desar de Jijimon inicia New Game+ i conserva el gràfic, les medalles, les cartes, les tècniques apreses, el nivell de domador i l'aspecte."
+   },
+   "zh-hans": {
+    "title": "你的训练师，你的下一周目",
+    "body": "“外观”页可以打扮你的训练师：男孩或女孩、肤色、发型、脸、衣服和背包，颜色丰富。外观在新游戏开始时的Jijimon场景中选择；如果你已经有想要的数码宝贝，还可以在3D模型转盘中挑选初始搭档。拯救岛屿后，Jijimon的存档机可以开启New Game+，保留你的图表、勋章、卡片、已学技能、训练师等级和外观。"
+   },
+   "id": {
+    "title": "Penjinakmu, putaran berikutnya",
+    "body": "Halaman Tampilan membiarkanmu mendandani penjinakmu: laki-laki atau perempuan, kulit, rambut, wajah, pakaian, dan ransel dalam banyak warna. Dipilih di adegan Jijimon saat game dimulai, tempat kamu juga bisa memilih starter dari carousel model 3D kalau sudah punya Digimon pilihan. Setelah pulau diselamatkan, mesin save Jijimon memulai New Game+ dan tetap menyimpan bagan, medali, kartu, jurus yang sudah dipelajari, level penjinak, dan tampilanmu."
    }
   },
   {
@@ -1344,6 +1608,42 @@
     "ja": "大きなデジモンは画面からはみ出さず、カメラがちゃんとフレームに収めます。",
     "ca": "Els Digimon grans els enquadra la càmera, en lloc de sortir de la pantalla.",
     "id": "Digimon besar dibingkai oleh kamera, tidak lagi keluar dari layar."
+   },
+   {
+    "en": "A wild Digimon weaker than your partner can evolve in the middle of a fight, one technique hit in ten is a critical, and damage numbers show type advantage in colour; WILD EVOLUTION and DAMAGE COLORS in OPTIONS turn the first and last off.",
+    "es": "Un Digimon salvaje más débil que tu compañero puede evolucionar en mitad del combate, uno de cada diez golpes de técnica es crítico y los números de daño muestran la ventaja de tipo con color; WILD EVOLUTION y DAMAGE COLORS en OPTIONS desactivan la primera y la última.",
+    "pt-br": "Um Digimon selvagem mais fraco que o parceiro pode evoluir no meio da luta, um em cada dez golpes de técnica é crítico e os números de dano mostram a vantagem de tipo em cor; WILD EVOLUTION e DAMAGE COLORS em OPTIONS desativam a primeira e a última.",
+    "fr": "Un Digimon sauvage plus faible que ton partenaire peut évoluer en plein combat, un coup de technique sur dix est critique et les chiffres de dégâts montrent l'avantage de type en couleur ; WILD EVOLUTION et DAMAGE COLORS dans OPTIONS désactivent la première et la dernière.",
+    "de": "Ein wildes Digimon, das schwächer als dein Partner ist, kann mitten im Kampf weiterentwickeln, jeder zehnte Techniktreffer ist kritisch, und die Schadenszahlen zeigen den Typvorteil in Farbe; WILD EVOLUTION und DAMAGE COLORS in OPTIONS schalten das Erste und das Letzte ab.",
+    "it": "Un Digimon selvatico più debole del tuo partner può evolversi a metà combattimento, un colpo di tecnica su dieci è critico e i numeri del danno mostrano il vantaggio di tipo a colori; WILD EVOLUTION e DAMAGE COLORS in OPTIONS disattivano la prima e l'ultima.",
+    "ja": "パートナーより弱い野生のデジモンが戦闘中に進化することがあり、技の10回に1回はクリティカル、ダメージの数字は属性の有利不利を色で示します。OPTIONSのWILD EVOLUTIONとDAMAGE COLORSで、最初と最後をオフにできます。",
+    "ca": "Un Digimon salvatge més feble que el teu company pot evolucionar enmig del combat, un de cada deu cops de tècnica és crític i els números de mal mostren l'avantatge de tipus amb color; WILD EVOLUTION i DAMAGE COLORS a OPTIONS desactiven la primera i l'última.",
+    "zh-hans": "比你的搭档弱的野生数码宝贝可能在战斗途中进化，每十次技能命中有一次暴击，伤害数字会用颜色显示属性克制；可在OPTIONS中用WILD EVOLUTION和DAMAGE COLORS关闭第一项和最后一项。",
+    "id": "Digimon liar yang lebih lemah dari partnermu bisa berevolusi di tengah pertarungan, satu dari sepuluh pukulan teknik adalah kritis, dan angka kerusakan menunjukkan keunggulan tipe dengan warna; WILD EVOLUTION dan DAMAGE COLORS di OPTIONS mematikan yang pertama dan yang terakhir."
+   },
+   {
+    "en": "Hold R1 in the field to run faster, and DANGER ALERT marks wild Digimon far stronger than your partner with a purple devil.",
+    "es": "Mantén R1 en el campo para correr más rápido, y DANGER ALERT marca con un diablillo morado a los Digimon salvajes mucho más fuertes que tu compañero.",
+    "pt-br": "Segure R1 no campo para correr mais rápido, e DANGER ALERT marca com um diabinho roxo os Digimon selvagens muito mais fortes que o parceiro.",
+    "fr": "Maintiens R1 sur le terrain pour courir plus vite, et DANGER ALERT marque d'un petit diable violet les Digimon sauvages bien plus forts que ton partenaire.",
+    "de": "Halte R1 im Feld, um schneller zu rennen, und DANGER ALERT markiert wilde Digimon, die viel stärker sind als dein Partner, mit einem lila Teufelchen.",
+    "it": "Tieni premuto R1 sul campo per correre più veloce, e DANGER ALERT segna con un diavoletto viola i Digimon selvatici molto più forti del tuo partner.",
+    "ja": "フィールドでR1を押し続けると速く走れます。DANGER ALERTは、パートナーよりはるかに強い野生デジモンに紫の小悪魔マークを付けます。",
+    "ca": "Mantén R1 al camp per córrer més de pressa, i DANGER ALERT marca amb un diablet lila els Digimon salvatges molt més forts que el teu company.",
+    "zh-hans": "在野外按住R1可以跑得更快；DANGER ALERT会用紫色小恶魔标出远强于你的搭档的野生数码宝贝。",
+    "id": "Tahan R1 di lapangan untuk berlari lebih cepat, dan DANGER ALERT menandai Digimon liar yang jauh lebih kuat daripada partnermu dengan iblis ungu."
+   },
+   {
+    "en": "Horizon Play also has widescreen (ASPECT RATIO), a texture filter (OFF, JINC2 or XBR) and a memory card import, and streamers can add viewer effects.",
+    "es": "Horizon Play también tiene pantalla panorámica (ASPECT RATIO), un filtro de texturas (OFF, JINC2 o XBR) e importación de tarjetas de memoria, y los streamers pueden añadir efectos para el público.",
+    "pt-br": "O Horizon Play também tem tela larga (ASPECT RATIO), um filtro de texturas (OFF, JINC2 ou XBR) e importação de cartões de memória, e quem faz streaming pode adicionar efeitos do público.",
+    "fr": "Horizon Play offre aussi l'écran large (ASPECT RATIO), un filtre de textures (OFF, JINC2 ou XBR) et l'import de cartes mémoire, et les streamers peuvent ajouter des effets pour leurs spectateurs.",
+    "de": "Horizon Play bietet außerdem Breitbild (ASPECT RATIO), einen Texturfilter (OFF, JINC2 oder XBR) und den Import von Memory Cards, und Streamer können Zuschauer-Effekte einbauen.",
+    "it": "Horizon Play ha anche lo schermo panoramico (ASPECT RATIO), un filtro per le texture (OFF, JINC2 o XBR) e l'importazione delle memory card, e chi fa streaming può aggiungere effetti per gli spettatori.",
+    "ja": "Horizon Playにはワイド画面（ASPECT RATIO）、テクスチャフィルター（OFF、JINC2、XBR）、メモリーカードの読み込みもあり、配信者は視聴者エフェクトを加えられます。",
+    "ca": "Horizon Play també té pantalla panoràmica (ASPECT RATIO), un filtre de textures (OFF, JINC2 o XBR) i importació de targetes de memòria, i els streamers poden afegir efectes per a l'audiència.",
+    "zh-hans": "Horizon Play还提供宽屏（ASPECT RATIO）、贴图滤镜（OFF、JINC2或XBR）和记忆卡导入，主播还能添加观众特效。",
+    "id": "Horizon Play juga punya layar lebar (ASPECT RATIO), filter tekstur (OFF, JINC2, atau XBR), dan impor kartu memori, dan streamer bisa menambahkan efek penonton."
    }
   ]
  }
