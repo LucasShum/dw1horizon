@@ -493,18 +493,6 @@ def check_players(paths, r, count):
     return total, bad
 
 
-def _hash_twins(r, k):
-    """k pairs of different colours with the same Pillow PIXEL_HASH (one table entry in Quant.c)"""
-    seen, out = {}, []
-    while len(out) < k:
-        c = (r.randrange(256), r.randrange(256), r.randrange(256))
-        h = mediancut_py._hash(*c)
-        if h in seen and seen[h] != c:
-            out.append((seen[h], c))
-        seen[h] = c
-    return out
-
-
 def check_png(pngs, r, count):
     """dwmap.png_read (rows unfiltered in C) against the Python one on real pictures, and _png_unfilter on random data"""
     total = bad = 0
@@ -709,7 +697,8 @@ def check_lows(r, count):
 
 
 def check_mediancut(pngs, r, count):
-    """mediancut.quantize (C) against the Python one: real pictures, gradients, few colours, hash twins, odd arguments"""
+    """mediancut.quantize (C) against the Python one: real pictures, gradients, few colours, clusters, odd arguments
+    (no colour twins: PIXEL_HASH is one-to-one on 8-bit RGB, its three multipliers being odd)"""
     total = bad = 0
 
     def check(px, colors):
@@ -731,7 +720,6 @@ def check_mediancut(pngs, r, count):
             px = [tuple(row[3 * x:3 * x + 3]) for row in rows for x in range(w)]
         if 0 < len(px) <= 300000:
             check(px, 255)
-    twins = _hash_twins(r, 20)
     for _ in range(count):
         n = r.choice([1, 2, 3, 50, 400, 5000, 40000])
         k = r.randrange(6)
@@ -743,7 +731,8 @@ def check_mediancut(pngs, r, count):
         elif k == 2:
             px = [(i % 256, (i // 7) % 256, (i * 3) % 256) for i in range(n)]
         elif k == 3:
-            px = [r.choice(r.choice(twins)) for _ in range(n)]
+            c = [r.randrange(256) for _ in range(3)]           # (a cluster: many near colours, ties in the splits)
+            px = [tuple(min(255, max(0, v + r.randrange(-3, 4))) for v in c) for _ in range(n)]
         elif k == 4:
             px = [(v, v, v) for v in (r.randrange(256) for _ in range(n))]
         else:
@@ -751,6 +740,8 @@ def check_mediancut(pngs, r, count):
             if r.random() < 0.2:
                 px[0] = (1, 2, 3)
         colors = r.choice([255, 255, 2, 1, 16, 256, 0, -1, 901, 255.0, True])
+        if not (type(colors) is int and 1 <= colors <= 256):
+            px = px[:400]          # (no cap on the boxes: one entry per colour, and a table of entries squared)
         check(px, colors)
     for px, colors in [([], 255), ([(1, 2, 3)], 255), ([(1, 2, 300)], 4), ([(1, 2)], 4), ([(1, 2, 3, 4)], 4),
               ([(1.0, 2, 3)], 4), ([(True, 2, 3)], 4), (((1, 2, 3), (4, 5, 6)), 2)]:
