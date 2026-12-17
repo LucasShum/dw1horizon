@@ -34,10 +34,15 @@ def rot_z(a):
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 
 
-def rotation(angles):
+def rotation_key(angles):
+    """(x, y, z, signs): the arguments of _rotation (signs keeps a negative zero apart)."""
     x, y, z = (float(v) * ANGLE for v in angles)
     signs = sum(1 << i for i, v in enumerate((x, y, z)) if v == 0 and math.copysign(1, v) < 0)
-    return np.Array(list(_rotation(x, y, z, signs)), (3, 3), np.float64)
+    return x, y, z, signs
+
+
+def rotation(angles):
+    return np.Array(list(_rotation(*rotation_key(angles))), (3, 3), np.float64)
 
 
 @lru_cache(maxsize=2048)

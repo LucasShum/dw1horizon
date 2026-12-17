@@ -409,15 +409,25 @@ def load(name, height=600.0, fps=30.0, maxp=MAX_PALETTES, quad_angle=8.0, normal
         n = sum(merge_normals(b, normal_angle) for b in bones)
         log(f'  {n} normals merged into one within {normal_angle} degrees')
     anims = {}
+    from dw3.pose import _sample, _rotation, rotation_key
+    poses = {}                 # timeline frame -> the bones' (q, t, s): every animation samples the one timeline
+    def pose(f):
+        # local_trs on plain values: the same floats, without arrays
+        row = []
+        for b in m.bones:
+            k = rotation_key(_sample(b.rotation, f))
+            R = _rotation(*k)
+            row.append((mmdport.quat_of_matrix((R[0:3], R[3:6], R[6:9])),
+                        tuple(x * S for x in _sample(b.translation, f)),
+                        tuple(v / 4096 for v in _sample(b.scale, f))))
+        return row
     def convert_frames(a):
         frames = []
         for f in timeline_frames(a):
-            row = []
-            for b in m.bones:
-                t, R, s = local_trs(b, f)
-                row.append((mmdport.quat_of_matrix(R.tolist()), tuple(float(x) * S for x in t),
-                            tuple(float(x) for x in s)))
-            frames.append(row)
+            row = poses.get(f)
+            if row is None:
+                row = poses[f] = pose(f)
+            frames.append(list(row))
         return frames
     for a in m.animations:
         anims[f'anim_{a.slot:02d}'] = mmdport.Anim(lambda a=a: convert_frames(a), fps, bool(a.loop))

@@ -24,13 +24,18 @@ def rot_z(a):
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 
 
-def rotation(angles):
+def rotation_key(angles):
+    """(x, y, z, signs): the arguments of _rotation for (rx, ry, rz) in 1/4096 turn."""
     x, y, z = (float(a) * ANGLE for a in angles)
-    # Bone rotations repeat across frames. Cache immutable values, returning a
-    # fresh array so callers may still edit it. Distinguish signed zero, which
-    # float equality alone would merge (atan2 can observe its sign).
+    # Distinguish signed zero, which float equality alone would merge (atan2 can observe its sign).
     signs = sum(1 << i for i, a in enumerate((x, y, z)) if a == 0 and math.copysign(1, a) < 0)
-    return np.Array([v for row in _rotation(x, y, z, signs) for v in row], (3, 3), np.float64)
+    return x, y, z, signs
+
+
+def rotation(angles):
+    # Bone rotations repeat across frames. Cache immutable values, returning a
+    # fresh array so callers may still edit it.
+    return np.Array([v for row in _rotation(*rotation_key(angles)) for v in row], (3, 3), np.float64)
 
 
 @lru_cache(maxsize=2048)

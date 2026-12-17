@@ -634,14 +634,20 @@ def load(code, scale=None, height=None, maxp=MAX_PALETTES, log=print):
     flat = bytearray(idx.astype(np.uint8).tobytes())
     # animations
     anims = {}
+    converted = {}             # (bank, bone, key) -> (q, t, s): a key is read and decomposed once
     def convert_frames(an):
         frames = []
         for f in range(len(an.frames)):
             fr = []
             for b in range(B):
-                rot, t = key(an, f, b)
-                q, s = decompose(rot)
-                fr.append((tuple(float(x) for x in q), tuple(float(x) * S for x in t), tuple(float(x) for x in s)))
+                k = (an.bank, b, an.frames[f][b])
+                e = converted.get(k)
+                if e is None:
+                    rot, t = key(an, f, b)
+                    q, s = decompose(rot)
+                    e = converted[k] = (tuple(float(x) for x in q), tuple(float(x) * S for x in t),
+                                        tuple(float(x) for x in s))
+                fr.append(e)
             frames.append(fr)
         return frames
     for an in m.animations:

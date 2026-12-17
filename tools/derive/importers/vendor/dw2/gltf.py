@@ -60,18 +60,22 @@ class Builder:
         return out
 
 
+import math
 from functools import lru_cache
 
 
 def decompose(m):
     """A game key's rotation/scale; repeated bone keys share immutable results."""
     key = tuple(float(v) for row in m for v in row)
-    q, scale = _decompose(key)
+    # a negative zero is told apart (float equality would merge it with 0.0): the result is the matrix's own,
+    # whatever the cache held before
+    signs = sum(1 << i for i, v in enumerate(key) if v == 0 and math.copysign(1, v) < 0)
+    q, scale = _decompose(key, signs)
     return np.Array(list(q), (4,), np.float64), np.Array(list(scale), (3,), np.float64)
 
 
 @lru_cache(maxsize=4096)
-def _decompose(key):
+def _decompose(key, signs=0):
     m = np.Array(list(key), (3, 3), np.float64)
     u, _, vt = np.linalg.svd(m)
     r = u @ vt
