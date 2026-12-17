@@ -413,16 +413,16 @@
      "src": "media/clips/fps.mp4",
      "poster": "media/clips/fps.jpg",
      "alt": {
-      "en": "The same walk through File City, side by side: the original at 20 frames per second, Horizon at 60",
-      "es": "El mismo paseo por Ciudad File, lado a lado: el original a 20 imágenes por segundo, Horizon a 60",
-      "pt-br": "O mesmo passeio pela File City, lado a lado: o original a 20 quadros por segundo, Horizon a 60",
-      "fr": "La même promenade dans File City, côte à côte : l'original à 20 images par seconde, Horizon à 60",
-      "de": "Derselbe Gang durch File City, nebeneinander: das Original mit 20 Bildern pro Sekunde, Horizon mit 60",
-      "it": "La stessa passeggiata per File City, fianco a fianco: l'originale a 20 fotogrammi al secondo, Horizon a 60",
-      "ja": "ファイルシティを歩く同じ場面の比較：20fpsのオリジナルと60fpsのHorizon",
-      "ca": "El mateix passeig per Ciutat File, un al costat de l'altre: l'original a 20 imatges per segon, Horizon a 60",
-      "zh-hans": "文件城中同一段行走的并排对比：原版每秒20帧，Horizon每秒60帧",
-      "id": "Perjalanan yang sama melewati File City, berdampingan: versi asli di 20 frame per detik, Horizon di 60"
+      "en": "The same walk through Jijimon's house, side by side: the original at 20 frames per second, Horizon at 60",
+      "es": "El mismo paseo por la casa de Jijimon, lado a lado: el original a 20 imágenes por segundo, Horizon a 60",
+      "pt-br": "O mesmo passeio pela casa do Jijimon, lado a lado: o original a 20 quadros por segundo, o Horizon a 60",
+      "fr": "La même balade dans la maison de Jijimon, côte à côte : l'original à 20 images par seconde, Horizon à 60",
+      "de": "Derselbe Gang durch Jijimons Haus, nebeneinander: das Original mit 20 Bildern pro Sekunde, Horizon mit 60",
+      "it": "La stessa passeggiata nella casa di Jijimon, affiancata: l'originale a 20 fotogrammi al secondo, Horizon a 60",
+      "ja": "ジジモンの家を歩く同じ場面の比較。オリジナルは毎秒20フレーム、Horizonは60フレーム",
+      "ca": "El mateix passeig per la casa de Jijimon, costat a costat: l'original a 20 imatges per segon, Horizon a 60",
+      "zh-hans": "同一段在Jijimon的家的行走对比：原版每秒20帧，Horizon每秒60帧",
+      "id": "Jalan yang sama di rumah Jijimon, berdampingan: versi asli 20 frame per detik, Horizon 60"
      }
     }
    ],
