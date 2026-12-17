@@ -39,16 +39,30 @@ def load(out):
 
 def record(m, out, mod, outputs, seconds, inputs=None):
     """Puts one step's outputs in the manifest m (replacing what that step had)."""
-    m['files'] = {k: v for k, v in m['files'].items() if v['step'] != mod.NAME}
+    put(m, entry(out, mod, outputs, seconds, inputs))
+
+
+def entry(out, mod, outputs, seconds, inputs=None):
+    """One step's part of the manifest, its files hashed now (before a later step may edit one in place); put() adds it.
+    (derive build's concurrent steps hash each step as it ends and put the entries in build order: the same manifest.)"""
+    files = {}
     for rel, disc in outputs:
         f = os.path.join(out, rel)
         if disc:
-            m['files'][disc] = {'sha1': sha1(f), 'size': os.path.getsize(f), 'step': mod.NAME, 'file': rel,
-                                'origin': 'derived'}
+            files[disc] = {'sha1': sha1(f), 'size': os.path.getsize(f), 'step': mod.NAME, 'file': rel,
+                           'origin': 'derived'}
     s = {'description': mod.DESCRIPTION, 'seconds': round(seconds, 2), 'outputs': [rel for rel, _ in outputs]}
     if inputs is not None:
         s['inputs'] = inputs
-    m['steps'][mod.NAME] = s
+    return mod.NAME, files, s
+
+
+def put(m, e):
+    """Puts an entry() in the manifest m (replacing what that step had)."""
+    name, files, s = e
+    m['files'] = {k: v for k, v in m['files'].items() if v['step'] != name}
+    m['files'].update(files)
+    m['steps'][name] = s
 
 
 def save(m, out):

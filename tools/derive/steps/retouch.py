@@ -9,7 +9,7 @@ from . import maps
 
 NAME = 'retouch'
 DESCRIPTION = 'Existing map edits'
-AFTER = ()
+AFTER = ('maps',)   # its recipes start from the new screens' .MAP files the maps step made (gcan07-crack.py writes beside them)
 FACTS = False
 MOD_BUILD = True
 

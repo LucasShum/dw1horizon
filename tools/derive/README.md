@@ -31,6 +31,27 @@ unloads repository modules before another step can inherit their state. A failed
 worker stops the step and its remaining workers. Strict and recording modes run
 serially; browser workers execute the same individual units.
 
+## Steps side by side
+
+With `--jobs` above 1, `derive build` starts each step as soon as the steps in
+its `AFTER` and `WAITS` are done, in a process of its own (`schedule.py`). Every
+process of the build shares one budget of `--jobs` tokens: a step's process holds
+one and each further unit worker takes another, so the build never has more than
+`--jobs` processes working. The steps with the longest chain of steps waiting on
+them come first: they start first, and a free token goes to such a step when it
+waits for one (`runner.take_token`). One step at a time stays the
+reference and is used with `--jobs 1`, `--strict`, `--record`, the build caches
+and `DERIVE_STEPS=serial`.
+
+The bytes, the manifest (its keys in build order) and each step's log are those
+of the one-step-at-a-time build, provided `AFTER` names every step whose files a
+step reads or writes. `WAITS` names a step whose files only a check reads (story
+measures species' `DIGI.DAT`): it orders the build without being a byte input,
+which `tools/patcher/variantreuse.py` reads from `AFTER`. Only the
+`derive STEP:` lines come in the order the steps end. A new read of another
+step's file needs its `AFTER` entry; an audit hook that logs each step's opens,
+listings and writes finds the missing ones.
+
 ## Facts, recipes and manifests
 
 `facts.py` reads the private pinned decomp tree's actual buffer sizes, symbols

@@ -54,6 +54,9 @@ from tools.languages import translations
 NAME = 'story'
 DESCRIPTION = 'Story compilation'
 AFTER = ('maps', 'retouch')   # (the story mod's maps: SCREEN_CONTENT, DWS_MAPS; build.sh makes them first)
+# made after species when both are built (graph.waits): the heap check measures the Digimon in species' DIGI.DAT
+# (DW_MODEL_ARCHIVE, units()), else a rougher check; no byte of story's comes from it
+WAITS = ('species',)
 FACTS = True
 DEV_SAVE = 'tools/dws/examples/dev-save.dws'
 # the environment the passes no longer read (each pass gets its settings on its command line): removed while they run,

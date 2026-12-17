@@ -14,8 +14,10 @@
         mods/base-discs: the executable, the overlays, the scripts) stops the build. A step the story mod's build.sh
         makes (MOD_BUILD: maps, retouch) is made only with --recipe or when --steps or --only names it.
         --jobs N (default DERIVE_JOBS or 1): a step made of units (models' scripts, the imported_models overlays, story's
-        passes, maps' and retouch's recipes, signs' passes: runner.run_units) runs them in N processes; one process
-        is the reference, and strict mode and --record always run in one. --write-locks: a developer build
+        passes, maps' and retouch's recipes, signs' passes: runner.run_units) runs them in N processes, and the
+        steps whose AFTER steps are done run side by side (schedule.py), never more than N processes working at once
+        (DERIVE_STEPS=serial: one step at a time); one process is the reference, and strict mode and --record always
+        run in one. --write-locks: a developer build
         (build-full.sh) appends a story's new saved names to its mod's save.lock; without it (the player's build, the
         patcher) and always with --strict the locks are only read and a new name stops the build (steps/story.py)
   python3 -m tools.derive units --out DIR [--recipe NAME] [--facts FILE | --w TREE] [--steps a,b] [--json]
@@ -45,15 +47,15 @@ import tempfile
 import time
 
 from . import facts as F
-from . import graph, manifest, recipe, runner
+from . import graph, manifest, recipe, runner, schedule
 from . import steps as S
 from . import crmath, pysum, progress
 
 ROOT = runner.ROOT
-# the folders a step may read when the input recorder is on (the bundle's roots and the player's extracted files)
+# the interpreter's library, which the input recorder leaves out (Ctx.note_inputs); READ_ROOTS (schedule.py): the
+# folders a step may read when the recorder is on
 LIBS = tuple(sorted({os.path.join(p, '') for p in (sys.prefix, sys.base_prefix, sys.exec_prefix)}))
-READ_ROOTS = ('tools', 'content', 'story', 'mods', 'extracted', 'decomp/config', 'text/ours', 'text/es', 'text/en.json',
-              'text/es.json', 'docs/data')
+READ_ROOTS = schedule.READ_ROOTS
 
 
 def needs_usa():
@@ -128,6 +130,13 @@ class Ctx:
             self.note_inputs(*rec)
 
 
+# A spawned step process (where fork is not safe: runner.start_method) finds Ctx by its module's name; run as
+# `python -m tools.derive`, this module is __main__, which a spawned process does not import.
+if __name__ == '__main__':
+    sys.modules.setdefault('tools.derive.__main__', sys.modules[__name__])
+    Ctx.__module__ = 'tools.derive.__main__'
+
+
 def _facts(a, out, need=True):
     if getattr(a, 'facts', None):
         return F.load(a.facts)
@@ -190,46 +199,16 @@ def build(a, out=None, quiet=False):
         m['facts'] = facts
     total = time.perf_counter()
     record_cached = bool(a.record and os.environ.get('DW_RECORD_CACHE') and not a.strict)
-    if record_cached:
-        # Instrumentation is not a dependency of the player's replay.
-        from .cache import record_step
-    for mod in mods:
-        ctx.lines, ctx.inputs = [], set()
-        t0 = time.perf_counter()
-        try:
-            with ctx.calling(), progress.section(mod.NAME):   # (with --record: what the step's own code opens, besides its scripts and units)
-                if record_cached:
-                    record_step(ctx, mod, os.environ['DW_RECORD_CACHE'])
-                elif os.environ.get('DW_BUILD_CACHE') and not a.strict:
-                    from .cache import build_step
-                    build_step(ctx, mod)
-                else:
-                    mod.build(ctx)
-            if a.checks and hasattr(mod, 'check'):
-                mod.check(ctx)
-        except runner.StepError as e:
-            raise SystemExit(f'derive: step {mod.NAME} failed: {e}')
-        finally:
-            with open(ctx.path('derived', 'logs', f'{mod.NAME}.log'), 'w') as f:
-                f.write('\n'.join(ctx.lines) + '\n')
-        secs = time.perf_counter() - t0
-        inputs = None
-        if a.record:
-            inputs = sorted(os.path.relpath(p, ROOT) if p.startswith(ROOT + os.sep) else p for p in ctx.inputs)
-            outside = [p for p in inputs if os.path.isabs(p) or not p.startswith(READ_ROOTS)]
-            if outside:
-                print(f'note: step {mod.NAME} read {len(outside)} files outside the bundle roots: {", ".join(outside[:5])}')
-            # rule: no derived byte may come from a file only the USA disc has (the package serves every release)
-            bad = [p for p in inputs if p.startswith('extracted/') and p[len('extracted/'):] in usa]
-            if bad:
-                raise SystemExit(f'derive: step {mod.NAME} read {", ".join(bad)}: needs-usa files (mods/base-discs), '
-                                 'which no other release has')
-        outs = mod.outputs(ctx)
-        manifest.record(m, out, mod, outs, secs, inputs)
-        if hasattr(mod, 'manifest_plan'):
-            m['plan'] = mod.manifest_plan(ctx)
-        if not quiet:
-            print(f'derive {mod.NAME}: {len(outs)} files, {secs:.2f} s')
+    if schedule.concurrent(a, ctx, mods):
+        schedule.run(a, ctx, mods, m, quiet)
+    else:
+        for mod in mods:
+            e, plan = schedule.step(a, ctx, mod, usa, record_cached)
+            manifest.put(m, e)
+            if plan:
+                m['plan'] = plan[0]
+            if not quiet:
+                print(f'derive {mod.NAME}: {len(e[2]["outputs"])} files, {e[2]["seconds"]:.2f} s')
     manifest.save(m, out)
     if not quiet:
         print(f'derive: {time.perf_counter() - total:.2f} s, {manifest.path(out)}')

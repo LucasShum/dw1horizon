@@ -263,6 +263,9 @@ def _worker(conn, once, spawned):
     once: one unit and out (forked workers: a fresh process per unit); else until it receives None."""
     if spawned:
         _spawned()
+    if os.name == 'posix':           # (a step's process stops its workers with SIGTERM: they end there, schedule.py)
+        import signal
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
     while True:
         try:
             task = conn.recv()
@@ -328,6 +331,26 @@ def group_waits(units):
     return waits
 
 
+# The job budget concurrent steps share (derive build --jobs N with steps side by side, schedule.py): a semaphore of N
+# tokens. A step's process holds one token for itself (its scheduler took it), which its first unit worker uses while
+# the step waits; every further worker takes one more and gives it back when it ends. None: a step alone, ctx.jobs.
+# _want: a flag per step of the build, set while that step has a unit ready and no token (shared memory); _rank: each
+# step's priority (schedule._depth), _me: this step's index. A step leaves a free token to a waiting step of higher
+# rank, so the steps whose chain ends the build get the cores first.
+_budget = _want = _rank = _me = None
+BUDGET_POLL = 0.05         # seconds between two looks at the budget while a unit is ready and no token is free
+
+
+def take_token(want, rank, me, budget):
+    """One more token of the build's budget for step `me`, unless a step of higher rank waits for one (want) or none is
+    free -> whether it got one; want[me] says it waits."""
+    if any(want[j] and rank[j] > rank[me] for j in range(len(rank))) or not budget.acquire(False):
+        want[me] = 1
+        return False
+    want[me] = 0
+    return True
+
+
 def run_units(ctx, units):
     """Runs a step's units -> [Done] in the units' order, whatever order they finished in.
 
@@ -338,7 +361,10 @@ def run_units(ctx, units):
     one after another here, in order. Units in the same order_group run in recorded order (group_waits): each waits for the
     ones before it, except that independent_start units start side by side and only the last of a group waits for all of
     them, so the shared files end as the recorded last writer left them. The bytes are the same either way. A future web scheduler takes the same list and
-    hands each unit to a Web Worker.
+    hands each unit to a Web Worker. When steps run side by side (schedule.py), _budget is the build's one budget of
+    ctx.jobs tokens: the step's process holds one, which its first worker uses, and every further worker takes one
+    more while one is free (else the step looks again, BUDGET_POLL), so all the steps together keep at most ctx.jobs
+    processes working.
 
     rule: the first unit that fails stops the step: the other workers are stopped and the unit's error is raised here
     as it was raised there (a SystemExit with its message, a StepError, any exception with the worker's traceback as its
@@ -354,10 +380,10 @@ def run_units(ctx, units):
     waits = group_waits(units)
     results = [None] * len(units)
 
-    def ready():
+    def ready(pop=True):
         for k, i in enumerate(todo):
             if all(results[j] is not None for j in waits[i]):
-                return todo.pop(k)
+                return todo.pop(k) if pop else i
         return None
 
     if ctx.jobs <= 1 or strict() or ctx.record or len(units) <= 1:
@@ -386,12 +412,19 @@ def run_units(ctx, units):
     busy = {}                  # connection -> (process, unit index)
     idle = []                  # spawned workers waiting for a unit: (process, connection)
     procs = []
+    extra = 0                  # tokens of the shared budget (_budget) held besides this step's own, one per worker
     try:
         while todo or busy:
+            starved = False        # a unit could start but the budget has no token free: look again soon
             while todo and len(busy) < ctx.jobs:
-                i = ready()
-                if i is None:          # all remaining units wait for a writer still running
+                if ready(pop=False) is None:   # all remaining units wait for a writer still running
                     break
+                if _budget is not None and len(busy) >= 1 + extra:
+                    if not take_token(_want, _rank, _me, _budget):
+                        starved = True
+                        break
+                    extra += 1
+                i = ready()
                 if idle:
                     p, c = idle.pop()
                 else:
@@ -402,7 +435,9 @@ def run_units(ctx, units):
                     procs.append(p)
                 c.send((units[i].fn, units[i].args, _label(units[i], i, len(units))))
                 busy[c] = (p, i)
-            for c in wait(list(busy)):
+            if _want is not None and not starved:   # (it waits for no token)
+                _want[_me] = 0
+            for c in wait(list(busy), BUDGET_POLL if starved else None):
                 p, i = busy[c]
                 try:
                     res = c.recv()
@@ -424,12 +459,18 @@ def run_units(ctx, units):
                     c.close(); p.join()
                 else:
                     idle.append((p, c))
+                if extra > max(0, len(busy) - 1):    # (its token back to the budget: another step may need it)
+                    _budget.release(); extra -= 1
         for p, c in idle:               # (spawned workers: no more units)
             c.send(None); c.close()
         for p, c in idle:
             p.join(10)
         return results
     finally:
+        for _ in range(extra):
+            _budget.release()
+        if _want is not None:
+            _want[_me] = 0
         for p in procs:                 # (after a failure, the units still running are stopped)
             if p.is_alive():
                 p.terminate()

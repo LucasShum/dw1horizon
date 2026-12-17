@@ -2,10 +2,17 @@
 from . import steps as S
 
 
+def waits(mod):
+    """The steps a step is made after when they are built too, though no byte of its comes from them (WAITS: what one
+    of its checks reads; never added to a build, and not in AFTER, which tools/patcher/variantreuse.py reads as where a
+    step's bytes come from)."""
+    return getattr(mod, 'WAITS', ())
+
+
 def order(mods):
     """mods in an order where every step comes after the steps it reads (AFTER), those missing from mods added; a cycle
     stops. rule: a MOD_BUILD step (the story mod's maps) is not added: build.sh made it before (derive build --recipe
-    names it with the rest)."""
+    names it with the rest). A step also comes after the steps of its WAITS that are among mods (waits())."""
     by = {m.NAME: m for m in mods}
     done, out, busy = set(), [], set()
 
@@ -20,6 +27,9 @@ def order(mods):
                     continue
                 by[a] = x
             visit(by[a])
+        for a in waits(m):
+            if a in by:
+                visit(by[a])
         busy.discard(m.NAME); done.add(m.NAME); out.append(m)
 
     for m in list(mods):
