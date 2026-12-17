@@ -20,7 +20,10 @@ story (.) into story-maps/<disc path> (they go on the disc: the plan step routes
 (base) into base/story-maps/ (the storycopies and signs steps read them): map_files(ctx, v) lists either.
 
 Units: each pass is one (units(ctx): its command line, folder, what it reads), set-bgm and the with-new-screens copy
-included. derive build --jobs N runs independent passes side by side in N processes (runner.run_units;
+included. Before them prepare lowers the views of story/base once for all of them (view_units: one run per kind of pass
+and target, into derived/story-views, $DWS_BASE_VIEWS of the passes; finish removes it): every pass lowered them itself,
+the same text in all 44. A pass reads a file only when it was lowered for the state the pass is in (tools/dws/py/lower.py
+_views_key), else lowers them itself, so the bytes do not depend on prepare having run. derive build --jobs N runs independent passes side by side in N processes (runner.run_units;
 one process, in order, is the reference, and always so with --strict or --record). Every pass
 but the first lowers the mods' .py files into a folder of its own (DWS_LOWERED, build/py-lowered-passes/), as two passes
 writing build/py-lowered at once could read each other's half-written files; the first keeps build/py-lowered (the
@@ -237,7 +240,58 @@ def pass_name(lang, v):
     return f'{lang} {v or "."}'
 
 
-def run_pass(root, d, argv, lowered, scrn, archive=None, facts=None, later=False):
+VIEWS = 'derived/story-views'
+
+
+def pass_env(facts=None):
+    """The environment of a story-build run of the step (CLEAR removed)."""
+    env = {k: None for k in CLEAR}
+    env['DW_EXE_FACTS'] = facts
+    return env
+
+
+def run_views(root, folder, argv, target, facts=None):
+    """One producer of the shared base views (a unit of prepare): the story/base views lowered for target as the passes
+    of this command line lower them, into folder (dws.py story-build --write-base-views: lower.write_views)."""
+    argv = argv + ['--write-base-views', folder, '--views-target', target]
+    r = runner.run_script('tools/dws.py', argv, env=pass_env(facts), check=False)
+    if r.code:
+        raise runner.StepError(f'$ tools/dws.py {" ".join(argv)}\nexit {r.code}\n{r.out[-3000:]}')
+    return r.out
+
+
+def view_units(ctx):
+    """prepare's units: one per kind of pass (the mods' and, with EXTENDED STORY, the original story's) and target its
+    passes lower the views for (basebuild: 'original' for the text keys; the base's, 'original' with TEXT=us, else the
+    executable's), each with the command line of the first pass that asks for it; side by side."""
+    s = Settings(ctx)
+    facts = ctx.path('derived/exe-facts.json') if os.path.isfile(ctx.path('derived/exe-facts.json')) else None
+    out, seen = [], set()
+    for lang, root, text, story_lang, zones, pack in s.langs(ctx):
+        for v in s.variants(text, ctx.facts):
+            argv = pass_argv(s, v, text, story_lang, zones, pack, ctx.locks_read_only)
+            exe = argv[argv.index('--exe') + 1] if '--exe' in argv else 'original'
+            for target in dict.fromkeys(('original', 'original' if text == 'us' else exe)):
+                kind = (v.startswith('base'), target, exe)
+                if kind in seen:
+                    continue
+                seen.add(kind)
+                out.append(runner.Unit(f'views {v or "."} {target}', run_views,
+                                       (ctx.root, ctx.path(VIEWS), argv, target, facts), pass_inputs(s, v, text), [VIEWS]))
+    return out
+
+
+def prepare(ctx):
+    """The story/base views lowered once for every pass (VIEWS, $DWS_BASE_VIEWS): a pass whose state is not the one
+    a file was lowered for (tools/dws/py/lower.py _views_key) lowers them itself, so the bytes never depend on it."""
+    if ctx.facts is not None:
+        executable_facts.save(ctx.facts, ctx.path('derived/exe-facts.json'))
+    if os.path.isdir(ctx.path(VIEWS)):
+        shutil.rmtree(ctx.path(VIEWS))
+    runner.run_units(ctx, view_units(ctx))
+
+
+def run_pass(root, d, argv, lowered, scrn, archive=None, facts=None, later=False, views=None):
     """One pass (a unit; in this process or a worker): dws.py story-build into folder d, its log in d/dws.log, the music
     set in its MAPHEAD (and the copy the screens step reads). -> its output; StepError if the story did not build.
     later: its heap check left in d/HEAP_LATER (none there: it placed no Digimon) for the storyheap step."""
@@ -245,11 +299,11 @@ def run_pass(root, d, argv, lowered, scrn, archive=None, facts=None, later=False
     side = os.path.join(d, HEAP_LATER)
     if os.path.exists(side):              # (an earlier build's)
         os.remove(side)
-    env = {k: None for k in CLEAR}
+    env = pass_env(facts)
     env['DWS_LOWERED'] = lowered
     env['DW_MODEL_ARCHIVE'] = None if later else archive
     env['DW_HEAP_LATER'] = side if later else None
-    env['DW_EXE_FACTS'] = facts
+    env['DWS_BASE_VIEWS'] = views
     r = runner.run_script('tools/dws.py', argv + ['-o', os.path.join(d, 'DG.SCN')], env=env, check=False)
     with open(os.path.join(d, 'dws.log'), 'w') as f:
         f.write(r.out)
@@ -261,6 +315,14 @@ def run_pass(root, d, argv, lowered, scrn, archive=None, facts=None, later=False
         os.makedirs(os.path.join(d, 'with-new-screens'), exist_ok=True)
         shutil.copyfile(os.path.join(d, 'MAPHEAD.SCN'), os.path.join(d, 'with-new-screens', 'MAPHEAD.SCN'))
     return head + r.out
+
+
+def pass_inputs(s, v, text):
+    """What the pass in folder v reads."""
+    base = v.startswith('base')
+    return (['story/base', 'tools', 'extracted/SCN', 'extracted/MAP', 'content/screens', 'content/map-regions.json', 'content/species', 'content/tables/city-residents.json', 'content/tables/story-screens.json', 'text/us',
+             f'text/{text}'] + ([s.main] if s.main else []) + ([] if base else ['story/mods'] + s.extra) +
+            [f'step:maps ({p})' for p in s.screens] + ([] if base or not s.maps else [f'step:retouch ({s.maps})']))
 
 
 def units(ctx):
@@ -283,9 +345,7 @@ def units(ctx):
                                                       f'{os.path.basename(ctx.out)}-{lang}-{v.replace("/", "-") or "ext"}')
             first = False
             base = v.startswith('base')
-            inputs = (['story/base', 'tools', 'extracted/SCN', 'extracted/MAP', 'content/screens', 'content/map-regions.json', 'content/species', 'content/tables/city-residents.json', 'content/tables/story-screens.json', 'text/us',
-                       f'text/{text}'] + ([s.main] if s.main else []) + ([] if base else ['story/mods'] + s.extra) +
-                      [f'step:maps ({p})' for p in s.screens] + ([] if base or not s.maps else [f'step:retouch ({s.maps})']))
+            inputs = pass_inputs(s, v, text)
             outs = [os.path.relpath(os.path.join(d, f), ctx.out) for f in ('DG.SCN', 'MAPHEAD.SCN', 'dws.log', HEAP_LATER)]
             ordered = not base or s.main not in ('', DEV_SAVE)   # a custom main source can edit new maps even without mods
             # Read-only standard passes reconstruct from map preimages. Recording
@@ -294,7 +354,7 @@ def units(ctx):
             out.append(runner.Unit(pass_name(lang, v), run_pass, (ctx.root, d, argv, lowered, s.scrn,
                         None if later else ctx.path('DIGI.DAT') if os.path.isfile(ctx.path('DIGI.DAT')) else None,
                         ctx.path('derived/exe-facts.json') if os.path.isfile(ctx.path('derived/exe-facts.json')) else None,
-                        later),
+                        later, ctx.path(VIEWS)),
                         inputs, outs, order_group='story maps and locks' if ordered else None,
                         record_snapshot=False,
                         # (a pass that only reads the locks starts each new map from its .orig, backend.keep_orig: what
@@ -304,6 +364,7 @@ def units(ctx):
 
 
 def build(ctx):
+    prepare(ctx)
     ctx.run_units(units(ctx))
     finish(ctx)
 
@@ -320,6 +381,8 @@ def finish(ctx):
         original = unit.name.split(' ', 1)[1].startswith('base') or s.mods == 'none'
         verify([path, os.path.join(os.path.dirname(path), 'MAPHEAD.SCN')], original=original)
     copy_maps(ctx, s)
+    if os.path.isdir(ctx.path(VIEWS)):    # (prepare's, for these passes only: a later pass alone lowers its own)
+        shutil.rmtree(ctx.path(VIEWS))
     if s.lang_on:
         with open(ctx.path('lang-es-story.log'), 'w') as f:
             f.write(''.join(open(os.path.join(ctx.out, u.outputs[2])).read() for u in units(ctx) if u.name.startswith('es ')))
