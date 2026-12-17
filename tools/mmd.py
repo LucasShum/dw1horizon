@@ -345,6 +345,11 @@ class Anim:
 
     @classmethod
     def parse(cls, d, start, end, nbones):
+        return cls._parse(d, start, end, nbones)[0]
+
+    @classmethod
+    def _parse(cls, d, start, end, nbones):
+        """(animation, the offset after the last byte it read: past `end` when a wrong bone count read beyond it)."""
         a = cls()
         w0 = _U16(d, start)[0]
         a.frame_count, a.has_scale = w0 & 0x7FFF, bool(w0 & 0x8000)
@@ -388,7 +393,7 @@ class Anim:
                 raise ValueError(f'unknown animation opcode {w:#06x} at {p:#x}')
             instrs.append(ins)
         a.tail = bytes(d[p:end])
-        return a
+        return a, p
 
     def build(self):
         out = bytearray(struct.pack('<H', self.frame_count | (0x8000 if self.has_scale else 0)))
@@ -423,6 +428,74 @@ class Anim:
         return bytes(out) + self.tail
 
 
+# Animations this process has parsed: (bone count, the animation's bytes) -> what they build back to (None until asked).
+# A model is parsed again and again by the passes that make it (each changes a few slots), and many models share clips:
+# bytes parsed before parse the same, so they make an _UnreadAnim, parsed only when a field is read or set, and built
+# from those bytes' known rebuild while nobody touched it. (Least recently used out past _PARSED_LIMIT bytes.)
+_PARSED = None
+_PARSED_SIZE = [0]
+_PARSED_LIMIT = 48 << 20
+
+
+def _parse_anim(d, start, end, nbones):
+    """Anim.parse(d, start, end, nbones), or the same animation unread when this process parsed these bytes before. The
+    first parse of any bytes is the real one, so bytes that do not parse raise where they always did; an animation that
+    read beyond its end (a wrong bone count) depends on more than its bytes and is never remembered."""
+    global _PARSED
+    if _PARSED is None:
+        import collections
+        _PARSED = collections.OrderedDict()
+    key = (nbones, bytes(d[start:end]))
+    if key in _PARSED:
+        _PARSED.move_to_end(key)
+        return _UnreadAnim(key)
+    a, p = Anim._parse(d, start, end, nbones)
+    if p <= end:
+        _PARSED[key] = None
+        _PARSED_SIZE[0] += len(key[1])
+        while _PARSED_SIZE[0] > _PARSED_LIMIT and len(_PARSED) > 1:
+            k, v = _PARSED.popitem(last=False)
+            _PARSED_SIZE[0] -= len(k[1]) + (len(v) if v is not None else 0)
+    return a
+
+
+class _UnreadAnim(Anim):
+    """An Anim whose bytes (key: bone count, bytes) this process parsed before: they are parsed when a field is first
+    read or set, and until then build() gives what those bytes build back to (the same as parsing and building them)."""
+    _FIELDS = frozenset(('frame_count', 'has_scale', 'pose', 'instrs', 'tail'))
+
+    def __init__(self, key):
+        object.__setattr__(self, '_key', key)
+
+    def _read(self):
+        nbones, raw = self.__dict__.pop('_key')
+        a, _ = Anim._parse(raw, 0, len(raw), nbones)
+        self.__dict__.update(a.__dict__)
+
+    def __getattr__(self, name):
+        if name in _UnreadAnim._FIELDS and '_key' in self.__dict__:
+            self._read()
+            return self.__dict__[name]
+        raise AttributeError(name)
+
+    def __setattr__(self, name, value):
+        if '_key' in self.__dict__:
+            self._read()
+        object.__setattr__(self, name, value)
+
+    def build(self):
+        key = self.__dict__.get('_key')
+        if key is None:
+            return Anim.build(self)
+        built = _PARSED.get(key) if _PARSED is not None else None
+        if built is None:
+            built = Anim._parse(key[1], 0, len(key[1]), key[0])[0].build()
+            if _PARSED is not None and key in _PARSED:
+                _PARSED[key] = built
+                _PARSED_SIZE[0] += len(built)
+        return built
+
+
 class AnimSection:
     """Table of u32 (offsets relative to the table itself, 0 = absent) + animations.
     The table size is not stored: it is min(non-zero offsets)/4."""
@@ -453,7 +526,7 @@ class AnimSection:
         for k, o in enumerate(uniq):
             idx[o] = k
             if nbones is not None:
-                s.anims.append(Anim.parse(d, start + o, start + bounds[k + 1], nbones))
+                s.anims.append(_parse_anim(d, start + o, start + bounds[k + 1], nbones))
         s.table = [idx[o] if o else None for o in offs]
         s.offsets = uniq
         return s
