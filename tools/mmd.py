@@ -607,6 +607,25 @@ def rot_scale_matrix(v):
     return [[R[i][j] * v[j] / 4096 for j in range(3)] for i in range(3)]
 
 
+def _tick_momentum(P, M, nb):
+    """tickMomentum: every bone's channels move by their momentum (bone 0's translation is the root motion, not here)."""
+    for b in range(nb):
+        Mb, Pb = M[b], P[b]
+        for j in range(9):
+            m = Mb[j]
+            if m[0] == 0 and m[1] == 0:
+                continue
+            if b == 0 and j >= 6:
+                break
+            v = Pb[j] + m[0]
+            if m[1]:
+                m[3] -= m[1]
+                if m[3] <= 0:
+                    m[3] += m[2]
+                    v += m[4]
+            Pb[j] = s16(v) if 3 <= j < 6 else v
+
+
 class AnimPlayer:
     """tickAnimation (anim.c:276-357) tick by tick, integer-exact: momentum with its
     remainder counters (animReadMomentumInstruction/animApplyMomentum), rotations stored
@@ -652,21 +671,7 @@ class AnimPlayer:
         self.ticks += 1
         sample = self.ticks - 1
         P, M = self.pose, self.mom
-        for b in range(self.nb):                                    # tickMomentum
-            Mb, Pb = M[b], P[b]
-            for j in range(9):
-                m = Mb[j]
-                if m[0] == 0 and m[1] == 0:
-                    continue
-                if b == 0 and j >= 6:
-                    break
-                v = Pb[j] + m[0]
-                if m[1]:
-                    m[3] -= m[1]
-                    if m[3] <= 0:
-                        m[3] += m[2]
-                        v += m[4]
-                Pb[j] = s16(v) if 3 <= j < 6 else v
+        _tick_momentum(P, M, self.nb)
         base = []                                                   # applyRootMomentum
         for i in range(3):
             m = M[0][6 + i]
@@ -1717,25 +1722,18 @@ def _bone_keys(chans, Vs, forced, tol):
     return joint if sep is None or cost(joint) <= cost(sep) else sep
 
 
-def find_repeats(samples, events=(), before=None, max_period=512, max_loops=4):
-    """Finite loops hidden in a sampled animation: runs where the per-tick motion (every
-    channel of every bone) and the sounds/texture moves repeat with period p, R ≥ 2 times.
-    Returns [(s, p, R)]: the body is samples s+1..s+p, repeated up to sample s+R·p. Loops do
-    not touch each other and end before `before` (the infinite loop's start): the engine has
-    a single loop register and a loop start must be pending at the start of a tick."""
-    n = len(samples) - 1
+def _motion_ids(samples, n):
+    """[None] + per tick 1..n an id of its motion (every channel's change since the sample before), equal motions one id"""
     ids, D = {}, [None]
     for i in range(1, n + 1):
         k = tuple(x - y for b0, b1 in zip(samples[i], samples[i - 1]) for x, y in zip(b0, b1))
         D.append(ids.setdefault(k, len(ids)))
-    evs = {}
-    for s, kind, c in events:
-        evs.setdefault(s, []).append((kind, repr(sorted(c.items()))))
-    E = [tuple(sorted(evs.get(i, []))) for i in range(n + 1)]
-    # Intern motion/event pairs once; map compares integer IDs in C.
+    return D
+
+
+def _repeat_runs(timeline, n, max_period):
+    """(p, start, length) of every run of at least p ticks where the timeline equals itself p ticks later"""
     from operator import eq
-    pairs = {}
-    timeline = [pairs.setdefault((d, e), len(pairs)) for d, e in zip(D[1:], E[:-1])]
     runs = []
     for p in range(1, min(max_period, n // 2) + 1):
         spans, start = [], None
@@ -1749,6 +1747,36 @@ def find_repeats(samples, events=(), before=None, max_period=512, max_loops=4):
         if start is not None:
             spans.append((start, n - p))
         runs.extend((p, a, b - a) for a, b in spans if b - a >= p)
+    return runs
+
+
+def _moving(samples, b, n):
+    """The channels of bone b that change over samples 0..n, and each one's values"""
+    chans, Vs = [], []
+    for j in range(9):
+        V = [samples[i][b][j] for i in range(n + 1)]
+        if any(x != V[0] for x in V):
+            chans.append(j)
+            Vs.append(V)
+    return chans, Vs
+
+
+def find_repeats(samples, events=(), before=None, max_period=512, max_loops=4):
+    """Finite loops hidden in a sampled animation: runs where the per-tick motion (every
+    channel of every bone) and the sounds/texture moves repeat with period p, R ≥ 2 times.
+    Returns [(s, p, R)]: the body is samples s+1..s+p, repeated up to sample s+R·p. Loops do
+    not touch each other and end before `before` (the infinite loop's start): the engine has
+    a single loop register and a loop start must be pending at the start of a tick."""
+    n = len(samples) - 1
+    D = _motion_ids(samples, n)
+    evs = {}
+    for s, kind, c in events:
+        evs.setdefault(s, []).append((kind, repr(sorted(c.items()))))
+    E = [tuple(sorted(evs.get(i, []))) for i in range(n + 1)]
+    # Intern motion/event pairs once; map compares integer IDs in C.
+    pairs = {}
+    timeline = [pairs.setdefault((d, e), len(pairs)) for d, e in zip(D[1:], E[:-1])]
+    runs = _repeat_runs(timeline, n, max_period)
     end = n if before is None else before - 1
     loops = []
     while len(loops) < max_loops:
@@ -1848,12 +1876,7 @@ def _encode(samples, nb, loop_sample, events, tol, loops):
     for s, p, R in loops:
         forced |= {s, s + p}
     for b in range(nb):
-        chans, Vs = [], []
-        for j in range(9):
-            V = [samples[i][b][j] for i in range(n + 1)]
-            if any(x != V[0] for x in V):
-                chans.append(j)
-                Vs.append(V)
+        chans, Vs = _moving(samples, b, n)
         if not chans:
             continue
         for (s, div), vals in _bone_keys(chans, Vs, forced, tol.get(b, tol.get(None, 0)) if isinstance(tol, dict) else tol).items():
@@ -2456,7 +2479,7 @@ def cmd_preview(a):
 def _use_native():
     """With the C module dwnative present (tools/native/build.py), the hottest functions above run in C with the same
     bits; the Python ones stay as the fallback it calls for anything it does not handle."""
-    global rot_matrix, mat_mul, matrix_euler, fit_segments
+    global rot_matrix, mat_mul, matrix_euler, fit_segments, bone_matrices, _tick_momentum, _motion_ids, _repeat_runs, _moving
     try:
         from derive import crmath
     except ImportError:
@@ -2482,6 +2505,26 @@ def _use_native():
     def build(self):
         return c_build(self)
     Anim._parse, Anim.build = classmethod(_parse), build
+
+    c_bm, py_bm, c_tm, py_tm = n.bone_matrices, bone_matrices, n.tick_momentum, _tick_momentum
+
+    def bone_matrices(m, pose):
+        r = c_bm(exe().skeleton[m.type], pose)
+        return py_bm(m, pose) if r is None else r
+
+    def _tick_momentum(P, M, nb):
+        if c_tm(P, M, nb) is NotImplemented:
+            py_tm(P, M, nb)
+    bone_matrices.__doc__, _tick_momentum.__doc__ = py_bm.__doc__, py_tm.__doc__
+
+    def wrap(c, py):
+        def f(*args):
+            r = c(*args)
+            return py(*args) if r is None else r
+        f.__name__, f.__doc__ = py.__name__, py.__doc__
+        return f
+    _motion_ids, _repeat_runs, _moving = (wrap(n.motion_ids, _motion_ids), wrap(n.repeat_runs, _repeat_runs),
+                                          wrap(n.moving, _moving))
 
 
 _use_native()

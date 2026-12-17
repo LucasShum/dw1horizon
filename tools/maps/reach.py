@@ -88,6 +88,27 @@ def _flood(blk, boxes, entity_blocked, q, seen, r, step):
             seen_add(n); push(n)
 
 
+def _use_native():
+    """With the C module dwnative present (tools/native/build.py), _flood runs in C on a footprint set: the same points
+    join seen in the same order. Anything else (a footprint test, other types) stays with the Python one."""
+    global _flood
+    try:
+        from derive import crmath
+    except ImportError:
+        return
+    n = crmath.native()
+    if n is None:
+        return
+    c_flood, py_flood = n.flood, _flood
+
+    def _flood(blk, boxes, entity_blocked, q, seen, r, step):
+        if boxes is None or c_flood(blk, boxes, q, seen, r, step) is NotImplemented:
+            py_flood(blk, boxes, entity_blocked, q, seen, r, step)
+    _flood.__doc__ = py_flood.__doc__
+
+
+_use_native()
+
 def reach(m, starts=None, r=100, step=10, *, seed_policy="used_free_arrivals", footprints=()):
     """Flood with explicit author or walking seed behavior.
 

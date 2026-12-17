@@ -292,7 +292,11 @@ def replay(model, nb, index, slot, carrier):
 
 def bone_lows(model, verts, pose):
     """{bone: the lowest y of its piece} in a pose."""
-    mats = mmd.bone_matrices(model, pose)
+    return _lows(mmd.bone_matrices(model, pose), verts)
+
+
+def _lows(mats, verts):
+    """{bone: the largest y of its vertices} under the bone matrices"""
     out = {}
     for b, vs in verts.items():
         M = mats[b][1]
@@ -764,3 +768,28 @@ def build(data, skeleton):
     if previous and 'generated_skeleton' in previous:
         proof['generated_skeleton'] = previous['generated_skeleton']
     return result, proof
+
+
+def _use_native():
+    """With the C module dwnative present (tools/native/build.py), the lowest vertex of each bone is found in C for
+    plain ints and floats: the same values; anything else stays here."""
+    global _lows
+    try:
+        from derive import crmath
+    except ImportError:
+        try:
+            from tools.derive import crmath
+        except ImportError:
+            return
+    n = crmath.native()
+    if n is None:
+        return
+    c_lows, py_lows = n.lows, _lows
+
+    def _lows(mats, verts):
+        r = c_lows(mats, verts)
+        return py_lows(mats, verts) if r is None else r
+    _lows.__doc__ = py_lows.__doc__
+
+
+_use_native()
