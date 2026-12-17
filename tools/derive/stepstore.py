@@ -15,6 +15,7 @@ as that step left them, which is what the release's checksums of the step are (t
 step_tables).
 """
 import hashlib
+import json
 import os
 import tempfile
 
@@ -55,6 +56,16 @@ def hashes(out, outputs):
         elif os.path.isfile(p):
             res[key] = sha1(p)
     return res
+
+
+def worth_keeping(a, name, hashes):
+    """Whether a step's files go into the --keep store: always without --reuse; with it (the patcher's), only when
+    they are the files the release names for the step (a step whose files name this build's folders never are: kept,
+    it could not be used, and plan's alone are 400 MB)."""
+    if not getattr(a, 'reuse', None):
+        return True
+    with open(a.reuse) as f:
+        return json.load(f).get(name) == hashes
 
 
 def object_path(store, sha):

@@ -159,6 +159,17 @@ class Store(unittest.TestCase):
         with self.assertRaises(SystemExit):
             S.reuse(self.ctx(), mods, {'a': h}, self.store)
 
+    def test_worth_keeping_only_the_release_files(self):
+        a = types.SimpleNamespace(reuse=None)
+        self.assertTrue(S.worth_keeping(a, 'a', {'x': '1'}))
+        t = os.path.join(self.tmp.name, 'table.json')
+        with open(t, 'w') as f:
+            f.write('{"a": {"x": "1"}}')
+        a.reuse = t
+        self.assertTrue(S.worth_keeping(a, 'a', {'x': '1'}))
+        self.assertFalse(S.worth_keeping(a, 'a', {'x': '2'}))
+        self.assertFalse(S.worth_keeping(a, 'b', {'x': '1'}))
+
     def test_source_readers_are_the_variant_reuse_ones(self):
         self.assertEqual(set(S.SOURCE_READERS), set(variantreuse.SOURCE_STEPS))
         steps = os.path.join(ROOT, 'tools', 'derive', 'steps')

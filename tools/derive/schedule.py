@@ -76,7 +76,7 @@ def step(a, ctx, mod, usa=(), record_cached=False):
         # copied into the store for a later run to reuse; a store that cannot take them costs that reuse, not the build)
         from . import stepstore
         hashed = stepstore.hashes(ctx.out, [rel for rel, _ in outputs])
-        if getattr(a, 'keep', None):
+        if getattr(a, 'keep', None) and stepstore.worth_keeping(a, mod.NAME, hashed):
             try:
                 stepstore.keep(a.keep, ctx.out, hashed)
             except OSError as err:
