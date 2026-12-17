@@ -68,7 +68,7 @@ class DiscPlanning(unittest.TestCase):
             safe.write_bytes(b'recompressed')
             disc = 'CHDAT/MMD3/INSE.MMD'
             (root/'derived/disc.txt').write_text(f'--file\t{disc}={safe}\n')
-            ctx = SimpleNamespace(out=td, path=lambda *p: str(root.joinpath(*p)))
+            ctx = SimpleNamespace(out=td, root=td, path=lambda *p: str(root.joinpath(*p)))
             with patch.object(steps, 'OWNED', ['models', 'plan']):
                 m = manifest.load(td)
                 manifest.record(m, td, models, models.outputs(ctx), 0, None)

@@ -30,6 +30,7 @@ import json
 import os
 import shutil
 
+from .. import paths
 from . import balance as BAL
 from . import storycopies as SC
 from . import story as ST
@@ -247,7 +248,7 @@ def make(ctx):
         except (newfiles.PlanError, screens.ScreenError) as e:
             raise SystemExit(f'newfiles.py: {e}')
     with open(O('newfiles.txt'), 'w') as fh:   # (the bash's newfiles.txt)
-        fh.write(''.join(f'{o}\t{d}={x}\n' for o, d, x in disc) + 'NEW_FILES\t' + ' '.join(new) + '\n')
+        fh.write(''.join(f'{o}\t{d}={paths.portable(ctx.root, x)}\n' for o, d, x in disc) + 'NEW_FILES\t' + ' '.join(new) + '\n')
     if s.lang_on and not f.get('makefile_lang_files'):
         raise SystemExit('LANGS needs an executable with the language patch (LANG_FILES): the tree has none')
     if new and not f.get('makefile_new_files'):
@@ -274,8 +275,8 @@ def final(disc):
 def build(ctx):
     P, disc, new, authored = make(ctx)
     pmm = open(ctx.path('derived', 'species.env')).read().strip().split('=', 1)[1]
-    with open(ctx.path('derived', 'disc.txt'), 'w') as fh:
-        fh.write(''.join(f'{o}\t{d}={x}\n' for o, d, x in disc))
+    with open(ctx.path('derived', 'disc.txt'), 'w') as fh:     # (the files by paths.portable: from the tree's root)
+        fh.write(''.join(f'{o}\t{d}={paths.portable(ctx.root, x)}\n' for o, d, x in disc))
     env = dict(PARTNER_MMD_MAX=pmm, NEW_FILES=' '.join(new), LANG_FILES=' '.join(P.lang_files),
                LANG_OVL=' '.join(P.lang_ovl))
     with open(ctx.path('derived', 'plan.env'), 'w') as fh:
@@ -347,7 +348,7 @@ def outputs(ctx):
     out = []
     for d, x in final([l.split('\t', 1)[:1] + l.split('\t', 1)[1].split('=', 1) for l in lines(p)]).items():
         if d not in claimed and d not in plan.get('authored', ()):
-            out.append((os.path.relpath(x, ctx.out), d))
+            out.append((os.path.relpath(paths.local(ctx.root, x), ctx.out), d))
     from tools import chinese as zh
     for zl in CHINESE_VARIANTS:
         overlays = {target for spec in plan.get(zh.plan_key(zl, 'OVL'), []) for _, target in [spec.split(':')]}
