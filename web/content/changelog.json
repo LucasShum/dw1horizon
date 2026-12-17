@@ -3,7 +3,7 @@
   "versions": [
     {
       "version": "0.0.14",
-      "date": "2026-12-16",
+      "date": "2026-12-17",
       "en": {
         "new": [
           "Horizon Play for iPhone and iPad: a ready-made app with the game inside, to install with AltStore or SideStore. The web patcher has a new iPhone button.",
@@ -18,7 +18,8 @@
           "The patcher shows live, item-by-item progress while it builds, so a slow computer can be told from a stuck one.",
           "When a Digimon evolves in the wild, the new form now loads ahead in pieces, so the evolution no longer stalls waiting for the disc.",
           "Musyamon, Armageddemon, WarGrowlmon, Flymon and Crabmon play their own technique animations.",
-          "The Hard Clear medal is retired: no medal asks for a difficulty any more."
+          "The Hard Clear medal is retired: no medal asks for a difficulty any more.",
+          "Patching your disc is faster: the build repeats much less work."
         ],
         "fixed": [
           "Spanish with the CLASSIC font no longer hangs in File City: changing screen on the city's top map froze the game.",
@@ -54,7 +55,8 @@
           "El parcheador muestra el progreso en vivo, elemento a elemento, mientras construye, para distinguir un ordenador lento de uno atascado.",
           "Cuando un Digimon evoluciona en libertad, la nueva forma se carga por adelantado en trozos, así que la evolución ya no se detiene esperando al disco.",
           "Musyamon, Armageddemon, WarGrowlmon, Flymon y Crabmon usan animaciones de técnica propias.",
-          "La medalla Hard Clear se retira: ninguna medalla pide ya una dificultad."
+          "La medalla Hard Clear se retira: ninguna medalla pide ya una dificultad.",
+          "Parchear tu disco es más rápido: la construcción repite mucho menos trabajo."
         ],
         "fixed": [
           "El juego en español con la fuente CLASSIC ya no se cuelga en File City: cambiar de pantalla en el mapa superior de la ciudad lo congelaba.",
@@ -90,7 +92,8 @@
           "O patcher mostra o progresso em tempo real, item por item, enquanto constrói, para distinguir um computador lento de um travado.",
           "Quando um Digimon evolui na natureza, a nova forma agora carrega antecipadamente em partes, então a evolução não trava mais esperando o disco.",
           "Musyamon, Armageddemon, WarGrowlmon, Flymon e Crabmon usam animações de técnica próprias.",
-          "A medalha Hard Clear foi aposentada: nenhuma medalha pede mais uma dificuldade."
+          "A medalha Hard Clear foi aposentada: nenhuma medalha pede mais uma dificuldade.",
+          "Aplicar o patch no seu disco ficou mais rápido: a construção repete muito menos trabalho."
         ],
         "fixed": [
           "O jogo em espanhol com a fonte CLASSIC não trava mais em File City: mudar de tela no mapa superior da cidade congelava o jogo.",
@@ -126,7 +129,8 @@
           "Le patcher affiche sa progression en direct, élément par élément, pendant la construction, pour distinguer un ordinateur lent d'un ordinateur bloqué.",
           "Quand un Digimon évolue à l'état sauvage, la nouvelle forme se charge désormais à l'avance par morceaux : l'évolution n'attend plus le disque.",
           "Musyamon, Armageddemon, WarGrowlmon, Flymon et Crabmon jouent leurs propres animations de technique.",
-          "La médaille Hard Clear est retirée : plus aucune médaille ne demande une difficulté."
+          "La médaille Hard Clear est retirée : plus aucune médaille ne demande une difficulté.",
+          "Le patch de votre disque est plus rapide : la construction répète beaucoup moins de travail."
         ],
         "fixed": [
           "Le jeu en espagnol avec la police CLASSIC ne plante plus à File City : changer d'écran sur la carte haute de la ville figeait le jeu.",
@@ -162,7 +166,8 @@
           "Der Patcher zeigt beim Bauen den Fortschritt live, Element für Element, damit man einen langsamen von einem hängenden Rechner unterscheiden kann.",
           "Entwickelt sich ein wildes Digimon, wird die neue Form jetzt vorab in Teilen geladen, sodass die Entwicklung nicht mehr auf die Disc wartet.",
           "Musyamon, Armageddemon, WarGrowlmon, Flymon und Crabmon spielen eigene Techniken-Animationen ab.",
-          "Die Medaille Hard Clear entfällt: keine Medaille verlangt mehr einen Schwierigkeitsgrad."
+          "Die Medaille Hard Clear entfällt: keine Medaille verlangt mehr einen Schwierigkeitsgrad.",
+          "Das Patchen deiner Disc geht schneller: Der Bau wiederholt deutlich weniger Arbeit."
         ],
         "fixed": [
           "Spanisch mit der CLASSIC-Schrift hängt in File City nicht mehr: Ein Bildschirmwechsel auf der oberen Karte der Stadt fror das Spiel ein.",
@@ -198,7 +203,8 @@
           "Il patcher mostra l'avanzamento in tempo reale, elemento per elemento, durante la costruzione, così si distingue un computer lento da uno bloccato.",
           "Quando un Digimon evolve allo stato selvatico, la nuova forma ora si carica in anticipo a pezzi, quindi l'evoluzione non resta più in attesa del disco.",
           "Musyamon, Armageddemon, WarGrowlmon, Flymon e Crabmon usano animazioni di tecnica proprie.",
-          "La medaglia Hard Clear è stata ritirata: nessuna medaglia richiede più una difficoltà."
+          "La medaglia Hard Clear è stata ritirata: nessuna medaglia richiede più una difficoltà.",
+          "Applicare la patch al disco è più veloce: la costruzione ripete molto meno lavoro."
         ],
         "fixed": [
           "Il gioco in spagnolo con il font CLASSIC non si blocca più a File City: cambiare schermata sulla mappa alta della città bloccava il gioco.",
@@ -234,7 +240,8 @@
           "パッチャーはビルド中にアイテムごとの進行状況をリアルタイムで表示し、遅いだけなのか止まっているのかが分かります。",
           "野生のデジモンが進化するとき、新しい姿を先に少しずつ読み込むようになり、進化がディスク待ちで止まらなくなりました。",
           "ムシャモン、アーマゲモン、ウォーグレイモン、フライモン、カニモンが専用の必殺技アニメーションを使います。",
-          "ハードクリアのメダルを廃止しました。難易度を条件にするメダルはありません。"
+          "ハードクリアのメダルを廃止しました。難易度を条件にするメダルはありません。",
+          "ディスクのパッチ適用が速くなりました。ビルドの重複作業が大きく減っています。"
         ],
         "fixed": [
           "スペイン語＋CLASSICフォントでFile Cityが固まる問題を修正：街の上のマップで画面を切り替えるとゲームが止まっていました。",
@@ -270,7 +277,8 @@
           "El parxejador mostra el progrés en directe, element per element, mentre construeix, per distingir un ordinador lent d'un d'encallat.",
           "Quan un Digimon evoluciona en llibertat, la nova forma es carrega per avançat en trossos, així que l'evolució ja no s'atura esperant el disc.",
           "Musyamon, Armageddemon, WarGrowlmon, Flymon i Crabmon fan servir animacions de tècnica pròpies.",
-          "La medalla Hard Clear es retira: cap medalla demana ja una dificultat."
+          "La medalla Hard Clear es retira: cap medalla demana ja una dificultat.",
+          "Parxejar el teu disc és més ràpid: la construcció repeteix molta menys feina."
         ],
         "fixed": [
           "El joc en espanyol amb la font CLASSIC ja no es penja a File City: canviar de pantalla al mapa superior de la ciutat el congelava.",
@@ -306,7 +314,8 @@
           "补丁程序在构建时逐项实时显示进度，让你能分辨电脑是慢还是卡住了。",
           "野生数码兽进化时，新形态现在会分段提前加载，进化不再停下来等光盘。",
           "武者兽、末日兽、战斗暴龙兽、飞蜂兽和蟹兽使用各自专属的招式动画。",
-          "通关困难勋章已取消：不再有勋章要求特定难度。"
+          "通关困难勋章已取消：不再有勋章要求特定难度。",
+          "为光盘打补丁更快了：构建中重复的工作大幅减少。"
         ],
         "fixed": [
           "西班牙语配 CLASSIC 字体时，File City 不再卡死：在城市上方地图切换画面曾会让游戏冻结。",
@@ -342,7 +351,8 @@
           "Patcher menampilkan kemajuan langsung, item demi item, saat membangun, sehingga komputer yang lambat bisa dibedakan dari yang macet.",
           "Saat Digimon liar berevolusi, bentuk barunya kini dimuat lebih dulu secara bertahap, sehingga evolusi tidak lagi tersendat menunggu cakram.",
           "Musyamon, Armageddemon, WarGrowlmon, Flymon, dan Crabmon memakai animasi teknik mereka sendiri.",
-          "Medali Hard Clear dihentikan: tidak ada lagi medali yang meminta tingkat kesulitan."
+          "Medali Hard Clear dihentikan: tidak ada lagi medali yang meminta tingkat kesulitan.",
+          "Mem-patch cakramu lebih cepat: proses build jauh lebih sedikit mengulang pekerjaan."
         ],
         "fixed": [
           "Gim berbahasa Spanyol dengan font CLASSIC tidak lagi macet di File City: berpindah layar di peta atas kota membuat gim membeku.",
