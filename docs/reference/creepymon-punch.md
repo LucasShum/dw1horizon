@@ -30,3 +30,15 @@ that moves out of the segment during the windup can still evade the attack.
 The final archive/disc validation and reviewed videos are recorded in the
 worktree's uncommitted report. The source row is in
 [the species record](../../content/species/312-creepymon.json).
+
+## Raijinmon
+
+Raijinmon (333) borrows Andromon's effects type, whose Megaton Punch starts at
+the hand (bone 7 + (190, 0, 0)). The native binding moved that row onto bone
+10, which the source game's slot 56 clip swings over and behind the head on
+effect ticks 11-14: the endpoint was 20-124 units behind the body and about
+600 units up, so the line test never reached a target in front of it (a
+40-second enemy fixture on v0.0.13: six casts, no contact, no damage). An exact
+row for that offset now puts the point at the entity, [0, 0, -160, -380], ahead
+of the `any` row, which Power Crane (bone 7 + (220, 0, 0)) still uses. The
+clip itself is unchanged.
