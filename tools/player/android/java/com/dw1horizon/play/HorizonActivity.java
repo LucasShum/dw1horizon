@@ -32,9 +32,9 @@ public class HorizonActivity extends SDLActivity {
         return new String[] {"SDL2", "main"};
     }
 
-    // The screen's orientation: SDL asks FULL_USER for a resizable window that allows landscape and portrait, and
-    // FULL_USER obeys the phone's rotation lock, so a phone with auto-rotate off stayed upright and the game could not
-    // be played sideways. With auto-rotate off the game is sideways (either way up, as before portrait play existed);
+    // The screen's orientation: the phone's window is full screen, not resizable, so SDL would fix the orientation
+    // from the screen's shape when the window is made: a game opened with the phone upright stayed upright for good
+    // (0.0.14), whatever the phone's auto-rotate. This replaces SDL's choice. With auto-rotate off the game is sideways (either way up, as before portrait play existed);
     // with it on, it follows how the phone is held (upright: the picture on top, the controls below).
     @Override
     public void setOrientationBis(int w, int h, boolean resizable, String hint) {
