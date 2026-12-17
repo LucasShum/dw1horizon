@@ -72,6 +72,30 @@ assert not any(n == 'PIL' or n.startswith('PIL.') for n in sys.modules)
                                     capture_output=True, text=True, env=env)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_title_step_pictures_without_site_packages(self):
+        # derive's title step (tools/derive/steps/title.py) draws our title pictures into the player's own TITLE256 and
+        # TITLE2 and makes the wide-mode strips: a TIM like each (a Press Start line of ink in rows 241-250) goes through it
+        import struct
+
+        def tim(h, clut, ink=()):
+            pix = bytearray([255]) * (320 * h)
+            for x, y in ink:
+                pix[y * 320 + x] = 0
+            return struct.pack('<II', 0x10, 9) + struct.pack('<IHHHH', 12 + 512, 0, 480, 256, 1) + \
+                struct.pack('<256H', *clut) + struct.pack('<IHHHH', 12 + len(pix), 768, 0, 160, h) + pix
+        clut = [(i * 37 + 1) & 0x7FFF for i in range(256)]
+        clut[0], clut[255] = 0x7FFF, 0x8000
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = Path(tmp) / 'extracted', Path(tmp) / 'out'
+            (src / 'ETCNA').mkdir(parents=True)
+            (src / 'ETCNA/TITLE256.TIM').write_bytes(tim(256, clut, [(x, y) for x in range(120) for y in range(241, 251) if (x + y) % 3]))
+            (src / 'ETCNA/TITLE2.TIM').write_bytes(tim(240, clut))
+            result = subprocess.run([sys.executable, '-I', '-S', str(ROOT / 'tools/title_stamp.py'), str(out), '--extracted', str(src)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            for name, size in (('TITLE256', 82464), ('TITLE2', 77344), ('TITLEW1', 54304), ('TITLEW2', 54304)):
+                self.assertEqual((out / f'ETCNA/{name}.TIM').stat().st_size, size, name)
+
     def test_vendor_runtime_does_not_need_or_copy_a_wheel(self):
         spec = importlib.util.spec_from_file_location('build_engine_test', ROOT / 'web/enginebuild/build_engine.py')
         module = importlib.util.module_from_spec(spec)

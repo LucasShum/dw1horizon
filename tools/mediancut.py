@@ -1,6 +1,6 @@
 """Pillow's MEDIANCUT quantizer (Image.quantize(colors, method=MEDIANCUT), kmeans 0) in plain Python, the same
-palette and indices: the localize step's tournament banners are quantized with it on the player's path, which has no
-Pillow (docs/derive.md).
+palette and indices: the localize step's tournament banners and the title step's pictures (tools/title_stamp.py) are
+quantized with it on the player's path, which has no Pillow (docs/derive.md).
 
     quantize(pixels, colors) -> (palette [(r, g, b)], indices)     pixels: [(r, g, b)] row-major
 
