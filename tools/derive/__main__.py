@@ -5,6 +5,7 @@
                                                             OUT/derived/exe-facts.json with --out)
   python3 -m tools.derive build --out DIR [--recipe NAME] [--facts FILE | --w TREE] [--steps a,b] [--only DISC_PATH ...]
                                 [--checks] [--strict] [--record] [--jobs N] [--write-locks]
+                                [--hashes | --keep DIR [--reuse FILE]]
         makes the steps derive owns (steps/__init__.py OWNED) into DIR at the paths build-full.sh used (DIR is its
         build/NAME), and DIR/derived/manifest.json (every derived file of the disc, the plan step's "plan").
         --recipe (recipes/NAME.json, recipe.py): a player's build: the recipe's environment, nothing of the machine's
@@ -19,7 +20,10 @@
         (DERIVE_STEPS=serial: one step at a time); one process is the reference, and strict mode and --record always
         run in one. --write-locks: a developer build
         (build-full.sh) appends a story's new saved names to its mod's save.lock; without it (the player's build, the
-        patcher) and always with --strict the locks are only read and a new name stops the build (steps/story.py)
+        patcher) and always with --strict the locks are only read and a new name stops the build (steps/story.py).
+        --hashes: each step's outputs' SHA-1 as the step left them (the manifest's steps' "sha1"); --keep DIR: those
+        files copied into DIR too, for the patcher to reuse on a later run; --reuse FILE ({step: {output: SHA-1}}, the
+        release's): the steps whose every file DIR has with those SHA-1 are put in place, not made (stepstore.py)
   python3 -m tools.derive units --out DIR [--recipe NAME] [--facts FILE | --w TREE] [--steps a,b] [--json]
         each step's units (what a worker runs: name, inputs, outputs), without making them; --json: one list
   python3 -m tools.derive unit --out DIR [--recipe NAME] [--facts FILE] --step NAME (--index N | --prepare | --finish | --build)
@@ -49,7 +53,7 @@ import time
 from . import facts as F
 from . import graph, manifest, recipe, runner, schedule
 from . import steps as S
-from . import crmath, pysum, progress
+from . import crmath, pysum, progress, stepstore
 
 ROOT = runner.ROOT
 # the interpreter's library, which the input recorder leaves out (Ctx.note_inputs); READ_ROOTS (schedule.py): the
@@ -175,7 +179,17 @@ def build(a, out=None, quiet=False):
     _recipe_env(a, out)
     ctx = Ctx(out, None, record=a.record, verbose=a.verbose, jobs=1 if a.strict else jobs,
               locks_read_only=bool(a.strict or not getattr(a, 'write_locks', False)))
-    if getattr(a, 'source_disc', None):
+    # --reuse (the patcher's, with --keep: stepstore.py): the steps whose files the store has as the release made them
+    # are put in place, not made; their steps known first, so the source discs are not read when nothing reads them
+    table = kept = None
+    if getattr(a, 'reuse', None):
+        if not getattr(a, 'keep', None):
+            raise SystemExit('derive: --reuse takes the files from the --keep folder: give both')
+        with open(a.reuse) as f:
+            table = json.load(f)
+        mods = _mods(a, ctx)
+        kept = stepstore.choose(mods, table, a.keep)
+    if getattr(a, 'source_disc', None) and not (kept and set(stepstore.SOURCE_READERS) <= set(kept)):
         from .importers.discs import extract_to
         with S.load('species').species_tools():
             names = {'dcb': 'Digimon Digital Card Battle', 'dw2': 'Digimon World 2', 'dw2003': 'Digimon World 2003'}
@@ -186,7 +200,8 @@ def build(a, out=None, quiet=False):
                     raise ValueError(f'unknown source game: {game}')
                 extract_to(game, image, ctx.path('source-games'))
     usa = needs_usa() if a.record else set()
-    mods = _mods(a, ctx)
+    if table is None:
+        mods = _mods(a, ctx)
     ctx.steps = [m.NAME for m in mods]
     ctx.facts = facts = _facts(a, out, need=any(getattr(m, 'FACTS', False) for m in mods))
     if a.strict:
@@ -201,6 +216,19 @@ def build(a, out=None, quiet=False):
         m['facts'] = facts
     total = time.perf_counter()
     record_cached = bool(a.record and os.environ.get('DW_RECORD_CACHE') and not a.strict)
+    reused = stepstore.reuse(ctx, mods, table, a.keep, kept) if kept else {}
+    for mod in mods:
+        # (the manifest's steps in build order whichever are kept: the steps made below replace their placeholders)
+        if mod.NAME in reused:
+            e, plan = reused[mod.NAME]
+            manifest.put(m, e)
+            if plan:
+                m['plan'] = plan[0]
+            if not quiet:
+                print(f'derive {mod.NAME} (kept): {len(e[2]["outputs"])} files, 0.00 s', flush=True)
+        elif reused:
+            manifest.put(m, (mod.NAME, {}, {'description': mod.DESCRIPTION, 'seconds': 0, 'outputs': []}))
+    mods = [mod for mod in mods if mod.NAME not in reused]
     if schedule.concurrent(a, ctx, mods):
         schedule.run(a, ctx, mods, m, quiet)
     else:
@@ -367,6 +395,11 @@ def main():
     b.add_argument('-v', '--verbose', action='store_true')
     b.add_argument('--jobs', type=int)
     b.add_argument('--write-locks', action='store_true')
+    b.add_argument('--hashes', action='store_true',
+                   help='each step\'s outputs\' SHA-1 as the step left them, in the manifest (stepstore.py)')
+    b.add_argument('--keep', metavar='DIR', help='--hashes, and each step\'s files copied into DIR for a later run')
+    b.add_argument('--reuse', metavar='FILE', help='{step: {output: SHA-1}} (the release\'s): a step whose files --keep '
+                   'has with those SHA-1 is put in place instead of made')
     x = sub.add_parser('sources', help='extract and check the source games, without building models')
     x.add_argument('--out', required=True)
     x.add_argument('--source-disc', action='append', required=True, metavar='GAME=IMAGE')

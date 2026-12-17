@@ -2,7 +2,9 @@
 
   {"format": 1,
    "files": {disc path: {"sha1", "size", "step", "file" (under out/), "origin": "derived"}},
-   "steps": {name: {"description", "seconds", "outputs": [file...], "inputs": [path...] (with --record)}},
+   "steps": {name: {"description", "seconds", "outputs": [file...], "inputs": [path...] (with --record),
+                    "sha1": {file: SHA-1} (with --hashes or --keep: every output as the step left it, stepstore.py),
+                    "kept": true (--reuse: put in place from the store, not made)}},
    "plan": {} (NEW_FILES, LANG_FILES, LANG_OVL, PARTNER_MMD_MAX, authored files),
    "facts": the exe facts the build read}
 A step's output with no disc path (an intermediate another step reads) is listed under its step only.
@@ -42,18 +44,22 @@ def record(m, out, mod, outputs, seconds, inputs=None):
     put(m, entry(out, mod, outputs, seconds, inputs))
 
 
-def entry(out, mod, outputs, seconds, inputs=None):
+def entry(out, mod, outputs, seconds, inputs=None, hashes=None):
     """One step's part of the manifest, its files hashed now (before a later step may edit one in place); put() adds it.
-    (derive build's concurrent steps hash each step as it ends and put the entries in build order: the same manifest.)"""
+    (derive build's concurrent steps hash each step as it ends and put the entries in build order: the same manifest.)
+    hashes (derive build --hashes, stepstore.hashes): every output's SHA-1, kept as the step's "sha1"."""
     files = {}
     for rel, disc in outputs:
         f = os.path.join(out, rel)
         if disc:
-            files[disc] = {'sha1': sha1(f), 'size': os.path.getsize(f), 'step': mod.NAME, 'file': rel,
+            known = (hashes or {}).get(rel.replace(os.sep, '/'))
+            files[disc] = {'sha1': known or sha1(f), 'size': os.path.getsize(f), 'step': mod.NAME, 'file': rel,
                            'origin': 'derived'}
     s = {'description': mod.DESCRIPTION, 'seconds': round(seconds, 2), 'outputs': [rel for rel, _ in outputs]}
     if inputs is not None:
         s['inputs'] = inputs
+    if hashes is not None:
+        s['sha1'] = hashes
     return mod.NAME, files, s
 
 

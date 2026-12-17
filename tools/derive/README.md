@@ -53,6 +53,17 @@ which `tools/patcher/variantreuse.py` reads from `AFTER`. Only the
 step's file needs its `AFTER` entry; an audit hook that logs each step's opens,
 listings and writes finds the missing ones.
 
+## Steps kept between runs
+
+`--hashes` puts each step's files' SHA-1, as the step left them, in the manifest
+(`steps.NAME.sha1`); `--keep DIR` also copies them into DIR, and `--reuse TABLE`
+(the release's `{step: {file: SHA-1}}`) puts back, instead of running, each step
+whose every file DIR has (`stepstore.py`; the patcher's use: docs/patcher.md,
+"Steps kept between runs"). A kept step's manifest entry has `"kept": true` and
+its log says so. A step that writes a file an earlier step made is run again
+whenever a step in its `AFTER` chain runs, so `AFTER` must name those too; a
+step's `outputs()` must list every file a later step reads.
+
 ## Facts, recipes and manifests
 
 `facts.py` reads the private pinned decomp tree's actual buffer sizes, symbols
