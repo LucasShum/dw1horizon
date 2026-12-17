@@ -279,7 +279,7 @@ def transfer(src, src_type, slot, tgt_type, tgt_rest, bone_map, hips=None, root_
                     D = scale_rot(m3mul(Ws[s], inverse_ref[s]), w)
                 Wt[b] = m3mul(D, Wt_rest[b])
                 L = m3mul(m3t(Wp), Wt[b])
-                eul = mmd.matrix_euler(L, prev[b])
+                eul = mmd.matrix_euler_floats(L, prev[b])
                 prev[b] = eul
                 out['rot'][b].append(tuple(eul))
             else:

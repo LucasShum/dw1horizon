@@ -427,7 +427,7 @@ class Layer:
     def eulers(self, t):
         out = {}
         for b, q in self.quats(t).items():
-            e = mmd.matrix_euler(mmd.quat_matrix(q), self.prev.get(b))
+            e = mmd.matrix_euler_floats(mmd.quat_matrix(q), self.prev.get(b))
             self.prev[b] = e
             out[b] = [round(x) for x in e]
         return out

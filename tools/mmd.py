@@ -1469,6 +1469,22 @@ def matrix_euler(M, prev=None, rx_hint=None):
     return best
 
 
+_EULER_MEMO, _pack9, _pack3 = {}, struct.Struct('<9d').pack, struct.Struct('<3d').pack
+
+
+def matrix_euler_floats(M, prev=None):
+    """matrix_euler(M, prev) for a 3x3 M and a prev of three values, all Python floats (or
+    small ints), remembered on their exact bits (a retargeted bone repeats its local
+    rotations across ticks and slots). Returns a fresh list."""
+    key = _pack9(*M[0], *M[1], *M[2]) if prev is None else _pack9(*M[0], *M[1], *M[2]) + _pack3(*prev)
+    r = _EULER_MEMO.get(key)
+    if r is None:
+        if len(_EULER_MEMO) >= 1 << 17:
+            _EULER_MEMO.clear()
+        r = _EULER_MEMO[key] = tuple(matrix_euler(M, prev))
+    return list(r)
+
+
 def _slerp(a, b, u):
     d = sum(x * y for x, y in zip(a, b))
     if d < 0:
