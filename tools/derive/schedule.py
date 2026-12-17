@@ -38,6 +38,9 @@ def step(a, ctx, mod, usa=(), record_cached=False):
     """Makes one step here, writes its log -> (its manifest entry (manifest.entry: its files hashed now), (its "plan",)
     or ()). A step's failure stops the build (SystemExit)."""
     ctx.lines, ctx.inputs = [], set()
+    if getattr(a, 'keep', None):
+        from . import stepstore
+        stepstore.forget_run(ctx.out, mod.NAME)      # (a step stopped half way: none of what it left is used)
     t0 = time.perf_counter()
     try:
         with ctx.calling(), progress.section(mod.NAME):   # (with --record: what the step's own code opens, besides its scripts and units)
@@ -69,7 +72,20 @@ def step(a, ctx, mod, usa=(), record_cached=False):
         if bad:
             raise SystemExit(f'derive: step {mod.NAME} read {", ".join(bad)}: needs-usa files (mods/base-discs), '
                              'which no other release has')
-    e = manifest.entry(ctx.out, mod, mod.outputs(ctx), secs, inputs)
+    outputs = mod.outputs(ctx)
+    hashed = None
+    if getattr(a, 'hashes', False) or getattr(a, 'keep', None):
+        # (stepstore.py: every output's SHA-1 as the step leaves it, here, before a step after it can edit one; --keep:
+        # copied into the store for a later run to reuse; a store that cannot take them costs that reuse, not the build)
+        from . import stepstore
+        hashed = stepstore.hashes(ctx.out, [rel for rel, _ in outputs])
+        if getattr(a, 'keep', None) and stepstore.worth_keeping(a, mod.NAME, hashed):
+            try:
+                stepstore.keep(a.keep, ctx.out, hashed)
+                stepstore.record_run(ctx.out, mod.NAME, hashed)
+            except OSError as err:
+                print(f'note: step {mod.NAME}: its files were not kept for a later run ({err})', flush=True)
+    e = manifest.entry(ctx.out, mod, outputs, secs, inputs, hashed)
     return e, ((mod.manifest_plan(ctx),) if hasattr(mod, 'manifest_plan') else ())
 
 

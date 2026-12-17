@@ -169,6 +169,10 @@ def maphead_of(log):
 
 MAP_PASSES = ('', 'base')         # the English passes whose maps (FILE: lines) later steps read
 MAPS = 'story-maps'
+# rule: the list of a pass's maps (its FILE: lines' DEST, in their order) is FOLDER/story-maps.txt, an output of the
+# step: what later steps and outputs() read. dws.log names the build's folders and temporary ones, so it differs
+# between two builds of the same files, and a step kept from an earlier run (tools/derive/stepstore.py) has no log.
+MAPS_LIST = 'story-maps.txt'
 
 
 def log_files(path):
@@ -179,10 +183,16 @@ def log_files(path):
 def map_files(ctx, v=''):
     """[DEST=SRC] of the story's maps of the English pass v ('' the extended story, 'base' the original), SRC the step's
     copy (story-maps/DEST), in the order of the pass's FILE: lines."""
-    p = ctx.path(v, 'dws.log')
+    p = ctx.path(v, MAPS_LIST)
     if not os.path.isfile(p):
         raise SystemExit(f'derive: no {p} (the story step makes it first)')
-    return [f'{d}={ctx.path(v, MAPS, d)}' for d, _ in log_files(p)]
+    return [f'{d}={ctx.path(v, MAPS, d)}' for d in map_list(p)]
+
+
+def map_list(path):
+    """[DEST] of a pass's story-maps.txt"""
+    with open(path, encoding='utf-8') as f:
+        return [l for l in f.read().split('\n') if l]
 
 
 def copy_maps(ctx, s):
@@ -193,17 +203,21 @@ def copy_maps(ctx, s):
         d = ctx.path(v, MAPS)
         if os.path.isdir(d):
             shutil.rmtree(d)
-        for dest, src in log_files(ctx.path(v, 'dws.log')):
+        files = log_files(ctx.path(v, 'dws.log'))
+        for dest, src in files:
             os.makedirs(os.path.dirname(os.path.join(d, dest)), exist_ok=True)
             shutil.copyfile(src, os.path.join(d, dest))
+        with open(ctx.path(v, MAPS_LIST), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(''.join(dest + '\n' for dest, _ in files))
 
 
 def outputs(ctx):
     s = Settings(ctx)
     out = []
     for v in MAP_PASSES:   # (the extended story's maps go on the disc; the original story's are copied by storycopies)
-        if (not v or v in s.variants(s.text, ctx.facts)) and os.path.isfile(ctx.path(v, 'dws.log')):
-            out += [(os.path.join(v, MAPS, d), None if v else d) for d, _ in log_files(ctx.path(v, 'dws.log'))]
+        if (not v or v in s.variants(s.text, ctx.facts)) and os.path.isfile(ctx.path(v, MAPS_LIST)):
+            out += [(os.path.join(v, MAPS, d), None if v else d) for d in map_list(ctx.path(v, MAPS_LIST))]
+            out.append((os.path.join(v, MAPS_LIST), None))
     for lang, root, text, *_ in s.langs(ctx):
         rel = os.path.relpath(root, ctx.out)
         for v in s.variants(text, ctx.facts):
@@ -212,6 +226,13 @@ def outputs(ctx):
             out.append((os.path.join(d, 'MAPHEAD.SCN'), None if s.scrn else disc_path(ctx, s, lang, v, 'MAPHEAD.SCN')))
             if s.scrn:
                 out.append((os.path.join(d, 'with-new-screens', 'MAPHEAD.SCN'), None))
+    # rule: the new screens' .MAP files the passes edit in place (the maps step's, its folder) are this step's too: a
+    # build that keeps steps between runs (stepstore.py) puts back the bytes the last writer that names a file left
+    from . import maps
+    screens = maps.mpath(ctx, 'screens')
+    if os.path.isdir(screens):
+        out += [(os.path.relpath(os.path.join(screens, f), ctx.out), None)
+                for f in sorted(os.listdir(screens)) if f.endswith('.MAP')]
     return out
 
 

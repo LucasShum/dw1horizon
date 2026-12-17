@@ -53,6 +53,25 @@ which `tools/patcher/variantreuse.py` reads from `AFTER`. Only the
 step's file needs its `AFTER` entry; an audit hook that logs each step's opens,
 listings and writes finds the missing ones.
 
+## Steps kept between runs
+
+`--hashes` puts each step's files' SHA-1, as the step left them, in the manifest
+(`steps.NAME.sha1`); `--keep DIR` also copies them into DIR, and `--reuse TABLE`
+(the release's `{step: {file: SHA-1}}`) puts back, instead of running, each step
+whose every file DIR has (`stepstore.py`; the patcher's use: docs/patcher.md,
+"Steps kept between runs"). A kept step's manifest entry has `"kept": true` and
+its log says so. A step that writes a file an earlier step made is run again
+whenever a step in its `AFTER` chain runs, so `AFTER` must name those too.
+
+Steps also write files they do not list in `outputs()` that a later step reads
+(the story passes per language, the imported models' reports, the map work
+folders), so DIR alone cannot bring a step back: `--reuse` keeps a step only
+when its last run in this same `OUT` made the table's files
+(`derived/kept/STEP.json`, removed when the step starts and written when it has
+kept its files). Those other files are then that run's, where it left them. A
+step whose listed files carry the build's own absolute path (species, balance,
+storycopies, plan) never matches a release table and always runs.
+
 ## Facts, recipes and manifests
 
 `facts.py` reads the private pinned decomp tree's actual buffer sizes, symbols

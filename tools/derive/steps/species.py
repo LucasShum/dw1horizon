@@ -33,7 +33,7 @@ import os
 import shutil
 import sys
 
-from .. import progress, runner
+from .. import paths, progress, runner
 
 NAME = 'species'
 DESCRIPTION = 'Species records and model archive'
@@ -463,6 +463,7 @@ def build(ctx):
         progress.say('ALLTIM.TIM flat sprites')
         # the originals drawn with their disc texture that have no flat sprite get one (tools/flatsprite.py)
         print('ALLTIM.TIM flat sprites:', S.build_alltim(ctx.path('ALLTIM.TIM'), out, prepared=parts))
+        portable_files(ctx, S, out)
     ctx.lines.append(log.getvalue().rstrip('\n'))
     for n in ctx.pin_notes:      # (a developer build: printed, so the build log says which pins it rewrote)
         print(f'note: {PINS} rewritten: {n}')
@@ -470,6 +471,20 @@ def build(ctx):
     os.makedirs(ctx.path('derived'), exist_ok=True)
     with open(ctx.path('derived', 'species.env'), 'w') as f:
         f.write(f'PARTNER_MMD_MAX={pmm:#X}\n'.replace('0X', '0x'))
+
+
+def portable_files(ctx, S, out):
+    """rule: the species' model and texture files by paths.portable (relative to the tree, '/'), once DIGI.DAT is made:
+    the definitions are then the same bytes in every tree (S.resolve_path reads them from the tree's root)."""
+    for t, s in S.load_content(out).items():
+        changed = False
+        for part, key in (('model', 'file'), ('model', 'partner_file'), ('texture', 'file')):
+            x = (s.get(part) or {}).get(key)
+            if isinstance(x, str) and paths.portable(ctx.root, x) != x:
+                s[part][key] = paths.portable(ctx.root, x)
+                changed = True
+        if changed:
+            S.write_file(os.path.join(out, S.file_name(s)), s)
 
 
 def check(ctx):

@@ -14,6 +14,7 @@ step reads the rows: the sign copies of the original story are named after them)
 """
 import os
 
+from .. import paths
 from . import balance as BAL
 from . import story as ST
 
@@ -37,12 +38,24 @@ def rows(ctx):
     p = ctx.path(OUT, 'plan.txt')
     if not ST.Settings(ctx).alt or not os.path.isfile(p):
         return []
-    return [tuple(f[1:5]) for f in (l.split('\t') for l in open(p).read().split('\n') if l) if f[0] == 'COPY']
+    return [(f[1], f[2], paths.local(ctx.root, f[3]), paths.local(ctx.root, f[4]))
+            for f in (l.split('\t') for l in open(p).read().split('\n') if l) if f[0] == 'COPY']
 
 
 def outputs(ctx):
     out = [(os.path.join(OUT, name), f'{os.path.dirname(dest)}/{name}') for dest, name, *_ in rows(ctx)]
     return out + ([(os.path.join(OUT, 'plan.txt'), None)] if out or os.path.isfile(ctx.path(OUT, 'plan.txt')) else [])
+
+
+def portable_line(ctx, line):
+    """A --add DEST=COPY or COPY DEST NAME EXT BASE line with its files' paths relative to the tree (paths.portable)."""
+    f = line.split('\t')
+    if f[0] == '--add':
+        d, x = f[1].split('=', 1)
+        f[1] = f'{d}={paths.portable(ctx.root, x)}'
+    elif f[0] == 'COPY':
+        f[3:5] = [paths.portable(ctx.root, x) for x in f[3:5]]
+    return '\t'.join(f)
 
 
 def build(ctx):
@@ -60,7 +73,7 @@ def build(ctx):
         n = SF.finish(d, made, pairs(base + BAL.files(ctx, 'base')))
         kept = SF.prune(d, made); pruned = len(made) - len(kept); made = kept
         lines = SF.plan_lines(d, made)
-    with open(os.path.join(d, 'plan.txt'), 'w') as f:
-        f.write(''.join(l + '\n' for l in lines))
+    with open(os.path.join(d, 'plan.txt'), 'w') as f:      # (the files by paths.portable)
+        f.write(''.join(portable_line(ctx, l) + '\n' for l in lines))
     ctx.log(f'{len(made)} map files differ from the original story\'s (copies in {d}); {n} rewritten from its balance maps; '
             f'{pruned} with only new Digimon slots need none')

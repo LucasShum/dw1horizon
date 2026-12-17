@@ -17,6 +17,7 @@ release/
   bases/              one mapping per supported release (mods/base-discs/dw1-*.json)
   bundle/             our tools and our data: what tools/derive reads to rebuild the derived files
   audit.txt           per file: where each byte comes from
+  derive-steps.json   each derive step's files and their SHA-1, per pin (steps kept between runs)
   README.md           docs/release/README-players.md
 ```
 
@@ -129,6 +130,7 @@ python3 dwpatch.py apply '/path/World (USA).cue' \
     --source-disc 'dw2003=/path/World 2003.bin' [-o OUT]
 python3 dwpatch.py check DISC.bin                                  # only the input check
 python3 dwpatch.py info
+python3 dwpatch.py clear-cache                                     # delete the steps kept between runs
 ```
 
 make-release records which of our files the derive build opens (that becomes `bundle/`), verifies the bundle alone
@@ -136,6 +138,37 @@ rebuilds every hole byte for byte, writes the patch and the audit, and applies t
 (their output SHA-1s go in the manifest). `apply` copies `bundle/` to a temporary folder, writes the base disc's files
 the build reads into it, runs `python3 -m tools.derive build --recipe everything`, checks every hole and streams the
 patched disc. The browser runs the same jobs in Pyodide workers (`web/README.md`).
+
+### Steps kept between runs
+
+`apply` keeps each derive step's files, as the step left them, in a folder of the player's own, and on the next run
+puts back, instead of making, every step whose files are all there with the SHA-1 the release has for them. A run after
+a stopped or failed one makes only the steps that had not finished; an update makes only the steps whose files changed
+(and the steps that edit a file of theirs in place after them). The bytes are the release's either way.
+
+- make-release runs derive with `--hashes` (the isolated verification for the bases that read the USA bytes, each
+  regional base's own run, and the same per source variant) and writes `derive-steps.json`: per pin, `{step: {file:
+  SHA-1}}`. A pin without one, or a package from before it, keeps nothing.
+- apply passes `--keep FOLDER --reuse TABLE` to derive build (`tools/derive/stepstore.py`). A step's files are hashed
+  and copied in the step's own process as it ends, before a later step can edit one in place; a file goes into the
+  store under a temporary name and is renamed only when its SHA-1 is right, and is checked again when it is put back,
+  so a stopped copy or a damaged file is never used. A step that writes a file an earlier step made (plan on the
+  models, retouch and story on the maps) is made again whenever a step it comes after is.
+- The build runs in the folder's `tree/`, not in apply's temporary folder, and its `build/` stays there between runs:
+  a step writes files it does not name that a later step reads, so derive keeps a step only when its last run in this
+  tree made the release's files (`derived/kept/STEP.json`). The bundle and the disc's files are written again each
+  run and removed after a good one; a disc with another pin starts the tree empty.
+- Every hole is still checked. When one comes out different, or derive stops, with kept steps, apply builds every
+  step again without them before it reports an error.
+- The folder: `%LOCALAPPDATA%\Horizon Patcher\derive-steps` on Windows, `~/Library/Caches/Horizon Patcher/derive-steps`
+  on macOS, `$XDG_CACHE_HOME/horizon-patcher/derive-steps` (`~/.cache`) on Linux, `$HORIZON_PATCHER_HOME/cache/
+  derive-steps` when that is set. It holds one release's build (about 0.6 GB of step files and a 2.3 GB tree):
+  after a good run every step file the release does not name is removed. With less than 4 GB free on its disk it is
+  emptied and nothing is kept. `apply --no-cache` keeps nothing, `--cache DIR` uses another folder, `clear-cache`
+  empties it (the tree too). One apply uses it at a time: the folder's `lock` file is held while it builds (the system
+  lets it go when the program ends, however it ends); a second apply (the window's while a command runs) keeps nothing,
+  and `clear-cache` refuses until the first ends. It holds files made from the player's own discs: it never leaves
+  their computer and nothing in it is uploaded.
 
 ## The desktop app
 
