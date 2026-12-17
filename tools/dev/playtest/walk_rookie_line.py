@@ -12,7 +12,7 @@ has no line record), WALK AS ROOKIE on (poked), in the world:
   3. Save Game, a fresh boot of that card, Continue: the line came back from the save, still Gabumon: reload.png;
   4. Patamon > Angemon > SaberLeomon: the newest Rookie is Patamon: patamon-line.png; then MetalGarurumon, whose table
      Rookie is Gabumon, walks as Patamon too: metalgarurumon-patamon.png.
-Checks read MOD_PARTNER_SHOWN (the species drawn) and MOD_PARTNER_LINE from RAM; writes OUTDIR/result.json, exit 1 on a
+Each picture is taken after a step to the left. Checks read MOD_PARTNER_SHOWN (the species drawn) and MOD_PARTNER_LINE from RAM; writes OUTDIR/result.json, exit 1 on a
 failed check.
 """
 
@@ -77,7 +77,10 @@ def main():
         ok = want == got
         failed += not ok
         results.append(dict(check=name, want=want, got=got, ok=ok, **(extra or {})))
-        print(('PASS' if ok else 'FAIL'), name, 'want', want, 'got', got, extra or '')
+        print(('PASS' if ok else 'FAIL'), name, 'want', want, 'got', got, extra or '', flush=True)
+        sp.EMU.in_control()     # a message the evolution left (tamer level) closed
+        sp.EMU.press('LEFT', 25)  # a step aside: the partner, which arrives under the tamer, is in the picture
+        sp.EMU.wait(3)
         sp.run(sp.E + ['shot', os.path.join(a.out, name + '.png')])
 
     if not sp.boot(a.disc, a.card):
