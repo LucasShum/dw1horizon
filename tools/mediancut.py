@@ -19,6 +19,9 @@ Standard library only.
 """
 
 from collections import Counter
+from operator import itemgetter
+
+_AXIS = (itemgetter(0), itemgetter(1), itemgetter(2))
 
 MAX_HASH_ENTRIES = 65536
 
@@ -28,14 +31,18 @@ def _hash(r, g, b):
 
 
 class _Box:
-    __slots__ = ('cols', 'count', 'l', 'r', 'volume')
+    __slots__ = ('cols', 'count', 'l', 'r', 'volume', '_ranges')
 
     def __init__(self, cols, count):
-        self.cols, self.count, self.l, self.r, self.volume = cols, count, None, None, -1
+        self.cols, self.count, self.l, self.r, self.volume, self._ranges = cols, count, None, None, -1, None
 
     def bounds(self, axis):
-        vals = [c[axis] for c in self.cols]
-        return max(vals), min(vals)
+        """(highest, lowest) value of the colours on the axis (the three axes found once per box)"""
+        rg = self._ranges
+        if rg is None:
+            r, g, b, _ = zip(*self.cols)
+            rg = self._ranges = ((max(r), min(r)), (max(g), min(g)), (max(b), min(b)))
+        return rg[axis]
 
 
 class _Heap:
@@ -103,7 +110,7 @@ def _split(node):
     for i in (1, 2):
         if f[axis] < f[i]:
             axis = i
-    cols = sorted(node.cols, key=lambda c: -c[axis])        # (membership depends on values only)
+    cols = sorted(node.cols, key=_AXIS[axis], reverse=True)     # (membership depends on values only; equal values keep their order)
     left, n0, i = 0, 0, 0
     while i < len(cols):
         left += cols[i][3]
@@ -137,8 +144,9 @@ def quantize(pixels, colors):
         pixels = [tuple(p) for p in pixels]
         counts = Counter(pixels)
     table = {}                                               # hash -> [r, g, b, count] (the first colour seen)
+    hashed = {p: _hash(*p) for p in counts}                  # (each colour's hash, found once)
     for p, n in counts.items():
-        k = _hash(*p)
+        k = hashed[p]
         e = table.get(k)
         if e is None:
             table[k] = [p[0], p[1], p[2], n]
@@ -173,21 +181,21 @@ def quantize(pixels, colors):
             annotate(b.l); annotate(b.r)
             return
         for c in b.cols:
-            box_of[_hash(c[0], c[1], c[2])] = entries[0]
+            box_of[hashed[(c[0], c[1], c[2])]] = entries[0]
         if b.cols:
             entries[0] += 1
     annotate(root)
     npal = entries[0]
     sums = [[0, 0, 0, 0] for _ in range(npal)]
     for p, n in counts.items():
-        s = sums[box_of[_hash(*p)]]
+        s = sums[box_of[hashed[p]]]
         s[0] += p[0] * n; s[1] += p[1] * n; s[2] += p[2] * n; s[3] += n
     pal = [tuple(int(.5 + s[i] / s[3]) for i in range(3)) for s in sums]
     dist = [[(a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 for b in pal] for a in pal]
-    order = [sorted(range(npal), key=lambda j, row=row: (row[j], j)) for row in dist]
+    order = [sorted(range(npal), key=row.__getitem__) for row in dist]     # (the sort is stable: equal distances stay in index order)
     seen = {}
     for p in counts:
-        box = box_of[_hash(*p)]
+        box = box_of[hashed[p]]
         q = pal[box]
         best = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
         v, limit, row = box, best << 2, dist[box]

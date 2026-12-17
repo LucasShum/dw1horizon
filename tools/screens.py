@@ -133,8 +133,17 @@ def dis_text(maphead):
     return txt
 
 
+_LAST_CHUNKS = [None, None]       # the text last cut and its pieces: a build asks for the same text once per screen
+
+
 def chunks(text):
-    """(header lines, [(label or None, lines)]): the text cut at every label of a section start."""
+    """(header lines, [(label or None, lines)]): the text cut at every label of a section start (the callers only read it)."""
+    if _LAST_CHUNKS[0] is text: return _LAST_CHUNKS[1]
+    _LAST_CHUNKS[1] = res = _chunks(text); _LAST_CHUNKS[0] = text
+    return res
+
+
+def _chunks(text):
     lines = text.split('\n')
     starts = {m.group(2): int(m.group(1)) for m in map(SECTION_RE.match, lines) if m}
     hdr = [l for l in lines if SECTION_RE.match(l)]
@@ -147,12 +156,17 @@ def chunks(text):
     return starts, hdr, out
 
 
-def refs(lines, names):
+def words(lines):
+    """Every identifier in the code of the lines that are no label line."""
     found = set()
     for l in lines:
         if LABEL_RE.match(l): continue
-        found |= {w for w in re.findall(r'[A-Za-z_]\w*', code_part(l)) if w in names}
+        found.update(re.findall(r'[A-Za-z_]\w*', code_part(l)))
     return found
+
+
+def refs(lines, names):
+    return words(lines) & names
 
 
 def split(text, ids):
@@ -167,17 +181,21 @@ def split(text, ids):
         for l in lines:
             m = LABEL_RE.match(l)
             if m: defined[m.group(1)] = k
-    out = {}; drop = set()
+    out = {}; drop = set(); seen = {}
+
+    def words_of(k):
+        if k not in seen: seen[k] = words(parts[k][1])
+        return seen[k]
     for i, name in take.items():
         k = next(k for k, (n, _) in enumerate(parts) if n == name)
         mine = {n for n, kk in defined.items() if kk == k}
         others = [n for n, s in starts.items() if n in mine and s != i]
         if others: raise ScreenError(f'MAPHEAD section {i} shares its code with {others}')
-        outside = refs(parts[k][1], set(defined)) - mine
+        outside = (words_of(k) & set(defined)) - mine
         if outside: raise ScreenError(f'MAPHEAD section {i} jumps into code outside it ({", ".join(sorted(outside))})')
         into = set()
         for kk, (_, lines) in enumerate(parts):
-            if kk != k: into |= refs(lines, mine)
+            if kk != k: into |= words_of(kk) & mine
         if into: raise ScreenError(f'MAPHEAD code outside section {i} jumps into it ({", ".join(sorted(into))})')
         out[i] = '\n'.join([f'; MAPHEAD section {i} (screen {i}): the script of its SCRN.DAT record', f'.section {i} {name}', ''] +
                            parts[k][1]) + '\n'
