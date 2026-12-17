@@ -37,27 +37,30 @@ def names():
     return out
 
 
+_V = rb'(?:[\x00-\xff][\x00-\x0a]|[\x00-\xb7]\x0b|[\x49-\xff]\xf4|[\x00-\xff][\xf5-\xff])'      # an i16 in -2999..2999
+_ROW = re.compile(rb'(?=[\x01-\xb3]\x00[\x00-\x21]\x00' + _V * 3 + rb')', re.DOTALL)   # a row: type 1..179, bone 0..33
+
+
 def tables(chunk):
     """(offset, rows) of every table of the chunk. Every 2-byte offset is tried (a table found by shape at a misaligned
     offset used to make the scan jump past the real table's first row: Giga Freeze lost 110 and 34, Blue Blaster 17,
-    Pepper Breath 84); of the tables that end at one terminator the longest is kept (the others are its tails)."""
-    found = {}
-    for o in range(0x34, len(chunk) - 12, 2):
-        rows, p = [], o
-        while p + 10 <= len(chunk):
-            t, b, x, y, z = struct.unpack_from('<hhhhh', chunk, p)
-            if t < 0:
-                break
-            if not (0 < t < 180 and 0 <= b < 34 and max(abs(x), abs(y), abs(z)) < 3000):
-                rows = None
-                break
-            rows.append((t, b, x, y, z))
+    Pepper Breath 84); of the tables that end at one terminator the longest is kept (the others are its tails).
+    (The offsets that hold a row are found at once; a table is a run of them, every 10 bytes, that ends at a negative
+    type, and the longest of those ending at one terminator starts where the run does.)"""
+    n = len(chunk)
+    rows = {m.start() for m in _ROW.finditer(chunk, 0x34) if not m.start() & 1}
+    found = []
+    for o in sorted(rows):
+        if o >= n - 12:
+            break
+        if o - 10 in rows and o - 10 >= 0x34:
+            continue                     # a tail of the table that starts 10 bytes before
+        p = o
+        while p in rows:
             p += 10
-        if rows and p + 2 <= len(chunk) and struct.unpack_from('<h', chunk, p)[0] < 0:
-            if p not in found or o < found[p][0]:
-                found[p] = (o, rows)
-    for o, rows in sorted(found.values()):
-        yield o, rows
+        if p + 2 <= n and chunk[p + 1] >= 0x80:
+            found.append((o, [struct.unpack_from('<hhhhh', chunk, q) for q in range(o, p, 10)]))
+    yield from found
 
 
 def main():
