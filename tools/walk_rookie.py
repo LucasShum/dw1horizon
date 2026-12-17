@@ -7,8 +7,9 @@ save without the record, a line that does not end at the partner), with NEW DIGI
 Rookie its line starts from, the first parent (in the order of
 content/tables/evolution-tree.json routes, then its ultimate_rules) that leads down to a Rookie. The
 punishment forms (Numemon, Sukamon, Nanimon, Vademon, Monzaemon, KingSukamon, Digitamamon) and their only
-descendants keep their own model, and so does an off_chart species that never had a line (the recolours,
-482-489). With NEW DIGIMON off the game walks the original rows itself (model.c).
+descendants keep their own model, whatever their line; an off_chart species that never had a line in the data (the
+recolours, 482-489) has no table entry, so it walks as itself unless its own recorded line holds a Rookie. With NEW
+DIGIMON off the game walks the original rows itself (model.c).
 
   tools/walk_rookie.py              prints the C table (decomp src/main/walk_rookie.inc)
   tools/walk_rookie.py --check P    the table the patch P adds equals the one the data gives
