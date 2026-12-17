@@ -1223,7 +1223,7 @@ class NativeModule(unittest.TestCase):
         base = type('Base', (), dict(key='us'))()
         runs = []
 
-        def derive_holes(rel, m, v, base, work, source_discs=None):
+        def derive_holes(rel, m, v, base, work, source_discs=None, store=None):
             runs.append((work, os.environ.get('DW_NATIVE')))
             root = os.path.join(work, 'root')
             os.makedirs(os.path.join(root, 'tools'), exist_ok=True)
@@ -1234,6 +1234,7 @@ class NativeModule(unittest.TestCase):
             Path(path).write_bytes(b'other bytes' if first else good)
             return {'A.BIN': path}
         with tempfile.TemporaryDirectory() as work, patch.object(dw, 'derive_holes', derive_holes), \
+                patch.object(dw.StepStore, 'for_apply', staticmethod(lambda *x: None)), \
                 patch.dict(os.environ, {}, clear=False):
             os.environ.pop('DW_NATIVE', None)
             holes = dw.local_holes3({}, v, base, 'rel', work, type('A', (), {})())
