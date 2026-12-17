@@ -32,6 +32,23 @@ public class HorizonActivity extends SDLActivity {
         return new String[] {"SDL2", "main"};
     }
 
+    // The screen's orientation: SDL asks FULL_USER for a resizable window that allows landscape and portrait, and
+    // FULL_USER obeys the phone's rotation lock, so a phone with auto-rotate off stayed upright and the game could not
+    // be played sideways. With auto-rotate off the game is sideways (either way up, as before portrait play existed);
+    // with it on, it follows how the phone is held (upright: the picture on top, the controls below).
+    @Override
+    public void setOrientationBis(int w, int h, boolean resizable, String hint) {
+        boolean autoRotate = true;
+        try {
+            autoRotate = android.provider.Settings.System.getInt(getContentResolver(),
+                                                                 android.provider.Settings.System.ACCELEROMETER_ROTATION) != 0;
+        } catch (Exception e) {
+            // no such setting: follow the sensor
+        }
+        setRequestedOrientation(autoRotate ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                                           : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+    }
+
     @Override
     protected String[] getArguments() {
         File d = LauncherActivity.dataDir(this);
