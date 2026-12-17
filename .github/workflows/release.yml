@@ -95,6 +95,15 @@ jobs:
         run: |
           # The engine and package stay the tag's; a page-only change is redeployed with workflow_dispatch from main.
           git checkout "$GITHUB_SHA" -- web tools/guide tools/wiki
+          # A page-only run from a commit older than the changelog entry would publish a page without it and break its
+          # #changelog-<version> links (2026-12-17): refuse unless the page being published has the tag's entry.
+          python3 - "$RELEASE_TAG" <<'PY'
+          import json, sys
+          version = sys.argv[1].lstrip('v')
+          versions = [v['version'] for v in json.load(open('web/content/changelog.json'))['versions']]
+          if version not in versions:
+              sys.exit(f'web/content/changelog.json at the commit running this workflow has no entry for {version}: run it from a main that has it')
+          PY
           export PUPPETEER_MODULE="file://$RUNNER_TEMP/pages-browser/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js"
           export CHROMIUM="$(command -v google-chrome)"
           python3 web/build.py --tag "$RELEASE_TAG" --presentation-ref "$GITHUB_SHA" --out build/pages-site

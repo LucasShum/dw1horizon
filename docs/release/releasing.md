@@ -454,7 +454,7 @@ and [custom domain records](https://docs.github.com/en/pages/configuring-a-custo
 
 The page comes from the commit running the workflow; the engine, package and disc metadata
 always come from the tag. To publish a page change without a new release, merge it to `main`
-and run the workflow from `main` with the current tag. The run regenerates release notes
+and run the workflow from `main` with the current tag. The run refuses a commit whose `web/content/changelog.json` has no entry for that tag (a page-only run from a `main` older than the changelog entry once removed it from the live page and broke its `#changelog-X.Y.Z` links). The run regenerates release notes
 from the tag's English changelog entry. v0.0.1 predates this: a run on that tag still writes
 the old text, so restore its notes afterwards (`gh release edit TAG --notes-file ...`). The Pages check does not cover
 the clips or the box art: the clips are release assets and the browser fetches the box art from
