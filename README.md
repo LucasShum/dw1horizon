@@ -1,3 +1,5 @@
+<p align="center"><img src="web/media/logo.webp" alt="Digimon World: Horizon" width="520"></p>
+
 # Digimon World: Horizon
 
 Horizon is a fan mod of *Digimon World* (PlayStation, 1999). It is built on the community decompilation of the game,

@@ -74,6 +74,8 @@ section { padding-top: 120px; }
 :lang(ja) h1, :lang(ja) h2, :lang(ja) .hero h1 { letter-spacing: 0; }
 :lang(ja) .hero h1 { max-width: 11em; line-height: 1.15; word-break: auto-phrase; }
 :lang(ja) body { line-break: strict; }
+.hero-logo { display: block; width: min(460px, 78%); height: auto; margin: 0 auto 36px; }
+.hero:has(.hero-logo) { padding-top: 48px; }
 .hero h1 + .hero-actions { margin-top: 28px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 /* A phone: paired actions, with a compact centred final action when needed. */
