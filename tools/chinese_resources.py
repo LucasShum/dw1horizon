@@ -200,6 +200,7 @@ def species_names(folder, language=None):
     terms.update(glossary.get('provisional', {}))
     result = bytearray(NAME_COUNT * NAME_SIZE)
     seen = set()
+    repertoire = None  # read once, on the first record that needs it
     for path in sorted(Path(folder).glob('*.json')):
         row = zh.read_json(path)
         if row['id'] in seen or not 0 <= row['id'] < NAME_COUNT:
@@ -212,7 +213,9 @@ def species_names(folder, language=None):
             if isinstance(name, dict):name = name['zh']
         if name is None:
             raise ValueError('missing Chinese species term: ' + row['name'])
-        encoded = zh.encode(name, zh.repertoire(language=language or zh.LANGUAGE))
+        if repertoire is None:
+            repertoire = zh.repertoire(language=language or zh.LANGUAGE)
+        encoded = zh.encode(name, repertoire)
         if len(encoded) >= NAME_SIZE:
             raise ValueError('Chinese species name exceeds its fixed record: ' + name)
         at = row['id'] * NAME_SIZE

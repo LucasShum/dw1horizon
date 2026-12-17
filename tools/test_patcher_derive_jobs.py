@@ -21,7 +21,9 @@ class DeriveJobs(unittest.TestCase):
     def test_fewer_workers_on_a_small_computer(self):
         with patch.object(dw.os, 'cpu_count', return_value=16):
             with patch.object(dw, 'available_memory_mib', return_value=3 * 1024):
-                self.assertEqual(dw.derive_jobs(), 3)
+                self.assertEqual(dw.derive_jobs(), 4)
+            with patch.object(dw, 'available_memory_mib', return_value=dw.DERIVE_WORKER_MIB * 6 + 100):
+                self.assertEqual(dw.derive_jobs(), 6)
             with patch.object(dw, 'available_memory_mib', return_value=200):
                 self.assertEqual(dw.derive_jobs(), 1)
             with patch.object(dw, 'available_memory_mib', return_value=64 * 1024):

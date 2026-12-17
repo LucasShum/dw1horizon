@@ -1485,7 +1485,11 @@ def available_memory_mib():
     return None
 
 
-DERIVE_WORKER_MIB = 1024   # what one derive worker can need (measured: 3 GB of RAM at 16 workers is killed, 5 GB passes)
+# What one derive worker can need. Measured on a full build with 16 jobs: the whole process tree (steps, idle step processes
+# and workers, 82 processes under fork, 91 under spawn) peaked at 9.0 GB resident (7.9 GB shared pages counted once) with fork
+# and 9.6 GB (8.5 GB) with spawn, about 600 MiB per job, the largest single process 275 MiB; per-unit peaks 100-335 MiB.
+# 768 MiB per job leaves 28 % over the worst measured (older measure: 3 GB at 16 workers was killed, 5 GB passed).
+DERIVE_WORKER_MIB = 768
 
 
 def derive_jobs(jobs=None):
@@ -1510,10 +1514,17 @@ def derive_run(root, recipe, facts, record=False, jobs=None, log=None, source_di
     argv += ['--record'] if record else ['--jobs', str(derive_jobs(jobs))]
     for source in source_discs or []:
         argv += ['--source-disc', source]
-    # (PYTHONDONTWRITEBYTECODE: every module's source is opened, the record sees it; unbuffered: its lines as they come;
-    # UTF-8 mode: the logs' Spanish text on a console whose code page is not UTF-8)
-    env = dict(os.environ if release_env is None else release_env,
-               PYTHONDONTWRITEBYTECODE='1', PYTHONUNBUFFERED='1', PYTHONUTF8='1')
+    # (unbuffered: its lines as they come; UTF-8 mode: the logs' Spanish text on a console whose code page is not UTF-8)
+    env = dict(os.environ if release_env is None else release_env, PYTHONUNBUFFERED='1', PYTHONUTF8='1')
+    if record:
+        # The record sees every module's source being opened: a cached .pyc would hide it, so nothing is cached.
+        env['PYTHONDONTWRITEBYTECODE'] = '1'
+        env.pop('PYTHONPYCACHEPREFIX', None)
+    else:
+        # The ~500 worker processes would each compile the tools they import. Their compiled modules go to one folder
+        # of the build area, never into the tool tree (which stays as it was unpacked), and are shared by all workers.
+        env.pop('PYTHONDONTWRITEBYTECODE', None)
+        env['PYTHONPYCACHEPREFIX'] = os.path.join(root, 'build', '.pycache')
     if SCREEN is not None and not record:
         env['DERIVE_PROGRESS'] = '1'                   # what exactly it is doing, item by item (shown, not logged)
     # Packages replay in their private tree, independent of developer caches.
