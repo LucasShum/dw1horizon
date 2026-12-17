@@ -2144,13 +2144,19 @@ class Body:
             return out
         if name == 'unrecruit': return [f'{I}unrecruit({self.val(c.args[0])});']
         if name == 'fight':
+            # A won battle leaves the tamer where he stood to watch it, often far off the screen's centre, and the
+            # camera where it was: the field's follow keeps that offset until the next screen. The game's own scenes
+            # bring the camera back with camera_on(tamer) themselves; a story's fights do it here, once the battle
+            # is won (a lost or fled one never comes back to the script).
+            back = [f'{I}if (won) {{', f'{I}    camera_on(tamer, speed: 10);', f'{I}    await camera;', f'{I}}}'] \
+                if self.m.mode != 'base' else []
             if not c.args:
                 if 'escape' in kw:     # (the open battle: any Digimon on screen may join it, and it can always be fled)
                     raise self.err(c, 'fight() with no foes named is the open battle: escape= does nothing there, and the other Digimon on screen may join it',
                                    'name the foes: fight(hunter, escape=False)')
-                return [f'{I}battle();']
+                return [f'{I}battle();'] + back
             esc = not (isinstance(kw.get('escape'), ast.Constant) and kw['escape'].value is False)
-            return [f'{I}battle(foes: [{", ".join(self.ent(a, "fight") for a in c.args)}]{", escape: true" if esc else ""});']
+            return [f'{I}battle(foes: [{", ".join(self.ent(a, "fight") for a in c.args)}]{", escape: true" if esc else ""});'] + back
         if name == 'wait':
             if 'ticks' in kw: raise self.err(c, 'wait(ticks=n) is gone: every time is in ms', f'wait({m.int_const(kw["ticks"]) * TICK_MS})')
             return [f'{I}wait({self.ms(c.args[0], c)});']
