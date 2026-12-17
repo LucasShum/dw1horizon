@@ -36,7 +36,7 @@ and sector types of a rebuilt disc come from the committed layout `tools/disc-la
 /ETCDAT/                22 files: TIMs and TMDs for the HUD, menus and minigames (ITEM.TIM, FISHING.TIM,
                         SLOT.TIM, KARRING.TMD, TAMA.TMD, ETCTIM.BIN with 9 TIMs, ...)
 /ETCHI/                 EFEDAT.EFE (2.5 MB of battle effects), BOSS_EFE.TMD, LIFE.TIM, MAHI.TMD, OP.TIM
-/ETCNA/                 18 files: TITLE2.TIM, TITLE256.TIM and prop TMDs (boxes, rocks, the warp, the medal)
+/ETCNA/                 18 files: TITLE2.TIM, TITLE256.TIM and prop TMDs (boxes, rocks, the warp, the medal); ours, new: TITLEW2.TIM and TITLEW1.TIM, the wide picture's side strips
 /MAP/MAP1..MAP17/       242 pairs NAME.MAP (data) + NAME.TFS (background), 134 MB
 /MOVIE/                 OP1.STR, OP2.STR, ED2.STR, EDR.STR (146 MB)
 /SCN/DG.SCN             804 864 B: the 222 screen scripts (events, dialogue)

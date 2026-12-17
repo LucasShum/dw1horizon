@@ -227,12 +227,11 @@ def build(out, extracted, run_with=None, scratch=None, language="es"):
         edit(language, 'ETCNA/TITLE256.TIM', 0, f'{d}/TITLE256.TIM.es.idx')
         saved = sys.path[:]
         try:
-            sys.path.insert(0, os.path.join(ROOT, 'tools')); import title_stamp   # HORIZON, as on the English one
+            sys.path.insert(0, os.path.join(ROOT, 'tools')); import title_stamp   # our own picture, as on the English one
         finally:
             sys.path[:] = saved
-        # (placed by the disc's own file: the Japanese title has its own place, title_stamp.RELEASE_PLACES)
-        title_stamp.stamp(files[(language, 'ETCNA/TITLE256.TIM')], 'ETCNA/TITLE256.TIM',
-                          disc=open(os.path.join(ext, 'ETCNA/TITLE256.TIM'), 'rb').read())
+        # (its palette entries stay where the disc's own Press Start line has them: the line is already in the rows 240+)
+        title_stamp.start_background(files[(language, 'ETCNA/TITLE256.TIM')], 'ETCNA/TITLE256.TIM')
         edit(language, 'STDDAT/STDTIM.BIN', 2, f'{d}/STDTIM.BIN.2.es.idx')
         edit(language, 'STDDAT/TAISEN_F.TIM', 0, f'{d}/TAISEN_F.TIM.es.idx')
         edit(language, 'STDDAT/TAISEN2.TIM', 0, f'{d}/TAISEN2.TIM.es.idx')

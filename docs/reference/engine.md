@@ -191,7 +191,7 @@ w×4 pixels wide, an 8 bpp one w×2). Data from the TIM headers and from the cod
 | 576 | 256 | 30 / 28 / 64 / 75 | 224 / 24 / 32 / 180 | `OP.TIM` (ending), `LIFE.TIM` (death), `SLOT.TIM`, `CARD.ALL` entry (8 bpp, CLUT (448,511)) — same slot as the EFEs | TIM headers, `game_menu.c:2180` |
 | 640 | 0 | 8 | 32 | `IWA1.TIM` (rock); Monochromon bubble at (672,0), CLUT (0,486) | `script_common.c:262` |
 | 704 | 256 | 64 | 256 | rendered text (4 bpp, 256×256 px), font CLUT (208,488) | `font.c:16-30`, `utils.c:202` |
-| 768 | 0 | 160 | 256 | `TITLE256.TIM`/`TITLE2.TIM` 8 bpp (320 px): title and menu background, CLUT (0,480) | `main.c:4074-4083` |
+| 768 | 0 | 160 | 256 | `TITLE256.TIM`/`TITLE2.TIM` 8 bpp (320 px): title and menu background, CLUT (0,480); in the wide core also `TITLEW1.TIM`/`TITLEW2.TIM` (image (64,0) 112 hw wide, CLUT (0,255): the console's frame buffer area, free there) | `main.c:4074-4083`, `modTitleSidesLoad` |
 | 768+64·(x%4) | 128·(y%3) | 64 | 128 | 4×3 window of map background tiles (8 bpp, 128×128 px), active CLUT (0,480); day/evening/night at (0,481+i) | `map.c:4379-4390`, `4525-4570`, `4360-4366` |
 | 768 / 768 | 384 / 448 | 64 / 34 | 48 / 48 | `DEFEFF.TIM` (= #2, CLUT (192,488)); `EX.TIM` (CLUT (192,500)) | TIM headers |
 | 832 | 384 | 64 | 128 | `SPOT256.TIM` (= #7, 8 bpp): round shadow, CLUT (0,487) | `drop_shadow.c:60-62` |

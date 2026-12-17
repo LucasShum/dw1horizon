@@ -46,11 +46,13 @@ a small patch, or a file made by a localize tool (Japan: the images with Japanes
 only the USA disc has (the executable, the overlays, the scripts) are never read: the build makes everything it needs
 without them.
 
-European bases keep their own TITLE256/TITLE2 artwork with the HORIZON stamp; their
-narrower Press Start Button line is centred in the columns our executable shows, without
-the E of the language list that follows it, and the translated lines take their letters
-from it ([title_stamp.py](../tools/title_stamp.py), `misc/build.py` in tools/localize/textures);
-Japan Rev 1 uses its localized images and retains two hidden sprite sorting
+Every base gets our own pictures on TITLE256 and TITLE2 (`content/title/*.png`, drawn into the release's own files, so
+the files keep their header, palette place and size) and two new files with the wide picture's side strips,
+`ETCNA/TITLEW1.TIM` and `ETCNA/TITLEW2.TIM`. TITLE256 keeps the palette entries its own Press Start Button line
+uses (rows 240 and below; the Japanese palette has the same colours in another order), and the European
+base's narrower line is centred in the columns our executable shows, without the E of the language list that follows it
+([title_stamp.py](../tools/title_stamp.py)); the translated lines take their letters from it (`misc/build.py` in
+tools/localize/textures). Japan Rev 1 uses its localized images and retains two hidden sprite sorting
 coordinates. Enemy lists are regenerated from content data. The Japanese output
 therefore intentionally differs by four MAYO00 data bytes from the older
 normalized reference; see [the map normalization explanation](mods/japanese-map-remainder.md).

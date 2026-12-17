@@ -1,0 +1,186 @@
+From bd12ddc4ff906bfcaf98d027e79b7eee48f1a7b0 Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 12:16:23 +0000
+Subject: [PATCH] Wide picture: the Press Start screen and the title menu show
+ our picture's side strips (TITLEW1.TIM, TITLEW2.TIM), loaded after the
+ picture only in the wide core
+
+---
+ include/dw/mod_wide.h |  4 +++
+ src/main/main.c       | 69 +++++++++++++++++++++++++++++++++++++++++++
+ src/vs/vs_demo.c      |  3 ++
+ src/vs/vs_select.c    |  2 ++
+ 4 files changed, 78 insertions(+)
+
+diff --git a/include/dw/mod_wide.h b/include/dw/mod_wide.h
+index 72f3fee1..b135e650 100644
+--- a/include/dw/mod_wide.h
++++ b/include/dw/mod_wide.h
+@@ -19,6 +19,10 @@ extern int8_t MOD_WIN_ROWS;
+ #define MOD_EDGE (MOD_SCREEN_HALF - 160)	/* how far each side edge is from the console's: 0 without the wide picture */
+ 
+ void modWideDetect(void);
++/* the wide picture's side strips of the title screens (TITLEW1.TIM, TITLEW2.TIM; main.c): modTitleSidesLoad(0 or 1)
++ * right after TITLE256 or TITLE2 is loaded (nothing on a console), shown by renderPressStartToContinue and
++ * renderMainMenuBackground */
++void modTitleSidesLoad(int32_t menu);
+ void modWideDisplay(void);	/* tells the core the width (after every GPU reset) */
+ void modWideWindow(void);	/* MOD_WIN_COLS/ROWS and MAP_TILE_X/Y for the loaded map and its camera */
+ void modWideTileSlot(int32_t index, int16_t *x, int16_t *y);
+diff --git a/src/main/main.c b/src/main/main.c
+index cbf1e114..ac1ee1f4 100644
+--- a/src/main/main.c
++++ b/src/main/main.c
+@@ -3747,6 +3747,7 @@ void runLandingScreen(void)
+ 	/* The movie replaced EVL; restore title storage before installing its display. */
+ 	loadTitleMenuOverlays();
+ 	addObject(0xfa3, 0, NULL, (RenderFunction)renderPressStartToContinue);
++	modTitleSidesLoad(0); /* MOD (wide view): after the movie, which draws where they go */
+ 	modNoticeDraw(); /* MOD (emulator notice) */
+ 	modVersionDraw(); /* MOD (version) */
+ 	FADE_OUT_CURRENT = 0;
+@@ -3847,6 +3848,7 @@ void runMainMenu(void)
+ 	TARGET_MENU = 0x47;
+ #endif
+ 	loadTIMFile(MAIN_D_8012CEA0, GENERAL_BUFFER_PTR);
++	modTitleSidesLoad(1); /* MOD (wide view) */
+ 	loadTitleMenuOverlays(); /* MENU and the title-only picker in EVL's tail */
+ 	addObject(0x1388, 0, (TickFunction)tickMainMenu, (RenderFunction)renderMainMenu);
+ 	addObject(0xfa3, 0, NULL, (RenderFunction)renderMainMenuBackground);
+@@ -6116,6 +6118,71 @@ void pollInputMenu(void)
+ 	pollInput(&MENU_INPUT_REPEAT_TIMER, 15, 6);
+ }
+ 
++/*
++ * MOD (wide view): the title screens' side strips. The wide picture (dw/mod_wide.h) shows up to 112 more pixels on each
++ * side of TITLE256's and TITLE2's 320 px; TITLEW1.TIM and TITLEW2.TIM (tools/title_stamp.py) hold them, the left strip
++ * then the right one in a 224 px image at VRAM (64,0), CLUT (0,255): the place of the console's frame buffers, free in
++ * the wide core (its frame buffers are below line 512). A movie (the intro) draws there, so the strips are read after
++ * it, with the picture they continue. A console, another emulator and a disc without the files show the 320 px.
++ */
++#define MOD_SIDES_X 64
++#define MOD_SIDES_CLUT_X 0
++#define MOD_SIDES_CLUT_Y 255
++#define MOD_SIDES_W 112
++static char MOD_SIDES_START_FILE[] = "TITLEW1.TIM";
++static char MOD_SIDES_MENU_FILE[] = "TITLEW2.TIM";
++static int8_t MOD_SIDES_LOADED;
++
++int32_t modFileOnDisc(char *name);
++
++void modTitleSidesLoad(int32_t menu)
++{
++	char *name;
++
++	MOD_SIDES_LOADED = 0;
++	if (!MOD_WIDE_W) {
++		return;
++	}
++	name = menu ? MOD_SIDES_MENU_FILE : MOD_SIDES_START_FILE;
++	if (!modFileOnDisc(name)) {
++		return;
++	}
++	DrawSync(0); /* the picture's upload still reads the buffer the file goes to */
++	loadTIMFile(name, GENERAL_BUFFER_PTR);
++	DrawSync(0);
++	MOD_SIDES_LOADED = 1;
++}
++
++/* the two strips on the title screens' layer, left and right of the picture; the new prim */
++static POLY_FT4 *modTitleSidesRender(GsOT_TAG *ot, POLY_FT4 *prim)
++{
++	int32_t edge;
++
++	edge = MOD_EDGE;
++	if (!MOD_WIDE_W || !MOD_SIDES_LOADED || edge <= 0) {
++		return prim;
++	}
++	if (edge > MOD_SIDES_W) {
++		edge = MOD_SIDES_W;
++	}
++	SetPolyFT4(prim);
++	setXYWH(prim, -MOD_SCREEN_HALF, -0x78, edge, 240);
++	setUVWH(prim, MOD_SIDES_W - edge, 0, edge, 240);
++	setRGB0(prim, 0x80, 0x80, 0x80);
++	setTPage(prim, 1, 0, MOD_SIDES_X, 0);
++	setClut(prim, MOD_SIDES_CLUT_X, MOD_SIDES_CLUT_Y);
++	AddPrim(ot + 30, prim++);
++
++	SetPolyFT4(prim);
++	setXYWH(prim, 0xa0, -0x78, edge, 240);
++	setUVWH(prim, MOD_SIDES_W, 0, edge, 240);
++	setRGB0(prim, 0x80, 0x80, 0x80);
++	setTPage(prim, 1, 0, MOD_SIDES_X, 0);
++	setClut(prim, MOD_SIDES_CLUT_X, MOD_SIDES_CLUT_Y);
++	AddPrim(ot + 30, prim++);
++	return prim;
++}
++
+ /* MOD (language): the title screen's "Press Start Button" (x, y, w, h, u, v in TITLE256.TIM); the Spanish "Pulsa el
+  * botón START" is 129 wide and one row higher for the accent (its letters on the same screen rows) */
+ int16_t PRESS_START_QUAD[6] = {
+@@ -6193,6 +6260,7 @@ void renderPressStartToContinue(void)
+ 	setTPage(prim, 1, 0, 896, 0);
+ 	setClut(prim, 0, 480);
+ 	AddPrim(ot + 30, prim++);
++	prim = modTitleSidesRender(ot, prim); /* MOD (wide view) */
+ 	GsSetWorkBase((PACKET *)prim);
+ 	modVersionRender(); /* MOD (version) */
+ 	modNoticeRender(); /* MOD (emulator notice) */
+@@ -6254,6 +6322,7 @@ void renderMainMenuBackground(void)
+ 	setTPage(prim, 1, 0, 896, 0);
+ 	setClut(prim, 0, 480);
+ 	AddPrim(ot + 30, prim++);
++	prim = modTitleSidesRender(ot, prim); /* MOD (wide view) */
+ 	GsSetWorkBase((PACKET *)prim);
+ }
+ 
+diff --git a/src/vs/vs_demo.c b/src/vs/vs_demo.c
+index 1f53659d..243f6ca8 100644
+--- a/src/vs/vs_demo.c
++++ b/src/vs/vs_demo.c
+@@ -8,6 +8,7 @@
+ #include <dw/fade.h>
+ #include <dw/file.h>
+ #include <dw/main.h>
++#include <dw/mod_wide.h>
+ #include <dw/math.h>
+ #include <dw/model.h>
+ #include <dw/move.h>
+@@ -151,6 +152,7 @@ void VS_cleanupDemoBattle(void)
+ 	VS_removeVSPhase();
+ 	VS_removeArenaRenderers();
+ 	loadTIMFile(VS_PATH_DEMO_ETCNA_TITLE256_TIM, GENERAL_BUFFER_PTR);
++	modTitleSidesLoad(0); /* MOD (wide view) */
+ }
+ 
+ void VS_loadDemoAssets(void)
+@@ -500,4 +502,5 @@ void VS_initializeTrialBattle(RegisteredDigimon *fightersP1, RegisteredDigimon *
+ 	VS_initializeVS();
+ 	loadStackedTIMFile(VS_PATH_DEMO_ETCDAT_ETCTIM_BIN);
+ 	loadTIMFile(VS_PATH_DEMO_ETCNA_TITLE2_TIM, GENERAL_BUFFER_PTR);
++	modTitleSidesLoad(1); /* MOD (wide view) */
+ }
+diff --git a/src/vs/vs_select.c b/src/vs/vs_select.c
+index abd62a1e..44b11d89 100644
+--- a/src/vs/vs_select.c
++++ b/src/vs/vs_select.c
+@@ -12,6 +12,7 @@
+ #include <dw/garbage.h>
+ #include <dw/input.h>
+ #include <dw/main.h>
++#include <dw/mod_wide.h>
+ #include <dw/params.h>
+ #include <dw/sound.h>
+ #include <dw/species.h>
+@@ -512,6 +513,7 @@ void VS__initialize(RegisteredDigimon *fightersP1, RegisteredDigimon *fightersP2
+ 
+ 	loadStackedTIMFile(VS__PATH_ETCDAT_ETCTIM_BIN);
+ 	loadTIMFile(VS__PATH_ETCNA_TITLE2_TIM, GENERAL_BUFFER_PTR);
++	modTitleSidesLoad(1); /* MOD (wide view) */
+ }
+ 
+ // clang-format off
+-- 
+2.55.0
+
