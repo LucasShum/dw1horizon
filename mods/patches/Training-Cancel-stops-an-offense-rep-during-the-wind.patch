@@ -1,0 +1,86 @@
+From df1ecadfa44407c8336d3226ad1eeee3b27f6d9f Mon Sep 17 00:00:00 2001
+From: Horizon authors <>
+Date: Thu, 17 Dec 2026 19:42:35 +0000
+Subject: [PATCH] Training: Cancel stops an offense rep during the windup too,
+ not only after the hit
+
+The offense gyms (trn_off states 2 and 7, trn2_off state 2) read Cancel only in the ticks after the hit, so a partner with a long windup (Hagurumon 30 ticks) ignored Triangle for up to 1.5 s. A press in the windup now ends the session at once through the hit state's own ending (same award, same training block, same sounds); Bonus Try sessions are unchanged.
+---
+ src/trn/trn_off.c   | 14 ++++++++++++++
+ src/trn2/trn2_off.c |  7 +++++++
+ 2 files changed, 21 insertions(+)
+
+diff --git a/src/trn/trn_off.c b/src/trn/trn_off.c
+index f8eb7ec..57508f5 100644
+--- a/src/trn/trn_off.c
++++ b/src/trn/trn_off.c
+@@ -138,6 +138,12 @@ void TRN_tickOffenseTraining(int32_t instanceId)
+ 			playSound(8, 5);
+ 			TRAINING_STATE = 3;
+ 		}
++		/* MOD (cancel in the windup): Cancel is read during the windup as well, not only in the 41 ticks after the hit, so
++		   a partner with a long windup stops at once; the end is the hit state's own, with its gains */
++		if ((POLLED_INPUT & CANCEL_BUTTON) && (MAIN_D_80135370 == 0)) {
++			r = 10;
++			goto cancelHit0;
++		}
+ 		break;
+ 	case 3:
+ 		MAIN_D_8013537E++;
+@@ -161,6 +167,7 @@ void TRN_tickOffenseTraining(int32_t instanceId)
+ 			r = TRN_getSlotSessionResult();
+ 		}
+ 		if ((((MAIN_D_8013537A >= TRN_SESSION_OF(MOD_TRAIN_RULES)) || (POLLED_INPUT & CANCEL_BUTTON)) && (MAIN_D_80135370 == 0)) || ((r >= 0) && (MAIN_D_80135370 == 1))) {
++		cancelHit0:
+ 			TRN_modBlockBegin(); /* MOD (training block) */
+ 			TRN_awardOffenseTrainingGains(PARTNER_ENTITY.digimonEntity.entity.type, 0, r);
+ 			TRN_modBlockNext();
+@@ -219,6 +226,12 @@ void TRN_tickOffenseTraining(int32_t instanceId)
+ 			MAIN_D_8013537E = 0;
+ 			TRAINING_STATE = 8;
+ 		}
++		/* MOD (cancel in the windup): Cancel is read during the windup as well, not only in the 46 ticks after the hit, so
++		   a partner with a long windup stops at once; the end is the hit state's own, with its gains */
++		if ((POLLED_INPUT & CANCEL_BUTTON) && (MAIN_D_80135370 == 0)) {
++			r = 10;
++			goto cancelHit6;
++		}
+ 		break;
+ 	case 8:
+ 		MAIN_D_8013537A++;
+@@ -235,6 +248,7 @@ void TRN_tickOffenseTraining(int32_t instanceId)
+ 			r = TRN_getSlotSessionResult();
+ 		}
+ 		if ((((MAIN_D_8013537A >= TRN_SESSION_OF(MOD_TRAIN_RULES)) || (POLLED_INPUT & CANCEL_BUTTON)) && (MAIN_D_80135370 == 0)) || ((r >= 0) && (MAIN_D_80135370 == 1))) {
++		cancelHit6:
+ 			setMapObjectsFlag(0x27, 4, 0);
+ 			setMapObjectsFlag(MAIN_D_8013536C, MAIN_D_8013536E, 1);
+ 			TRN_modBlockBegin(); /* MOD (training block) */
+diff --git a/src/trn2/trn2_off.c b/src/trn2/trn2_off.c
+index a6a44e3..14f2fe8 100644
+--- a/src/trn2/trn2_off.c
++++ b/src/trn2/trn2_off.c
+@@ -156,6 +156,12 @@ int16_t instanceId;
+ 			MAIN_D_801353C6 = 0;
+ 			MAIN_D_801353BD = 3;
+ 		}
++		/* MOD (cancel in the windup): Cancel is read during the windup as well, not only in the 46 ticks after the hit, so
++		   a partner with a long windup stops at once; the end is the hit state's own, with its gains */
++		if ((POLLED_INPUT & CANCEL_BUTTON) && (MAIN_D_801353BC == 0)) {
++			r = 10;
++			goto cancelHit;
++		}
+ 		break;
+ 	case 3:
+ 		MAIN_D_801353C2++;
+@@ -172,6 +178,7 @@ int16_t instanceId;
+ 			r = TRN2_getSlotSessionResult();
+ 		}
+ 		if ((((MAIN_D_801353C2 >= TRN_SESSION_OF(MOD_TRAIN2_RULES)) || (POLLED_INPUT & CANCEL_BUTTON)) && (MAIN_D_801353BC == 0)) || ((r >= 0) && (MAIN_D_801353BC == 1))) {
++		cancelHit:
+ 			playSound(8, 0xa);
+ 			setMapObjectsFlag(0x27, 4, 0);
+ 			setMapObjectsFlag(MAIN_D_801353B4, MAIN_D_801353B6, 1);
+-- 
+2.55.0
+
