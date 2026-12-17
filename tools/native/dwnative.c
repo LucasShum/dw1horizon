@@ -19,6 +19,13 @@ results (value bits and type). Rules kept here:
 #if PY_VERSION_HEX < 0x030C0000
 #error "dwnative needs CPython 3.12 or newer (sum() compensation)"
 #endif
+/* which builtin sum() py_sum follows: 3.14 compensates the ints of a float sum, 3.12 and 3.13 add them plainly.
+   -DDW_SUM_312 forces the older one on 3.14 (test_equivalence.py --sum312 checks it against tools/derive/pysum.py) */
+#if PY_VERSION_HEX >= 0x030E0000 && !defined(DW_SUM_312)
+#define DW_SUM_VERSION 314
+#else
+#define DW_SUM_VERSION 312
+#endif
 
 double cr_sin(double), cr_cos(double), cr_atan2(double, double);
 
@@ -210,7 +217,7 @@ py_sum(const Num *v, int n, Num *out)
     double lo = 0.0;
     for (k++; k < n; k++) {
         double x;
-#if PY_VERSION_HEX >= 0x030E0000
+#if DW_SUM_VERSION == 314
         x = dbl(v[k]);                            /* 3.14: floats and ints alike, compensated */
 #else
         if (v[k].is_int) {                        /* 3.12, 3.13: a C long added to the running total, uncompensated */
@@ -940,6 +947,6 @@ PyInit_dwnative(void)
 #ifdef DW_SOURCE_HASH
     PyModule_AddStringConstant(m, "SOURCE_HASH", DW_SOURCE_HASH);   /* tools/derive/crmath.py source_hash() at build */
 #endif
-    PyModule_AddIntConstant(m, "SUM_VERSION", PY_VERSION_HEX >= 0x030E0000 ? 314 : 312);
+    PyModule_AddIntConstant(m, "SUM_VERSION", DW_SUM_VERSION);
     return m;
 }

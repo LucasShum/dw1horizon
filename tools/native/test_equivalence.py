@@ -171,7 +171,17 @@ def main():
     ap.add_argument('--crmath', action='append', default=[])
     ap.add_argument('--random', type=int, default=20000)
     ap.add_argument('--seed', type=int, default=1)
+    ap.add_argument('--sum312', action='store_true',
+                    help='a module built with --extra -DDW_SUM_312, against tools/derive/pysum.py as the builtin sum '
+                         '(the 3.12/3.13 sum the desktop patcher\'s Python has, on this 3.14)')
     a = ap.parse_args()
+    if a.sum312:
+        import builtins
+        from tools.derive import pysum
+        assert N.SUM_VERSION == 312, 'build the module with --extra -DDW_SUM_312'
+        builtins.sum = pysum.sum
+    elif N.SUM_VERSION != (314 if sys.version_info >= (3, 14) else 312):
+        sys.exit('this module follows another Python\'s sum(): use --sum312')
     py = py_functions()
     c = {n: getattr(N, n) for n in py}
     bad = total = 0

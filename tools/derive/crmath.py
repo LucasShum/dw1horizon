@@ -301,10 +301,11 @@ def native():
                 spec = importlib.util.spec_from_file_location('dwnative', path)
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)
-            except (ImportError, OSError):     # another Python's build, or a library the system refuses
+                mirrored = source_hash(tools)
+            except (ImportError, OSError):     # another Python's build, a library the system refuses, unreadable sources
                 sys.modules.pop('dwnative', None)
                 return None
-            if getattr(mod, 'SOURCE_HASH', None) != source_hash(tools):
+            if getattr(mod, 'SOURCE_HASH', None) != mirrored:
                 sys.modules.pop('dwnative', None)   # loading registers it; retarget.py must not find it there
                 return None                       # built from other sources: Python runs everything
             mod.setup(dict(_LIB), {'crmath_atan2': PYTHON['atan2']})
