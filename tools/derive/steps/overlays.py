@@ -17,7 +17,9 @@ species that do not wait for the models step are drawn here too, into build/NAME
 cache names them: id and the key of the model's and texture's bytes): each overlay unit draws its own species' icon from
 the species file the species step will read, and ICON_UNITS units draw the other imported species' and the record
 originals'. The species step copies them into its portraits cache (one process) and draws only the rest (the disc's
-species and those whose model the models step makes). SPECIES_PORTRAITS=0: none.
+species and those whose model the models step makes). SPECIES_PORTRAITS=0: none. A species with a hand-drawn icon
+(content/icons) is skipped: its icon is that text, wherever it is drawn, and making its species file here (every final
+model pass, which the species step makes again) would be work for nothing.
 """
 import collections
 import importlib.util
@@ -64,6 +66,12 @@ def _icon(S, s, icons):
     return f'  {s["id"]}: icon'
 
 
+def drawn(t):
+    """Whether species t has a hand-drawn icon (content/icons/<id>.txt): portraits.species_icon makes it from that text
+    alone, never from the model, so its species file is not made here for it."""
+    return os.path.isfile(os.path.join(runner.ROOT, 'content', 'icons', f'{t}.txt'))
+
+
 def make_overlay(out, t, icons):
     """One overlay and its species' icon (a unit; in this process, a forked one or a worker) -> its log."""
     with species_tools() as S:     # (every repository module it imports is forgotten afterwards)
@@ -71,7 +79,7 @@ def make_overlay(out, t, icons):
         progress.say('animating')
         path, proof = m.overlay(out, t)
         log = f'{t}: {os.path.relpath(path, os.path.dirname(out))} ({os.path.getsize(path)} bytes)'
-        if icons:
+        if icons and not drawn(t):
             progress.say('the species file')
             log += '\n' + _icon(S, m.species_file(out, t)[1], icons)
     return log
@@ -100,7 +108,8 @@ def icon_ids(ctx):
     """([imported ids without an overlay], [record original ids]) whose icons units draw; ([], []) without icons."""
     if ctx.env.get('SPECIES_PORTRAITS', '1') == '0':
         return [], []
-    v = [t for t, e in imported_models().records().items() if not e.get('field_overlay')] if 'imports' in providers(ctx.env) else []
+    v = [t for t, e in imported_models().records().items() if not e.get('field_overlay') and not drawn(t)] \
+        if 'imports' in providers(ctx.env) else []
     from .record_originals import ids
     ro = sorted(ids(ctx))
     return v, ro
@@ -124,7 +133,7 @@ def units(ctx):
     out = folder(ctx)
     rel = os.path.relpath(out, ctx.out)
     imported_models_in = [IMPORTED_MODELS_SCRIPT, os.path.join(os.path.dirname(IMPORTED_MODELS_SCRIPT), 'models.json'),
-              ctx.path('imported-models'), 'tools', 'content/species', 'content/models/imports']
+              ctx.path('imported-models'), 'tools', 'content/species', 'content/models/imports', 'content/icons']
     v, ro = icon_ids(ctx)
     icons = ctx.path(ICONS) if v or ro else None
     us = [runner.Unit(f'{t} {ov} ({gen})', make_overlay, (out, t, icons), imported_models_in + [f'{gen.replace(".", "/")}.py'],
