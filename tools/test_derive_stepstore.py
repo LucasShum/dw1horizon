@@ -138,7 +138,7 @@ class Store(unittest.TestCase):
 
     def ctx(self):
         out = self.out
-        return types.SimpleNamespace(out=out, path=lambda *p: os.path.join(out, *p))
+        return types.SimpleNamespace(out=out, root=self.tmp.name, path=lambda *p: os.path.join(out, *p))
 
     def test_reuse_puts_files_back_with_the_entry(self):
         mods = [step('a', outputs=[('a.bin', 'A.BIN'), ('dir', None), ('../all-maps/m.bin', None)])]
@@ -165,6 +165,18 @@ class Store(unittest.TestCase):
         S.record_run(self.out, 'a', {'../../evil.bin': 'e'})
         with self.assertRaises(SystemExit):
             S.reuse(self.ctx(), mods, {'a': {'../../evil.bin': 'e'}}, self.store)
+
+    def test_reuse_puts_back_the_partner_headroom_files(self):
+        # (species writes them to build/partner-headroom, beside the build folder; plan names them)
+        rel = '../partner-headroom/113-x.MMD'
+        mods = [step('a', outputs=[(rel, None)])]
+        write(os.path.join(self.out, rel), b'h')
+        h = S.hashes(self.out, [rel])
+        S.keep(self.store, self.out, h)
+        os.remove(os.path.join(self.out, rel))
+        S.record_run(self.out, 'a', h)
+        S.reuse(self.ctx(), mods, {'a': h}, self.store)
+        self.assertEqual(open(os.path.join(self.tmp.name, 'build', 'partner-headroom', '113-x.MMD'), 'rb').read(), b'h')
 
     def test_reuse_refuses_files_the_step_does_not_make(self):
         mods = [step('a', outputs=[('a.bin', None)])]

@@ -217,7 +217,10 @@ def reuse(ctx, mods, table, store, kept=None):
     from . import manifest
     kept = choose(mods, table, store, ctx.out) if kept is None else kept
     by = {m.NAME: m for m in mods}
-    roots = tuple(os.path.join(os.path.abspath(p), '') for p in (ctx.out, ctx.out.rstrip(os.sep) + '-maps'))
+    # (the build folder, its maps, and build/partner-headroom: the partner models species writes there, named by
+    # their checksum, which plan puts on the disc: tools/models/partner_headroom.py)
+    roots = tuple(os.path.join(os.path.abspath(p), '') for p in (ctx.out, ctx.out.rstrip(os.sep) + '-maps',
+                                                                 os.path.join(ctx.root, 'build', 'partner-headroom')))
     for n in kept:
         for rel, sha in table[n].items():
             if not os.path.abspath(os.path.join(ctx.out, *rel.split('/'))).startswith(roots):
