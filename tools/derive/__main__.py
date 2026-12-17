@@ -77,6 +77,7 @@ class Ctx:
         self.env = dict(os.environ)
         self.record, self.verbose = record, verbose
         self.inputs, self.lines = set(), []
+        self.steps = None     # the names of the steps this build makes (build()); None: every owned step
 
     def path(self, *p):
         return os.path.join(self.out, *p)
@@ -186,6 +187,7 @@ def build(a, out=None, quiet=False):
                 extract_to(game, image, ctx.path('source-games'))
     usa = needs_usa() if a.record else set()
     mods = _mods(a, ctx)
+    ctx.steps = [m.NAME for m in mods]
     ctx.facts = facts = _facts(a, out, need=any(getattr(m, 'FACTS', False) for m in mods))
     if a.strict:
         runner.set_strict(True)

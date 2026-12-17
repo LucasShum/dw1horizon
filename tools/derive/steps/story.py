@@ -54,9 +54,11 @@ from tools.languages import translations
 NAME = 'story'
 DESCRIPTION = 'Story compilation'
 AFTER = ('maps', 'retouch')   # (the story mod's maps: SCREEN_CONTENT, DWS_MAPS; build.sh makes them first)
-# made after species when both are built (graph.waits): the heap check measures the Digimon in species' DIGI.DAT
-# (DW_MODEL_ARCHIVE, units()), else a rougher check; no byte of story's comes from it
-WAITS = ('species',)
+# the heap check measures the Digimon in species' DIGI.DAT (DW_MODEL_ARCHIVE): in a build that makes the storyheap step,
+# that step does it once species is made, from what each pass leaves in its HEAP_LATER (DW_HEAP_LATER), and the story
+# does not wait for species; else each pass checks against the DIGI.DAT the build folder has, if any (a rougher check
+# without it). No byte of story's comes from it
+HEAP_LATER = 'heap-later.json'
 FACTS = True
 DEV_SAVE = 'tools/dws/examples/dev-save.dws'
 # the environment the passes no longer read (each pass gets its settings on its command line): removed while they run,
@@ -235,13 +237,18 @@ def pass_name(lang, v):
     return f'{lang} {v or "."}'
 
 
-def run_pass(root, d, argv, lowered, scrn, archive=None, facts=None):
+def run_pass(root, d, argv, lowered, scrn, archive=None, facts=None, later=False):
     """One pass (a unit; in this process or a worker): dws.py story-build into folder d, its log in d/dws.log, the music
-    set in its MAPHEAD (and the copy the screens step reads). -> its output; StepError if the story did not build."""
+    set in its MAPHEAD (and the copy the screens step reads). -> its output; StepError if the story did not build.
+    later: its heap check left in d/HEAP_LATER (none there: it placed no Digimon) for the storyheap step."""
     os.makedirs(d, exist_ok=True)
+    side = os.path.join(d, HEAP_LATER)
+    if os.path.exists(side):              # (an earlier build's)
+        os.remove(side)
     env = {k: None for k in CLEAR}
     env['DWS_LOWERED'] = lowered
-    env['DW_MODEL_ARCHIVE'] = archive
+    env['DW_MODEL_ARCHIVE'] = None if later else archive
+    env['DW_HEAP_LATER'] = side if later else None
     env['DW_EXE_FACTS'] = facts
     r = runner.run_script('tools/dws.py', argv + ['-o', os.path.join(d, 'DG.SCN')], env=env, check=False)
     with open(os.path.join(d, 'dws.log'), 'w') as f:
@@ -264,6 +271,8 @@ def units(ctx):
     if ctx.facts is not None:
         executable_facts.save(ctx.facts, ctx.path('derived/exe-facts.json'))
     s = Settings(ctx)
+    from . import OWNED
+    later = 'storyheap' in (getattr(ctx, 'steps', None) or OWNED)     # (derive unit and units: the browser makes them all)
     out, first = [], True
     for lang, root, text, story_lang, zones, pack in s.langs(ctx):
         for v in s.variants(text, ctx.facts):
@@ -277,14 +286,15 @@ def units(ctx):
             inputs = (['story/base', 'tools', 'extracted/SCN', 'extracted/MAP', 'content/screens', 'content/map-regions.json', 'content/species', 'content/tables/city-residents.json', 'content/tables/story-screens.json', 'text/us',
                        f'text/{text}'] + ([s.main] if s.main else []) + ([] if base else ['story/mods'] + s.extra) +
                       [f'step:maps ({p})' for p in s.screens] + ([] if base or not s.maps else [f'step:retouch ({s.maps})']))
-            outs = [os.path.relpath(os.path.join(d, f), ctx.out) for f in ('DG.SCN', 'MAPHEAD.SCN', 'dws.log')]
+            outs = [os.path.relpath(os.path.join(d, f), ctx.out) for f in ('DG.SCN', 'MAPHEAD.SCN', 'dws.log', HEAP_LATER)]
             ordered = not base or s.main not in ('', DEV_SAVE)   # a custom main source can edit new maps even without mods
             # Read-only standard passes reconstruct from map preimages. Recording
             # can use private prepared snapshots and merge their writes in order;
             # custom main sources and lock writers retain predecessor state.
             out.append(runner.Unit(pass_name(lang, v), run_pass, (ctx.root, d, argv, lowered, s.scrn,
-                        ctx.path('DIGI.DAT') if os.path.isfile(ctx.path('DIGI.DAT')) else None,
-                        ctx.path('derived/exe-facts.json') if os.path.isfile(ctx.path('derived/exe-facts.json')) else None),
+                        None if later else ctx.path('DIGI.DAT') if os.path.isfile(ctx.path('DIGI.DAT')) else None,
+                        ctx.path('derived/exe-facts.json') if os.path.isfile(ctx.path('derived/exe-facts.json')) else None,
+                        later),
                         inputs, outs, order_group='story maps and locks' if ordered else None,
                         record_snapshot=False,
                         # (a pass that only reads the locks starts each new map from its .orig, backend.keep_orig: what

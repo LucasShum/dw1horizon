@@ -203,6 +203,9 @@ def main(argv=None):
     p.add_argument('--check', action='store_true', help='only compare with the files there (exit 1 if one differs)')
     from .checks import heap
     heap.add_arguments(sub.add_parser('check-heap', help='check every setup against the actual executable and archive'))
+    p = sub.add_parser('heap-later', help='the heap check story-builds with DW_HEAP_LATER=FILE left in FILE, against '
+                       'DW_MODEL_ARCHIVE (tools/derive storyheap)')
+    p.add_argument('file')
     p = sub.add_parser('doctor', help='check the story/ layout (READMEs, names, file sizes, manifests)')
     p.add_argument('--root', default=None)
     a = ap.parse_args(argv)
@@ -283,6 +286,8 @@ def main(argv=None):
                                                    None, 'the mods: ' + ', '.join(have))
                 todo.append((mod, None))
             for mod, where in todo or [(m, None) for m in have]: textsync.sync(mod, mods=where)
+        elif a.cmd == 'heap-later':
+            for r in B.BE.run_heap_later(a.file): print(r)
         elif a.cmd == 'slots':
             from .py import slots
             sys.exit(slots.run(a.screen))

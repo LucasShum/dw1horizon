@@ -31,6 +31,7 @@ texture a species provider hands over. The four player discs supply the game inp
 | species | DIGI.DAT: every species of `content/species`, with the imported provider's models and the record originals; CHDAT/ALLTIM.TIM with authored flat sprites for missing or untrusted native field-enemy frames (`tools/flatsprite.py`) |
 | sound | the sound banks with our music and instruments (`content/sound`) |
 | story | DG.SCN, MAPHEAD.SCN and their copies: per language, per font, and the original story beside the extended one |
+| storyheap | no file: the heap check of every story pass's screens against the build's DIGI.DAT, left by the story so it does not wait for species; it fails the build where the story pass would |
 | screens | SCRN.DAT: the screens 255 and up |
 | maps, retouch | the story mod's new screens and the retouched originals (`story/mods/*/maps`) |
 | balance | the maps' wild Digimon from `content/maps` |

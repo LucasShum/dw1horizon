@@ -1736,6 +1736,7 @@ PHASE_WORDS = dict(check='checking your disc', tools='preparing the build', read
 STEP_WORDS = dict(models='building the Digimon models', imports='importing the Digimon from your discs', overlays='building the new Digimon',
                   species='building the Digimon data', sound='building the sound banks', title='drawing the title screen',
                   maps='building the new maps', retouch='retouching the maps', story='compiling the story',
+                  storyheap='checking the story\'s memory',
                   screens='adding the new screens', localize='translating the images', signs='translating the map signs',
                   balance='placing the wild Digimon', storycopies='copying the story\'s maps',
                   plan='listing the files', cards='drawing the cards', curling='drawing the curling banners',

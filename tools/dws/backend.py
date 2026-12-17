@@ -693,6 +693,87 @@ def mirror_like_screens(maps, inplace_maps, screen_rel, report):
         report.append(f'screen {i}: placed Digimon of screen {like} ({len(m.digimon)}), as its copied setup spawns them')
 
 
+def heap_check(mh, pending, report):
+    """The heap check of the screens `place` changed (pending: [(screen, species, source position)], in order) on the
+    MAPHEAD text mh: each screen's setup measured (membudget.screen_budget) with the models of DW_MODEL_ARCHIVE (the
+    build's DIGI.DAT), else the rough model check; its lines in report, BackendError at the first place statement of
+    every screen without room. A story-build with DW_HEAP_LATER leaves it for later (heap_later, tools/derive storyheap)."""
+    checked = set(); short = []
+    for screen, dig, ln in pending:                         # after all of a screen's changes
+        if screen in checked: continue
+        checked.add(screen)
+        try:
+            import membudget                                # measured per screen (docs/data/memory-budget.csv)
+            membudget.configure()                           # runner may reuse this module with a new target
+            membudget.TRIMMED = TRIMMED_NPCS
+            membudget.HEAP_FOR_NPCS = 0x30388
+            if NPC_SLOTS['max'] > 8:                        # the story-state engine: its own heap, nothing measured per screen
+                membudget.HEAP_FOR_NPCS = story_state_heap()
+                # it is built on the integration branch, whose memreclaim trims every NPC model on load (npc_anim_trim.c):
+                # without this the estimate used the whole MMD and was ~20 KB high on Jijimon's house (measured: 78.6 KB used, now 78)
+                # (a check of --exe story-state only, which reads the story-state tree it targets: no byte of a build depends on it, and
+                # the everything disc and tools/derive compile for --exe mods, where it never runs)
+                membudget.TRIMMED = os.path.exists(os.path.join(ROOT, 'build/decomp-story-state/src/main/npc_anim_trim.c'))
+                b = membudget.screen_budget(screen, maphead_text=mh, sweep_csv=os.devnull)
+            else:
+                b = membudget.screen_budget(screen, maphead_text=mh)
+        except Exception as e:                              # legacy callers may lack extracted models
+            if os.environ.get('DW_MODEL_ARCHIVE'):
+                raise BackendError(f'screen {screen}: target heap check failed: {e}', ln) from e
+            report.append(f'note: membudget unavailable ({e}); using the rough model check')
+            sec = re.search(rf'^sec{screen}:.*?(?=^sec\d+:|\Z)', mh, re.S | re.M)
+            if re.search(rf'^\s*SET_DIGIMON\s+{dig},', sec.group(0), re.M):
+                try: check_model_heap(sec.group(0), dig, screen, ln)
+                except BackendError as x: short.append((str(x), ln))
+            continue
+        report.append(f'screen {screen} heap: needs {b["peak"] // 1024} KB of {b["available"] // 1024} KB '
+                      f'({"measured" if b["measured"] else "estimated"}), margin {b["margin"] // 1024} KB'
+                      + (' (tight: it fits on the worst path the setup can take; play the screen once to see it load)'
+                         if 0 <= b['margin'] < 8 * 1024 else ''))
+        if b['margin'] < 0:
+            short.append((f'screen {screen} would need {b["peak"] // 1024} KB of heap for its Digimon '
+                          f'({", ".join(b["worst"])}) but only {b["available"] // 1024} KB are free there; '
+                          'the loading screen would hang. Replace other Digimon of that screen, or pick a smaller one or one '
+                          f'already there (its model is loaded once): python3 tools/dws.py slots {screen} lists both', ln))
+            continue
+        sec = re.search(rf'^sec{screen}:.*?(?=^sec\d+:|\Z)', mh, re.S | re.M).group(0)
+        models = {int(t) for t in re.findall(r'^\s*LOAD_DIGIMON(?:16)?\s+(\d+)', sec, re.M)}
+        if len(re.findall(r'^\s*LOAD_DIGIMON(?:16)?\s+\d+', sec, re.M)) > NPC_SLOTS['max'] or len(models) > 5:
+            report.append(f'warning: MAPHEAD screen {screen} has {len(models)} distinct models; on one path at most '
+                          f'5 (NPC_MODELS) and {NPC_SLOTS["max"]} LOAD_DIGIMON (LOADED_DIGIMON_MODELS) can be used')
+    if short:                                               # every screen that does not fit, not only the first
+        raise BackendError('\n'.join(m for m, _ in short), short[0][1])
+
+
+def heap_later(path, mh, pending):
+    """What heap_check reads of this run, added to the JSON list at path: the MAPHEAD text, the pending screens with their
+    statements' positions in the writer's files (build.source_pos: the .py line, which another process cannot map) and
+    the target's NPC settings. run_heap_later checks it."""
+    from .build import source_pos
+    checks = json.load(open(path, encoding='utf-8')) if os.path.isfile(path) else []
+    checks.append({'maphead': mh, 'trimmed_npcs': TRIMMED_NPCS, 'npc_slots': NPC_SLOTS['max'],
+                   'pending': [[screen, dig, list(source_pos(ln)) if ln else None] for screen, dig, ln in pending]})
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(checks, f)
+
+
+def run_heap_later(path):
+    """heap_check of what story-builds with DW_HEAP_LATER=path left (heap_later), with this process's DW_MODEL_ARCHIVE
+    and DW_EXE_FACTS -> its report lines; BackendError as the story-build would have raised it."""
+    global TRIMMED_NPCS
+    from .diag import SOURCES
+    report = []
+    for c in json.load(open(path, encoding='utf-8')):
+        TRIMMED_NPCS, NPC_SLOTS['max'] = c['trimmed_npcs'], c['npc_slots']
+        pending = [(screen, dig, tuple(pos) if pos else None) for screen, dig, pos in c['pending']]
+        for _, _, pos in pending:                           # (the source line under the error, as the story-build shows it)
+            if pos and pos[0] not in SOURCES:
+                try: SOURCES[pos[0]] = open(pos[0], encoding='utf-8').read().split('\n')
+                except OSError: SOURCES[pos[0]] = []
+        heap_check(c['maphead'], pending, report)
+    return report
+
+
 def place_digimon(comp, mh, report):
     """`place "X" on screen N slot K ...`: the screen's .MAP gets the new type and
     battle stats in placed-Digimon slot K (AI, waypoints and flee point are kept),
@@ -843,51 +924,10 @@ def place_digimon(comp, mh, report):
     from .recruit_screens import guard_wilds            # before the heap check: a challenger's screen has no wilds while it waits
     mh = guard_wilds(comp, mh, report)
     mh = once_date(mh)
-    checked = set(); short = []
-    for screen, dig, ln in pending:                         # after all of a screen's changes
-        if screen in checked: continue
-        checked.add(screen)
-        try:
-            import membudget                                # measured per screen (docs/data/memory-budget.csv)
-            membudget.configure()                           # runner may reuse this module with a new target
-            membudget.TRIMMED = TRIMMED_NPCS
-            membudget.HEAP_FOR_NPCS = 0x30388
-            if NPC_SLOTS['max'] > 8:                        # the story-state engine: its own heap, nothing measured per screen
-                membudget.HEAP_FOR_NPCS = story_state_heap()
-                # it is built on the integration branch, whose memreclaim trims every NPC model on load (npc_anim_trim.c):
-                # without this the estimate used the whole MMD and was ~20 KB high on Jijimon's house (measured: 78.6 KB used, now 78)
-                # (a check of --exe story-state only, which reads the story-state tree it targets: no byte of a build depends on it, and
-                # the everything disc and tools/derive compile for --exe mods, where it never runs)
-                membudget.TRIMMED = os.path.exists(os.path.join(ROOT, 'build/decomp-story-state/src/main/npc_anim_trim.c'))
-                b = membudget.screen_budget(screen, maphead_text=mh, sweep_csv=os.devnull)
-            else:
-                b = membudget.screen_budget(screen, maphead_text=mh)
-        except Exception as e:                              # legacy callers may lack extracted models
-            if os.environ.get('DW_MODEL_ARCHIVE'):
-                raise BackendError(f'screen {screen}: target heap check failed: {e}', ln) from e
-            report.append(f'note: membudget unavailable ({e}); using the rough model check')
-            sec = re.search(rf'^sec{screen}:.*?(?=^sec\d+:|\Z)', mh, re.S | re.M)
-            if re.search(rf'^\s*SET_DIGIMON\s+{dig},', sec.group(0), re.M):
-                try: check_model_heap(sec.group(0), dig, screen, ln)
-                except BackendError as x: short.append((str(x), ln))
-            continue
-        report.append(f'screen {screen} heap: needs {b["peak"] // 1024} KB of {b["available"] // 1024} KB '
-                      f'({"measured" if b["measured"] else "estimated"}), margin {b["margin"] // 1024} KB'
-                      + (' (tight: it fits on the worst path the setup can take; play the screen once to see it load)'
-                         if 0 <= b['margin'] < 8 * 1024 else ''))
-        if b['margin'] < 0:
-            short.append((f'screen {screen} would need {b["peak"] // 1024} KB of heap for its Digimon '
-                          f'({", ".join(b["worst"])}) but only {b["available"] // 1024} KB are free there; '
-                          'the loading screen would hang. Replace other Digimon of that screen, or pick a smaller one or one '
-                          f'already there (its model is loaded once): python3 tools/dws.py slots {screen} lists both', ln))
-            continue
-        sec = re.search(rf'^sec{screen}:.*?(?=^sec\d+:|\Z)', mh, re.S | re.M).group(0)
-        models = {int(t) for t in re.findall(r'^\s*LOAD_DIGIMON(?:16)?\s+(\d+)', sec, re.M)}
-        if len(re.findall(r'^\s*LOAD_DIGIMON(?:16)?\s+\d+', sec, re.M)) > NPC_SLOTS['max'] or len(models) > 5:
-            report.append(f'warning: MAPHEAD screen {screen} has {len(models)} distinct models; on one path at most '
-                          f'5 (NPC_MODELS) and {NPC_SLOTS["max"]} LOAD_DIGIMON (LOADED_DIGIMON_MODELS) can be used')
-    if short:                                               # every screen that does not fit, not only the first
-        raise BackendError('\n'.join(m for m, _ in short), short[0][1])
+    if os.environ.get('DW_HEAP_LATER'):                # checked once the build's DIGI.DAT is made (tools/derive storyheap)
+        heap_later(os.environ['DW_HEAP_LATER'], mh, pending)
+    else:
+        heap_check(mh, pending, report)
     out_dir = os.path.join(getattr(comp, 'run_dir', RUN_ROOT), 'maps')
     from map_regions import apply as apply_regions
     for rel, m in maps.items():
