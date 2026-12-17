@@ -88,28 +88,43 @@ class Store(unittest.TestCase):
         for sha in shas:
             write(S.object_path(self.store, sha), b'')
 
+    def choose(self, mods, table):
+        for n, files in table.items():            # (each step last ran here with the release's files)
+            S.record_run(self.out, n, files)
+        return S.choose(mods, table, self.store, self.out)
+
+    def test_choose_needs_the_last_run_here_to_have_made_those_files(self):
+        mods = [step('a'), step('b')]
+        self.objects('1', '2')
+        table = {'a': {'a.bin': '1'}, 'b': {'b.bin': '2'}}
+        S.record_run(self.out, 'a', {'a.bin': '1'})
+        S.record_run(self.out, 'b', {'b.bin': 'other'})
+        self.assertEqual(S.choose(mods, table, self.store, self.out), ['a'])
+        S.forget_run(self.out, 'a')                # (a started again and stopped half way)
+        self.assertEqual(S.choose(mods, table, self.store, self.out), [])
+
     def test_choose_needs_every_file(self):
         mods = [step('a'), step('b', ['a'])]
         self.objects('1')
         table = {'a': {'a.bin': '1'}, 'b': {'b.bin': '2'}}
-        self.assertEqual(S.choose(mods, table, self.store), ['a'])
+        self.assertEqual(self.choose(mods, table), ['a'])
         self.objects('2')
-        self.assertEqual(S.choose(mods, table, self.store), ['a', 'b'])
-        self.assertEqual(S.choose(mods, {'a': {'a.bin': '1'}}, self.store), ['a'])    # b not in the table: made
+        self.assertEqual(self.choose(mods, table), ['a', 'b'])
+        self.assertEqual(self.choose(mods, {'a': {'a.bin': '1'}}), ['a'])    # b not in the table: made
 
     def test_choose_sends_back_a_later_writer_of_a_shared_file(self):
         # models writes m.mmd, plan (after models) edits it in place; story is unrelated
         mods = [step('models'), step('story'), step('plan', ['models', 'story'])]
         self.objects('m1', 'm2', 's')
         table = {'models': {'m.mmd': 'm1'}, 'story': {'s.dws': 's'}, 'plan': {'m.mmd': 'm2'}}
-        self.assertEqual(S.choose(mods, table, self.store), ['models', 'story', 'plan'])
+        self.assertEqual(self.choose(mods, table), ['models', 'story', 'plan'])
         # story made again: plan comes after it, and plan's edit of m.mmd must start from models' file
         os.remove(S.object_path(self.store, 's'))
-        self.assertEqual(S.choose(mods, table, self.store), ['models'])
+        self.assertEqual(self.choose(mods, table), ['models'])
         # models made again: plan too
         self.objects('s')
         os.remove(S.object_path(self.store, 'm1'))
-        self.assertEqual(S.choose(mods, table, self.store), ['story'])
+        self.assertEqual(self.choose(mods, table), ['story'])
 
     def test_choose_reaches_a_fixpoint(self):
         # b writes x, c edits it after b, d edits it after c; a (made again: its object is missing) comes before c
@@ -117,9 +132,9 @@ class Store(unittest.TestCase):
         mods = [step('a'), step('b'), step('c', ['a', 'b']), step('d', ['c'])]
         self.objects('x1', 'x2', 'x3')
         table = {'a': {'a.bin': 'a'}, 'b': {'x': 'x1'}, 'c': {'x': 'x2'}, 'd': {'x': 'x3'}}
-        self.assertEqual(S.choose(mods, table, self.store), ['b'])
+        self.assertEqual(self.choose(mods, table), ['b'])
         self.objects('a')
-        self.assertEqual(S.choose(mods, table, self.store), ['a', 'b', 'c', 'd'])
+        self.assertEqual(self.choose(mods, table), ['a', 'b', 'c', 'd'])
 
     def ctx(self):
         out = self.out
@@ -134,6 +149,7 @@ class Store(unittest.TestCase):
         S.keep(self.store, self.out, table['a'])
         for p in ('a.bin', os.path.join('dir', 'x.bin'), os.path.join('..', 'all-maps', 'm.bin')):
             os.remove(os.path.join(self.out, p))
+        S.record_run(self.out, 'a', table['a'])
         got = S.reuse(self.ctx(), mods, table, self.store)
         name, files, s = got['a'][0]
         self.assertEqual(name, 'a')
@@ -146,6 +162,7 @@ class Store(unittest.TestCase):
     def test_reuse_refuses_a_file_outside_the_build(self):
         mods = [step('a', outputs=[('a.bin', None)])]
         self.objects('e')
+        S.record_run(self.out, 'a', {'../../evil.bin': 'e'})
         with self.assertRaises(SystemExit):
             S.reuse(self.ctx(), mods, {'a': {'../../evil.bin': 'e'}}, self.store)
 
@@ -156,6 +173,7 @@ class Store(unittest.TestCase):
         write(os.path.join(self.out, 'b.bin'), b'b')
         h.update(S.hashes(self.out, ['b.bin']))
         S.keep(self.store, self.out, h)
+        S.record_run(self.out, 'a', h)
         with self.assertRaises(SystemExit):
             S.reuse(self.ctx(), mods, {'a': h}, self.store)
 

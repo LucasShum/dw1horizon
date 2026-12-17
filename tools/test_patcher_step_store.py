@@ -140,10 +140,35 @@ class Store(unittest.TestCase):
         left = sorted(f for _, _, fs in os.walk(self.folder) for f in fs)
         self.assertEqual(left, ['aa11'])
 
+    def test_tree_keeps_build_of_the_same_pin_only(self):
+        s = dw.StepStore.for_apply(self.args(), self.rel, 'us')
+        root = s.root()
+        write(os.path.join(root, 'build', 'r', 'made.bin'), b'm')
+        write(os.path.join(root, 'extracted', 'DISC.BIN'), b'player')
+        write(os.path.join(root, 'tools', 'derive', 'x.py'), b'bundle')
+        self.assertEqual(dw.StepStore.for_apply(self.args(), self.rel, 'us').root(), root)
+        self.assertEqual(os.listdir(root), ['build'])
+        self.assertTrue(os.path.isfile(os.path.join(root, 'build', 'r', 'made.bin')))
+        dw.write_step_tables(self.rel, {'us': {'a': {'x': 'aa11'}}, 'jp1': {'a': {'x': 'cc33'}}})
+        other = dw.StepStore.for_apply(self.args(), self.rel, 'jp1')
+        self.assertEqual(os.listdir(other.root()), [])           # (another disc's build: nothing of it is kept)
+
+    def test_forget_and_tidy_empty_the_tree(self):
+        s = dw.StepStore.for_apply(self.args(), self.rel, 'us')
+        write(os.path.join(s.root(), 'build', 'made.bin'), b'm')
+        write(os.path.join(s.tree, 'root', 'extracted', 'DISC.BIN'), b'player')
+        s.tidy()
+        self.assertEqual(os.listdir(os.path.join(s.tree, 'root')), ['build'])
+        s.forget()
+        self.assertFalse(os.path.exists(s.tree))
+        self.assertEqual(os.listdir(s.root()), [])
+
     def test_clear_cache(self):
         write(os.path.join(self.folder, 'objects', 'aa', 'aa11'), b'xyz')
-        self.assertEqual(dw.clear_step_store(self.folder), 3)
+        write(os.path.join(self.folder, 'tree', 'root', 'build', 'f'), b'ab')
+        self.assertEqual(dw.clear_step_store(self.folder), 5)
         self.assertFalse(os.path.exists(os.path.join(self.folder, 'objects')))
+        self.assertFalse(os.path.exists(os.path.join(self.folder, 'tree')))
         self.assertFalse(dw._main(['clear-cache', '--cache', self.folder]))
 
 

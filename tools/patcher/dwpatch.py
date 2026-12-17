@@ -1273,7 +1273,6 @@ def local_holes3(m, v, base, rel, work, a):
     if again:
         say(f'   the build with the steps kept from an earlier run went wrong ({len(bad)}): building every step again')
         store.forget()
-        shutil.rmtree(os.path.join(work, 'root'), ignore_errors=True)
         files = derive_holes(rel, m, v, base, work, source_discs=getattr(a, 'source_disc', None), store=store)
         holes, bad = check_holes(v, base, files)
     if bad:
@@ -1305,8 +1304,11 @@ def check_holes(v, base, files):
 # So a run after a stopped or failed one, or after an update that left most steps' files as they were, makes only the
 # rest. The bytes are the same: a kept file is the release's own (its SHA-1), and every hole is still checked; a hole
 # that comes out different builds everything again without the store. The folder never leaves the player's machine.
+# The build itself runs in the store's tree/ (not apply's temporary folder) and keeps its build/ between runs: a kept
+# step's other files, the ones it writes for a later step without naming them, are there as its last run left them
+# (derive keeps a step only when that run made the release's files: derived/kept/STEP.json).
 STEP_TABLES = 'derive-steps.json'
-STORE_FREE = 4 * 1024 ** 3        # free space the store's disk must keep: one build's files (about 1.3 GB) and room
+STORE_FREE = 4 * 1024 ** 3        # free space the store's disk must keep (the tree about 1.8 GB, the files 0.6 GB)
 
 
 def step_store_dir():
@@ -1385,8 +1387,9 @@ class StepStore:
     release's table for the disc's pin. arguments(): derive build's --keep and --reuse; kept: the steps derive put in
     place (None before the run); forget(): the next run makes every step; tidy(): after a good run, every file the
     release does not name goes (the store holds one release's build)."""
-    def __init__(self, folder, table):
-        self.folder, self.table, self.kept, self.use = folder, table, None, True
+    def __init__(self, folder, table, pin=''):
+        self.folder, self.table, self.pin, self.kept, self.use = folder, table, pin, None, True
+        self.tree = os.path.join(folder, 'tree')
         objects = os.path.join(folder, 'objects')
         self.had_files = any(fs for _, _, fs in os.walk(objects))     # (an empty store: nothing to blame on it)
 
@@ -1410,7 +1413,28 @@ class StepStore:
             say(f'   (no steps kept between runs: {free // 2**20} MB free on the disk of {folder})')
             clear_step_store(folder)
             return None
-        return cls(folder, table)
+        return cls(folder, table, pin)
+
+    def root(self):
+        """The build's tree, ready for derive_tree: the build/ of the last run of this pin kept (everything else goes,
+        so the bundle and the player's files are written afresh); a tree of another pin, or none, starts empty."""
+        root, mark = os.path.join(self.tree, 'root'), os.path.join(self.tree, 'pin.txt')
+        try:
+            with open(mark) as f:
+                same = f.read() == self.pin
+        except OSError:
+            same = False
+        if not (same and self.use):
+            shutil.rmtree(self.tree, ignore_errors=True)
+            os.makedirs(self.tree)
+            with open(mark, 'w') as f:
+                f.write(self.pin)
+        os.makedirs(root, exist_ok=True)
+        for e in os.listdir(root):
+            if e != 'build':
+                q = os.path.join(root, e)
+                shutil.rmtree(q) if os.path.isdir(q) and not os.path.islink(q) else os.remove(q)
+        return root
 
     def arguments(self, work):
         args = ['--keep', self.folder]
@@ -1425,10 +1449,13 @@ class StepStore:
         return bool(self.use and self.kept)
 
     def forget(self):
+        """The next run makes every step, in an empty tree."""
         self.use, self.kept = False, None
+        shutil.rmtree(self.tree, ignore_errors=True)
 
     def tidy(self):
-        """Removes every file of the store the table does not name (an earlier release's, a stopped copy's)."""
+        """Removes every file of the store the table does not name (an earlier release's, a stopped copy's) and the
+        tree's files but build/."""
         want = {sha for files in self.table.values() for sha in files.values()}
         objects = os.path.join(self.folder, 'objects')
         removed = 0
@@ -1439,6 +1466,8 @@ class StepStore:
                         os.remove(os.path.join(dp, f)); removed += 1
                     except OSError:
                         pass
+        if os.path.isdir(os.path.join(self.tree, 'root')):
+            self.root()                                      # (the bundle and the disc's files: written again next run)
         if self.kept:
             say(f'   steps kept from an earlier run: {", ".join(self.kept)}')
         say(f'   the steps\' files are kept for the next run in {self.folder}' + (f' ({removed} old files removed)' if removed else ''))
@@ -1451,16 +1480,17 @@ def cmd_clear_cache(a):
 
 
 def clear_step_store(folder=None):
-    """Empties the folder of the kept steps (dwpatch.py clear-cache) -> the bytes freed."""
+    """Empties the folder of the kept steps and their build tree (dwpatch.py clear-cache) -> the bytes freed."""
     folder = os.path.abspath(folder or step_store_dir())
     freed = 0
-    for dp, _, fs in os.walk(os.path.join(folder, 'objects')):
-        for f in fs:
-            try:
-                freed += os.path.getsize(os.path.join(dp, f))
-            except OSError:
-                pass
-    shutil.rmtree(os.path.join(folder, 'objects'), ignore_errors=True)
+    for part in ('objects', 'tree'):
+        for dp, _, fs in os.walk(os.path.join(folder, part)):
+            for f in fs:
+                try:
+                    freed += os.path.getsize(os.path.join(dp, f))
+                except OSError:
+                    pass
+        shutil.rmtree(os.path.join(folder, part), ignore_errors=True)
     return freed
 
 
@@ -1909,8 +1939,8 @@ def regional_derive(mapping, extract):
 
 def derive_holes(rel, m, v, base, work, jobs=None, source_discs=None, cache=None, slot=None, extra=(), store=None):
     """The derive builder on the player's disc: {disc path: the file made}. extra: more arguments of derive build;
-    store: a StepStore (the player's apply: steps kept between runs)."""
-    root = os.path.join(work, 'root')
+    store: a StepStore (the player's apply: steps kept between runs; the build runs in its tree)."""
+    root = store.root() if store is not None else os.path.join(work, 'root')
     supplied = {s.split('=', 1)[0] for s in source_discs or []}
     missing = set(m.get('source_discs', [])) - supplied
     if missing:

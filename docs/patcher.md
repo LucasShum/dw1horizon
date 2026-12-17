@@ -154,13 +154,17 @@ a stopped or failed one makes only the steps that had not finished; an update ma
   store under a temporary name and is renamed only when its SHA-1 is right, and is checked again when it is put back,
   so a stopped copy or a damaged file is never used. A step that writes a file an earlier step made (plan on the
   models, retouch and story on the maps) is made again whenever a step it comes after is.
+- The build runs in the folder's `tree/`, not in apply's temporary folder, and its `build/` stays there between runs:
+  a step writes files it does not name that a later step reads, so derive keeps a step only when its last run in this
+  tree made the release's files (`derived/kept/STEP.json`). The bundle and the disc's files are written again each
+  run and removed after a good one; a disc with another pin starts the tree empty.
 - Every hole is still checked. When one comes out different, or derive stops, with kept steps, apply builds every
   step again without them before it reports an error.
 - The folder: `%LOCALAPPDATA%\Horizon Patcher\derive-steps` on Windows, `~/Library/Caches/Horizon Patcher/derive-steps`
   on macOS, `$XDG_CACHE_HOME/horizon-patcher/derive-steps` (`~/.cache`) on Linux, `$HORIZON_PATCHER_HOME/cache/
-  derive-steps` when that is set. It holds one release's build (about 1.3 GB): after a good run every file the
-  release does not name is removed. With less than 4 GB free on its disk it is emptied and nothing is kept.
-  `apply --no-cache` keeps nothing, `--cache DIR` uses another folder, `clear-cache` empties it. It holds files made
+  derive-steps` when that is set. It holds one release's build (about 0.6 GB of step files and a 1.8 GB tree):
+  after a good run every step file the release does not name is removed. With less than 4 GB free on its disk it is emptied and nothing is kept.
+  `apply --no-cache` keeps nothing, `--cache DIR` uses another folder, `clear-cache` empties it (the tree too). It holds files made
   from the player's own discs: it never leaves their computer and nothing in it is uploaded.
 
 ## The desktop app

@@ -61,8 +61,16 @@ listings and writes finds the missing ones.
 whose every file DIR has (`stepstore.py`; the patcher's use: docs/patcher.md,
 "Steps kept between runs"). A kept step's manifest entry has `"kept": true` and
 its log says so. A step that writes a file an earlier step made is run again
-whenever a step in its `AFTER` chain runs, so `AFTER` must name those too; a
-step's `outputs()` must list every file a later step reads.
+whenever a step in its `AFTER` chain runs, so `AFTER` must name those too.
+
+Steps also write files they do not list in `outputs()` that a later step reads
+(the story passes per language, the imported models' reports, the map work
+folders), so DIR alone cannot bring a step back: `--reuse` keeps a step only
+when its last run in this same `OUT` made the table's files
+(`derived/kept/STEP.json`, removed when the step starts and written when it has
+kept its files). Those other files are then that run's, where it left them. A
+step whose listed files carry the build's own absolute path (species, balance,
+storycopies, plan) never matches a release table and always runs.
 
 ## Facts, recipes and manifests
 

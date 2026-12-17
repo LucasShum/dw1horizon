@@ -188,7 +188,7 @@ def build(a, out=None, quiet=False):
         with open(a.reuse) as f:
             table = json.load(f)
         mods = _mods(a, ctx)
-        kept = stepstore.choose(mods, table, a.keep)
+        kept = stepstore.choose(mods, table, a.keep, out)
     if getattr(a, 'source_disc', None) and not (kept and set(stepstore.SOURCE_READERS) <= set(kept)):
         from .importers.discs import extract_to
         with S.load('species').species_tools():
@@ -211,6 +211,8 @@ def build(a, out=None, quiet=False):
     # 3.12's sum() of floats (pysum.py): 3.10 and 3.11 add without compensation, and the colour searches pick by it
     crmath.install(); pysum.install()
     os.makedirs(ctx.path('derived', 'logs'), exist_ok=True)
+    if table is not None and os.path.isfile(manifest.path(out)):
+        os.remove(manifest.path(out))     # (a folder kept from an earlier run: this run's manifest only)
     m = manifest.load(out)
     if facts is not None:
         m['facts'] = facts

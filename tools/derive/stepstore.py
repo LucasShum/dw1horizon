@@ -58,6 +58,39 @@ def hashes(out, outputs):
     return res
 
 
+RUNS = os.path.join('derived', 'kept')
+
+
+def run_record(out, name):
+    return os.path.join(out, RUNS, name + '.json')
+
+
+def forget_run(out, name):
+    """A step about to run: its record goes first, so a step stopped half way is never taken for made."""
+    try:
+        os.remove(run_record(out, name))
+    except FileNotFoundError:
+        pass
+
+
+def record_run(out, name, hashes):
+    """A step that ended, its files kept: {output: SHA-1} in derived/kept/NAME.json (written whole, then renamed). Its
+    files besides its outputs (reports, logs, lists a later step reads) are those of this run, in this tree."""
+    path = run_record(out, name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + '.tmp', 'w') as f:
+        json.dump(hashes, f, sort_keys=True)
+    os.replace(path + '.tmp', path)
+
+
+def last_run(out, name):
+    try:
+        with open(run_record(out, name)) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
 def worth_keeping(a, name, hashes):
     """Whether a step's files go into the --keep store: always without --reuse; with it (the patcher's), only when
     they are the files the release names for the step (a step whose files name this build's folders never are: kept,
@@ -146,9 +179,14 @@ def ancestors(mods):
     return out
 
 
-def choose(mods, table, store):
+def choose(mods, table, store, out):
     """The steps of mods (build order) that are taken from the store: those the table has whose every file the store
-    has, less those this rule sends back to be made.
+    has and whose last run in this tree (out: record_run) made those very files, less those this rule sends back to be
+    made.
+
+    rule: a step is kept only where it last ran with the files the release names: the files it leaves besides its
+    outputs (the overlays' reports, the story's per-language passes ...), which later steps may read, are then that
+    run's, in this folder (the patcher keeps its build folder between runs: dwpatch.py StepStore).
 
     rule: a file several steps write (plan's partner headroom on the models, retouch and the story on the maps) is
     restored as the last kept writer left it, before any step runs. So a writer other than the first is made again
@@ -156,7 +194,7 @@ def choose(mods, table, store):
     writers left it (README "Steps side by side": AFTER names every step whose files a step reads or writes)."""
     names = [m.NAME for m in mods]
     up = ancestors(mods)
-    kept = [n for n in names if isinstance(table.get(n), dict)
+    kept = [n for n in names if isinstance(table.get(n), dict) and last_run(out, n) == table[n]
             and all(os.path.isfile(object_path(store, s)) for s in table[n].values())]
     writers = {}
     for n in names:
@@ -177,7 +215,7 @@ def reuse(ctx, mods, table, store, kept=None):
     A file the store does not give back whole stops the build (SystemExit): the patcher then builds without the store.
     """
     from . import manifest
-    kept = choose(mods, table, store) if kept is None else kept
+    kept = choose(mods, table, store, ctx.out) if kept is None else kept
     by = {m.NAME: m for m in mods}
     roots = tuple(os.path.join(os.path.abspath(p), '') for p in (ctx.out, ctx.out.rstrip(os.sep) + '-maps'))
     for n in kept:

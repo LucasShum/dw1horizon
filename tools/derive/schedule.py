@@ -38,6 +38,9 @@ def step(a, ctx, mod, usa=(), record_cached=False):
     """Makes one step here, writes its log -> (its manifest entry (manifest.entry: its files hashed now), (its "plan",)
     or ()). A step's failure stops the build (SystemExit)."""
     ctx.lines, ctx.inputs = [], set()
+    if getattr(a, 'keep', None):
+        from . import stepstore
+        stepstore.forget_run(ctx.out, mod.NAME)      # (a step stopped half way: none of what it left is used)
     t0 = time.perf_counter()
     try:
         with ctx.calling(), progress.section(mod.NAME):   # (with --record: what the step's own code opens, besides its scripts and units)
@@ -79,6 +82,7 @@ def step(a, ctx, mod, usa=(), record_cached=False):
         if getattr(a, 'keep', None) and stepstore.worth_keeping(a, mod.NAME, hashed):
             try:
                 stepstore.keep(a.keep, ctx.out, hashed)
+                stepstore.record_run(ctx.out, mod.NAME, hashed)
             except OSError as err:
                 print(f'note: step {mod.NAME}: its files were not kept for a later run ({err})', flush=True)
     e = manifest.entry(ctx.out, mod, outputs, secs, inputs, hashed)
