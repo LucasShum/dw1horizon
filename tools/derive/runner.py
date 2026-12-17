@@ -334,8 +334,21 @@ def group_waits(units):
 # The job budget concurrent steps share (derive build --jobs N with steps side by side, schedule.py): a semaphore of N
 # tokens. A step's process holds one token for itself (its scheduler took it), which its first unit worker uses while
 # the step waits; every further worker takes one more and gives it back when it ends. None: a step alone, ctx.jobs.
-_budget = None
+# _want: a flag per step of the build, set while that step has a unit ready and no token (shared memory); _rank: each
+# step's priority (schedule._depth), _me: this step's index. A step leaves a free token to a waiting step of higher
+# rank, so the steps whose chain ends the build get the cores first.
+_budget = _want = _rank = _me = None
 BUDGET_POLL = 0.05         # seconds between two looks at the budget while a unit is ready and no token is free
+
+
+def take_token(want, rank, me, budget):
+    """One more token of the build's budget for step `me`, unless a step of higher rank waits for one (want) or none is
+    free -> whether it got one; want[me] says it waits."""
+    if any(want[j] and rank[j] > rank[me] for j in range(len(rank))) or not budget.acquire(False):
+        want[me] = 1
+        return False
+    want[me] = 0
+    return True
 
 
 def run_units(ctx, units):
@@ -348,7 +361,10 @@ def run_units(ctx, units):
     one after another here, in order. Units in the same order_group run in recorded order (group_waits): each waits for the
     ones before it, except that independent_start units start side by side and only the last of a group waits for all of
     them, so the shared files end as the recorded last writer left them. The bytes are the same either way. A future web scheduler takes the same list and
-    hands each unit to a Web Worker.
+    hands each unit to a Web Worker. When steps run side by side (schedule.py), _budget is the build's one budget of
+    ctx.jobs tokens: the step's process holds one, which its first worker uses, and every further worker takes one
+    more while one is free (else the step looks again, BUDGET_POLL), so all the steps together keep at most ctx.jobs
+    processes working.
 
     rule: the first unit that fails stops the step: the other workers are stopped and the unit's error is raised here
     as it was raised there (a SystemExit with its message, a StepError, any exception with the worker's traceback as its
@@ -404,7 +420,7 @@ def run_units(ctx, units):
                 if ready(pop=False) is None:   # all remaining units wait for a writer still running
                     break
                 if _budget is not None and len(busy) >= 1 + extra:
-                    if not _budget.acquire(False):
+                    if not take_token(_want, _rank, _me, _budget):
                         starved = True
                         break
                     extra += 1
@@ -419,6 +435,8 @@ def run_units(ctx, units):
                     procs.append(p)
                 c.send((units[i].fn, units[i].args, _label(units[i], i, len(units))))
                 busy[c] = (p, i)
+            if _want is not None and not starved:   # (it waits for no token)
+                _want[_me] = 0
             for c in wait(list(busy), BUDGET_POLL if starved else None):
                 p, i = busy[c]
                 try:
@@ -451,6 +469,8 @@ def run_units(ctx, units):
     finally:
         for _ in range(extra):
             _budget.release()
+        if _want is not None:
+            _want[_me] = 0
         for p in procs:                 # (after a failure, the units still running are stopped)
             if p.is_alive():
                 p.terminate()

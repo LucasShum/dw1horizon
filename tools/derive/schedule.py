@@ -14,7 +14,8 @@ unit worker uses, and every further worker takes one more, so no more than --job
 
 What makes the bytes the same: AFTER names every step whose files a step reads or writes, and WAITS the ones only a
 check of its reads (graph.py; an audit of every file each step opened, listed, removed or wrote found the ones it
-missed). Of the steps that could start, the one with the longest chain of steps waiting on it starts first (_depth). Each step writes its own log as in one
+missed). The steps with the longest chain of steps waiting on them (_depth) start first, and a
+free token goes to them when they wait for one (runner.take_token). Each step writes its own log as in one
 process; each hashes its files when it ends, before any step that reads them starts (manifest.entry), and the build
 puts the entries in the manifest in build order (manifest.put), so the manifest has the same keys in the same order.
 Only the "derive STEP: ..." lines come in the order the steps end (the patcher reads them as such).
@@ -80,14 +81,14 @@ def concurrent(a, ctx, mods):
             and os.environ.get('DERIVE_STEPS', '') != 'serial')
 
 
-def _child(conn, a, ctx, module, budget, spawned):
+def _child(conn, a, ctx, module, budget, want, rank, me, spawned):
     """A step's process: makes the step of `module` (step()) and sends ('ok', entry, plan) or ('fail', message,
     traceback); its progress lines go to the build through the same pipe, before the result."""
     if spawned:
         runner._spawned()
     if os.name == 'posix':           # (stopped after another step failed: its unit workers are stopped too, run_units)
         signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
-    runner._budget = budget
+    runner._budget, runner._want, runner._rank, runner._me = budget, want, rank, me
     if progress.enabled():
         progress.set_sink(lambda text: conn.send(('progress', text)))
     import importlib
@@ -125,19 +126,22 @@ def run(a, ctx, mods, m, quiet=False):
     module = {mod.NAME: mod.__name__ for mod in mods}
     after = {mod.NAME: [x for x in tuple(mod.AFTER) + tuple(graph.waits(mod)) if x in names] for mod in mods}
     entries, plans = {}, {}
-    todo = sorted(names, key=lambda n: -_depth(n, after))     # (stable: build order among the same depth)
+    rank = [_depth(n, after) for n in names]
+    want = mp.RawArray('b', len(names))   # (runner.take_token: a step that waits for a token, steps not started too)
+    todo = sorted(names, key=lambda n: -rank[names.index(n)])     # (stable: build order among the same rank)
     running = {}                      # connection -> (process, name)
     try:
         while todo or running:
             starved = False
             for name in [n for n in todo if all(x in entries for x in after[n])]:
-                if not budget.acquire(False):
+                if not runner.take_token(want, rank, names.index(name), budget):
                     starved = True
                     break
                 todo.remove(name)
                 sys.stdout.flush(); sys.stderr.flush()     # (a forked step would print this process's buffer again)
                 c, theirs = mp.Pipe(duplex=False)
-                p = mp.Process(target=_child, args=(theirs, a, ctx, module[name], budget, method != 'fork'),
+                p = mp.Process(target=_child, args=(theirs, a, ctx, module[name], budget, want, rank,
+                                                       names.index(name), method != 'fork'),
                                name=f'derive {name}')
                 p.start()
                 theirs.close()
