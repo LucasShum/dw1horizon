@@ -163,9 +163,12 @@ a stopped or failed one makes only the steps that had not finished; an update ma
 - The folder: `%LOCALAPPDATA%\Horizon Patcher\derive-steps` on Windows, `~/Library/Caches/Horizon Patcher/derive-steps`
   on macOS, `$XDG_CACHE_HOME/horizon-patcher/derive-steps` (`~/.cache`) on Linux, `$HORIZON_PATCHER_HOME/cache/
   derive-steps` when that is set. It holds one release's build (about 0.6 GB of step files and a 1.8 GB tree):
-  after a good run every step file the release does not name is removed. With less than 4 GB free on its disk it is emptied and nothing is kept.
-  `apply --no-cache` keeps nothing, `--cache DIR` uses another folder, `clear-cache` empties it (the tree too). It holds files made
-  from the player's own discs: it never leaves their computer and nothing in it is uploaded.
+  after a good run every step file the release does not name is removed. With less than 4 GB free on its disk it is
+  emptied and nothing is kept. `apply --no-cache` keeps nothing, `--cache DIR` uses another folder, `clear-cache`
+  empties it (the tree too). One apply uses it at a time: the folder's `lock` file is held while it builds (the system
+  lets it go when the program ends, however it ends); a second apply (the window's while a command runs) keeps nothing,
+  and `clear-cache` refuses until the first ends. It holds files made from the player's own discs: it never leaves
+  their computer and nothing in it is uploaded.
 
 ## The desktop app
 

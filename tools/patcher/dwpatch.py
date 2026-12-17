@@ -1263,6 +1263,14 @@ def local_holes3(m, v, base, rel, work, a):
         raise PatchError(f'this patcher requires the derive builder, got "{builder}"; use the patcher of the release.')
     store = StepStore.for_apply(a, rel, getattr(base, 'pin', base.key))
     try:
+        return _local_holes3(m, v, base, rel, work, a, store)
+    finally:
+        if store:
+            store.release()
+
+
+def _local_holes3(m, v, base, rel, work, a, store):
+    try:
         files = derive_holes(rel, m, v, base, work, source_discs=getattr(a, 'source_disc', None), store=store)
         holes, bad = check_holes(v, base, files)
         again = bad and store and store.reused()
@@ -1389,14 +1397,15 @@ class StepStore:
     release does not name goes (the store holds one release's build)."""
     def __init__(self, folder, table, pin=''):
         self.folder, self.table, self.pin, self.kept, self.use = folder, table, pin, None, True
-        self.tree = os.path.join(folder, 'tree')
+        self.tree, self.lock = os.path.join(folder, 'tree'), None
         objects = os.path.join(folder, 'objects')
         self.had_files = any(fs for _, _, fs in os.walk(objects))     # (an empty store: nothing to blame on it)
 
     @classmethod
     def for_apply(cls, a, rel, pin):
         """The store of this apply, or None: --no-cache, a package without step checksums for the pin, a store that
-        cannot be made, or a disk with less than STORE_FREE free (the store is emptied then, to give its space back)."""
+        cannot be made, one another apply is using (store_lock; held until release()), or a disk with less than STORE_FREE
+        free (the store is emptied then, to give its space back)."""
         if getattr(a, 'no_cache', False):
             return None
         table = load_step_table(rel, pin)
@@ -1409,11 +1418,24 @@ class StepStore:
         except OSError as e:
             say(f'   (no steps kept between runs: {e})')
             return None
+        lock = store_lock(folder)
+        if lock is None:
+            say(f'   (no steps kept between runs: another apply is using {folder})')
+            return None
         if free < STORE_FREE:
             say(f'   (no steps kept between runs: {free // 2**20} MB free on the disk of {folder})')
             clear_step_store(folder)
+            lock.close()
             return None
-        return cls(folder, table, pin)
+        store = cls(folder, table, pin)
+        store.lock = lock
+        return store
+
+    def release(self):
+        """Lets another apply use the folder (the lock this one held: store_lock)."""
+        lock, self.lock = getattr(self, 'lock', None), None
+        if lock is not None:
+            lock.close()
 
     def root(self):
         """The build's tree, ready for derive_tree: the build/ of the last run of this pin kept (everything else goes,
@@ -1473,9 +1495,34 @@ class StepStore:
         say(f'   the steps\' files are kept for the next run in {self.folder}' + (f' ({removed} old files removed)' if removed else ''))
 
 
+def store_lock(folder):
+    """The open lock file of the step store's folder, held by this process alone (the system frees it when the process
+    ends, however it ends), or None while another apply (the window's, a command line's) holds it."""
+    f = open(os.path.join(folder, 'lock'), 'a+b')
+    try:
+        if os.name == 'nt':
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except OSError:
+        f.close()
+        return None
+
+
 def cmd_clear_cache(a):
     folder = os.path.abspath(getattr(a, 'cache', None) or step_store_dir())
-    freed = clear_step_store(folder)
+    lock = store_lock(folder) if os.path.isdir(folder) else None
+    if os.path.isdir(folder) and lock is None:
+        raise PatchError(f'an apply is using {folder}: let it finish, then clear it')
+    try:
+        freed = clear_step_store(folder)
+    finally:
+        if lock is not None:
+            lock.close()
     say(f'deleted the steps kept between runs in {folder}: {freed / 2**20:.0f} MB')
 
 

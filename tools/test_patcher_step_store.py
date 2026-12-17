@@ -137,7 +137,7 @@ class Store(unittest.TestCase):
         write(os.path.join(self.folder, 'objects', 'bb', 'bb22'), b'y')
         write(os.path.join(self.folder, 'objects', 'aa', 'aa11.123.tmp'), b'z')
         dw.StepStore.for_apply(self.args(), self.rel, 'us').tidy()
-        left = sorted(f for _, _, fs in os.walk(self.folder) for f in fs)
+        left = sorted(f for _, _, fs in os.walk(os.path.join(self.folder, 'objects')) for f in fs)
         self.assertEqual(left, ['aa11'])
 
     def test_tree_keeps_build_of_the_same_pin_only(self):
@@ -146,7 +146,10 @@ class Store(unittest.TestCase):
         write(os.path.join(root, 'build', 'r', 'made.bin'), b'm')
         write(os.path.join(root, 'extracted', 'DISC.BIN'), b'player')
         write(os.path.join(root, 'tools', 'derive', 'x.py'), b'bundle')
-        self.assertEqual(dw.StepStore.for_apply(self.args(), self.rel, 'us').root(), root)
+        s.release()
+        s = dw.StepStore.for_apply(self.args(), self.rel, 'us')
+        self.assertEqual(s.root(), root)
+        s.release()
         self.assertEqual(os.listdir(root), ['build'])
         self.assertTrue(os.path.isfile(os.path.join(root, 'build', 'r', 'made.bin')))
         dw.write_step_tables(self.rel, {'us': {'a': {'x': 'aa11'}}, 'jp1': {'a': {'x': 'cc33'}}})
@@ -162,6 +165,18 @@ class Store(unittest.TestCase):
         s.forget()
         self.assertFalse(os.path.exists(s.tree))
         self.assertEqual(os.listdir(s.root()), [])
+
+    def test_one_apply_at_a_time(self):
+        first = dw.StepStore.for_apply(self.args(), self.rel, 'us')
+        self.assertIsNotNone(first)
+        self.assertIsNone(dw.StepStore.for_apply(self.args(), self.rel, 'us'))   # (the window's while a command runs)
+        with self.assertRaises(dw.PatchError):
+            dw.cmd_clear_cache(self.args())
+        first.release()
+        second = dw.StepStore.for_apply(self.args(), self.rel, 'us')
+        self.assertIsNotNone(second)
+        second.release()
+        dw.cmd_clear_cache(self.args())
 
     def test_clear_cache(self):
         write(os.path.join(self.folder, 'objects', 'aa', 'aa11'), b'xyz')
