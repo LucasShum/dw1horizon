@@ -78,15 +78,24 @@ def run_pass(root, out, files, languages=("en", "es"), listing="files.txt"):
     return f'{os.path.basename(out)}: {len(lines)} backgrounds with translated signs\n' + notes
 
 
+def run_passes(root, passes, languages):
+    """One language's unit: its pass for each story folder [(out folder, [DEST=SRC...], listing)], one after the other in this
+    process. The original story's pass puts the same words on the same backgrounds as the extended story's, so it asks
+    the colours the first one has just answered (dwmap's caches), which another process would have to work out again."""
+    return ''.join(run_pass(root, out, files, languages, listing) for out, files, listing in passes)
+
+
 def units(ctx):
-    """Each story pass/language writes distinct assets and its own file listing."""
+    """Each language writes distinct assets and its own file listing in each story pass's folder."""
     if not localize.lang_on(ctx):
         return []
-    return [runner.Unit(d + '/' + language, run_pass,
-                        (ctx.root, ctx.path(d), files, (language,), f'files.{language}.txt'),
+    folders = passes(ctx)
+    return [runner.Unit(f'signs {language}', run_passes,
+                        (ctx.root, [(ctx.path(d), files, f'files.{language}.txt') for d, files in folders], (language,)),
                         ['tools/localize/signs.py', 'tools/localize/cutout.py', 'content/map-regions.json', 'content/localized/signs', 'extracted/MAP',
-                         f'step:story ({dict(PASSES)[d]} FILE: lines and their maps)'], [f'{d}/files.{language}.txt'])
-            for d, files in passes(ctx) for language in ('en',) + localize.translations(ctx.env)]
+                         f'step:story ({" and ".join(dict(PASSES)[d] for d, _ in folders)} FILE: lines and their maps)'],
+                        [f'{d}/files.{language}.txt' for d, _ in folders])
+            for language in ('en',) + localize.translations(ctx.env)]
 
 
 def finish(ctx):
