@@ -309,6 +309,15 @@ starting in this Python and stopping at its first missing disc file (not at a mi
 window in all ten languages, filled with long texts and file names, at its natural and its narrowest size, with no text or button cut (`gui.clipped`). CI runs it on the frozen Windows app (as a windowed program, with no console), on the
 frozen macOS app natively and, when the runner has Rosetta, its Intel half, and from source on Linux.
 
+The app can ship derive's optional C module (tools/native: `tools/native/build.py`, then `app/build.py --native
+FILE`; CI builds it with clang on Windows, universal2 on macOS, gcc on Linux, and first checks it against the Python
+functions with `tools/native/test_equivalence.py --random N`). It goes in as a binary (macOS signs it with the app);
+apply copies it into the build tree's tools/ (`dwpatch.copy_native`), where tools/derive/crmath.py loads it only if
+the tree's mirrored sources (`crmath.MIRRORED`, always in the bundle) hash to the ones it was built from: an older or
+hotfixed package runs in Python. If a file then comes out different from the release, apply builds again in Python
+(`DW_NATIVE=0`, which also turns the module off anywhere). The self-test loads it, and with `--expect-native` (CI, a
+tag's own package) asserts that the package's sources take it. PRs that touch those sources run this workflow.
+
 Package extraction rejects case-colliding file and directory names on every platform.
 The package self-test also loads its real story declarations through several path
 spellings, including drive and directory case changes and 8.3 directory aliases
