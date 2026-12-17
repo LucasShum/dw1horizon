@@ -1290,8 +1290,8 @@ class RequantTimes(Requant):
                 targets.append((0 if x < 0 else 255 if x > 255 else x, 0 if z < 0 else 255 if z > 255 else z,
                                 0 if w < 0 else 255 if w > 255 else w))
             best = 1 << 60; v = -1
-            for k in order[r // _BAND]:
-                gs, items, lo_r, hi_r = bands[k]
+            for band in order[r // _BAND]:
+                gs, items, lo_r, hi_r = bands[band]
                 if not gs: continue
                 dr = lo_r - r if r < lo_r else r - hi_r if r > hi_r else 0
                 if dr * dr * 6 > best: continue                       # (every row of the band is at least as far in red)
