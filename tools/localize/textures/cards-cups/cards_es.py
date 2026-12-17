@@ -41,7 +41,18 @@ def build(k,name,gap=1):
     near={}   # colour -> the nearest palette entry 1..255 (the first of the nearest), each colour searched once
     def nearest(col):
         i=near.get(col)
-        if i is None: i=near[col]=min(range(1,256),key=lambda i:dist(pal[i],col))
+        if i is None:
+            # (the first entry of the least dist(pal[i], col): the squares of the red and the green already past the
+            # best are not summed, the sum of them all being no smaller than any of them)
+            c0,c1,c2=col; best=float('inf'); i=0
+            for j in range(1,256):
+                q=pal[j]; d0=(q[0]-c0)**2
+                if d0>best: continue
+                d1=(q[1]-c1)**2
+                if d1>best: continue
+                d=sum((d0,d1,(q[2]-c2)**2))
+                if d<best: best=d; i=j
+            near[col]=i
         return i
     from collections import Counter
     bg=Counter(d[y*w+x] for y in range(163,176) for x in range(30,146)).most_common(1)[0][0]

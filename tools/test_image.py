@@ -206,6 +206,29 @@ class Images(unittest.TestCase):
         ImageDraw.Draw(canvas).text((2, 2), "Español 日本語", fill="white", font=font)
         self.assertIsNotNone(canvas.getbbox())
 
+    def test_resize_matches_a_sum_per_pixel(self):
+        """The big-integer lanes of _resize give what summing weight * byte per output pixel gives."""
+        from tools import image as module
+        rng = random.Random(3)
+        for mode, n in (("L", 1), ("RGB", 3)):
+            for kind in (Image.Resampling.BILINEAR, Image.Resampling.BICUBIC, Image.Resampling.LANCZOS):
+                for (w, h, nw, nh) in ((17, 9, 6, 11), (5, 23, 31, 4), (12, 12, 12, 7)):
+                    data = bytes(rng.choice((0, 255, rng.randrange(256))) for _ in range(w * h * n))
+                    got = Image.frombytes(mode, (w, h), data).resize((nw, nh), kind).tobytes()
+                    mid = bytearray(nw * h * n)                      # (the plain passes, a sum per output byte)
+                    for y in range(h):
+                        for x, (lo, ws) in enumerate(module._weights(w, nw, kind)):
+                            for c in range(n):
+                                v = (1 << 21) + sum(wt * data[(y * w + lo + j) * n + c] for j, wt in enumerate(ws))
+                                mid[(y * nw + x) * n + c] = min(255, max(0, v >> 22))
+                    out = bytearray(nw * nh * n)
+                    for y, (lo, ws) in enumerate(module._weights(h, nh, kind)):
+                        for x in range(nw):
+                            for c in range(n):
+                                v = (1 << 21) + sum(wt * mid[((lo + j) * nw + x) * n + c] for j, wt in enumerate(ws))
+                                out[(y * nw + x) * n + c] = min(255, max(0, v >> 22))
+                    self.assertEqual(got, bytes(out), (mode, kind, w, h, nw, nh))
+
     def test_mediancut(self):
         im = Image.new("RGB", (2, 2))
         im.putdata([(255, 0, 0), (0, 0, 255)] * 2)

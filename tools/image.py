@@ -14,7 +14,6 @@ import math
 import struct
 import zlib
 from enum import IntEnum
-from operator import mul as _mul
 from types import SimpleNamespace
 
 
@@ -581,6 +580,39 @@ def _weights(src, dst, kind):
     return result
 
 
+_CLAMP_MID = bytes(255 if v == 1 else 0 for v in range(256))
+_CLAMP_HIGH = bytes(255 if v >= 2 else 0 for v in range(256))
+
+
+def _resample_rows(data, stride, weights):
+    """The rows of `data` (rows of `stride` bytes) weighed into the output rows `weights` says: each output byte is
+    clamp(((1 << 21) + sum of weight * input byte) >> 22) with the integer weights of _weights. All the bytes of a row
+    are summed at once as the 64-bit lanes of one big integer (the rows widened once, a row times a weight, the negative
+    weights subtracted from a bias that keeps every lane positive), which gives the same integers as a sum per byte."""
+    ones = int.from_bytes(b'\x01\0\0\0\0\0\0\0' * stride, 'little')
+    bias = ((256 << 22) + (1 << 21)) * ones                  # (256 so that the sum is negative only below the lane's 256)
+    rows = {}
+
+    def wide(j):
+        r = rows.get(j)
+        if r is None:
+            buf = bytearray(8 * stride)
+            buf[::8] = data[j * stride:(j + 1) * stride]
+            r = rows[j] = int.from_bytes(buf, 'little')
+        return r
+    out = []
+    for lo, ws in weights:
+        pos = neg = 0
+        for j, v in enumerate(ws):
+            if v > 0: pos += v * wide(lo + j)
+            elif v < 0: neg -= v * wide(lo + j)
+        lanes = ((pos + bias - neg) >> 22).to_bytes(8 * stride, 'little')
+        low, high = lanes[0::8], lanes[1::8]                 # (the sum + 256 is `high` * 256 + `low`: 1 = in range, 2 and up = above 255)
+        v = (int.from_bytes(low, 'little') & int.from_bytes(high.translate(_CLAMP_MID), 'little')) | int.from_bytes(high.translate(_CLAMP_HIGH), 'little')
+        out.append(v.to_bytes(stride, 'little'))
+    return b''.join(out)
+
+
 def _resize(im, size, kind):
     if im.mode in ("RGBA", "LA"):
         # Premultiply before filtering to avoid colour leaking from transparent pixels.
@@ -596,28 +628,21 @@ def _resize(im, size, kind):
     oldw, oldh = im.size
     data = im.data
     if w != oldw:
+        # (a horizontal pass is the vertical one on the transposed plane)
         weights = _weights(oldw, w, kind)
-        # (integer sums, so their order is free: each row is split into its channels once and every window is one
-        # C-level sum of products; the players' patcher has no NumPy and this loop is its slowest image work)
         out = bytearray(w * oldh * n)
-        spans = [(lo, lo + len(ws), ws) for lo, ws in weights]
-        for y in range(oldh):
-            row = data[y * oldw * n:(y + 1) * oldw * n]
-            for c in range(n):
-                channel = row[c::n]
-                out[y * w * n + c:(y + 1) * w * n:n] = bytes([
-                    0 if v < 0 else 255 if v > 255 else v
-                    for v in [((1 << 21) + sum(map(_mul, channel[lo:hi], ws))) >> 22 for lo, hi, ws in spans]])
+        for c in range(n):
+            plane = data[c::n]
+            cols = b''.join([plane[x::oldw] for x in range(oldw)])           # (the transpose: oldw rows of oldh)
+            res = _resample_rows(cols, oldh, weights)                        # w rows of oldh
+            out[c::n] = b''.join([res[y::oldh] for y in range(oldh)])
         data = out
     if h != oldh:
         weights = _weights(oldh, h, kind)
         out = bytearray(w * h * n)
         stride = w * n
-        for y, (lo, ws) in enumerate(weights):
-            rows = [data[(lo + j) * stride:(lo + j + 1) * stride] for j in range(len(ws))]
-            out[y * stride:(y + 1) * stride] = bytes([
-                0 if v < 0 else 255 if v > 255 else v
-                for v in [((1 << 21) + sum(map(_mul, column, ws))) >> 22 for column in zip(*rows)]])
+        rows = _resample_rows(data, stride, weights)
+        out[:] = rows
         data = out
     if im.mode in ("RGBA", "LA"):
         for i in range(0, len(data), n):
