@@ -13,7 +13,7 @@ page with exactly those rows) or a list of lists (several pages). Order of loadi
   <source>.<lang>.json        next to each .dws source (e.g. first-quest.en.json)
   --text FILE                 extra banks
 The ORIGINAL game text never goes into a committed file: the story source holds keys only."""
-import json, os, re
+import hashlib, json, os, re
 from .text.profiles import header_row, named_keys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -57,6 +57,9 @@ def _named():
 
 
 _SINGLE = []
+# a source file's values and those fitted so far (TextBank._fitted), by its path, its bytes and what fitting reads: a build
+# makes a bank several times (once a compile_sources) from the same files
+_FITTED = {}
 PAGES = os.path.join(ROOT, 'text', 'ours', 'pages.json')     # the US pages of the single-page keys (numbers only, committed)
 _PAGES = {}
 # TEXT_ZONES=zone,...: a test build of only those zones of a source (backend.configure sets it for a build; the environment's
@@ -193,29 +196,57 @@ class TextBank:
                              f'python3 tools/dws.py extract-text YOUR-{src.upper()}-DISC.cue')
         from . import backend as BE
         from dws import bytecode
-        ok = set(bytecode.CHAR2SJIS) | BE.FONT['chars'] | {' '}
+        ok = frozenset(bytecode.CHAR2SJIS) | BE.FONT['chars'] | {' '}
+        font = tuple(sorted((k, v) for k, v in BE.FONT.items() if k != 'stripped'))
         for p in files:
-            data = json.load(open(p, encoding='utf-8'))
-            for k, v in data.items():
-                if k.startswith(('_', 'x.')) or v in ('', [], None): continue
+            with open(p, 'rb') as f: raw = f.read()
+            memo = (p, hashlib.sha1(raw).digest(), src, ok, font)
+            have = _FITTED.get(memo)
+            if have is None:
+                have = _FITTED[memo] = ([(k, v) for k, v in json.loads(raw.decode('utf-8')).items()
+                                         if not (k.startswith(('_', 'x.')) or v in ('', [], None))], {})
+            items, done = have
+            stripped = BE.FONT['stripped']
+            for k, v in items:
                 if missing_only and k in self.data: continue
-                self.check_value(p, k, v)
-                if CJK.search(json.dumps(v, ensure_ascii=False)):
-                    from . import backend as BE
-                    absent = set(CJK.findall(json.dumps(v, ensure_ascii=False))) - BE.FONT['chars']
-                    if absent and src in ('ja', 'zh-hans', 'zh-hant'):
-                        raise ValueError(f'{p}: {k}: Japanese glyphs missing: {"".join(sorted(absent))}')
-                    if absent:
-                        self.untranslated.add(k)
-                        continue
-                    if src == 'ja':
-                        from .text.jaspace import problems
-                        bad = problems(k, v)
-                        if bad:
-                            raise ValueError(f'{p}: {k}: {bad[0]} (python3 tools/dws/text/jaspace.py --write removes them)')
-                self.data[k] = self.fit(k, v, ok); self.origin[k] = p
+                e = done.get(k)
+                if e is None: e = done[k] = self._fitted(p, k, v, src, ok)
+                v, untranslated, unfit, rewrapped, plain, named = e
+                if named: _named()
+                for c, n in unfit: self.unfit[c] = self.unfit.get(c, 0) + n
+                stripped.update(plain)
+                if untranslated:
+                    self.untranslated.add(k); continue
+                if rewrapped: self.rewrapped.add(k)
+                self.data[k] = v if isinstance(v, str) else [list(r) for r in v]
+                self.origin[k] = p
                 if not fallback: self.from_source.add(k)
             self.files.append(p)
+
+    @staticmethod
+    def _fitted(p, k, v, src, ok):
+        """One value of a source file, as `load_source` applies it: (fitted value, untranslated, the characters dropped with
+        their counts, rewrapped, the characters `wrap` drew plain, whether it read _named first); raises what it raised."""
+        from . import backend as BE
+        TextBank.check_value(p, k, v)
+        if CJK.search(json.dumps(v, ensure_ascii=False)):
+            absent = set(CJK.findall(json.dumps(v, ensure_ascii=False))) - BE.FONT['chars']
+            if absent and src in ('ja', 'zh-hans', 'zh-hant'):
+                raise ValueError(f'{p}: {k}: Japanese glyphs missing: {"".join(sorted(absent))}')
+            if absent:
+                return None, True, (), False, (), False
+            if src == 'ja':
+                from .text.jaspace import problems
+                bad = problems(k, v)
+                if bad:
+                    raise ValueError(f'{p}: {k}: {bad[0]} (python3 tools/dws/text/jaspace.py --write removes them)')
+        scratch = TextBank.__new__(TextBank); scratch.unfit = {}; scratch.rewrapped = set()
+        stripped = BE.FONT['stripped']; BE.FONT['stripped'] = set(); asked = len(_NAMED)
+        try:
+            v = TextBank.fit(scratch, k, v, ok)
+            return v, False, tuple(scratch.unfit.items()), k in scratch.rewrapped, tuple(BE.FONT['stripped']), len(_NAMED) != asked
+        finally:
+            BE.FONT['stripped'] = stripped
 
     def source_of(self, key):
         """The bank file a key's text comes from when it is not the game's own (US) text or a line of a source: a translation,
