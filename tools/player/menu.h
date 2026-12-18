@@ -8,10 +8,11 @@
 enum { MENU_NONE, MENU_QUIT, MENU_EXPORT, MENU_IMPORT, MENU_SETUP, MENU_TOUCH, MENU_PAD, MENU_SCALE, MENU_TOUCHPAD, MENU_WEBSITE,
        MENU_UPDATE_START, MENU_UPDATE_CANCEL, MENU_UPDATE_INSTALL, MENU_WIDE,
        MENU_QS_OPEN, MENU_QS_SAVE, MENU_QS_LOAD, MENU_QS_DELETE, MENU_SPEED, MENU_AUTOUPDATE,
-       MENU_VOLUME, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG, MENU_LANGUAGE, MENU_EDIT, MENU_GRAPHICS };
+       MENU_VOLUME, MENU_FFSOUND, MENU_AUTOPAUSE, MENU_AUTORES, MENU_SCREENSHOT, MENU_DIAG, MENU_LANGUAGE, MENU_EDIT, MENU_GRAPHICS };
 
 extern bool menu_open;
 extern int menu_volume;               /* MENU_VOLUME: the sound's level in percent (0 is muted) */
+extern int menu_ff_sound;             /* MENU_FFSOUND: smooth resampled sound during fast-forward: 1 yes, 0 muted */
 extern int menu_auto_pause;           /* MENU_AUTOPAUSE: pause when the window loses focus (or the app goes away): 1 yes, 0 no */
 extern int menu_auto_res;             /* MENU_AUTORES: lower the internal resolution when the game runs slow: 1 yes, 0 no */
 extern int menu_pgxp;                /* MENU_GRAPHICS: PGXP geometry correction (steadier 3D): 1 yes, 0 no (default) */

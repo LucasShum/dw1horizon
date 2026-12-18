@@ -16,7 +16,13 @@ void overlay_edit_start(void);
 void overlay_edit_stop(void);
 void overlay_layout_save(FILE *f);
 void overlay_layout_load(const char *line);
-extern int overlay_touch_stick;   /* the touch pad's movement control: 0 the D-pad, 1 a joystick */
+extern int overlay_touch_stick;   /* the touch pad's movement control: 0 D-pad, 1 joystick, 2 both */
+extern bool overlay_ff_active;    /* true while FF is held or double-tap locked (3X speed) */
+extern bool overlay_ff_locked;    /* true while FF is double-tap locked at 3X */
+extern uint16_t overlay_turbo_mask;   /* bitmask of libretro joypad buttons locked to Hold-Turbo */
+extern uint16_t overlay_turbo_fired;  /* bitmask of turbo-locked buttons currently outputting ON (for glow pulse) */
+extern int overlay_turbo_frames;      /* core frames per half-cycle for Turbo (default 3 => ~10 Hz at 1X) */
+extern int overlay_qs_action;         /* 0: none, 1: quick save requested, 2: quick load requested */
 extern float overlay_safe_top, overlay_safe_bottom;   /* a portrait iPhone: the pixels its island and home bar cover (else 0) */
 extern float overlay_pic_bottom;   /* a portrait window: where the game's picture ends, in pixels from the top (0: not known yet) */
 extern int overlay_touch_size, overlay_touch_alpha;   /* the touch pad: size and opacity in percent */
@@ -36,7 +42,7 @@ enum { I_TRI, I_CIRCLE, I_CROSS, I_SQUARE, I_UP, I_DOWN, I_LEFT, I_RIGHT, I_DPAD
        I_L1, I_L2, I_R1, I_R2, I_SELECT, I_START, I_PANEL, I_DOT, I_WHITE, I_MENU,
        I_PLAY, I_GAMEPAD, I_CARD, I_POWER, I_TOUCH, I_KEYBOARD, I_CHECK, I_FAIL, I_PENCIL, I_EXPORT, I_IMPORT,
        I_BACK, I_DROP, I_GEAR, I_SCREEN, I_SAVE, I_VOLUME, I_CAMERA, I_PAUSE, I_DIAG,
-       I_GLOW, I_STICK, I_KNOB, I_COUNT };
+       I_GLOW, I_STICK, I_KNOB, I_FF, I_TURBO, I_L2_T, I_R2_T, I_SEL_C, I_STA_C, I_DISK, I_QSAVE, I_QLOAD, I_COUNT };
 
 bool overlay_init(void);
 void overlay_event(const SDL_Event *e, int ww, int wh);
