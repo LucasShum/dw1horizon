@@ -104,7 +104,8 @@ static int *yn_value(int which) { return which == YN_PAUSE ? &menu_auto_pause : 
 /* the aspect ratio's choices: the ratio as the card, the word under it what it is */
 static const Card wide_cards[] = {{T_AUTO, -1, A_WIDE + WIDE_AUTO, T_THIS_SCREEN}, {T_R4_3, -1, A_WIDE + WIDE_OFF, T_ORIGINAL},
                                   {T_R16_9, -1, A_WIDE + WIDE_16_9, T_WIDE}, {T_R16_10, -1, A_WIDE + WIDE_16_10, T_WIDE},
-                                  {T_R18_9, -1, A_WIDE + WIDE_18_9, T_WIDE}, {T_R20_9, -1, A_WIDE + WIDE_20_9, T_WIDE}};
+                                  {T_R18_9, -1, A_WIDE + WIDE_18_9, T_WIDE}, {T_R195_9, -1, A_WIDE + WIDE_195_9, T_WIDE},
+                                  {T_R20_9, -1, A_WIDE + WIDE_20_9, T_WIDE}};
 int menu_wide;
 static int wide_running;   /* the shape this run started with */
 /* the touch pad's choices: each card shows a button at that size or opacity */

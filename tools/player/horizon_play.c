@@ -284,6 +284,7 @@ static int wide_width_for(int choice, int w, int h) {
   case WIDE_16_9: ratio = 16.0 / 9; break;
   case WIDE_16_10: ratio = 16.0 / 10; break;
   case WIDE_18_9: ratio = 18.0 / 9; break;
+  case WIDE_195_9: ratio = 19.5 / 9; break;
   case WIDE_20_9: ratio = 20.0 / 9; break;
   default: {   /* the screen's own shape, in landscape */
     int lo = w < h ? w : h, hi = w < h ? h : w;
@@ -784,7 +785,7 @@ static int settings_wide = WIDE_AUTO;
 static int settings_auto_width = -1;
 /* menu_speed (menu.c): "speed 1|2|4" */
 static int settings_autoupdate = 1;   /* AUTO UPDATE: a newer release downloads while the game runs (default yes) */
-static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:10", "18:9", "20:9"};
+static const char *const wide_names[WIDE_CHOICES] = {"auto", "off", "16:9", "16:10", "18:9", "19.5:9", "20:9"};
 
 static void settings_load(void) {
   char path[1200]; snprintf(path, sizeof path, "%s/settings.txt", save_dir);

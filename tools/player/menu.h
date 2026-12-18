@@ -23,7 +23,7 @@ extern int menu_scale;                /* MENU_SCALE: the resolution scale chosen
 void menu_set_scales(const int *scales, int n, int now);   /* the resolution's choices, and the one in use */
 /* the picture's shape: WIDE_AUTO (the screen's), WIDE_OFF (4:3, the original) or a fixed ratio; the game reads it at
  * its start, so a new choice is used from the next start (the screen says so) */
-enum { WIDE_AUTO, WIDE_OFF, WIDE_16_9, WIDE_16_10, WIDE_18_9, WIDE_20_9, WIDE_CHOICES };
+enum { WIDE_AUTO, WIDE_OFF, WIDE_16_9, WIDE_16_10, WIDE_18_9, WIDE_195_9, WIDE_20_9, WIDE_CHOICES };
 extern int menu_wide;                 /* MENU_WIDE: the shape chosen (kept for the next start) */
 void menu_set_wide(int chosen);       /* the shape in settings.txt */
 void menu_show_first(bool ask_card);  /* the first start: (a memory card from before?) touch, or controller? */

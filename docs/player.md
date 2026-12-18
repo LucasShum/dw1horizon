@@ -164,9 +164,9 @@ or the pad's arrows with Cross, Circle or START choose, Triangle (or Escape) goe
   **Auto update** (where the update is offered, last card): YES (the default) or NO, kept as `auto_update 0|1` in
   `settings.txt`; see "Auto update" below.
   **Aspect ratio**: AUTO (the default: the screen's own shape, in landscape; with `--window WxH` the window's), 4:3
-  (the original picture), 16:9, 16:10, 18:9 or 20:9. The game asks the core at its start how wide it may draw, so a
+  (the original picture), 16:9, 16:10, 18:9, 19.5:9 or 20:9. The game asks the core at its start how wide it may draw, so a
   new choice needs a start: on a computer the screen says so (RESTARTING TO APPLY IT...) and the program starts again by itself after 2.5 seconds, with the same arguments (the memory card is saved first; progress since the last in-game save is not kept); on Android it says FROM THE NEXT START. It goes to `settings.txt`
-  (`wide auto|off|16:9|16:10|18:9|20:9`). The width is round(240 x ratio), even, kept within 320-544; 328 or less is
+  (`wide auto|off|16:9|16:10|18:9|19.5:9|20:9`). The width is round(240 x ratio), even, kept within 320-544; 328 or less is
   4:3, so AUTO on a 4:3 screen is the original picture. `swanstation_GPU_HorizonWide` and
   `swanstation_GPU_HorizonWideWidth` in `options.txt` or `--set` win over it. With the wide picture on, the scale is
   kept within the GPU's largest texture / 1024 and the resume snapshot records the width (a snapshot made with
