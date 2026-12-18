@@ -98,6 +98,8 @@ def main():
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
     ap.add_argument('--version')
     ap.add_argument('--repository')
+    ap.add_argument('--online-url', default=player_build.ONLINE_URL,
+                    help=f'online battles server URL (default: {player_build.ONLINE_URL}; "none" to disable)')
     a = ap.parse_args()
     if sys.platform != 'darwin':
         raise SystemExit('the iOS app is built on a Mac with Xcode')
@@ -112,8 +114,10 @@ def main():
     host = os.path.join(work, 'host')
     import re
     bundle = re.match(r'\d+(?:\.\d+){0,2}', ver.lstrip('v'))   # iOS wants digits and dots only (no -dev.1+hash)
+    online_url = '' if a.online_url == 'none' else a.online_url
     ios_cmake(PLAYER, host, a.jobs, f'-DHORIZON_VERSION={ver.lstrip("v")}', f'-DHORIZON_REPOSITORY={repo}',
-              f'-DHORIZON_BUNDLE_VERSION={bundle.group(0) if bundle else "0.0.0"}')
+              f'-DHORIZON_BUNDLE_VERSION={bundle.group(0) if bundle else "0.0.0"}',
+              f'-DHORIZON_ONLINE_URL={online_url}')
     app_src = find_dir(host, 'horizon-play.app')
 
     sw = checkout_core(work)
